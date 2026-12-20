@@ -14,20 +14,19 @@ import type {
 } from '@app/models/Posts';
 
 @Component({
-  selector: 'nn-post',
-  standalone: true,
-  imports: [
-    CommonModule,
-    MarkdownComponent,
-    ButtonModule,
-    ChipModule,
-    AvatarGroupModule,
-    AvatarModule,
-    TooltipModule,
-    TagModule
-  ],
-  templateUrl: './post.component.html',
-  styleUrl: './post.component.scss'
+    selector: 'nn-post',
+    imports: [
+        CommonModule,
+        MarkdownComponent,
+        ButtonModule,
+        ChipModule,
+        AvatarGroupModule,
+        AvatarModule,
+        TooltipModule,
+        TagModule
+    ],
+    templateUrl: './post.component.html',
+    styleUrl: './post.component.scss'
 })
 export class PostComponent {
   date = new Date().toLocaleString();

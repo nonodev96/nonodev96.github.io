@@ -28,28 +28,27 @@ import { BlogService } from '@app/services/blog/blog.service';
 import type { Post_t } from '@app/models/Posts';
 import { EchartComponent } from '@app/components/echart/echart.component';
 @Component({
-  selector: 'nn-list-articles',
-  standalone: true,
-  templateUrl: './list-articles.page.html',
-  styleUrl: './list-articles.page.scss',
-  imports: [
-    CommonModule,
-    ButtonModule,
-    MultiSelectModule,
-    RouterLink,
-    CardModule,
-    RippleModule,
-    SkeletonModule,
-    DataViewModule,
-    DropdownModule,
-    IconFieldModule,
-    InputIconModule,
-    TagModule,
-    ChipModule,
-    InputTextModule,
-    FormsModule,
-    EchartComponent
-  ]
+    selector: 'nn-list-articles',
+    templateUrl: './list-articles.page.html',
+    styleUrl: './list-articles.page.scss',
+    imports: [
+        CommonModule,
+        ButtonModule,
+        MultiSelectModule,
+        RouterLink,
+        CardModule,
+        RippleModule,
+        SkeletonModule,
+        DataViewModule,
+        DropdownModule,
+        IconFieldModule,
+        InputIconModule,
+        TagModule,
+        ChipModule,
+        InputTextModule,
+        FormsModule,
+        EchartComponent
+    ]
 })
 export class ListArticlesPage implements OnInit {
   private titleService = inject(Title);

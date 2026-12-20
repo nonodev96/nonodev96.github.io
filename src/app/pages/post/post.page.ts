@@ -20,11 +20,10 @@ import { toPost } from '@app/shared/utils';
 import type { Post_t } from '@app/models/Posts';
 
 @Component({
-  selector: 'nn-posts-page',
-  standalone: true,
-  imports: [CommonModule, MarkdownComponent, PostComponent],
-  templateUrl: './post.page.html',
-  styleUrl: './post.page.scss'
+    selector: 'nn-posts-page',
+    imports: [CommonModule, MarkdownComponent, PostComponent],
+    templateUrl: './post.page.html',
+    styleUrl: './post.page.scss'
 })
 export class PostPage implements OnInit, OnDestroy {
   private activatedRoute = inject(ActivatedRoute);

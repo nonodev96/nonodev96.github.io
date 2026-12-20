@@ -10,11 +10,10 @@ import {
 import { BreadcrumbService } from '@app/services/breadcrumb/breadcrumb.service';
 
 @Component({
-  selector: 'nn-breadcrumb',
-  standalone: true,
-  imports: [CommonModule, BreadcrumbModule],
-  templateUrl: './breadcrumb.component.html',
-  styleUrl: './breadcrumb.component.scss'
+    selector: 'nn-breadcrumb',
+    imports: [CommonModule, BreadcrumbModule],
+    templateUrl: './breadcrumb.component.html',
+    styleUrl: './breadcrumb.component.scss'
 })
 export class BreadcrumbComponent implements OnInit {
   private readonly breadcrumbService = inject(BreadcrumbService);

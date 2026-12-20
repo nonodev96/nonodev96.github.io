@@ -1,15 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, type OnInit } from '@angular/core';
-import { NgxEchartsDirective, provideEcharts } from 'ngx-echarts';
+import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
 import type { EChartsOption } from 'echarts';
 
 @Component({
-  selector: 'nn-echart',
-  standalone: true,
-  imports: [CommonModule, NgxEchartsDirective],
-  templateUrl: './echart.component.html',
-  styleUrl: './echart.component.scss',
-  providers: [provideEcharts()]
+    selector: 'nn-echart',
+    imports: [CommonModule, NgxEchartsDirective],
+    templateUrl: './echart.component.html',
+    styleUrl: './echart.component.scss',
+    providers: [provideEchartsCore({ echarts: () => import('echarts') })]
 })
 export class EchartComponent implements OnInit {
   options: EChartsOption = {};

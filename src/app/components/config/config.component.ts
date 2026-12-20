@@ -14,22 +14,21 @@ import { ConfigService } from '@app/services/config/config.service';
 import { MenuComponent } from '@app/components/menu/menu.component';
 import { FormsModule } from '@angular/forms';
 @Component({
-  selector: 'nn-config',
-  standalone: true,
-  imports: [
-    CommonModule,
-    ButtonModule,
-    MenuComponent,
-    SidebarModule,
-    RouterLink,
-    MessagesModule,
-    FormsModule,
-    DropdownModule,
-    InputGroupModule,
-    InputGroupAddonModule
-  ],
-  templateUrl: './config.component.html',
-  styleUrl: './config.component.scss'
+    selector: 'nn-config',
+    imports: [
+        CommonModule,
+        ButtonModule,
+        MenuComponent,
+        SidebarModule,
+        RouterLink,
+        MessagesModule,
+        FormsModule,
+        DropdownModule,
+        InputGroupModule,
+        InputGroupAddonModule
+    ],
+    templateUrl: './config.component.html',
+    styleUrl: './config.component.scss'
 })
 export class ConfigComponent {
   private router = inject(Router);

@@ -6,16 +6,15 @@ import { MenuComponent } from '@app/components/menu/menu.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 
 @Component({
-  selector: 'nn-topbar',
-  standalone: true,
-  imports: [
-    CommonModule,
-    ButtonModule,
-    BreadcrumbComponent,
-    MenuComponent,
-    SidebarComponent
-  ],
-  templateUrl: './topbar.component.html',
-  styleUrl: './topbar.component.scss'
+    selector: 'nn-topbar',
+    imports: [
+        CommonModule,
+        ButtonModule,
+        BreadcrumbComponent,
+        MenuComponent,
+        SidebarComponent
+    ],
+    templateUrl: './topbar.component.html',
+    styleUrl: './topbar.component.scss'
 })
 export class TopbarComponent {}

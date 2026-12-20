@@ -12,29 +12,28 @@ import { ConfigComponent } from '@app/components/config/config.component';
 import { ConfigService } from './services/config/config.service';
 
 @Component({
-  selector: 'nn-root',
-  standalone: true,
-  imports: [
-    TranslateModule,
-    CommonModule,
-    RouterOutlet,
-    MarkdownComponent,
-    ButtonModule,
-    TimelineModule,
-    CardModule,
-    ToastModule,
-    ConfigComponent
-  ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.scss',
-  providers: [
-    MessageService,
-    {
-      provide: CLIPBOARD_OPTIONS,
-      useValue: {}
-    }
-  ]
+    selector: 'nn-root',
+    imports: [
+        TranslateModule,
+        CommonModule,
+        RouterOutlet,
+        MarkdownComponent,
+        ButtonModule,
+        TimelineModule,
+        CardModule,
+        ToastModule,
+        ConfigComponent
+    ],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './app.component.html',
+    styleUrl: './app.component.scss',
+    providers: [
+        MessageService,
+        {
+            provide: CLIPBOARD_OPTIONS,
+            useValue: {}
+        }
+    ]
 })
 export class AppComponent {
   private translate = inject(TranslateService);

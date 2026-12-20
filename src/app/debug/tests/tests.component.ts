@@ -9,18 +9,17 @@ import type { Language_t } from '@app/types';
 import { HtmlService } from '@app/services/html/html.service';
 
 @Component({
-  selector: 'nn-debug-tests',
-  standalone: true,
-  imports: [
-    CommonModule,
-    ButtonModule,
-    SharedModule,
-    TimelineModule,
-    ToastModule,
-    TranslateModule
-  ],
-  templateUrl: './tests.component.html',
-  styleUrl: './tests.component.scss'
+    selector: 'nn-debug-tests',
+    imports: [
+        CommonModule,
+        ButtonModule,
+        SharedModule,
+        TimelineModule,
+        ToastModule,
+        TranslateModule
+    ],
+    templateUrl: './tests.component.html',
+    styleUrl: './tests.component.scss'
 })
 export class TestsComponent {
   public translate = inject(TranslateService);

@@ -5,11 +5,10 @@ import { SidebarModule } from 'primeng/sidebar';
 import { ButtonModule } from 'primeng/button';
 
 @Component({
-  selector: 'nn-sidebar',
-  standalone: true,
-  imports: [CommonModule, MenuComponent, SidebarModule, ButtonModule],
-  templateUrl: './sidebar.component.html',
-  styleUrl: './sidebar.component.scss'
+    selector: 'nn-sidebar',
+    imports: [CommonModule, MenuComponent, SidebarModule, ButtonModule],
+    templateUrl: './sidebar.component.html',
+    styleUrl: './sidebar.component.scss'
 })
 export class SidebarComponent {
   sidebarVisible = false;

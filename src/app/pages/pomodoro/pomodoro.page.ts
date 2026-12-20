@@ -10,11 +10,10 @@ import { PomodoroService } from '@app/services/pomodoro/pomodoro.service';
 import { KonamiService } from '@app/services/konami/konami.service';
 
 @Component({
-  selector: 'nn-pomodoro',
-  standalone: true,
-  imports: [],
-  templateUrl: './pomodoro.page.html',
-  styleUrl: './pomodoro.page.scss'
+    selector: 'nn-pomodoro',
+    imports: [],
+    templateUrl: './pomodoro.page.html',
+    styleUrl: './pomodoro.page.scss'
 })
 export class PomodoroPage implements OnInit {
   private pomodoroService = inject(PomodoroService);

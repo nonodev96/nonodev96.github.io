@@ -5,11 +5,10 @@ import { MenuModule } from 'primeng/menu';
 import type { MenuItem } from 'primeng/api';
 
 @Component({
-  selector: 'nn-menu',
-  standalone: true,
-  imports: [CommonModule, BadgeModule, MenuModule],
-  templateUrl: './menu.component.html',
-  styleUrl: './menu.component.scss'
+    selector: 'nn-menu',
+    imports: [CommonModule, BadgeModule, MenuModule],
+    templateUrl: './menu.component.html',
+    styleUrl: './menu.component.scss'
 })
 export class MenuComponent {
   items: MenuItem[] = [

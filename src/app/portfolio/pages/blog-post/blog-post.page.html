@@ -5,13 +5,13 @@
     @if (post(); as p) {
       <header class="s-grid post-head">
         <div class="s-col-9">
-          <span class="s-eyebrow">{{ date(p) }}@if (readingTime(p)) {, {{ readingTime(p) }}}</span>
+          <span class="s-eyebrow">{{ date(p) }}, {{ readingMinutes(p.content) }} min de lectura</span>
           <h1>{{ p.title }}</h1>
         </div>
         <div class="s-col-3 post-head__cats">
-          <ul class="s-tags">
-            @for (cat of p.categories; track cat) {
-              <li>{{ cat }}</li>
+          <ul class="s-tags post-tags" aria-label="Etiquetas">
+            @for (tag of p.categories; track tag) {
+              <li><a routerLink="/blog" [queryParams]="{ tema: tag }" [attr.aria-label]="'Ver artículos de ' + tag">{{ tag }}</a></li>
             }
           </ul>
         </div>

@@ -1,4 +1,4 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 
 import { ButtonModule } from "primeng/button";
 import { ChipModule } from "primeng/chip";
@@ -6,7 +6,7 @@ import { AvatarGroupModule } from "primeng/avatargroup";
 import { AvatarModule } from "primeng/avatar";
 import { TooltipModule } from "primeng/tooltip";
 import { TagModule } from "primeng/tag";
-import { type KatexOptions, MarkdownComponent } from "ngx-markdown";
+import { MarkdownComponent } from "ngx-markdown";
 import type {
   PostAuthor_t,
   PostAuthors_t,
@@ -25,6 +25,7 @@ import type {
     TagModule,
   ],
   templateUrl: "./post.component.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./post.component.scss",
 })
 export class PostComponent {
@@ -68,7 +69,7 @@ export class PostComponent {
   };
 
   @Input({ required: false })
-  katexOptions: KatexOptions = {
+  katexOptions: MarkdownComponent["katexOptions"] = {
     displayMode: true,
     strict: "warn",
   };

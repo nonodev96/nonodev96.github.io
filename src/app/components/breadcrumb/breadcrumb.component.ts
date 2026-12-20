@@ -1,4 +1,9 @@
-import { Component, inject, type OnInit } from "@angular/core";
+import {
+  Component,
+  inject,
+  type OnInit,
+  ChangeDetectionStrategy,
+} from "@angular/core";
 
 import type { Observable } from "rxjs";
 import type { MenuItem } from "primeng/api";
@@ -13,6 +18,7 @@ import { BreadcrumbService } from "@app/services/breadcrumb/breadcrumb.service";
   selector: "nn-breadcrumb",
   imports: [BreadcrumbModule],
   templateUrl: "./breadcrumb.component.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./breadcrumb.component.scss",
 })
 export class BreadcrumbComponent implements OnInit {

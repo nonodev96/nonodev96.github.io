@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 
 import { ButtonModule } from "primeng/button";
 import { BreadcrumbComponent } from "@app/components/breadcrumb/breadcrumb.component";
@@ -9,6 +9,7 @@ import { SidebarComponent } from "@app/components/sidebar/sidebar.component";
   selector: "nn-topbar",
   imports: [ButtonModule, BreadcrumbComponent, MenuComponent, SidebarComponent],
   templateUrl: "./topbar.component.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./topbar.component.scss",
 })
 export class TopbarComponent {}

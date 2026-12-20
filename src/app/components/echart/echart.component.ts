@@ -1,4 +1,4 @@
-import { Component, type OnInit } from "@angular/core";
+import { Component, type OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { NgxEchartsDirective, provideEchartsCore } from "ngx-echarts";
 import type { EChartsOption } from "echarts";
 
@@ -7,6 +7,7 @@ import type { EChartsOption } from "echarts";
   imports: [NgxEchartsDirective],
   templateUrl: "./echart.component.html",
   styleUrl: "./echart.component.scss",
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [provideEchartsCore({ echarts: () => import("echarts") })],
 })
 export class EchartComponent implements OnInit {

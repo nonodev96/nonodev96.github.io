@@ -4,6 +4,7 @@ import {
   type OnInit,
   inject,
   signal,
+  ChangeDetectionStrategy,
 } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 
@@ -23,6 +24,7 @@ import type { Post_t } from "@app/models/Posts";
   selector: "nn-posts-page",
   imports: [MarkdownComponent, PostComponent],
   templateUrl: "./post.page.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./post.page.scss",
 })
 export class PostPage implements OnInit, OnDestroy {

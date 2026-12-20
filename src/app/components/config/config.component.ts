@@ -1,4 +1,4 @@
-import { Component, inject } from "@angular/core";
+import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 
 import { filter, tap } from "rxjs";
 import { ButtonModule } from "primeng/button";
@@ -27,6 +27,7 @@ import { FormsModule } from "@angular/forms";
     InputGroupAddonModule,
   ],
   templateUrl: "./config.component.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./config.component.scss",
 })
 export class ConfigComponent {

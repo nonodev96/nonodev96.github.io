@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 
 import { RouterOutlet } from "@angular/router";
 import { ToastModule } from "primeng/toast";
@@ -20,6 +20,7 @@ import { HeaderComponent } from "@app/components/header/header.component";
     HeaderComponent,
   ],
   templateUrl: "./layout-article.component.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./layout-article.component.scss",
 })
 export class LayoutArticleComponent {}

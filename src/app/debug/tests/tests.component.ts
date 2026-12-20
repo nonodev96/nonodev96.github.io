@@ -1,4 +1,4 @@
-import { Component, inject } from "@angular/core";
+import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 
 import { ButtonModule } from "primeng/button";
 import { MessageService, SharedModule } from "primeng/api";
@@ -18,6 +18,7 @@ import { HtmlService } from "@app/services/html/html.service";
     TranslateModule,
   ],
   templateUrl: "./tests.component.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./tests.component.scss",
 })
 export class TestsComponent {

@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 
 import { ConfigComponent } from "@app/components/config/config.component";
 import { RouterOutlet } from "@angular/router";
@@ -23,6 +23,7 @@ import { HeaderComponent } from "@app/components/header/header.component";
     HeaderComponent,
   ],
   templateUrl: "./layout-main.component.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./layout-main.component.scss",
 })
 export class LayoutMainComponent {}

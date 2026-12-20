@@ -5,5 +5,5 @@
 Code style: **angular-eslint**
 
 ```bash
-npm run lint-fix
+pnpm lint-fix
 ```

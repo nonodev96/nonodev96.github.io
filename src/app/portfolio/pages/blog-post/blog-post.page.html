@@ -4,7 +4,7 @@
     <a class="s-link s-link--internal back" [routerLink]="i18n.path('blog')">{{ t.back }}</a>
 
     @if (post(); as p) {
-      @let postLang = i18n.lang() === 'es' ? null : 'es';
+      @let postLang = p.lang === i18n.lang() ? null : p.lang;
       <header class="s-grid post-head" [attr.lang]="postLang">
         <div class="s-col-9">
           <span class="s-eyebrow">{{ date(p) }}@if (readingTime(p)) {, {{ readingTime(p) }}}</span>

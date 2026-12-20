@@ -67,13 +67,22 @@ export class BlogService {
     return await this.getPostMatterByFilename(filename);
   }
 
-  async getPostMatterBySlug(slug: string): Promise<Post_t> {
+  /**
+   * Con lang 'en' carga la versión en inglés si la entrada la tiene; si no,
+   * la española. Devuelve también el idioma de lo que ha cargado.
+   */
+  async getPostMatterBySlug(
+    slug: string,
+    lang: 'es' | 'en' = 'es'
+  ): Promise<Post_t & { lang: 'es' | 'en' }> {
     const listPosts: InfoBlog_t = await this.getListPosts();
     const itemPost: FileBlog_t = listPosts.data.filter(
       (item) => item.slug === slug
     )[0];
-    const { filename } = itemPost;
-    return await this.getPostMatterByFilename(filename);
+    const english = lang === 'en' && itemPost.filename_en;
+    const filename = english ? itemPost.filename_en! : itemPost.filename;
+    const post = await this.getPostMatterByFilename(filename);
+    return { ...post, lang: english ? 'en' : 'es' };
   }
 
   getAllPosts(): Observable<Post_t[]> {

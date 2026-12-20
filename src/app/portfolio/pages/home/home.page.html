@@ -84,7 +84,7 @@
     <ol class="s-rows">
       @for (post of posts(); track post.slug) {
         <li>
-          <a class="s-row" [routerLink]="i18n.path('blog', post.slug)" [attr.lang]="i18n.lang() === 'es' ? null : 'es'">
+          <a class="s-row" [routerLink]="i18n.path('blog', post.slug)" [attr.lang]="post.lang === i18n.lang() ? null : post.lang">
             <div class="s-row__meta"><span class="s-index">{{ post.date }}</span></div>
             <div class="s-row__body">
               <h3>{{ post.title }}</h3>

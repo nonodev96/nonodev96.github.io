@@ -46,7 +46,7 @@ const normalize = (s: string) =>
         <ol class="s-rows">
           @for (post of filtered(); track post.slug) {
             <li>
-              <a class="s-row" [routerLink]="i18n.path('blog', post.slug)" [attr.lang]="i18n.lang() === 'es' ? null : 'es'">
+              <a class="s-row" [routerLink]="i18n.path('blog', post.slug)" [attr.lang]="post.lang === i18n.lang() ? null : post.lang">
                 <div class="s-row__meta">
                   <span class="s-index">{{ post.date }}</span>
                   @if (post.readingTime) {
@@ -59,6 +59,9 @@ const normalize = (s: string) =>
                     <p class="s-muted">{{ post.summary }}</p>
                   }
                   <ul class="s-tags">
+                    @if (post.lang !== i18n.lang()) {
+                      <li lang="en">{{ t.inSpanish }}</li>
+                    }
                     @for (cat of post.categories; track cat) {
                       <li>{{ cat }}</li>
                     }

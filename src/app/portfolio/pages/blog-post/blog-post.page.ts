@@ -14,6 +14,7 @@ import { MarkdownComponent } from 'ngx-markdown';
 import type { Post_t } from '@app/models/Posts';
 import { BlogService } from '@app/services/blog/blog.service';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import type { Lang_t } from '@app/portfolio/i18n/lang';
 import { renderEcharts } from '@app/portfolio/markdown-echarts';
 
 @Component({
@@ -31,7 +32,7 @@ export class PortfolioBlogPostPage implements OnInit {
   readonly i18n = inject(I18nService);
   private disposeCharts: () => void = () => {};
 
-  readonly post = signal<Post_t | null>(null);
+  readonly post = signal<(Post_t & { lang: Lang_t }) | null>(null);
   readonly notFound = signal(false);
 
   readonly katexOptions: MarkdownComponent['katexOptions'] = {
@@ -66,7 +67,10 @@ export class PortfolioBlogPostPage implements OnInit {
       this.post.set(null);
       this.notFound.set(false);
       try {
-        const post = await this.blog.getPostMatterBySlug(slug);
+        const post = await this.blog.getPostMatterBySlug(
+          slug,
+          this.i18n.lang()
+        );
         this.post.set(post);
         this.title.setTitle(
           `${post.title.trim()} | ${this.i18n.data().PROFILE.name}`

@@ -30,7 +30,7 @@ const normalize = (s: string) =>
         </div>
         <div class="s-col-4 intro">
           <p class="s-lead">{{ t.lead }}</p>
-          @if (t.languageNote) {
+          @if (untranslated()) {
             <p class="s-muted">{{ t.languageNote }}</p>
           }
         </div>
@@ -102,6 +102,10 @@ export class PortfolioBlogPage implements OnInit {
   readonly posts = signal<BlogEntry_t[]>([]);
   readonly loading = signal(true);
   readonly query = signal('');
+  /** Hay entradas que no están en el idioma de la página. */
+  readonly untranslated = computed(() =>
+    this.posts().some((p) => p.lang !== this.i18n.lang())
+  );
   readonly filtered = computed(() => {
     const q = normalize(this.query().trim());
     if (!q) return this.posts();

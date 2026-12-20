@@ -4,49 +4,57 @@
       "id": 1,
       "name": "001 Notation",
       "filename": "001_notation.md",
-      "slug": "notación-matemática-modelos-adversarios"
+      "slug": "notación-matemática-modelos-adversarios",
+      "filename_en": "001_notation.en.md"
     },
     {
       "id": 2,
       "name": "002 Descripción",
       "filename": "002_descripción.md",
-      "slug": "descripción-general-del-aprendizaje-adversario"
+      "slug": "descripción-general-del-aprendizaje-adversario",
+      "filename_en": "002_descripción.en.md"
     },
     {
       "id": 3,
       "name": "003 Promesas en JavaScript",
       "filename": "003_promises-js.md",
-      "slug": "promises-js"
+      "slug": "promises-js",
+      "filename_en": "003_promises-js.en.md"
     },
     {
       "id": 4,
       "name": "004 Apache ECharts",
       "filename": "004_echarts.md",
-      "slug": "apache-echarts"
+      "slug": "apache-echarts",
+      "filename_en": "004_echarts.en.md"
     },
     {
       "id": 5,
       "name": "005 Ejemplos de Markdown",
       "filename": "005_ejemplos-markdown.md",
-      "slug": "ejemplos-markdown"
+      "slug": "ejemplos-markdown",
+      "filename_en": "005_ejemplos-markdown.en.md"
     },
     {
       "id": 6,
       "name": "006 Ataques adversarios FGSM",
       "filename": "006_ataques-adversarios-fgsm.md",
-      "slug": "ataques-adversarios-fgsm-pytorch"
+      "slug": "ataques-adversarios-fgsm-pytorch",
+      "filename_en": "006_ataques-adversarios-fgsm.en.md"
     },
     {
       "id": 7,
       "name": "007 Docker Compose y Traefik",
       "filename": "007_docker-compose-traefik.md",
-      "slug": "docker-compose-produccion-traefik"
+      "slug": "docker-compose-produccion-traefik",
+      "filename_en": "007_docker-compose-traefik.en.md"
     },
     {
       "id": 8,
       "name": "008 fastapi-alcazaba",
       "filename": "008_fastapi-alcazaba.md",
-      "slug": "fastapi-alcazaba"
+      "slug": "fastapi-alcazaba",
+      "filename_en": "008_fastapi-alcazaba.en.md"
     }
   ]
 }

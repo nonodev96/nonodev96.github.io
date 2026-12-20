@@ -90,6 +90,15 @@
       color: #4b5563;
     }
 
+    .table-scroll {
+      overflow-x: auto;
+      margin: 0 0 1.25rem;
+
+      table {
+        margin: 0;
+      }
+    }
+
     table {
       border-collapse: collapse;
       width: 100%;

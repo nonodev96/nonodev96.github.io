@@ -1,3 +1,5 @@
+@let t = i18n.t().home;
+@let profile = data().PROFILE;
 <section class="s-section s-section--first hero">
   <div class="s-container s-grid">
     <div class="s-col-12">
@@ -5,24 +7,25 @@
       <h1>Antonio<br>Mudarra Machuca</h1>
     </div>
     <div class="s-col-6 hero__intro">
-      <hr class="s-accent-rule">
+      <hr class="s-accent-rule" aria-hidden="true">
       <p class="hero__title">{{ profile.title }}<br><span class="s-muted">{{ profile.subtitle }}</span></p>
     </div>
     <div class="s-col-6 hero__intro">
       <p class="s-lead">{{ profile.summary }}</p>
       <div class="s-actions hero__actions">
-        <a class="s-btn" routerLink="/proyectos">Ver proyectos</a>
-        <a class="s-btn s-btn--outline" [href]="cv.url" target="_blank" rel="noopener">Descargar CV</a>
+        <a class="s-btn" [routerLink]="i18n.path('projects')">{{ t.viewProjects }}</a>
+        <a class="s-btn s-btn--outline" [href]="data().CV_DOWNLOADS[0].url" target="_blank" rel="noopener">{{ t.downloadCv }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
       </div>
     </div>
   </div>
 </section>
 
-<section class="s-section s-section--paper">
+<section class="s-section s-section--paper" aria-labelledby="areas-title">
+  <h2 id="areas-title" class="s-sr-only">{{ t.focusTitle }}</h2>
   <div class="s-container s-grid">
-    @for (item of focus; track item.label; let i = $index) {
+    @for (item of t.focus; track item.label; let i = $index) {
       <div class="s-col-3 focus">
-        <span class="s-index">0{{ i + 1 }}</span>
+        <span class="s-index" aria-hidden="true">0{{ i + 1 }}</span>
         <h3>{{ item.label }}</h3>
         <p class="s-muted">{{ item.text }}</p>
       </div>
@@ -34,15 +37,15 @@
   <div class="s-container">
     <div class="s-grid s-section-head">
       <div class="s-col-8">
-        <span class="s-eyebrow">01 Proyectos</span>
-        <h2>Proyectos destacados</h2>
+        <span class="s-eyebrow">{{ t.projectsEyebrow }}</span>
+        <h2>{{ t.projectsTitle }}</h2>
       </div>
       <div class="s-col-4 head-link">
-        <a class="s-link s-link--internal" routerLink="/proyectos">Todos los proyectos</a>
+        <a class="s-link s-link--internal" [routerLink]="i18n.path('projects')">{{ t.projectsLink }}</a>
       </div>
     </div>
     <div class="s-grid">
-      @for (project of featured; track project.name; let i = $index) {
+      @for (project of featured(); track project.name; let i = $index) {
         <nn-project-card class="s-col-4" [project]="project" [index]="'0' + (i + 1)"></nn-project-card>
       }
     </div>
@@ -53,15 +56,15 @@
   <div class="s-container">
     <div class="s-grid s-section-head">
       <div class="s-col-8">
-        <span class="s-eyebrow">02 Charlas</span>
-        <h2>Charlas y talleres</h2>
+        <span class="s-eyebrow">{{ t.workshopsEyebrow }}</span>
+        <h2>{{ t.workshopsTitle }}</h2>
       </div>
       <div class="s-col-4 head-link">
-        <a class="s-link s-link--internal" routerLink="/charlas">Todas las charlas</a>
+        <a class="s-link s-link--internal" [routerLink]="i18n.path('workshops')">{{ t.workshopsLink }}</a>
       </div>
     </div>
     <div class="s-grid">
-      @for (workshop of workshops; track workshop.title) {
+      @for (workshop of data().WORKSHOPS; track workshop.title) {
         <nn-workshop-card class="s-col-6" [workshop]="workshop"></nn-workshop-card>
       }
     </div>
@@ -72,17 +75,17 @@
   <div class="s-container">
     <div class="s-grid s-section-head">
       <div class="s-col-8">
-        <span class="s-eyebrow">03 Blog</span>
-        <h2>Últimos artículos</h2>
+        <span class="s-eyebrow">{{ t.blogEyebrow }}</span>
+        <h2>{{ t.blogTitle }}</h2>
       </div>
       <div class="s-col-4 head-link">
-        <a class="s-link s-link--internal" routerLink="/blog">Todos los artículos</a>
+        <a class="s-link s-link--internal" [routerLink]="i18n.path('blog')">{{ t.blogLink }}</a>
       </div>
     </div>
     <ol class="s-rows">
       @for (post of posts(); track post.slug) {
         <li>
-          <a class="s-row" [routerLink]="['/blog', post.slug]">
+          <a class="s-row" [routerLink]="i18n.path('blog', post.slug)" [attr.lang]="post.lang === i18n.lang() ? null : post.lang">
             <div class="s-row__meta"><span class="s-index">{{ post.date }}, {{ post.readingMinutes }} min</span></div>
             <div class="s-row__body">
               <h3>{{ post.title }}</h3>
@@ -93,7 +96,7 @@
           </a>
         </li>
       } @empty {
-        <li class="s-row"><p class="s-muted s-row__body">Cargando artículos...</p></li>
+        <li class="s-row"><p class="s-muted s-row__body">{{ i18n.t().blog.loading }}</p></li>
       }
     </ol>
   </div>
@@ -102,12 +105,12 @@
 <section class="s-section s-section--paper">
   <div class="s-container s-grid">
     <div class="s-col-5">
-      <span class="s-eyebrow">04 Premios</span>
-      <h2>Premios</h2>
+      <span class="s-eyebrow">{{ t.awardsEyebrow }}</span>
+      <h2>{{ t.awardsTitle }}</h2>
     </div>
     <div class="s-col-7">
       <ul class="s-rows awards">
-        @for (award of awards; track award.text) {
+        @for (award of awards(); track award.text) {
           <li class="s-row">
             <div class="s-row__meta"><span class="s-index">{{ award.year }}</span></div>
             <div class="s-row__body">{{ award.text }}</div>
@@ -115,7 +118,7 @@
         }
       </ul>
       <div class="s-links">
-        <a class="s-link s-link--internal" routerLink="/premios">Todos los premios</a>
+        <a class="s-link s-link--internal" [routerLink]="i18n.path('awards')">{{ t.awardsLink }}</a>
       </div>
     </div>
   </div>

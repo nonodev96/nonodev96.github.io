@@ -1,26 +1,88 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { PROFILE } from '@app/portfolio/portfolio.data';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  type ElementRef,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet
+} from '@angular/router';
+import { filter, map, skip } from 'rxjs';
+
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { LANGS, type Lang_t, type PageKey_t } from '@app/portfolio/i18n/lang';
+
+const NAV: Exclude<PageKey_t, 'home'>[] = [
+  'projects',
+  'workshops',
+  'blog',
+  'awards',
+  'cv'
+];
 
 @Component({
   selector: 'nn-portfolio-layout',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './portfolio-layout.component.html',
   styleUrl: './portfolio-layout.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'onEscape()' }
 })
 export class PortfolioLayoutComponent {
-  readonly profile = PROFILE;
+  private readonly router = inject(Router);
+  readonly i18n = inject(I18nService);
+  readonly langs = LANGS;
   readonly year = new Date().getFullYear();
   readonly menuOpen = signal(false);
+  readonly nav = NAV;
 
-  readonly nav = [
-    { label: 'Proyectos', path: '/proyectos' },
-    { label: 'Charlas', path: '/charlas' },
-    { label: 'Blog', path: '/blog' },
-    { label: 'Premios', path: '/premios' },
-    { label: 'CV', path: '/cv' }
-  ];
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+  private readonly menuToggle =
+    viewChild.required<ElementRef<HTMLButtonElement>>('menuToggle');
+
+  /** URL actual, para enlazar la misma página en el otro idioma. */
+  readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects)
+    ),
+    { initialValue: this.router.url }
+  );
+
+  constructor() {
+    // El idioma sale de la ruta (/en o raíz) y se fija antes de crear las páginas.
+    const lang = inject(ActivatedRoute).snapshot.data['lang'] as Lang_t;
+    this.i18n.use(lang ?? 'es');
+    this.router.events
+      .pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
+      .subscribe((e) => this.i18n.updateAlternates(e.urlAfterRedirects));
+
+    // En una SPA el foco se queda en el enlace pulsado al cambiar de página.
+    // Lo llevamos al contenido para que teclado y lector de pantalla empiecen
+    // por la página nueva (salvo si se navega a un ancla dentro de la página).
+    inject(Router)
+      .events.pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        skip(1),
+        filter((e) => !e.urlAfterRedirects.includes('#')),
+        takeUntilDestroyed(inject(DestroyRef))
+      )
+      .subscribe(() =>
+        this.main().nativeElement.focus({ preventScroll: true })
+      );
+  }
 
   toggleMenu() {
     this.menuOpen.update((open) => !open);
@@ -28,5 +90,11 @@ export class PortfolioLayoutComponent {
 
   closeMenu() {
     this.menuOpen.set(false);
+  }
+
+  onEscape() {
+    if (!this.menuOpen()) return;
+    this.closeMenu();
+    this.menuToggle().nativeElement.focus();
   }
 }

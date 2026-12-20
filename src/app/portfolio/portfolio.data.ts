@@ -1,5 +1,6 @@
 /**
- * Contenido del portfolio.
+ * Contenido del portfolio en español. La versión en inglés está en
+ * portfolio.data.en.ts y debe tener las mismas exportaciones.
  * Fuente: repositorio nonodev96/cv (sections/*.tex). Al actualizar el CV,
  * actualiza también este fichero.
  */
@@ -282,13 +283,16 @@ export const EDUCATION = [
   }
 ];
 
+/** Clave de categoría; el texto visible está en i18n/ui.ts. */
+export type AwardCategory_t = 'academic' | 'research' | 'project';
+
 export interface Award_t {
   year: string;
   /** Línea corta para listas (portada y CV). */
   text: string;
   title: string;
   issuer: string;
-  category: 'Académico' | 'Investigación' | 'Proyecto';
+  category: AwardCategory_t;
   detail: string;
   links: Link_t[];
 }
@@ -299,7 +303,7 @@ export const AWARDS: Award_t[] = [
     text: 'Premio al mejor TFM del Máster en Seguridad Informática, Universidad de Jaén',
     title: 'Premio al mejor TFM',
     issuer: 'Máster en Seguridad Informática, Universidad de Jaén',
-    category: 'Académico',
+    category: 'academic',
     detail:
       'Mejor trabajo fin de máster entre los defendidos en 2024, por RNA-SI: redes neuronales aplicadas a la seguridad informática.',
     links: []
@@ -309,7 +313,7 @@ export const AWARDS: Award_t[] = [
     text: 'Mejor expediente académico del Máster en Seguridad Informática',
     title: 'Mejor expediente académico',
     issuer: 'Máster en Seguridad Informática, Universidad de Jaén',
-    category: 'Académico',
+    category: 'academic',
     detail: 'Mejor expediente académico del máster, cursado en 2023 - 2024.',
     links: []
   },
@@ -318,7 +322,7 @@ export const AWARDS: Award_t[] = [
     text: '2.º premio en el concurso de apps de IA (EVIA 2023, AEPIA) por Nets4Learning',
     title: '2.º premio en el concurso de apps de IA',
     issuer: 'Escuela de Verano de Inteligencia Artificial (EVIA 2023), AEPIA',
-    category: 'Investigación',
+    category: 'research',
     detail:
       'Por Nets4Learning, la plataforma web para diseñar y probar redes neuronales desarrollada en el grupo SIMIDAT.',
     links: [
@@ -334,7 +338,7 @@ export const AWARDS: Award_t[] = [
     text: 'Premio TIC «Ada Lovelace» al mejor TFG/TFM, CEATIC, Universidad de Jaén',
     title: 'Premio TIC «Ada Lovelace» (VIII edición)',
     issuer: 'CEATIC, Universidad de Jaén',
-    category: 'Proyecto',
+    category: 'project',
     detail:
       'Al mejor TFG/TFM en tecnologías de la información por «Desarrollo de interfaz web para un simulador de procesador DLX» (THUMDER).',
     links: [
@@ -351,7 +355,7 @@ export const AWARDS: Award_t[] = [
     title: 'Mejor expediente',
     issuer:
       'Técnico Superior en Desarrollo de Aplicaciones Web, Escuela de Arte de Granada',
-    category: 'Académico',
+    category: 'academic',
     detail: 'Mejor expediente del ciclo, cursado en 2014 - 2016.',
     links: []
   },
@@ -360,7 +364,7 @@ export const AWARDS: Award_t[] = [
     text: 'Nominado a mejor proyecto, Escuela de Arte de Granada',
     title: 'Nominado a mejor proyecto',
     issuer: 'Escuela de Arte de Granada',
-    category: 'Proyecto',
+    category: 'project',
     detail:
       'Nominación a mejor proyecto final del ciclo de Desarrollo de Aplicaciones Web.',
     links: []
@@ -440,5 +444,5 @@ export const CERTIFICATIONS = [
   { name: 'CS50, CS50P y CS50S, Harvard (edX)', date: '' }
 ];
 
-export const VOLUNTEERING =
+export const VOLUNTEERING: string =
   'Google Developer Groups Jaén: voluntario, organizador de eventos como DevFest Jaén e IngeniaTech y ponente en charlas (2021 - 2025). Protección Civil (2014 - 2022).';

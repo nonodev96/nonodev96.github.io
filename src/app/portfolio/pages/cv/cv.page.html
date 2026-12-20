@@ -1,15 +1,18 @@
+@let t = i18n.t().cv;
+@let data = i18n.data();
+@let profile = data.PROFILE;
 <section class="s-section s-section--first">
   <div class="s-container s-grid">
     <div class="s-col-8">
-      <span class="s-eyebrow">05 Curriculum vitae</span>
+      <span class="s-eyebrow">{{ t.eyebrow }}</span>
       <h1>CV</h1>
     </div>
     <div class="s-col-4 intro">
       <p class="s-lead">{{ profile.title }}. {{ profile.subtitle }}.</p>
     </div>
     <div class="s-col-12 s-actions downloads">
-      @for (d of downloads; track d.url; let first = $first) {
-        <a class="s-btn" [class.s-btn--outline]="!first" [href]="d.url" target="_blank" rel="noopener">{{ d.label }} (PDF)</a>
+      @for (d of data.CV_DOWNLOADS; track d.url; let first = $first) {
+        <a class="s-btn" [class.s-btn--outline]="!first" [href]="d.url" target="_blank" rel="noopener">{{ d.label }} (PDF)<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
       }
     </div>
   </div>
@@ -18,12 +21,12 @@
 <section class="s-section">
   <div class="s-container s-grid">
     <div class="s-col-3 s-section-head">
-      <span class="s-eyebrow">Trayectoria</span>
-      <h2>Experiencia</h2>
+      <span class="s-eyebrow">{{ t.experienceEyebrow }}</span>
+      <h2>{{ t.experience }}</h2>
     </div>
     <div class="s-col-9">
       <ol class="s-rows">
-        @for (job of experience; track job.company) {
+        @for (job of data.EXPERIENCE; track job.company) {
           <li class="s-row">
             <div class="s-row__meta">
               <span class="s-index">{{ job.dates }}</span>
@@ -47,12 +50,12 @@
 <section class="s-section s-section--paper">
   <div class="s-container s-grid">
     <div class="s-col-3 s-section-head">
-      <span class="s-eyebrow">Formación</span>
-      <h2>Educación</h2>
+      <span class="s-eyebrow">{{ t.educationEyebrow }}</span>
+      <h2>{{ t.education }}</h2>
     </div>
     <div class="s-col-9">
       <ol class="s-rows">
-        @for (ed of education; track ed.title) {
+        @for (ed of data.EDUCATION; track ed.title) {
           <li class="s-row">
             <div class="s-row__meta"><span class="s-index">{{ ed.dates }}</span></div>
             <div class="s-row__body">
@@ -69,12 +72,12 @@
 <section class="s-section">
   <div class="s-container s-grid">
     <div class="s-col-3 s-section-head">
-      <span class="s-eyebrow">Stack</span>
-      <h2>Habilidades</h2>
+      <span class="s-eyebrow">{{ t.skillsEyebrow }}</span>
+      <h2>{{ t.skills }}</h2>
     </div>
     <div class="s-col-9">
       <dl class="s-rows">
-        @for (s of skills; track s.group) {
+        @for (s of data.SKILLS; track s.group) {
           <div class="s-row">
             <dt class="s-row__meta skill-group">{{ s.group }}</dt>
             <dd class="s-row__body s-muted" style="margin:0">{{ s.items }}</dd>
@@ -88,12 +91,12 @@
 <section class="s-section">
   <div class="s-container s-grid">
     <div class="s-col-3 s-section-head">
-      <span class="s-eyebrow">Reconocimientos</span>
-      <h2>Premios</h2>
+      <span class="s-eyebrow">{{ t.awardsEyebrow }}</span>
+      <h2>{{ t.awards }}</h2>
     </div>
     <div class="s-col-9">
       <ul class="s-rows">
-        @for (a of awards; track a.text) {
+        @for (a of data.AWARDS; track a.text) {
           <li class="s-row">
             <div class="s-row__meta"><span class="s-index">{{ a.year }}</span></div>
             <div class="s-row__body">{{ a.text }}</div>
@@ -101,7 +104,7 @@
         }
       </ul>
       <div class="s-links">
-        <a class="s-link s-link--internal" routerLink="/premios">Detalle de los premios</a>
+        <a class="s-link s-link--internal" [routerLink]="i18n.path('awards')">{{ t.awardsLink }}</a>
       </div>
     </div>
   </div>
@@ -110,12 +113,12 @@
 <section class="s-section">
   <div class="s-container s-grid">
     <div class="s-col-3 s-section-head">
-      <span class="s-eyebrow">Formación continua</span>
-      <h2>Certificaciones</h2>
+      <span class="s-eyebrow">{{ t.certificationsEyebrow }}</span>
+      <h2>{{ t.certifications }}</h2>
     </div>
     <div class="s-col-9">
       <ul class="s-rows">
-        @for (c of certifications; track c.name) {
+        @for (c of data.CERTIFICATIONS; track c.name) {
           <li class="s-row">
             <div class="s-row__meta"><span class="s-index">{{ c.date }}</span></div>
             <div class="s-row__body">{{ c.name }}</div>
@@ -123,7 +126,7 @@
         }
       </ul>
       <div class="s-links">
-        <a class="s-link" [href]="source" target="_blank" rel="noopener">Código LaTeX del CV</a>
+        <a class="s-link" [href]="data.CV_SOURCE" target="_blank" rel="noopener">{{ t.source }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
       </div>
     </div>
   </div>

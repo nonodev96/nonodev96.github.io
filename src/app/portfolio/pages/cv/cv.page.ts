@@ -4,18 +4,9 @@ import {
   type OnInit,
   inject
 } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import {
-  AWARDS,
-  CERTIFICATIONS,
-  CV_DOWNLOADS,
-  CV_SOURCE,
-  EDUCATION,
-  EXPERIENCE,
-  PROFILE,
-  SKILLS
-} from '@app/portfolio/portfolio.data';
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { SeoService } from '@app/services/seo/seo.service';
 
 @Component({
   selector: 'nn-portfolio-cv',
@@ -34,17 +25,15 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PortfolioCvPage implements OnInit {
-  private readonly title = inject(Title);
-  readonly profile = PROFILE;
-  readonly downloads = CV_DOWNLOADS;
-  readonly source = CV_SOURCE;
-  readonly experience = EXPERIENCE;
-  readonly education = EDUCATION;
-  readonly awards = AWARDS;
-  readonly skills = SKILLS;
-  readonly certifications = CERTIFICATIONS;
+  private readonly seo = inject(SeoService);
+  readonly i18n = inject(I18nService);
 
   ngOnInit(): void {
-    this.title.setTitle(`CV | ${PROFILE.name}`);
+    this.seo.set({
+      title: 'CV',
+      description: this.i18n.t().cv.description,
+      path: this.i18n.path('cv'),
+      type: 'profile'
+    });
   }
 }

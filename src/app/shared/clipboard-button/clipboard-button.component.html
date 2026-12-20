@@ -1,3 +1,4 @@
-<button class="markdown-clipboard-button" (click)="onCopyToClipboard()" title="Copy to clipboard">
-  Shared <span class="pi pi-copy"></span>
+<button type="button" class="markdown-clipboard-button" aria-label="Copiar código" (click)="onCopyToClipboard()">
+  {{ copied() ? 'Copiado' : 'Copiar' }}
 </button>
+<span class="sr-status" role="status">{{ copied() ? 'Código copiado al portapapeles' : '' }}</span>

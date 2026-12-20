@@ -15,7 +15,7 @@ import { PROFILE, PROJECTS, PUBLICATIONS } from '@app/portfolio/portfolio.data';
     <section class="s-section s-section--first">
       <div class="s-container s-grid">
         <div class="s-col-8">
-          <span class="s-eyebrow">01 — Proyectos</span>
+          <span class="s-eyebrow">01 Proyectos</span>
           <h1>Proyectos</h1>
         </div>
         <div class="s-col-4 intro">
@@ -70,6 +70,6 @@ export class PortfolioProjectsPage implements OnInit {
   readonly github = PROFILE.links[0].url;
 
   ngOnInit(): void {
-    this.title.setTitle(`Proyectos — ${PROFILE.name}`);
+    this.title.setTitle(`Proyectos | ${PROFILE.name}`);
   }
 }

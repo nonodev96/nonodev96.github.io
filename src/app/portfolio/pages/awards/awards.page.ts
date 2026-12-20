@@ -13,7 +13,7 @@ import { AWARDS, PROFILE } from '@app/portfolio/portfolio.data';
     <section class="s-section s-section--first">
       <div class="s-container s-grid">
         <div class="s-col-8">
-          <span class="s-eyebrow">04 — Premios</span>
+          <span class="s-eyebrow">04 Premios</span>
           <h1>Premios y reconocimientos</h1>
         </div>
         <div class="s-col-4 intro">
@@ -107,6 +107,6 @@ export class PortfolioAwardsPage implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.title.setTitle(`Premios — ${PROFILE.name}`);
+    this.title.setTitle(`Premios | ${PROFILE.name}`);
   }
 }

@@ -20,7 +20,7 @@ import {
     <section class="s-section s-section--first">
       <div class="s-container s-grid">
         <div class="s-col-8">
-          <span class="s-eyebrow">02 — Talleres</span>
+          <span class="s-eyebrow">02 Talleres</span>
           <h1>Talleres y charlas</h1>
         </div>
         <div class="s-col-4 intro">
@@ -72,6 +72,6 @@ export class PortfolioWorkshopsPage implements OnInit {
   readonly volunteering = VOLUNTEERING;
 
   ngOnInit(): void {
-    this.title.setTitle(`Talleres — ${PROFILE.name}`);
+    this.title.setTitle(`Talleres | ${PROFILE.name}`);
   }
 }

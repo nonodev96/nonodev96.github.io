@@ -1,15 +1,15 @@
 <section class="s-section s-section--first">
   <div class="s-container s-grid">
     <div class="s-col-8">
-      <span class="s-eyebrow">05 — Curriculum vitae</span>
+      <span class="s-eyebrow">05 Curriculum vitae</span>
       <h1>CV</h1>
     </div>
     <div class="s-col-4 intro">
-      <p class="s-lead">{{ profile.title }} · {{ profile.subtitle }}</p>
+      <p class="s-lead">{{ profile.title }}. {{ profile.subtitle }}.</p>
     </div>
     <div class="s-col-12 s-actions downloads">
       @for (d of downloads; track d.url; let first = $first) {
-        <a class="s-btn" [class.s-btn--outline]="!first" [href]="d.url" target="_blank" rel="noopener">{{ d.label }} · PDF</a>
+        <a class="s-btn" [class.s-btn--outline]="!first" [href]="d.url" target="_blank" rel="noopener">{{ d.label }} (PDF)</a>
       }
     </div>
   </div>
@@ -30,7 +30,7 @@
             </div>
             <div class="s-row__body">
               <h3>{{ job.company }}</h3>
-              <p class="role">{{ job.role }} · {{ job.place }}</p>
+              <p class="role">{{ job.role }}, {{ job.place }}</p>
               <ul class="items">
                 @for (item of job.items; track item) {
                   <li>{{ item }}</li>
@@ -57,7 +57,7 @@
             <div class="s-row__meta"><span class="s-index">{{ ed.dates }}</span></div>
             <div class="s-row__body">
               <h3>{{ ed.title }}</h3>
-              <p class="role">{{ ed.school }}@if (ed.note) { · {{ ed.note }}}</p>
+              <p class="role">{{ ed.school }}@if (ed.note) {. {{ ed.note }}}</p>
             </div>
           </li>
         }

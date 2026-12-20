@@ -5,7 +5,7 @@
     @if (post(); as p) {
       <header class="s-grid post-head">
         <div class="s-col-9">
-          <span class="s-eyebrow">{{ date(p) }}@if (readingTime(p)) { · {{ readingTime(p) }}}</span>
+          <span class="s-eyebrow">{{ date(p) }}@if (readingTime(p)) {, {{ readingTime(p) }}}</span>
           <h1>{{ p.title }}</h1>
         </div>
         <div class="s-col-3 post-head__cats">
@@ -26,7 +26,7 @@
     } @else if (notFound()) {
       <h1 class="post-head">Artículo no encontrado</h1>
     } @else {
-      <p class="s-muted post-head">Cargando…</p>
+      <p class="s-muted post-head">Cargando...</p>
     }
   </div>
 </article>

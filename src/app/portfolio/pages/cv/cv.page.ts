@@ -45,6 +45,6 @@ export class PortfolioCvPage implements OnInit {
   readonly certifications = CERTIFICATIONS;
 
   ngOnInit(): void {
-    this.title.setTitle(`CV — ${PROFILE.name}`);
+    this.title.setTitle(`CV | ${PROFILE.name}`);
   }
 }

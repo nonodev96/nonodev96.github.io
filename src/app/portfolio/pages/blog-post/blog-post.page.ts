@@ -51,7 +51,7 @@ export class PortfolioBlogPostPage implements OnInit {
       try {
         const post = await this.blog.getPostMatterBySlug(slug);
         this.post.set(post);
-        this.title.setTitle(`${post.title.trim()} — ${PROFILE.name}`);
+        this.title.setTitle(`${post.title.trim()} | ${PROFILE.name}`);
       } catch {
         this.notFound.set(true);
       }

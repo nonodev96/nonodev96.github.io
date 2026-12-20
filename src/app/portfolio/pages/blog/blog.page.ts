@@ -24,7 +24,7 @@ const normalize = (s: string) =>
     <section class="s-section s-section--first">
       <div class="s-container s-grid">
         <div class="s-col-8">
-          <span class="s-eyebrow">03 — Blog</span>
+          <span class="s-eyebrow">03 Blog</span>
           <h1>Blog</h1>
         </div>
         <div class="s-col-4 intro">
@@ -46,7 +46,7 @@ const normalize = (s: string) =>
                 <div class="s-row__meta">
                   <span class="s-index">{{ post.date }}</span>
                   @if (post.readingTime) {
-                    <span class="s-index"> · {{ post.readingTime }}</span>
+                    <span class="s-index">, {{ post.readingTime }}</span>
                   }
                 </div>
                 <div class="s-row__body">
@@ -63,7 +63,7 @@ const normalize = (s: string) =>
               </a>
             </li>
           } @empty {
-            <li class="s-row"><p class="s-muted s-row__body">{{ loading() ? 'Cargando artículos…' : 'No hay artículos que coincidan.' }}</p></li>
+            <li class="s-row"><p class="s-muted s-row__body">{{ loading() ? 'Cargando artículos...' : 'No hay artículos que coincidan.' }}</p></li>
           }
         </ol>
       </div>
@@ -103,7 +103,7 @@ export class PortfolioBlogPage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.title.setTitle(`Blog — ${PROFILE.name}`);
+    this.title.setTitle(`Blog | ${PROFILE.name}`);
     this.loadPosts()
       .then((posts) => this.posts.set(posts))
       .finally(() => this.loading.set(false));

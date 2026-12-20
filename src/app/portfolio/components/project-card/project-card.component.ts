@@ -14,7 +14,10 @@ import type { Project_t } from '@app/portfolio/portfolio.data';
           {{ p.name }}
         }
       </h3>
-      <span class="s-eyebrow card-eyebrow">{{ p.tagline }}@if (p.years) { · {{ p.years }}}</span>
+      <span class="s-eyebrow card-eyebrow">{{ p.tagline }}</span>
+      @if (p.years) {
+        <span class="s-index">{{ p.years }}</span>
+      }
       <p class="s-muted">{{ p.description }}</p>
       @if (p.tags.length > 0) {
         <ul class="s-tags" aria-label="Tecnologías">

@@ -54,7 +54,7 @@ export class PortfolioHomePage implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.title.setTitle(`${PROFILE.name} — ${PROFILE.title}`);
+    this.title.setTitle(`${PROFILE.name} | ${PROFILE.title}`);
     this.loadPosts().then((posts) => this.posts.set(posts.slice(0, 3)));
   }
 }

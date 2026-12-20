@@ -1,7 +1,7 @@
 <p-button class="config-button" (onClick)="configService.sidebarConfigVisible = !configService.sidebarConfigVisible">
   <i class="pi pi-cog"></i>
 </p-button>
-<p-sidebar [(visible)]="configService.sidebarConfigVisible" position="right">
+<p-drawer [(visible)]="configService.sidebarConfigVisible" position="right">
   <div class="row">
     <div class="col">
       <h3>Config</h3>
@@ -14,21 +14,21 @@
   <div class="row mb-3">
     <div class="col">
       <span style="width: 100%">
-        <p-dropdown [options]="themes" [(ngModel)]="selectedCountry" (ngModelChange)="onChangeSelectedTheme($event)" optionLabel="name" [filter]="true" filterBy="name"
+        <p-select [options]="themes" [(ngModel)]="selectedTheme" (ngModelChange)="onChangeSelectedTheme($event)" optionLabel="theme" [filter]="true" filterBy="theme"
           [showClear]="true" placeholder="Selecciona un tema" [style]="{'minWidth':'100%'}" styleClass="w-full">
-          <ng-template pTemplate="filter" let-options="options">
+          <ng-template #filter let-options="options">
             <p-inputGroup>
               <input type="text" pInputText placeholder="Filter" [(ngModel)]="filterValue" (keyup)="customFilterFunction($event, options)" />
               <p-button icon="pi pi-times" class="p-button-danger" (click)="resetFunction(options)"></p-button>
             </p-inputGroup>
           </ng-template>
-          <ng-template pTemplate="selectedItem" let-selectedOption>
+          <ng-template #selectedItem let-selectedOption>
             <div>{{ selectedOption.theme }}</div>
           </ng-template>
-          <ng-template let-country pTemplate="item">
+          <ng-template let-country #item>
             <div>{{ country.theme }}</div>
           </ng-template>
-        </p-dropdown>
+        </p-select>
       </span>
     </div>
   </div>
@@ -36,8 +36,6 @@
 
   <ol>
     <li><a routerLink="/"> Page home </a></li>
-    <li><a routerLink="/lorem"> Page lorem </a></li>
-    <li><a routerLink="/debug"> Page debug </a></li>
     <li><a routerLink="/pomodoro"> Link to pomodoro </a></li>
     <li><a routerLink="/article"> Articles </a></li>
     <li><a routerLink="/article/0"> Article 0 </a></li>
@@ -47,4 +45,4 @@
   <hr>
 
 
-</p-sidebar>
+</p-drawer>

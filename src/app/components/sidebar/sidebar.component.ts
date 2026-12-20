@@ -1,14 +1,14 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+
 import { MenuComponent } from '@app/components/menu/menu.component';
-import { SidebarModule } from 'primeng/sidebar';
-import { ButtonModule } from 'primeng/button';
+import { DrawerModule } from '@openng/optimus-ui/drawer';
+import { ButtonModule } from '@openng/optimus-ui/button';
 
 @Component({
   selector: 'nn-sidebar',
-  standalone: true,
-  imports: [CommonModule, MenuComponent, SidebarModule, ButtonModule],
+  imports: [MenuComponent, DrawerModule, ButtonModule],
   templateUrl: './sidebar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sidebar.component.scss'
 })
 export class SidebarComponent {

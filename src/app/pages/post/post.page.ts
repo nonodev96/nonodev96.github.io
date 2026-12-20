@@ -3,10 +3,11 @@ import {
   type OnDestroy,
   type OnInit,
   inject,
-  signal
+  signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { CommonModule } from '@angular/common';
+
 import { Meta, Title } from '@angular/platform-browser';
 import { MarkdownComponent } from 'ngx-markdown';
 
@@ -14,16 +15,16 @@ import matter from 'front-matter';
 import { PostComponent } from '@app/components/post/post.component';
 import { BlogService } from '@app/services/blog/blog.service';
 import type { Matter_t } from '@app/types';
-import { MessageService } from 'primeng/api';
+import { MessageService } from '@openng/optimus-ui/api';
 import { toPost } from '@app/shared/utils';
 
 import type { Post_t } from '@app/models/Posts';
 
 @Component({
   selector: 'nn-posts-page',
-  standalone: true,
-  imports: [CommonModule, MarkdownComponent, PostComponent],
+  imports: [MarkdownComponent, PostComponent],
   templateUrl: './post.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './post.page.scss'
 })
 export class PostPage implements OnInit, OnDestroy {

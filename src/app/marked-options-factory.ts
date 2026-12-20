@@ -7,17 +7,16 @@ export function markedOptionsFactory(
   const renderer = new MarkedRenderer();
 
   // fix `href` for absolute link with fragments so that _copy-paste_ urls are correct
-  renderer.link = (href: string, title: string, text: string) => {
-    return MarkedRenderer.prototype.link.call(
-      renderer,
-      anchorService.normalizeExternalUrl(href),
-      title,
-      text
-    );
+  renderer.link = function (token) {
+    return MarkedRenderer.prototype.link.call(this, {
+      ...token,
+      href: anchorService.normalizeExternalUrl(token.href)
+    });
   };
 
-  renderer.blockquote = (text: string) => {
-    return `<blockquote class="blockquote"><p>${text}</p></blockquote>`;
+  renderer.blockquote = function ({ tokens }) {
+    const text = this.parser.parse(tokens);
+    return `<blockquote class="blockquote">${text}</blockquote>`;
   };
 
   // renderer.table = (header, body)=>{

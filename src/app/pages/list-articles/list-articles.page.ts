@@ -3,35 +3,38 @@ import {
   type OnInit,
   computed,
   inject,
-  signal
+  signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
-import type { SelectItem } from 'primeng/api';
-import { CardModule } from 'primeng/card';
-import { ButtonModule } from 'primeng/button';
-import { SkeletonModule } from 'primeng/skeleton';
-import { DataViewModule } from 'primeng/dataview';
-import { type DropdownChangeEvent, DropdownModule } from 'primeng/dropdown';
-import { TagModule } from 'primeng/tag';
-import { ChipModule } from 'primeng/chip';
-import { RippleModule } from 'primeng/ripple';
-import { InputTextModule } from 'primeng/inputtext';
-import { MultiSelectModule } from 'primeng/multiselect';
-import { IconFieldModule } from 'primeng/iconfield';
-import { InputIconModule } from 'primeng/inputicon';
+import type { SelectItem } from '@openng/optimus-ui/api';
+import { CardModule } from '@openng/optimus-ui/card';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { SkeletonModule } from '@openng/optimus-ui/skeleton';
+import { DataViewModule } from '@openng/optimus-ui/dataview';
+import { SelectModule } from '@openng/optimus-ui/select';
+import { SelectButtonModule } from '@openng/optimus-ui/selectbutton';
+import type { SelectChangeEvent } from '@openng/optimus-ui/types/select';
+import { TagModule } from '@openng/optimus-ui/tag';
+import { ChipModule } from '@openng/optimus-ui/chip';
+import { RippleModule } from '@openng/optimus-ui/ripple';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { MultiSelectModule } from '@openng/optimus-ui/multiselect';
+import { IconFieldModule } from '@openng/optimus-ui/iconfield';
+import { InputIconModule } from '@openng/optimus-ui/inputicon';
 
 import { BlogService } from '@app/services/blog/blog.service';
 import type { Post_t } from '@app/models/Posts';
 import { EchartComponent } from '@app/components/echart/echart.component';
 @Component({
   selector: 'nn-list-articles',
-  standalone: true,
   templateUrl: './list-articles.page.html',
   styleUrl: './list-articles.page.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     ButtonModule,
@@ -41,7 +44,8 @@ import { EchartComponent } from '@app/components/echart/echart.component';
     RippleModule,
     SkeletonModule,
     DataViewModule,
-    DropdownModule,
+    SelectModule,
+    SelectButtonModule,
     IconFieldModule,
     InputIconModule,
     TagModule,
@@ -91,6 +95,10 @@ export class ListArticlesPage implements OnInit {
   sortOrder = 0;
   sortField = '';
   layout: 'list' | 'grid' = 'list';
+  layoutOptions = [
+    { icon: 'pi pi-bars', value: 'list' },
+    { icon: 'pi pi-table', value: 'grid' }
+  ];
   search = '';
 
   ngOnInit(): void {
@@ -118,7 +126,7 @@ export class ListArticlesPage implements OnInit {
     });
   }
 
-  onSortChange(event: DropdownChangeEvent) {
+  onSortChange(event: SelectChangeEvent) {
     const value = event.value;
 
     if (value.indexOf('!') === 0) {

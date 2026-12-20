@@ -28,16 +28,18 @@ summary: "Notación matemática de modelos adversariales, machine learning, deep
 
 - Se define Vector como
 
+$$
 \begin{equation}
-V = [v_{i,j}]\_{i=1,...,n, j=1,...,m}
+V = [v_{i,j}]_{i=1,...,n, j=1,...,m}
 \end{equation}
+$$
 
 - $ R $ is el conjunto de los números reales
 - $ Z $ is el conjunto de los números enteros
 - $ Z^{+} $ is el conjunto de los números enteros positivos (números naturales)
 - $ N $ es la dimensión del ejemplo en el espacio de entrada de una red neuronal feed fordward, este es el espacio $ N $-Dimensional, Real-Valued Column Vector $ R^{N} $
 - $ \underline{Z}'$ es la traspuesta por columnas del vector $\underline{z}$, esto es, $\underline{z}'$ es un vector fila
-- $ \lt\underline{z},\underline{y}\gt = \underline{z}' \underline{y} = \sum*{j=1}^{N}{z*{i}y\_{j}} $ es el producto vectorial $ \underline{z}, \underline{y} \in R^{N} $
+- $ \lt\underline{z},\underline{y}\gt = \underline{z}' \underline{y} = \sum*{j=1}^{N}{z*{i}y_{j}} $ es el producto vectorial $ \underline{z}, \underline{y} \in R^{N} $
 - $ T = \lvert X \rvert < \infty $ es el número de ejemplos en el conjunto de datos $X$
 - $ K $ es el número finito de clases en $ X $ para el problema de clasificación.
 

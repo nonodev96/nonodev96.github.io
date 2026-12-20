@@ -1,9 +1,9 @@
 import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 
-import { ButtonModule } from "primeng/button";
-import { MessageService, SharedModule } from "primeng/api";
-import { TimelineModule } from "primeng/timeline";
-import { ToastModule } from "primeng/toast";
+import { ButtonModule } from "@openng/optimus-ui/button";
+import { MessageService, SharedModule } from "@openng/optimus-ui/api";
+import { TimelineModule } from "@openng/optimus-ui/timeline";
+import { ToastModule } from "@openng/optimus-ui/toast";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import type { Language_t } from "@app/types";
 import { HtmlService } from "@app/services/html/html.service";

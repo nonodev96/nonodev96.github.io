@@ -15,7 +15,7 @@ import matter from "front-matter";
 import { PostComponent } from "@app/components/post/post.component";
 import { BlogService } from "@app/services/blog/blog.service";
 import type { Matter_t } from "@app/types";
-import { MessageService } from "primeng/api";
+import { MessageService } from "@openng/optimus-ui/api";
 import { toPost } from "@app/shared/utils";
 
 import type { Post_t } from "@app/models/Posts";

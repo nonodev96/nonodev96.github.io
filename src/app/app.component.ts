@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 
 import { RouterOutlet } from "@angular/router";
 import { MarkdownComponent, CLIPBOARD_OPTIONS } from "ngx-markdown";
-import { ButtonModule } from "primeng/button";
+import { ButtonModule } from "@openng/optimus-ui/button";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
-import { TimelineModule } from "primeng/timeline";
-import { CardModule } from "primeng/card";
-import { MessageService } from "primeng/api";
-import { ToastModule } from "primeng/toast";
+import { TimelineModule } from "@openng/optimus-ui/timeline";
+import { CardModule } from "@openng/optimus-ui/card";
+import { MessageService } from "@openng/optimus-ui/api";
+import { ToastModule } from "@openng/optimus-ui/toast";
 import { ConfigComponent } from "@app/components/config/config.component";
 import { ConfigService } from "./services/config/config.service";
 

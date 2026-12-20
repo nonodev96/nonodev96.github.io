@@ -21,6 +21,11 @@ import { AnchorService } from "@shared/anchor/anchor.service";
 import { ClipboardButtonComponent } from "@shared/clipboard-button/clipboard-button.component";
 
 import { routes } from "./app.routes";
+import { provideOptimus } from "@openng/optimus-ui/config";
+import {
+  DARK_MODE_CLASS,
+  DEFAULT_PRESET,
+} from "@app/services/config/config.service";
 import { TranslateLoader, TranslateModule } from "@ngx-translate/core";
 import { TranslateHttpLoader } from "@ngx-translate/http-loader";
 import { initializeApp, provideFirebaseApp } from "@angular/fire/app";
@@ -43,6 +48,12 @@ export const appConfig: ApplicationConfig = {
       }),
     ),
     provideAnimations(),
+    provideOptimus({
+      theme: {
+        preset: DEFAULT_PRESET,
+        options: { darkModeSelector: `.${DARK_MODE_CLASS}` }
+      }
+    }),
     provideRouter(
       routes,
       withInMemoryScrolling({

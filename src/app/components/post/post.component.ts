@@ -1,11 +1,11 @@
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 
-import { ButtonModule } from "primeng/button";
-import { ChipModule } from "primeng/chip";
-import { AvatarGroupModule } from "primeng/avatargroup";
-import { AvatarModule } from "primeng/avatar";
-import { TooltipModule } from "primeng/tooltip";
-import { TagModule } from "primeng/tag";
+import { ButtonModule } from "@openng/optimus-ui/button";
+import { ChipModule } from "@openng/optimus-ui/chip";
+import { AvatarGroupModule } from "@openng/optimus-ui/avatargroup";
+import { AvatarModule } from "@openng/optimus-ui/avatar";
+import { TooltipModule } from "@openng/optimus-ui/tooltip";
+import { TagModule } from "@openng/optimus-ui/tag";
 import { MarkdownComponent } from "ngx-markdown";
 import type {
   PostAuthor_t,
@@ -72,6 +72,8 @@ export class PostComponent {
   katexOptions: MarkdownComponent["katexOptions"] = {
     displayMode: true,
     strict: "warn",
+    throwOnError: false,
+    nonStandard: true,
   };
 
   onCopyToClipboard() {}

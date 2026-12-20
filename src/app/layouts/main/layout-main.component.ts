@@ -5,8 +5,7 @@ import { RouterOutlet } from "@angular/router";
 import { TopbarComponent } from "@app/components/topbar/topbar.component";
 import { BreadcrumbComponent } from "@app/components/breadcrumb/breadcrumb.component";
 import { FooterComponent } from "@app/components/footer/footer.component";
-import { MessagesModule } from "primeng/messages";
-import { ToastModule } from "primeng/toast";
+import { ToastModule } from "@openng/optimus-ui/toast";
 import { HeaderComponent } from "@app/components/header/header.component";
 
 @Component({
@@ -17,7 +16,6 @@ import { HeaderComponent } from "@app/components/header/header.component";
     TopbarComponent,
     BreadcrumbComponent,
     FooterComponent,
-    MessagesModule,
     ToastModule,
     HeaderComponent,
     HeaderComponent,

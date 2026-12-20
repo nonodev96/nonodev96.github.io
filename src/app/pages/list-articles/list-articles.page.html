@@ -1,5 +1,5 @@
 <p-dataView [value]="items()" [sortField]="sortField" [sortOrder]="sortOrder" [layout]="layout">
-  <ng-template pTemplate="header">
+  <ng-template #header>
     <div class="d-flex flex-sm-row flex-column gap-3 justify-content-between">
       <div>
         <p-iconField iconPosition="left">
@@ -9,14 +9,18 @@
       </div>
       <div>
         <div class="d-flex justify-content-end gap-3">
-          <p-dropdown [options]="sortOptions" placeholder="Ordenar por ..." (onChange)="onSortChange($event)"></p-dropdown>
-          <p-dataViewLayoutOptions></p-dataViewLayoutOptions>
+          <p-select [options]="sortOptions" placeholder="Ordenar por ..." (onChange)="onSortChange($event)"></p-select>
+          <p-selectbutton [options]="layoutOptions" [(ngModel)]="layout" [allowEmpty]="false" optionValue="value">
+            <ng-template #item let-option>
+              <i [class]="option.icon"></i>
+            </ng-template>
+          </p-selectbutton>
         </div>
       </div>
     </div>
   </ng-template>
 
-  <ng-template pTemplate="list">
+  <ng-template #list>
     <div class="article row row-cols-12 row-cols-sm-12 row-cols-md-12 row-cols-lg-12 row-cols-xl-12 p-3">
       @for (item of items(); track item; let first = $first) {
       <div class="col-12">
@@ -52,7 +56,7 @@
     </div>
   </ng-template>
 
-  <ng-template pTemplate="grid">
+  <ng-template #grid>
     <div class="article row row-cols-1 row-cols-sm-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-3 p-3">
       @for (item of items(); track item) {
       <div class="col">

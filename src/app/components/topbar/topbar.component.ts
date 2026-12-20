@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 
-import { ButtonModule } from "primeng/button";
+import { ButtonModule } from "@openng/optimus-ui/button";
 import { BreadcrumbComponent } from "@app/components/breadcrumb/breadcrumb.component";
 import { MenuComponent } from "@app/components/menu/menu.component";
 import { SidebarComponent } from "@app/components/sidebar/sidebar.component";

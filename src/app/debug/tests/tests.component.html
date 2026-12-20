@@ -25,11 +25,11 @@
   <div class="row mt-3">
     <div class="col">
       <p-timeline [value]="events">
-        <ng-template pTemplate="content" let-event>
+        <ng-template #content let-event>
           <span [class]="event.icon"></span>
           {{ event.status }}
         </ng-template>
-        <ng-template pTemplate="opposite" let-event>
+        <ng-template #opposite let-event>
           <small class="p-text-secondary">{{ event.date }}</small>
         </ng-template>
       </p-timeline>

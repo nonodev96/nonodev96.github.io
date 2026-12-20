@@ -1,8 +1,8 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { BadgeModule } from "primeng/badge";
-import { MenuModule } from "primeng/menu";
-import type { MenuItem } from "primeng/api";
+import { BadgeModule } from "@openng/optimus-ui/badge";
+import { MenuModule } from "@openng/optimus-ui/menu";
+import type { MenuItem } from "@openng/optimus-ui/api";
 
 @Component({
   selector: "nn-menu",

@@ -6,11 +6,11 @@ import {
 } from "@angular/core";
 
 import type { Observable } from "rxjs";
-import type { MenuItem } from "primeng/api";
+import type { MenuItem } from "@openng/optimus-ui/api";
 import {
   type BreadcrumbItemClickEvent,
   BreadcrumbModule,
-} from "primeng/breadcrumb";
+} from "@openng/optimus-ui/breadcrumb";
 
 import { BreadcrumbService } from "@app/services/breadcrumb/breadcrumb.service";
 

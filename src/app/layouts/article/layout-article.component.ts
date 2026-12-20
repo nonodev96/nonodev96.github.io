@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 
 import { RouterOutlet } from "@angular/router";
-import { ToastModule } from "primeng/toast";
+import { ToastModule } from "@openng/optimus-ui/toast";
 import { ConfigComponent } from "@app/components/config/config.component";
 import { FooterComponent } from "@app/components/footer/footer.component";
 import { TopbarComponent } from "@app/components/topbar/topbar.component";

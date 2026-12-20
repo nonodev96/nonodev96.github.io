@@ -1,9 +1,11 @@
+@let t = i18n.t().blog;
 <article class="s-section s-section--first">
   <div class="s-container">
-    <a class="s-link s-link--internal back" routerLink="/blog">Volver al blog</a>
+    <a class="s-link s-link--internal back" [routerLink]="i18n.path('blog')">{{ t.back }}</a>
 
     @if (post(); as p) {
-      <header class="s-grid post-head">
+      @let postLang = i18n.lang() === 'es' ? null : 'es';
+      <header class="s-grid post-head" [attr.lang]="postLang">
         <div class="s-col-9">
           <span class="s-eyebrow">{{ date(p) }}@if (readingTime(p)) {, {{ readingTime(p) }}}</span>
           <h1>{{ p.title }}</h1>
@@ -19,14 +21,14 @@
 
       <div class="s-grid">
         <div class="s-col-3"></div>
-        <div class="s-col-9 prose">
+        <div class="s-col-9 prose" [attr.lang]="postLang">
           <markdown clipboard emoji mermaid katex [katexOptions]="katexOptions" [data]="p.content" (ready)="onMarkdownReady()"></markdown>
         </div>
       </div>
     } @else if (notFound()) {
-      <h1 class="post-head">Artículo no encontrado</h1>
+      <h1 class="post-head">{{ t.notFound }}</h1>
     } @else {
-      <p class="s-muted post-head">Cargando...</p>
+      <p class="s-muted post-head">{{ t.loadingPost }}</p>
     }
   </div>
 </article>

@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input
+} from '@angular/core';
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { Workshop_t } from '@app/portfolio/portfolio.data';
 
 @Component({
@@ -9,7 +15,7 @@ import type { Workshop_t } from '@app/portfolio/portfolio.data';
       <span class="s-eyebrow card-eyebrow">{{ w.event }}</span>
       <h3>{{ w.title }}</h3>
       <p class="s-muted">{{ w.description }}</p>
-      <ul class="s-tags" aria-label="Temas">
+      <ul class="s-tags" [attr.aria-label]="i18n.t().cards.topics">
         @for (topic of w.topics; track topic) {
           <li>{{ topic }}</li>
         }
@@ -28,5 +34,6 @@ import type { Workshop_t } from '@app/portfolio/portfolio.data';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class WorkshopCardComponent {
+  readonly i18n = inject(I18nService);
   readonly workshop = input.required<Workshop_t>();
 }

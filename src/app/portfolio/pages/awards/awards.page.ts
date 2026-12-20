@@ -2,29 +2,31 @@ import {
   ChangeDetectionStrategy,
   Component,
   type OnInit,
+  computed,
   inject
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { AWARDS, PROFILE } from '@app/portfolio/portfolio.data';
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
 
 @Component({
   selector: 'nn-portfolio-awards',
   template: `
+    @let t = i18n.t().awards;
     <section class="s-section s-section--first">
       <div class="s-container s-grid">
         <div class="s-col-8">
-          <span class="s-eyebrow">04 Premios</span>
-          <h1>Premios y reconocimientos</h1>
+          <span class="s-eyebrow">{{ t.eyebrow }}</span>
+          <h1>{{ t.title }}</h1>
         </div>
         <div class="s-col-4 intro">
-          <p class="s-lead">Reconocimientos académicos, de investigación y a proyectos, del ciclo formativo al máster.</p>
+          <p class="s-lead">{{ t.lead }}</p>
         </div>
       </div>
     </section>
 
     <section class="s-section s-section--paper">
       <div class="s-container s-grid">
-        @for (stat of stats; track stat.label) {
+        @for (stat of stats(); track stat.label) {
           <div class="s-col-4 stat">
             <span class="stat__value">{{ stat.value }}</span>
             <span class="s-eyebrow">{{ stat.label }}</span>
@@ -36,11 +38,11 @@ import { AWARDS, PROFILE } from '@app/portfolio/portfolio.data';
     <section class="s-section">
       <div class="s-container">
         <ol class="s-rows">
-          @for (award of awards; track award.text) {
+          @for (award of i18n.data().AWARDS; track award.text) {
             <li class="s-row award">
               <div class="s-row__meta">
                 <span class="award__year">{{ award.year }}</span>
-                <span class="s-eyebrow">{{ award.category }}</span>
+                <span class="s-eyebrow">{{ t.categories[award.category] }}</span>
               </div>
               <div class="s-row__body">
                 <h2 class="award__title">{{ award.title }}</h2>
@@ -93,19 +95,23 @@ import { AWARDS, PROFILE } from '@app/portfolio/portfolio.data';
 })
 export class PortfolioAwardsPage implements OnInit {
   private readonly title = inject(Title);
-  readonly awards = AWARDS;
+  readonly i18n = inject(I18nService);
 
-  readonly stats = [
-    { value: String(AWARDS.length).padStart(2, '0'), label: 'Reconocimientos' },
-    {
-      value: String(
-        AWARDS.filter((a) => a.category === 'Académico').length
-      ).padStart(2, '0'),
-      label: 'Académicos'
-    }
-  ];
+  readonly stats = computed(() => {
+    const awards = this.i18n.data().AWARDS;
+    const t = this.i18n.t().awards;
+    const count = (n: number) => String(n).padStart(2, '0');
+    return [
+      { value: count(awards.length), label: t.total },
+      {
+        value: count(awards.filter((a) => a.category === 'academic').length),
+        label: t.academic
+      }
+    ];
+  });
 
   ngOnInit(): void {
-    this.title.setTitle(`Premios | ${PROFILE.name}`);
+    const name = this.i18n.data().PROFILE.name;
+    this.title.setTitle(`${this.i18n.t().awards.pageTitle} | ${name}`);
   }
 }

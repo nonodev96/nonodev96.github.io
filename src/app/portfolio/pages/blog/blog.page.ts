@@ -9,7 +9,7 @@ import {
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { type BlogEntry_t, injectBlogEntries } from '@app/portfolio/blog-posts';
-import { PROFILE } from '@app/portfolio/portfolio.data';
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
 
 const normalize = (s: string) =>
   s
@@ -21,14 +21,18 @@ const normalize = (s: string) =>
   selector: 'nn-portfolio-blog',
   imports: [RouterLink],
   template: `
+    @let t = i18n.t().blog;
     <section class="s-section s-section--first">
       <div class="s-container s-grid">
         <div class="s-col-8">
-          <span class="s-eyebrow">03 Blog</span>
+          <span class="s-eyebrow">{{ t.eyebrow }}</span>
           <h1>Blog</h1>
         </div>
         <div class="s-col-4 intro">
-          <p class="s-lead">Notas sobre IA, aprendizaje adversario, JavaScript y visualización de datos.</p>
+          <p class="s-lead">{{ t.lead }}</p>
+          @if (t.languageNote) {
+            <p class="s-muted">{{ t.languageNote }}</p>
+          }
         </div>
       </div>
     </section>
@@ -36,13 +40,13 @@ const normalize = (s: string) =>
     <section class="s-section">
       <div class="s-container">
         <div class="search">
-          <label class="s-eyebrow" for="blog-search">Buscar</label>
-          <input id="blog-search" type="search" placeholder="Título o categoría" (input)="query.set($any($event.target).value)">
+          <label class="s-eyebrow" for="blog-search">{{ t.search }}</label>
+          <input id="blog-search" type="search" [placeholder]="t.searchPlaceholder" (input)="query.set($any($event.target).value)">
         </div>
         <ol class="s-rows">
           @for (post of filtered(); track post.slug) {
             <li>
-              <a class="s-row" [routerLink]="['/blog', post.slug]">
+              <a class="s-row" [routerLink]="i18n.path('blog', post.slug)" [attr.lang]="i18n.lang() === 'es' ? null : 'es'">
                 <div class="s-row__meta">
                   <span class="s-index">{{ post.date }}</span>
                   @if (post.readingTime) {
@@ -63,7 +67,7 @@ const normalize = (s: string) =>
               </a>
             </li>
           } @empty {
-            <li class="s-row"><p class="s-muted s-row__body">{{ loading() ? 'Cargando artículos...' : 'No hay artículos que coincidan.' }}</p></li>
+            <li class="s-row"><p class="s-muted s-row__body">{{ loading() ? t.loading : t.empty }}</p></li>
           }
         </ol>
       </div>
@@ -90,6 +94,7 @@ const normalize = (s: string) =>
 export class PortfolioBlogPage implements OnInit {
   private readonly title = inject(Title);
   private readonly loadPosts = injectBlogEntries();
+  readonly i18n = inject(I18nService);
 
   readonly posts = signal<BlogEntry_t[]>([]);
   readonly loading = signal(true);
@@ -103,7 +108,9 @@ export class PortfolioBlogPage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.title.setTitle(`Blog | ${PROFILE.name}`);
+    this.title.setTitle(
+      `${this.i18n.t().blog.pageTitle} | ${this.i18n.data().PROFILE.name}`
+    );
     this.loadPosts()
       .then((posts) => this.posts.set(posts))
       .finally(() => this.loading.set(false));

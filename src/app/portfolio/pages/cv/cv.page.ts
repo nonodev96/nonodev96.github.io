@@ -6,16 +6,7 @@ import {
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import {
-  AWARDS,
-  CERTIFICATIONS,
-  CV_DOWNLOADS,
-  CV_SOURCE,
-  EDUCATION,
-  EXPERIENCE,
-  PROFILE,
-  SKILLS
-} from '@app/portfolio/portfolio.data';
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
 
 @Component({
   selector: 'nn-portfolio-cv',
@@ -35,16 +26,9 @@ import {
 })
 export class PortfolioCvPage implements OnInit {
   private readonly title = inject(Title);
-  readonly profile = PROFILE;
-  readonly downloads = CV_DOWNLOADS;
-  readonly source = CV_SOURCE;
-  readonly experience = EXPERIENCE;
-  readonly education = EDUCATION;
-  readonly awards = AWARDS;
-  readonly skills = SKILLS;
-  readonly certifications = CERTIFICATIONS;
+  readonly i18n = inject(I18nService);
 
   ngOnInit(): void {
-    this.title.setTitle(`CV | ${PROFILE.name}`);
+    this.title.setTitle(`CV | ${this.i18n.data().PROFILE.name}`);
   }
 }

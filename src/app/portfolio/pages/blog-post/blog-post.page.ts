@@ -13,7 +13,7 @@ import { MarkdownComponent } from 'ngx-markdown';
 
 import type { Post_t } from '@app/models/Posts';
 import { BlogService } from '@app/services/blog/blog.service';
-import { PROFILE } from '@app/portfolio/portfolio.data';
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { renderEcharts } from '@app/portfolio/markdown-echarts';
 
 @Component({
@@ -28,6 +28,7 @@ export class PortfolioBlogPostPage implements OnInit {
   private readonly blog = inject(BlogService);
   private readonly title = inject(Title);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly i18n = inject(I18nService);
   private disposeCharts: () => void = () => {};
 
   readonly post = signal<Post_t | null>(null);
@@ -67,7 +68,9 @@ export class PortfolioBlogPostPage implements OnInit {
       try {
         const post = await this.blog.getPostMatterBySlug(slug);
         this.post.set(post);
-        this.title.setTitle(`${post.title.trim()} | ${PROFILE.name}`);
+        this.title.setTitle(
+          `${post.title.trim()} | ${this.i18n.data().PROFILE.name}`
+        );
       } catch {
         this.notFound.set(true);
       }

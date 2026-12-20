@@ -1,4 +1,4 @@
-import type { Data, Routes } from '@angular/router';
+import type { Data, Route, Routes } from '@angular/router';
 
 import { Error404Component } from '@app/layouts/error404/error404.component';
 import { LayoutMainComponent } from '@app/layouts/main/layout-main.component';
@@ -19,22 +19,35 @@ import { PortfolioBlogPage } from '@app/portfolio/pages/blog/blog.page';
 import { PortfolioBlogPostPage } from '@app/portfolio/pages/blog-post/blog-post.page';
 import { PortfolioAwardsPage } from '@app/portfolio/pages/awards/awards.page';
 import { PortfolioCvPage } from '@app/portfolio/pages/cv/cv.page';
+import {
+  LANG_PREFIX,
+  type Lang_t,
+  PAGE_PATHS
+} from '@app/portfolio/i18n/lang';
 
-export const routes: Routes = [
-  // Portfolio (Minimalism & Swiss Style)
-  {
-    path: '',
+/** Páginas del portfolio de un idioma, con sus rutas traducidas. */
+function portfolioRoutes(lang: Lang_t): Route {
+  const path = PAGE_PATHS[lang];
+  return {
+    path: LANG_PREFIX[lang].slice(1),
     component: PortfolioLayoutComponent,
+    data: { lang },
     children: [
       { path: '', pathMatch: 'full', component: PortfolioHomePage },
-      { path: 'proyectos', component: PortfolioProjectsPage },
-      { path: 'talleres', component: PortfolioWorkshopsPage },
-      { path: 'blog', component: PortfolioBlogPage },
-      { path: 'blog/:slug', component: PortfolioBlogPostPage },
-      { path: 'premios', component: PortfolioAwardsPage },
-      { path: 'cv', component: PortfolioCvPage }
+      { path: path.projects, component: PortfolioProjectsPage },
+      { path: path.workshops, component: PortfolioWorkshopsPage },
+      { path: path.blog, component: PortfolioBlogPage },
+      { path: `${path.blog}/:slug`, component: PortfolioBlogPostPage },
+      { path: path.awards, component: PortfolioAwardsPage },
+      { path: path.cv, component: PortfolioCvPage }
     ]
-  },
+  };
+}
+
+export const routes: Routes = [
+  // Portfolio (Minimalism & Swiss Style): inglés bajo /en, español en la raíz
+  portfolioRoutes('en'),
+  portfolioRoutes('es'),
   // Enlaces antiguos del blog
   { path: 'article', pathMatch: 'full', redirectTo: 'blog' },
   { path: 'article/:slug', redirectTo: 'blog/:slug' },

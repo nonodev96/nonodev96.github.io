@@ -6,7 +6,7 @@ title: "Ejemplos de Markdown"
 cover: "/assets/development/cover.png"
 slug: "ejemplos-markdown"
 chips:
-  - label: "2026-12-20"
+  - label: "2023-12-16"
     icon: "pi pi-calendar"
   - label: "10 min"
     icon: "pi pi-clock"

@@ -65,7 +65,10 @@ export const PROJECTS: Project_t[] = [
       'Interfaz web para un simulador de procesador DLX. CI/CD con GitHub Actions, descargas verificables con SBOM y procedencia SLSA firmada con Sigstore, releases para Linux, Windows y macOS con Electron, despliegues de previsualización por pull request y pruebas E2E con Playwright.',
     years: '2022 - actualidad',
     tags: ['Angular', 'Electron', 'Playwright', 'SLSA', 'Sigstore'],
-    links: [{ label: 'GitHub', url: 'https://github.com/nonodev96/THUMDER' }],
+    links: [
+      { label: 'Web', url: 'https://thumder.netlify.app/' },
+      { label: 'GitHub', url: 'https://github.com/nonodev96/THUMDER' }
+    ],
     featured: true
   },
   {
@@ -76,6 +79,7 @@ export const PROJECTS: Project_t[] = [
     years: '2023 - 2025',
     tags: ['React', 'TensorFlow.js', 'Deep Learning'],
     links: [
+      { label: 'Web', url: 'https://simidat.ujaen.es/n4l' },
       { label: 'GitHub', url: 'https://github.com/simidat/nets4learning' },
       { label: 'Artículo', url: 'https://doi.org/10.3390/electronics13224378' }
     ],
@@ -306,7 +310,7 @@ export const AWARDS: Award_t[] = [
       { label: 'EVIA 2023', url: 'https://www.aepia.org/premios-evia-2023/' },
       {
         label: 'Nets4Learning',
-        url: 'https://github.com/simidat/nets4learning'
+        url: 'https://simidat.ujaen.es/n4l'
       }
     ]
   },
@@ -323,7 +327,7 @@ export const AWARDS: Award_t[] = [
         label: 'Resolución',
         url: 'https://www.ujaen.es/centros/ceatic/noticias/resolucion-definitiva-viii-edicion-premio-en-tecnologias-de-la-informacion-y-la'
       },
-      { label: 'THUMDER', url: 'https://github.com/nonodev96/THUMDER' }
+      { label: 'THUMDER', url: 'https://thumder.netlify.app/' }
     ]
   },
   {

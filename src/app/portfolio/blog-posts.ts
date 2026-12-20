@@ -1,6 +1,8 @@
 import { PendingTasks, inject } from '@angular/core';
 import type { Post_t } from '@app/models/Posts';
 import { BlogService } from '@app/services/blog/blog.service';
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import type { Lang_t } from '@app/portfolio/i18n/lang';
 
 /** Posts que no se listan en el blog público (p. ej. la guía de estilo de Markdown). */
 const HIDDEN_SLUGS = ['template-markdown'];
@@ -16,6 +18,8 @@ export interface BlogEntry_t {
   date: string;
   readingMinutes: number;
   tags: string[];
+  /** Idioma en que está escrita la entrada cargada. */
+  lang: Lang_t;
 }
 
 const countWords = (text: string) =>
@@ -27,10 +31,13 @@ const countWords = (text: string) =>
  */
 export function readingMinutes(markdown: string): number {
   let code = 0;
-  const prose = (markdown ?? '').replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, (block) => {
-    code += countWords(block);
-    return ' ';
-  });
+  const prose = (markdown ?? '').replace(
+    /^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm,
+    (block) => {
+      code += countWords(block);
+      return ' ';
+    }
+  );
   const minutes = countWords(prose) / WPM_PROSE + code / WPM_CODE;
   return Math.max(1, Math.round(minutes));
 }
@@ -39,19 +46,21 @@ export function postDate(post: Post_t): string {
   return post.chips?.find((c) => c.icon?.includes('calendar'))?.label ?? '';
 }
 
-function toEntry(post: Post_t, slug: string): BlogEntry_t {
+function toEntry(post: Post_t, slug: string, lang: Lang_t): BlogEntry_t {
   return {
     slug,
     title: (post.title ?? '').trim(),
     summary: post.summary ?? '',
     date: postDate(post),
     readingMinutes: readingMinutes(post.content),
-    tags: post.categories ?? []
+    tags: post.categories ?? [],
+    lang
   };
 }
 
 /**
- * Carga los posts de src/assets/blog, del más reciente al más antiguo.
+ * Carga los posts de src/assets/blog, del más reciente al más antiguo. En
+ * inglés usa la versión .en.md de cada entrada cuando existe.
  *
  * Mientras carga, mantiene una tarea pendiente: así el pre-renderizado espera
  * a tener la lista antes de escribir el HTML. `onLoad` se llama dentro de esa
@@ -61,24 +70,31 @@ export function injectBlogEntries(): (
   onLoad: (posts: BlogEntry_t[]) => void
 ) => Promise<void> {
   const blog = inject(BlogService);
+  const i18n = inject(I18nService);
   const pendingTasks = inject(PendingTasks);
   return async (onLoad) => {
     const done = pendingTasks.add();
     try {
-      onLoad(await loadEntries(blog));
+      onLoad(await loadEntries(blog, i18n.lang()));
     } finally {
       done();
     }
   };
 }
 
-async function loadEntries(blog: BlogService): Promise<BlogEntry_t[]> {
+async function loadEntries(
+  blog: BlogService,
+  lang: Lang_t
+): Promise<BlogEntry_t[]> {
   const list = await blog.getListPosts();
   const visible = list.data.filter((p) => !HIDDEN_SLUGS.includes(p.slug));
   const entries = await Promise.all(
-    visible.map(async (item) =>
-      toEntry(await blog.getPostMatterByFilename(item.filename), item.slug)
-    )
+    visible.map(async (item) => {
+      const english = lang === 'en' && item.filename_en;
+      const file = english ? item.filename_en! : item.filename;
+      const post = await blog.getPostMatterByFilename(file);
+      return toEntry(post, item.slug, english ? 'en' : 'es');
+    })
   );
   return entries.sort((a, b) => b.date.localeCompare(a.date));
 }

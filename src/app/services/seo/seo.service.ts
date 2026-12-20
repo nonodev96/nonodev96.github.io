@@ -1,15 +1,18 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
-import { PROFILE } from '@app/portfolio/portfolio.data';
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { SITE_URL, absoluteUrl, ogImagePath } from './urls';
 
-/** Dominio público de la web. Las URL canónicas y de Open Graph son absolutas. */
-export const SITE_URL = 'https://nonodev96.github.io';
-export const SITE_NAME = `${PROFILE.name} (${PROFILE.handle})`;
+export { SITE_URL, absoluteUrl, ogImagePath } from './urls';
+
+const LOCALES = { es: 'es_ES', en: 'en_GB' } as const;
 
 export interface Seo_t {
   /** Título de la página, sin el nombre del sitio. */
   title: string;
+  /** La portada usa `title` tal cual, sin añadirle el nombre. */
+  home?: boolean;
   /** Resumen de 120 a 160 caracteres para buscadores y tarjetas. */
   description: string;
   /** Ruta de la página, como `/blog/mi-post`. */
@@ -26,22 +29,6 @@ export interface Seo_t {
 }
 
 /**
- * URL absoluta de una ruta. Las páginas pre-renderizadas son carpetas con su
- * index.html, y GitHub Pages las sirve con barra final, así que la URL
- * canónica la lleva para no apuntar a una redirección.
- */
-export function absoluteUrl(path: string): string {
-  const clean = path.replace(/\/+$/, '');
-  return encodeURI(`${SITE_URL}${clean}/`);
-}
-
-/** Imagen de vista previa que `scripts/postbuild.mjs` genera para cada ruta. */
-export function ogImagePath(path: string): string {
-  const clean = path.replace(/^\/+|\/+$/g, '');
-  return `/og/${clean || 'home'}.png`;
-}
-
-/**
  * Título, descripción, URL canónica, Open Graph, tarjeta de X y datos
  * estructurados de cada página. Se ejecuta también al pre-renderizar, así que
  * todo queda en el HTML que leen buscadores y redes sociales.
@@ -51,11 +38,17 @@ export class SeoService {
   private readonly meta = inject(Meta);
   private readonly titleService = inject(Title);
   private readonly document = inject(DOCUMENT);
+  private readonly i18n = inject(I18nService);
+
+  private get profile() {
+    return this.i18n.data().PROFILE;
+  }
 
   set(seo: Seo_t): void {
-    const url = seo.path === '/' ? `${SITE_URL}/` : absoluteUrl(seo.path);
-    const title =
-      seo.path === '/' ? seo.title : `${seo.title} | ${PROFILE.name}`;
+    const PROFILE = this.profile;
+    const lang = this.i18n.lang();
+    const url = absoluteUrl(seo.path);
+    const title = seo.home ? seo.title : `${seo.title} | ${PROFILE.name}`;
     const image = encodeURI(SITE_URL + (seo.image ?? ogImagePath(seo.path)));
     const type = seo.type ?? 'website';
 
@@ -65,8 +58,9 @@ export class SeoService {
     const tags: [string, string, string][] = [
       ['name', 'description', seo.description],
       ['name', 'author', PROFILE.name],
-      ['property', 'og:site_name', SITE_NAME],
-      ['property', 'og:locale', 'es_ES'],
+      ['property', 'og:site_name', `${PROFILE.name} (${PROFILE.handle})`],
+      ['property', 'og:locale', LOCALES[lang]],
+      ['property', 'og:locale:alternate', LOCALES[lang === 'es' ? 'en' : 'es']],
       ['property', 'og:type', type],
       ['property', 'og:title', seo.title],
       ['property', 'og:description', seo.description],
@@ -98,7 +92,10 @@ export class SeoService {
           content: seo.published
         });
       }
-      this.meta.addTag({ property: 'article:author', content: PROFILE.name });
+      this.meta.addTag({
+        property: 'article:author',
+        content: PROFILE.name
+      });
       this.meta.addTags(
         (seo.tags ?? []).map((tag) => ({
           property: 'article:tag',
@@ -122,14 +119,14 @@ export class SeoService {
       mainEntityOfPage: url,
       image: encodeURI(SITE_URL + (seo.image ?? ogImagePath(seo.path))),
       datePublished: seo.published,
-      inLanguage: 'es',
+      inLanguage: this.i18n.lang(),
       keywords: seo.tags?.join(', '),
       author: this.person()
     };
   }
 
   private defaultJsonLd(seo: Seo_t, url: string): Record<string, unknown> {
-    if (seo.path === '/' || seo.type === 'profile') {
+    if (seo.home || seo.type === 'profile') {
       return {
         '@context': 'https://schema.org',
         '@type': 'ProfilePage',
@@ -143,12 +140,13 @@ export class SeoService {
       name: seo.title,
       description: seo.description,
       url,
-      inLanguage: 'es',
+      inLanguage: this.i18n.lang(),
       author: this.person()
     };
   }
 
   private person(): Record<string, unknown> {
+    const PROFILE = this.profile;
     return {
       '@type': 'Person',
       name: PROFILE.name,

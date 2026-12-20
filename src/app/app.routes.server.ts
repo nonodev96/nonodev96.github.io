@@ -1,28 +1,40 @@
 import { RenderMode, type ServerRoute } from '@angular/ssr';
 
+import { LANGS, type PageKey_t, pagePath } from '@app/portfolio/i18n/lang';
 import listArticles from '../assets/blog/list-articles.json';
 
+const PAGES: PageKey_t[] = [
+  'home',
+  'projects',
+  'workshops',
+  'blog',
+  'awards',
+  'cv'
+];
+
 /**
- * Páginas que se generan como HTML estático al compilar (`ng build`).
- * GitHub Pages sirve cada una con su propio index.html, así que un enlace
- * directo a /blog/<slug> devuelve 200 con el contenido y sus metadatos,
- * en lugar del 404 de la SPA.
+ * Páginas que se generan como HTML estático al compilar (`ng build`), en
+ * español y en inglés. GitHub Pages sirve cada una con su propio index.html,
+ * así que un enlace directo a /blog/<slug> o /en/blog/<slug> devuelve 200 con
+ * el contenido y sus metadatos, en lugar del 404 de la SPA.
  *
  * El resto (las secciones antiguas) se renderizan en el navegador.
  */
 export const serverRoutes: ServerRoute[] = [
-  { path: '', renderMode: RenderMode.Prerender },
-  { path: 'proyectos', renderMode: RenderMode.Prerender },
-  { path: 'charlas', renderMode: RenderMode.Prerender },
-  { path: 'blog', renderMode: RenderMode.Prerender },
-  {
-    path: 'blog/:slug',
-    renderMode: RenderMode.Prerender,
-    async getPrerenderParams() {
-      return listArticles.data.map(({ slug }) => ({ slug }));
+  ...LANGS.flatMap((lang): ServerRoute[] => [
+    ...PAGES.map(
+      (key): ServerRoute => ({
+        path: pagePath(lang, key).slice(1),
+        renderMode: RenderMode.Prerender
+      })
+    ),
+    {
+      path: `${pagePath(lang, 'blog').slice(1)}/:slug`,
+      renderMode: RenderMode.Prerender,
+      async getPrerenderParams() {
+        return listArticles.data.map(({ slug }) => ({ slug }));
+      }
     }
-  },
-  { path: 'premios', renderMode: RenderMode.Prerender },
-  { path: 'cv', renderMode: RenderMode.Prerender },
+  ]),
   { path: '**', renderMode: RenderMode.Client }
 ];

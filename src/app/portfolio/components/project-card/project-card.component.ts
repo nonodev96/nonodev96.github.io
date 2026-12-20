@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input
+} from '@angular/core';
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { Project_t } from '@app/portfolio/portfolio.data';
 
 @Component({
@@ -20,7 +26,7 @@ import type { Project_t } from '@app/portfolio/portfolio.data';
       }
       <p class="s-muted">{{ p.description }}</p>
       @if (p.tags.length > 0) {
-        <ul class="s-tags" aria-label="Tecnologías">
+        <ul class="s-tags" [attr.aria-label]="i18n.t().cards.technologies">
           @for (tag of p.tags; track tag) {
             <li>{{ tag }}</li>
           }
@@ -42,6 +48,7 @@ import type { Project_t } from '@app/portfolio/portfolio.data';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProjectCardComponent {
+  readonly i18n = inject(I18nService);
   readonly project = input.required<Project_t>();
   readonly index = input('');
 }

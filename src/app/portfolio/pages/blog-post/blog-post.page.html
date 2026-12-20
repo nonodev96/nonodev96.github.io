@@ -1,17 +1,19 @@
+@let t = i18n.t().blog;
 <article class="s-section s-section--first">
   <div class="s-container">
-    <a class="s-link s-link--internal back" routerLink="/blog">Volver al blog</a>
+    <a class="s-link s-link--internal back" [routerLink]="i18n.path('blog')">{{ t.back }}</a>
 
     @if (post(); as p) {
-      <header class="s-grid post-head">
+      @let postLang = p.lang === i18n.lang() ? null : p.lang;
+      <header class="s-grid post-head" [attr.lang]="postLang">
         <div class="s-col-9">
-          <span class="s-eyebrow">{{ date(p) }}, {{ readingMinutes(p.content) }} min de lectura</span>
+          <span class="s-eyebrow">{{ date(p) }}, {{ readingMinutes(p.content) }} {{ t.minRead }}</span>
           <h1>{{ p.title }}</h1>
         </div>
         <div class="s-col-3 post-head__cats">
-          <ul class="s-tags post-tags" aria-label="Etiquetas">
+          <ul class="s-tags post-tags" [attr.aria-label]="t.tagsLabel">
             @for (tag of p.categories; track tag) {
-              <li><a routerLink="/blog" [queryParams]="{ tema: tag }" [attr.aria-label]="'Ver artículos de ' + tag">{{ tag }}</a></li>
+              <li><a [routerLink]="i18n.path('blog')" [queryParams]="{ tema: tag }" [attr.aria-label]="t.viewTopic + ' ' + tag">{{ tag }}</a></li>
             }
           </ul>
         </div>
@@ -19,14 +21,14 @@
 
       <div class="s-grid">
         <div class="s-col-3"></div>
-        <div class="s-col-9 prose">
+        <div class="s-col-9 prose" [attr.lang]="postLang">
           <markdown clipboard katex [emoji]="useEmoji()" [mermaid]="useMermaid()" [katexOptions]="katexOptions" [data]="p.content" (ready)="onMarkdownReady()"></markdown>
         </div>
       </div>
     } @else if (notFound()) {
-      <h1 class="post-head">Artículo no encontrado</h1>
+      <h1 class="post-head">{{ t.notFound }}</h1>
     } @else {
-      <p class="s-muted post-head">Cargando...</p>
+      <p class="s-muted post-head">{{ t.loadingPost }}</p>
     }
   </div>
 </article>

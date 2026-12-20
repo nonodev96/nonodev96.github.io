@@ -1,24 +1,37 @@
+@let t = i18n.t();
+@let profile = i18n.data().PROFILE;
 <div class="swiss">
-  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <a class="skip-link" href="#contenido">{{ t.layout.skipLink }}</a>
 
   <header class="site-header">
     <div class="s-container site-header__inner">
-      <a routerLink="/" class="brand" (click)="closeMenu()">
+      <a [routerLink]="i18n.path('home')" class="brand" (click)="closeMenu()">
         <span class="brand__name">Antonio Mudarra</span>
         <span class="brand__handle">/{{ profile.handle }}</span>
       </a>
 
       <button type="button" class="menu-toggle" [attr.aria-expanded]="menuOpen()" aria-controls="site-nav" (click)="toggleMenu()">
-        {{ menuOpen() ? 'Cerrar' : 'Menú' }}
+        {{ menuOpen() ? t.layout.close : t.layout.menu }}
       </button>
 
-      <nav id="site-nav" class="site-nav" [class.site-nav--open]="menuOpen()" aria-label="Principal">
+      <nav id="site-nav" class="site-nav" [class.site-nav--open]="menuOpen()" [attr.aria-label]="t.layout.navLabel">
         <ul>
-          @for (item of nav; track item.path; let i = $index) {
+          @for (key of nav; track key; let i = $index) {
             <li>
-              <a [routerLink]="item.path" routerLinkActive="is-active" (click)="closeMenu()">
-                <span class="site-nav__num">0{{ i + 1 }}</span>{{ item.label }}
+              <a [routerLink]="i18n.path(key)" routerLinkActive="is-active" (click)="closeMenu()">
+                <span class="site-nav__num">0{{ i + 1 }}</span>{{ t.nav[key] }}
               </a>
+            </li>
+          }
+        </ul>
+        <ul class="lang-switch" [attr.aria-label]="t.layout.langLabel">
+          @for (lang of langs; track lang) {
+            <li>
+              @if (lang === i18n.lang()) {
+                <span class="lang-switch__current" aria-current="true" [attr.lang]="lang">{{ lang }}</span>
+              } @else {
+                <a [routerLink]="i18n.urlIn(lang, url())" [attr.hreflang]="lang" [attr.lang]="lang" [attr.aria-label]="lang === 'en' ? 'EN, English' : 'ES, Español'" (click)="closeMenu()">{{ lang }}</a>
+              }
             </li>
           }
         </ul>
@@ -33,11 +46,11 @@
   <footer class="site-footer">
     <div class="s-container s-grid">
       <div class="s-col-6">
-        <span class="s-eyebrow">Contacto</span>
+        <span class="s-eyebrow">{{ t.layout.contact }}</span>
         <a class="site-footer__mail" [href]="'mailto:' + profile.email">{{ profile.email }}</a>
       </div>
       <div class="s-col-3">
-        <span class="s-eyebrow">En la red</span>
+        <span class="s-eyebrow">{{ t.layout.online }}</span>
         <ul class="site-footer__list">
           @for (link of profile.links; track link.url) {
             <li><a [href]="link.url" target="_blank" rel="noopener">{{ link.label }}</a></li>
@@ -45,7 +58,7 @@
         </ul>
       </div>
       <div class="s-col-3">
-        <span class="s-eyebrow">Ubicación</span>
+        <span class="s-eyebrow">{{ t.layout.location }}</span>
         <p>{{ profile.location }}</p>
         <p class="site-footer__copy">© {{ year }} {{ profile.name }}</p>
       </div>

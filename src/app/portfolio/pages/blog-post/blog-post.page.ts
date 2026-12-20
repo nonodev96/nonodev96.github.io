@@ -17,6 +17,8 @@ import { MarkdownComponent } from 'ngx-markdown';
 import type { Post_t } from '@app/models/Posts';
 import { BlogService } from '@app/services/blog/blog.service';
 import { SeoService } from '@app/services/seo/seo.service';
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import type { Lang_t } from '@app/portfolio/i18n/lang';
 import { renderEcharts } from '@app/portfolio/markdown-echarts';
 import { postDate, readingMinutes } from '@app/portfolio/blog-posts';
 
@@ -42,9 +44,10 @@ export class PortfolioBlogPostPage implements OnInit {
   private readonly pendingTasks = inject(PendingTasks);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly i18n = inject(I18nService);
   private disposeCharts: () => void = () => {};
 
-  readonly post = signal<Post_t | null>(null);
+  readonly post = signal<(Post_t & { lang: Lang_t }) | null>(null);
   readonly notFound = signal(false);
   /** Solo se activan si el post los usa y su librería ya está cargada. */
   readonly useMermaid = signal(false);
@@ -87,9 +90,9 @@ export class PortfolioBlogPostPage implements OnInit {
 
   private async load(slug: string): Promise<void> {
     this.notFound.set(false);
-    let post: Post_t;
+    let post: Post_t & { lang: Lang_t };
     try {
-      post = await this.blog.getPostMatterBySlug(slug);
+      post = await this.blog.getPostMatterBySlug(slug, this.i18n.lang());
     } catch {
       this.post.set(null);
       this.notFound.set(true);
@@ -101,14 +104,14 @@ export class PortfolioBlogPostPage implements OnInit {
     this.seo.set({
       title,
       description: post.summary,
-      path: `/blog/${slug}`,
+      path: this.i18n.path('blog', slug),
       type: 'article',
       published,
       tags: [...(post.categories ?? []), ...(post.keywords ?? [])],
       jsonLd: this.seo.articleJsonLd({
         title,
         description: post.summary,
-        path: `/blog/${slug}`,
+        path: this.i18n.path('blog', slug),
         published,
         tags: post.keywords
       })

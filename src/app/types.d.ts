@@ -6,6 +6,8 @@ export type FileBlog_t = {
   id: number;
   name: string;
   filename: string;
+  /** Versión en inglés de la entrada, si existe (p. ej. 006_x.en.md). */
+  filename_en?: string;
   slug: string;
 };
 

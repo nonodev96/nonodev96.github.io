@@ -1,0 +1,299 @@
+import type {
+  AwardCategory_t,
+  TalkKind_t
+} from '@app/portfolio/portfolio.data';
+import type { Lang_t } from './lang';
+
+/** Textos fijos de la interfaz del portfolio en español. */
+const es = {
+  layout: {
+    skipLink: 'Saltar al contenido',
+    menu: 'Menú',
+    close: 'Cerrar',
+    navLabel: 'Principal',
+    langLabel: 'Idioma',
+    contact: 'Contacto',
+    online: 'En la red',
+    location: 'Ubicación'
+  },
+  nav: {
+    projects: 'Proyectos',
+    workshops: 'Charlas',
+    blog: 'Blog',
+    awards: 'Premios',
+    cv: 'CV'
+  },
+  cards: {
+    technologies: 'Tecnologías',
+    topics: 'Temas',
+    slides: 'Diapositivas',
+    video: 'Vídeo',
+    kinds: { Charla: 'Charla', Taller: 'Taller' } satisfies Record<
+      TalkKind_t,
+      string
+    >
+  },
+  home: {
+    viewProjects: 'Ver proyectos',
+    downloadCv: 'Descargar CV',
+    description:
+      'Portfolio de Antonio Mudarra Machuca (nonodev96), ingeniero de software full-stack, cloud e IA en Jaén. Proyectos, charlas, blog, premios y CV.',
+    focus: [
+      {
+        label: 'Desarrollo',
+        text: 'Productos SaaS de extremo a extremo: backend, frontend, autenticación y pagos.'
+      },
+      {
+        label: 'Cloud',
+        text: 'Infraestructura como código, CI/CD y observabilidad en AWS.'
+      },
+      {
+        label: 'Seguridad',
+        text: 'Hardening, WAF, pentesting y seguridad de la cadena de suministro.'
+      },
+      {
+        label: 'IA',
+        text: 'GANs, IA generativa, RAG y aprendizaje adversario.'
+      }
+    ],
+    projectsEyebrow: '01 Proyectos',
+    projectsTitle: 'Proyectos destacados',
+    projectsLink: 'Todos los proyectos',
+    workshopsEyebrow: '02 Charlas',
+    workshopsTitle: 'Charlas y talleres',
+    workshopsLink: 'Todas las charlas',
+    blogEyebrow: '03 Blog',
+    blogTitle: 'Últimos artículos',
+    blogLink: 'Todos los artículos',
+    awardsEyebrow: '04 Premios',
+    awardsTitle: 'Premios',
+    awardsLink: 'Todos los premios'
+  },
+  projects: {
+    pageTitle: 'Proyectos',
+    eyebrow: '01 Proyectos',
+    title: 'Proyectos',
+    lead: 'Trabajos académicos premiados, investigación y proyectos personales. El código está en GitHub.',
+    description:
+      'Proyectos de Antonio Mudarra: trabajos académicos premiados, investigación en IA y ciberseguridad, y proyectos personales con el código en GitHub.',
+    researchEyebrow: 'Investigación',
+    publications: 'Publicaciones',
+    moreOnGithub: 'Más en GitHub'
+  },
+  workshops: {
+    pageTitle: 'Charlas y talleres',
+    eyebrow: '02 Charlas',
+    title: 'Charlas y talleres',
+    lead: 'Ponencias y talleres con Google Developer Groups Jaén, con sus diapositivas, vídeos y material para seguirlos por tu cuenta.',
+    description:
+      'Charlas y talleres de Antonio Mudarra con Google Developer Groups Jaén: diapositivas, vídeos, ejemplos y entornos listos para usar.',
+    all: 'Todas',
+    filterLabel: 'Filtrar por tipo',
+    repo: 'Repositorio de los talleres',
+    communityEyebrow: 'Comunidad',
+    volunteering: 'Voluntariado'
+  },
+  blog: {
+    pageTitle: 'Blog',
+    eyebrow: '03 Blog',
+    lead: 'Notas sobre IA, aprendizaje adversario, JavaScript y visualización de datos.',
+    description:
+      'Artículos de Antonio Mudarra sobre inteligencia artificial, aprendizaje adversario, ciberseguridad, JavaScript y visualización de datos.',
+    languageNote: '',
+    inSpanish: '',
+    search: 'Buscar',
+    searchPlaceholder: 'Título, resumen o etiqueta',
+    loading: 'Cargando artículos...',
+    empty: 'No hay artículos que coincidan.',
+    back: 'Volver al blog',
+    notFound: 'Artículo no encontrado',
+    loadingPost: 'Cargando...',
+    topics: 'Temas',
+    allTopics: 'Todos',
+    post: 'artículo',
+    posts: 'artículos',
+    inTopic: 'en',
+    minRead: 'min de lectura',
+    tagsLabel: 'Etiquetas',
+    viewTopic: 'Ver artículos de'
+  },
+  awards: {
+    pageTitle: 'Premios',
+    eyebrow: '04 Premios',
+    title: 'Premios y reconocimientos',
+    lead: 'Reconocimientos académicos, de investigación y a proyectos, del ciclo formativo al máster.',
+    description:
+      'Premios y reconocimientos de Antonio Mudarra: académicos, de investigación y a proyectos, del ciclo formativo al máster en Seguridad Informática.',
+    total: 'Reconocimientos',
+    academic: 'Académicos',
+    categories: {
+      academic: 'Académico',
+      research: 'Investigación',
+      project: 'Proyecto'
+    } satisfies Record<AwardCategory_t, string>
+  },
+  cv: {
+    eyebrow: '05 Curriculum vitae',
+    experienceEyebrow: 'Trayectoria',
+    description:
+      'CV de Antonio Mudarra Machuca, ingeniero de software full-stack, cloud e IA y máster en Seguridad Informática. Experiencia, formación y descargas en PDF.',
+    experience: 'Experiencia',
+    educationEyebrow: 'Formación',
+    education: 'Educación',
+    skillsEyebrow: 'Stack',
+    skills: 'Habilidades',
+    awardsEyebrow: 'Reconocimientos',
+    awards: 'Premios',
+    awardsLink: 'Detalle de los premios',
+    certificationsEyebrow: 'Formación continua',
+    certifications: 'Certificaciones',
+    source: 'Código LaTeX del CV'
+  }
+};
+
+export type Ui_t = typeof es;
+
+const en: Ui_t = {
+  layout: {
+    skipLink: 'Skip to content',
+    menu: 'Menu',
+    close: 'Close',
+    navLabel: 'Main',
+    langLabel: 'Language',
+    contact: 'Contact',
+    online: 'Elsewhere',
+    location: 'Location'
+  },
+  nav: {
+    projects: 'Projects',
+    workshops: 'Talks',
+    blog: 'Blog',
+    awards: 'Awards',
+    cv: 'CV'
+  },
+  cards: {
+    technologies: 'Technologies',
+    topics: 'Topics',
+    slides: 'Slides',
+    video: 'Video',
+    kinds: { Charla: 'Talk', Taller: 'Workshop' }
+  },
+  home: {
+    viewProjects: 'View projects',
+    downloadCv: 'Download CV',
+    description:
+      'Portfolio of Antonio Mudarra Machuca (nonodev96), full-stack, cloud and AI software engineer in Jaén, Spain. Projects, talks, blog, awards and CV.',
+    focus: [
+      {
+        label: 'Development',
+        text: 'End-to-end SaaS products: backend, frontend, authentication and payments.'
+      },
+      {
+        label: 'Cloud',
+        text: 'Infrastructure as code, CI/CD and observability on AWS.'
+      },
+      {
+        label: 'Security',
+        text: 'Hardening, WAF, pentesting and supply chain security.'
+      },
+      {
+        label: 'AI',
+        text: 'GANs, generative AI, RAG and adversarial learning.'
+      }
+    ],
+    projectsEyebrow: '01 Projects',
+    projectsTitle: 'Featured projects',
+    projectsLink: 'All projects',
+    workshopsEyebrow: '02 Talks',
+    workshopsTitle: 'Talks and workshops',
+    workshopsLink: 'All talks',
+    blogEyebrow: '03 Blog',
+    blogTitle: 'Latest posts',
+    blogLink: 'All posts',
+    awardsEyebrow: '04 Awards',
+    awardsTitle: 'Awards',
+    awardsLink: 'All awards'
+  },
+  projects: {
+    pageTitle: 'Projects',
+    eyebrow: '01 Projects',
+    title: 'Projects',
+    lead: 'Award-winning academic work, research and personal projects. The code is on GitHub.',
+    description:
+      'Projects by Antonio Mudarra: award-winning academic work, research on AI and cybersecurity, and personal projects with their code on GitHub.',
+    researchEyebrow: 'Research',
+    publications: 'Publications',
+    moreOnGithub: 'More on GitHub'
+  },
+  workshops: {
+    pageTitle: 'Talks and workshops',
+    eyebrow: '02 Talks',
+    title: 'Talks and workshops',
+    lead: 'Talks and workshops with Google Developer Groups Jaén, with slides, videos and materials to follow along on your own. The materials are in Spanish.',
+    description:
+      'Talks and workshops by Antonio Mudarra with Google Developer Groups Jaén: slides, videos, examples and ready-to-use environments.',
+    all: 'All',
+    filterLabel: 'Filter by type',
+    repo: 'Workshop repository',
+    communityEyebrow: 'Community',
+    volunteering: 'Volunteering'
+  },
+  blog: {
+    pageTitle: 'Blog',
+    eyebrow: '03 Blog',
+    lead: 'Notes on AI, adversarial learning, JavaScript and data visualization.',
+    description:
+      'Posts by Antonio Mudarra on artificial intelligence, adversarial learning, cybersecurity, JavaScript and data visualization.',
+    languageNote: 'Posts without an English version are shown in Spanish.',
+    inSpanish: 'In Spanish',
+    search: 'Search',
+    searchPlaceholder: 'Title, summary or tag',
+    loading: 'Loading posts...',
+    empty: 'No posts match your search.',
+    back: 'Back to the blog',
+    notFound: 'Post not found',
+    loadingPost: 'Loading...',
+    topics: 'Topics',
+    allTopics: 'All',
+    post: 'post',
+    posts: 'posts',
+    inTopic: 'in',
+    minRead: 'min read',
+    tagsLabel: 'Tags',
+    viewTopic: 'See posts about'
+  },
+  awards: {
+    pageTitle: 'Awards',
+    eyebrow: '04 Awards',
+    title: 'Awards and recognition',
+    lead: 'Academic, research and project awards, from my vocational diploma to my Master’s degree.',
+    description:
+      'Awards and recognition received by Antonio Mudarra: academic, research and project awards, from a vocational diploma to an MSc in Computer Security.',
+    total: 'Awards',
+    academic: 'Academic',
+    categories: {
+      academic: 'Academic',
+      research: 'Research',
+      project: 'Project'
+    }
+  },
+  cv: {
+    eyebrow: '05 Curriculum vitae',
+    experienceEyebrow: 'Career',
+    description:
+      'CV of Antonio Mudarra Machuca, full-stack, cloud and AI software engineer with an MSc in Computer Security. Experience, education and PDF downloads.',
+    experience: 'Experience',
+    educationEyebrow: 'Background',
+    education: 'Education',
+    skillsEyebrow: 'Stack',
+    skills: 'Skills',
+    awardsEyebrow: 'Recognition',
+    awards: 'Awards',
+    awardsLink: 'Award details',
+    certificationsEyebrow: 'Ongoing learning',
+    certifications: 'Certifications',
+    source: 'LaTeX source of the CV'
+  }
+};
+
+export const UI: Record<Lang_t, Ui_t> = { es, en };

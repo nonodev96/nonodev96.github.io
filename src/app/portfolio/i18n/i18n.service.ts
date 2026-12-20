@@ -1,0 +1,67 @@
+import { DOCUMENT } from '@angular/common';
+import { Injectable, computed, inject, signal } from '@angular/core';
+
+import { CONTENT } from './content';
+import {
+  LANGS,
+  type Lang_t,
+  type PageKey_t,
+  pagePath,
+  translateUrl
+} from './lang';
+import { UI } from './ui';
+import { absoluteUrl } from '@app/services/seo/urls';
+
+/** Idioma activo del portfolio, sus textos y sus rutas. */
+@Injectable({ providedIn: 'root' })
+export class I18nService {
+  private readonly document = inject(DOCUMENT);
+
+  readonly lang = signal<Lang_t>('es');
+  /** Contenido (proyectos, CV, premios...) en el idioma activo. */
+  readonly data = computed(() => CONTENT[this.lang()]);
+  /** Textos de la interfaz en el idioma activo. */
+  readonly t = computed(() => UI[this.lang()]);
+
+  /** Lo llama el layout con el idioma de su ruta, antes de pintar las páginas. */
+  use(lang: Lang_t): void {
+    this.lang.set(lang);
+    this.document.documentElement.lang = lang;
+  }
+
+  /** Ruta de una página en el idioma activo. */
+  path(key: PageKey_t, ...segments: string[]): string {
+    const base = pagePath(this.lang(), key);
+    return segments.length ? `${base}/${segments.join('/')}` : base;
+  }
+
+  /** La URL actual en otro idioma. */
+  urlIn(lang: Lang_t, currentUrl: string): string {
+    return translateUrl(currentUrl, lang);
+  }
+
+  /**
+   * Enlaces <link rel="alternate" hreflang> de la página actual, para que los
+   * buscadores relacionen la versión en español con la inglesa.
+   */
+  updateAlternates(currentUrl: string): void {
+    const head = this.document.head;
+    const entries: [string, string][] = [
+      ...LANGS.map((l): [string, string] => [l, translateUrl(currentUrl, l)]),
+      ['x-default', translateUrl(currentUrl, 'es')]
+    ];
+    for (const [hreflang, path] of entries) {
+      let link = head.querySelector<HTMLLinkElement>(
+        `link[rel="alternate"][hreflang="${hreflang}"]`
+      );
+      if (!link) {
+        link = this.document.createElement('link');
+        link.rel = 'alternate';
+        link.hreflang = hreflang;
+        head.appendChild(link);
+      }
+      // Misma forma que la URL canónica (con barra final), ver SeoService.
+      link.href = absoluteUrl(path);
+    }
+  }
+}

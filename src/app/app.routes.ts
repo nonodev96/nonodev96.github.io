@@ -1,16 +1,19 @@
-import type { Routes } from '@angular/router';
+import type { Route, Routes } from '@angular/router';
 
+import { LANG_PREFIX, type Lang_t, PAGE_PATHS } from '@app/portfolio/i18n/lang';
 import { PortfolioLayoutComponent } from '@app/portfolio/layout/portfolio-layout.component';
 
 /**
- * Las páginas se cargan bajo demanda: así el bundle inicial solo lleva el
- * layout del portfolio y cada página trae su propio código.
+ * Páginas del portfolio de un idioma, con sus rutas traducidas. Se cargan
+ * bajo demanda: el bundle inicial solo lleva el layout y cada página trae su
+ * propio código.
  */
-export const routes: Routes = [
-  // Portfolio (Minimalism & Swiss Style)
-  {
-    path: '',
+function portfolioRoutes(lang: Lang_t): Route {
+  const path = PAGE_PATHS[lang];
+  return {
+    path: LANG_PREFIX[lang].slice(1),
     component: PortfolioLayoutComponent,
+    data: { lang },
     children: [
       {
         path: '',
@@ -21,50 +24,61 @@ export const routes: Routes = [
           )
       },
       {
-        path: 'proyectos',
+        path: path.projects,
         loadComponent: () =>
           import('@app/portfolio/pages/projects/projects.page').then(
             (m) => m.PortfolioProjectsPage
           )
       },
       {
-        path: 'charlas',
+        path: path.workshops,
         loadComponent: () =>
           import('@app/portfolio/pages/talks/talks.page').then(
             (m) => m.PortfolioTalksPage
           )
       },
-      { path: 'talleres', pathMatch: 'full', redirectTo: 'charlas' },
+      // Antes la página se llamaba Talleres / Workshops.
       {
-        path: 'blog',
+        path: lang === 'es' ? 'talleres' : 'workshops',
+        pathMatch: 'full',
+        redirectTo: path.workshops
+      },
+      {
+        path: path.blog,
         loadComponent: () =>
           import('@app/portfolio/pages/blog/blog.page').then(
             (m) => m.PortfolioBlogPage
           )
       },
       {
-        path: 'blog/:slug',
+        path: `${path.blog}/:slug`,
         loadComponent: () =>
           import('@app/portfolio/pages/blog-post/blog-post.page').then(
             (m) => m.PortfolioBlogPostPage
           )
       },
       {
-        path: 'premios',
+        path: path.awards,
         loadComponent: () =>
           import('@app/portfolio/pages/awards/awards.page').then(
             (m) => m.PortfolioAwardsPage
           )
       },
       {
-        path: 'cv',
+        path: path.cv,
         loadComponent: () =>
           import('@app/portfolio/pages/cv/cv.page').then(
             (m) => m.PortfolioCvPage
           )
       }
     ]
-  },
+  };
+}
+
+export const routes: Routes = [
+  // Portfolio (Minimalism & Swiss Style): inglés bajo /en, español en la raíz
+  portfolioRoutes('en'),
+  portfolioRoutes('es'),
   // Enlaces antiguos del blog
   { path: 'article', pathMatch: 'full', redirectTo: 'blog' },
   { path: 'article/:slug', redirectTo: 'blog/:slug' },

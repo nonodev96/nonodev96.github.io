@@ -2,7 +2,7 @@
  * Pasos tras `ng build` para la versión publicada en GitHub Pages:
  *
  *  - sitemap.xml y robots.txt, con todas las páginas pre-renderizadas.
- *  - rss.xml, con las entradas del blog.
+ *  - rss.xml, con las entradas del blog en español.
  *  - og/*.png, la imagen de vista previa (Open Graph, 1200x630) de cada página
  *    y de cada entrada. SeoService (src/app/services/seo) apunta a ellas.
  *  - 404.html, la versión de la SPA sin pre-renderizar, para que las rutas que
@@ -40,7 +40,13 @@ const PAGES = {
   '/charlas': { eyebrow: '02 Charlas', title: 'Charlas y talleres' },
   '/blog': { eyebrow: '03 Blog', title: 'Notas sobre IA, seguridad y desarrollo' },
   '/premios': { eyebrow: '04 Premios', title: 'Premios y reconocimientos' },
-  '/cv': { eyebrow: '05 CV', title: 'Curriculum vitae' }
+  '/cv': { eyebrow: '05 CV', title: 'Curriculum vitae' },
+  '/en': { eyebrow: 'Portfolio', title: 'Full-Stack, Cloud & AI Software Engineer' },
+  '/en/projects': { eyebrow: '01 Projects', title: 'Projects' },
+  '/en/talks': { eyebrow: '02 Talks', title: 'Talks and workshops' },
+  '/en/blog': { eyebrow: '03 Blog', title: 'Notes on AI, security and development' },
+  '/en/awards': { eyebrow: '04 Awards', title: 'Awards and recognition' },
+  '/en/cv': { eyebrow: '05 CV', title: 'Curriculum vitae' }
 };
 
 const escapeXml = (s) =>
@@ -53,21 +59,41 @@ const escapeXml = (s) =>
 
 /* ------------------------------------------------------------------ posts */
 
+/** Igual que readingMinutes() de src/app/portfolio/blog-posts.ts. */
+function readingMinutes(markdown) {
+  const countWords = (text) =>
+    text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+  let code = 0;
+  const prose = markdown.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, (block) => {
+    code += countWords(block);
+    return ' ';
+  });
+  return Math.max(1, Math.round(countWords(prose) / 200 + code / 100));
+}
+
+/**
+ * Entradas del blog en español (/blog/slug) y en inglés (/en/blog/slug). Si
+ * una entrada no tiene versión .en.md, la página inglesa muestra la española.
+ */
 async function readPosts() {
   const list = JSON.parse(await readFile(join(BLOG_DIR, 'list-articles.json'), 'utf8'));
   const posts = [];
   for (const item of list.data) {
-    const { attributes: a } = fm(await readFile(join(BLOG_DIR, item.filename), 'utf8'));
-    const chip = (kind) => (a.chips ?? []).find((c) => c.icon?.includes(kind))?.label ?? '';
-    posts.push({
-      slug: item.slug,
-      path: `/blog/${item.slug}`,
-      title: String(a.title ?? '').trim(),
-      summary: String(a.summary ?? '').trim(),
-      date: chip('calendar'),
-      readingTime: chip('clock'),
-      categories: a.categories ?? []
-    });
+    for (const lang of ['es', 'en']) {
+      const file = lang === 'en' && item.filename_en ? item.filename_en : item.filename;
+      const { attributes: a, body } = fm(await readFile(join(BLOG_DIR, file), 'utf8'));
+      const date = (a.chips ?? []).find((c) => c.icon?.includes('calendar'))?.label ?? '';
+      posts.push({
+        lang,
+        slug: item.slug,
+        path: `${lang === 'en' ? '/en' : ''}/blog/${item.slug}`,
+        title: String(a.title ?? '').trim(),
+        summary: String(a.summary ?? '').trim(),
+        date,
+        readingMinutes: readingMinutes(body),
+        categories: a.categories ?? []
+      });
+    }
   }
   return posts.sort((x, y) => y.date.localeCompare(x.date));
 }
@@ -79,7 +105,8 @@ async function writeSitemap(routes, posts) {
   const lastPost = posts[0]?.date;
   const urls = routes.map((route) => {
     const post = byPath.get(route);
-    const lastmod = post?.date || (route === '/blog' || route === '/' ? lastPost : '');
+    const isIndex = ['/', '/blog', '/en', '/en/blog'].includes(route);
+    const lastmod = post?.date || (isIndex ? lastPost : '');
     return [
       '  <url>',
       `    <loc>${escapeXml(pageUrl(route))}</loc>`,
@@ -189,7 +216,7 @@ async function writeOgImages(posts) {
   const fontFiles = ['DMMono-Regular.ttf', 'DMMono-Medium.ttf'].map((f) => join(FONTS, f));
   const cards = Object.entries(PAGES).map(([path, card]) => ({ path, ...card }));
   for (const p of posts) {
-    const meta = ['Blog', p.date, p.readingTime].filter(Boolean).join(' · ');
+    const meta = ['Blog', p.date, `${p.readingMinutes} min`].filter(Boolean).join(' · ');
     cards.push({ path: p.path, eyebrow: meta, title: p.title });
   }
   for (const card of cards) {
@@ -213,11 +240,12 @@ const prerendered = Object.keys(routes).sort();
 const posts = await readPosts();
 
 await writeSitemap(prerendered, posts);
-await writeRss(posts);
+// El feed es el del blog en español.
+await writeRss(posts.filter((p) => p.lang === 'es'));
 const images = await writeOgImages(posts);
 // Rutas sin pre-renderizar: GitHub Pages sirve 404.html y la SPA arranca en el navegador.
 await copyFile(join(BROWSER, 'index.csr.html'), join(BROWSER, '404.html'));
 
 console.log(
-  `postbuild: sitemap (${prerendered.length} URL), rss (${posts.length} entradas), ${images} imágenes de vista previa, 404.html`
+  `postbuild: sitemap (${prerendered.length} URL), rss (${posts.filter((p) => p.lang === 'es').length} entradas), ${images} imágenes de vista previa, 404.html`
 );

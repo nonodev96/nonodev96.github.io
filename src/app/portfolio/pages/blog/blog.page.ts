@@ -11,6 +11,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { type BlogEntry_t, injectBlogEntries } from '@app/portfolio/blog-posts';
 import { SeoService } from '@app/services/seo/seo.service';
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
 
 const normalize = (s: string) =>
   s
@@ -27,14 +28,18 @@ interface Topic_t {
   selector: 'nn-portfolio-blog',
   imports: [RouterLink],
   template: `
+    @let t = i18n.t().blog;
     <section class="s-section s-section--first">
       <div class="s-container s-grid">
         <div class="s-col-8">
-          <span class="s-eyebrow">03 Blog</span>
+          <span class="s-eyebrow">{{ t.eyebrow }}</span>
           <h1>Blog</h1>
         </div>
         <div class="s-col-4 intro">
-          <p class="s-lead">Notas sobre IA, aprendizaje adversario, JavaScript y visualización de datos.</p>
+          <p class="s-lead">{{ t.lead }}</p>
+          @if (untranslated()) {
+            <p class="s-muted">{{ t.languageNote }}</p>
+          }
         </div>
       </div>
     </section>
@@ -42,24 +47,24 @@ interface Topic_t {
     <section class="s-section">
       <div class="s-container">
         <div class="search">
-          <label class="s-eyebrow" for="blog-search">Buscar</label>
-          <input id="blog-search" type="search" placeholder="Título, resumen o etiqueta" (input)="query.set($any($event.target).value)">
+          <label class="s-eyebrow" for="blog-search">{{ t.search }}</label>
+          <input id="blog-search" type="search" [placeholder]="t.searchPlaceholder" (input)="query.set($any($event.target).value)">
         </div>
 
         @if (topics().length) {
           <nav class="topics" aria-labelledby="blog-topics">
-            <span class="s-eyebrow" id="blog-topics">Temas</span>
+            <span class="s-eyebrow" id="blog-topics">{{ t.topics }}</span>
             <ul>
               <li>
-                <a class="topic" routerLink="/blog" [class.is-active]="!topic()" [attr.aria-current]="!topic() ? 'page' : null">
-                  Todos <span class="topic__count">{{ posts().length }}</span>
+                <a class="topic" [routerLink]="i18n.path('blog')" [class.is-active]="!topic()" [attr.aria-current]="!topic() ? 'page' : null">
+                  {{ t.allTopics }} <span class="topic__count">{{ posts().length }}</span>
                 </a>
               </li>
-              @for (t of topics(); track t.name) {
+              @for (tp of topics(); track tp.name) {
                 <li>
-                  <a class="topic" routerLink="/blog" [queryParams]="{ tema: t.name }"
-                     [class.is-active]="isTopic(t.name)" [attr.aria-current]="isTopic(t.name) ? 'page' : null">
-                    {{ t.name }} <span class="topic__count">{{ t.count }}</span>
+                  <a class="topic" [routerLink]="i18n.path('blog')" [queryParams]="{ tema: tp.name }"
+                     [class.is-active]="isTopic(tp.name)" [attr.aria-current]="isTopic(tp.name) ? 'page' : null">
+                    {{ tp.name }} <span class="topic__count">{{ tp.count }}</span>
                   </a>
                 </li>
               }
@@ -69,24 +74,27 @@ interface Topic_t {
 
         <p class="s-index results" aria-live="polite">
           @if (!loading()) {
-            {{ filtered().length }} {{ filtered().length === 1 ? 'artículo' : 'artículos' }}@if (topic()) { en {{ topic() }}}
+            {{ filtered().length }} {{ filtered().length === 1 ? t.post : t.posts }}@if (topic()) { {{ t.inTopic }} {{ topic() }}}
           }
         </p>
 
         <ol class="s-rows">
           @for (post of filtered(); track post.slug) {
             <li>
-              <a class="s-row" [routerLink]="['/blog', post.slug]">
+              <a class="s-row" [routerLink]="i18n.path('blog', post.slug)" [attr.lang]="post.lang === i18n.lang() ? null : post.lang">
                 <div class="s-row__meta">
                   <span class="s-index">{{ post.date }}</span>
-                  <span class="s-index">, {{ post.readingMinutes }} min de lectura</span>
+                  <span class="s-index">, {{ post.readingMinutes }} {{ t.minRead }}</span>
                 </div>
                 <div class="s-row__body">
                   <h3>{{ post.title }}</h3>
                   @if (post.summary) {
                     <p class="s-muted">{{ post.summary }}</p>
                   }
-                  <ul class="s-tags" aria-label="Etiquetas">
+                  <ul class="s-tags" [attr.aria-label]="t.tagsLabel">
+                    @if (post.lang !== i18n.lang()) {
+                      <li>{{ t.inSpanish }}</li>
+                    }
                     @for (tag of post.tags; track tag) {
                       <li>{{ tag }}</li>
                     }
@@ -95,7 +103,7 @@ interface Topic_t {
               </a>
             </li>
           } @empty {
-            <li class="s-row"><p class="s-muted s-row__body">{{ loading() ? 'Cargando artículos...' : 'No hay artículos que coincidan.' }}</p></li>
+            <li class="s-row"><p class="s-muted s-row__body">{{ loading() ? t.loading : t.empty }}</p></li>
           }
         </ol>
       </div>
@@ -148,6 +156,7 @@ interface Topic_t {
 export class PortfolioBlogPage implements OnInit {
   private readonly seo = inject(SeoService);
   private readonly loadPosts = injectBlogEntries();
+  readonly i18n = inject(I18nService);
 
   readonly posts = signal<BlogEntry_t[]>([]);
   readonly loading = signal(true);
@@ -169,6 +178,10 @@ export class PortfolioBlogPage implements OnInit {
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   });
 
+  /** Hay entradas que no están en el idioma de la página. */
+  readonly untranslated = computed(() =>
+    this.posts().some((p) => p.lang !== this.i18n.lang())
+  );
   readonly filtered = computed(() => {
     const q = normalize(this.query().trim());
     const topic = normalize(this.topic());
@@ -184,11 +197,11 @@ export class PortfolioBlogPage implements OnInit {
   }
 
   ngOnInit(): void {
+    const t = this.i18n.t().blog;
     this.seo.set({
-      title: 'Blog',
-      description:
-        'Artículos de Antonio Mudarra sobre inteligencia artificial, aprendizaje adversario, ciberseguridad, JavaScript y visualización de datos.',
-      path: '/blog'
+      title: t.pageTitle,
+      description: t.description,
+      path: this.i18n.path('blog')
     });
     this.loadPosts((posts) => {
       this.posts.set(posts);

@@ -20,13 +20,16 @@
             "outputPath": "dist/nonodev96",
             "index": "src/index.html",
             "browser": "src/main.ts",
+            "server": "src/main.server.ts",
+            "outputMode": "static",
             "polyfills": [
               "zone.js"
             ],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "allowedCommonJsDependencies": [
-              "front-matter"
+              "front-matter",
+              "emoji-toolkit"
             ],
             "assets": [
               "src/favicon.ico",
@@ -39,7 +42,11 @@
               "node_modules/prismjs/plugins/command-line/prism-command-line.css",
               "node_modules/prismjs/plugins/line-highlight/prism-line-highlight.css",
               "node_modules/prismjs/plugins/line-numbers/prism-line-numbers.css",
-              "node_modules/katex/dist/katex.min.css",
+              {
+                "input": "node_modules/katex/dist/katex.min.css",
+                "bundleName": "katex",
+                "inject": false
+              },
               "src/scss/prism-theme.scss",
               "src/styles.scss",
               "src/scss/swiss.scss"
@@ -63,8 +70,6 @@
               "node_modules/prismjs/components/prism-powershell.min.js",
               "node_modules/prismjs/components/prism-python.min.js",
               "node_modules/prismjs/components/prism-typescript.min.js",
-              "node_modules/emoji-toolkit/lib/js/joypixels.js",
-              "node_modules/mermaid/dist/mermaid.js",
               "node_modules/clipboard/dist/clipboard.min.js"
             ]
           },
@@ -73,8 +78,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "6mb",
-                  "maximumError": "12mb"
+                  "maximumWarning": "1.5mb",
+                  "maximumError": "3mb"
                 },
                 {
                   "type": "anyComponentStyle",

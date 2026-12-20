@@ -4,14 +4,13 @@ import {
   type OnInit,
   inject
 } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { WorkshopCardComponent } from '@app/portfolio/components/workshop-card/workshop-card.component';
 import {
-  PROFILE,
   TALLER_REPO,
   VOLUNTEERING,
   WORKSHOPS
 } from '@app/portfolio/portfolio.data';
+import { SeoService } from '@app/services/seo/seo.service';
 
 @Component({
   selector: 'nn-portfolio-workshops',
@@ -66,12 +65,17 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PortfolioWorkshopsPage implements OnInit {
-  private readonly title = inject(Title);
+  private readonly seo = inject(SeoService);
   readonly workshops = WORKSHOPS;
   readonly repo = TALLER_REPO;
   readonly volunteering = VOLUNTEERING;
 
   ngOnInit(): void {
-    this.title.setTitle(`Talleres | ${PROFILE.name}`);
+    this.seo.set({
+      title: 'Talleres y charlas',
+      description:
+        'Talleres y charlas de Antonio Mudarra con Google Developer Groups Jaén: diapositivas, ejemplos y entornos listos para usar.',
+      path: '/talleres'
+    });
   }
 }

@@ -6,10 +6,9 @@ import {
   inject,
   signal
 } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { type BlogEntry_t, injectBlogEntries } from '@app/portfolio/blog-posts';
-import { PROFILE } from '@app/portfolio/portfolio.data';
+import { SeoService } from '@app/services/seo/seo.service';
 
 const normalize = (s: string) =>
   s
@@ -88,7 +87,7 @@ const normalize = (s: string) =>
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PortfolioBlogPage implements OnInit {
-  private readonly title = inject(Title);
+  private readonly seo = inject(SeoService);
   private readonly loadPosts = injectBlogEntries();
 
   readonly posts = signal<BlogEntry_t[]>([]);
@@ -103,9 +102,15 @@ export class PortfolioBlogPage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.title.setTitle(`Blog | ${PROFILE.name}`);
-    this.loadPosts()
-      .then((posts) => this.posts.set(posts))
-      .finally(() => this.loading.set(false));
+    this.seo.set({
+      title: 'Blog',
+      description:
+        'Artículos de Antonio Mudarra sobre inteligencia artificial, aprendizaje adversario, ciberseguridad, JavaScript y visualización de datos.',
+      path: '/blog'
+    });
+    this.loadPosts((posts) => {
+      this.posts.set(posts);
+      this.loading.set(false);
+    }).catch(() => this.loading.set(false));
   }
 }

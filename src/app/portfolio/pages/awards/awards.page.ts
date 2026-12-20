@@ -4,8 +4,8 @@ import {
   type OnInit,
   inject
 } from '@angular/core';
-import { Title } from '@angular/platform-browser';
-import { AWARDS, PROFILE } from '@app/portfolio/portfolio.data';
+import { AWARDS } from '@app/portfolio/portfolio.data';
+import { SeoService } from '@app/services/seo/seo.service';
 
 @Component({
   selector: 'nn-portfolio-awards',
@@ -92,7 +92,7 @@ import { AWARDS, PROFILE } from '@app/portfolio/portfolio.data';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PortfolioAwardsPage implements OnInit {
-  private readonly title = inject(Title);
+  private readonly seo = inject(SeoService);
   readonly awards = AWARDS;
 
   readonly stats = [
@@ -106,6 +106,11 @@ export class PortfolioAwardsPage implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.title.setTitle(`Premios | ${PROFILE.name}`);
+    this.seo.set({
+      title: 'Premios y reconocimientos',
+      description:
+        'Premios y reconocimientos de Antonio Mudarra: académicos, de investigación y a proyectos, del ciclo formativo al máster en Seguridad Informática.',
+      path: '/premios'
+    });
   }
 }

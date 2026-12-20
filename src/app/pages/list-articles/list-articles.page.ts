@@ -28,6 +28,7 @@ import { IconFieldModule } from '@openng/optimus-ui/iconfield';
 import { InputIconModule } from '@openng/optimus-ui/inputicon';
 
 import { BlogService } from '@app/services/blog/blog.service';
+import { FirestorePostsService } from '@app/services/blog/firestore-posts.service';
 import type { Post_t } from '@app/models/Posts';
 import { EchartComponent } from '@app/components/echart/echart.component';
 @Component({
@@ -58,6 +59,7 @@ import { EchartComponent } from '@app/components/echart/echart.component';
 export class ListArticlesPage implements OnInit {
   private titleService = inject(Title);
   private blogService = inject(BlogService);
+  private firestorePosts = inject(FirestorePostsService);
 
   listArticlesMatter_signal = signal<Post_t[]>([]);
   searchQuery = signal<string>('');
@@ -104,11 +106,11 @@ export class ListArticlesPage implements OnInit {
   ngOnInit(): void {
     this.titleService.setTitle('Artículos de programación');
 
-    this.blogService.getAllPosts().subscribe(async (posts: Post_t[]) => {
+    this.firestorePosts.getAllPosts().subscribe(async (posts: Post_t[]) => {
       console.log('posts', posts);
       for (const { refId } of posts) {
         if (refId) {
-          const t = await this.blogService.getPostsByRefId(refId);
+          const t = await this.firestorePosts.getPostsByRefId(refId);
           console.log(t);
         }
       }

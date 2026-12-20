@@ -4,9 +4,9 @@ import {
   type OnInit,
   inject
 } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { ProjectCardComponent } from '@app/portfolio/components/project-card/project-card.component';
 import { PROFILE, PROJECTS, PUBLICATIONS } from '@app/portfolio/portfolio.data';
+import { SeoService } from '@app/services/seo/seo.service';
 
 @Component({
   selector: 'nn-portfolio-projects',
@@ -64,12 +64,17 @@ import { PROFILE, PROJECTS, PUBLICATIONS } from '@app/portfolio/portfolio.data';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PortfolioProjectsPage implements OnInit {
-  private readonly title = inject(Title);
+  private readonly seo = inject(SeoService);
   readonly projects = PROJECTS;
   readonly publications = PUBLICATIONS;
   readonly github = PROFILE.links[0].url;
 
   ngOnInit(): void {
-    this.title.setTitle(`Proyectos | ${PROFILE.name}`);
+    this.seo.set({
+      title: 'Proyectos',
+      description:
+        'Proyectos de Antonio Mudarra: trabajos académicos premiados, investigación en IA y ciberseguridad, y proyectos personales con el código en GitHub.',
+      path: '/proyectos'
+    });
   }
 }

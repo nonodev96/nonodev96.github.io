@@ -4,7 +4,6 @@ import {
   type OnInit,
   inject
 } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import {
   AWARDS,
@@ -16,6 +15,7 @@ import {
   PROFILE,
   SKILLS
 } from '@app/portfolio/portfolio.data';
+import { SeoService } from '@app/services/seo/seo.service';
 
 @Component({
   selector: 'nn-portfolio-cv',
@@ -34,7 +34,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PortfolioCvPage implements OnInit {
-  private readonly title = inject(Title);
+  private readonly seo = inject(SeoService);
   readonly profile = PROFILE;
   readonly downloads = CV_DOWNLOADS;
   readonly source = CV_SOURCE;
@@ -45,6 +45,12 @@ export class PortfolioCvPage implements OnInit {
   readonly certifications = CERTIFICATIONS;
 
   ngOnInit(): void {
-    this.title.setTitle(`CV | ${PROFILE.name}`);
+    this.seo.set({
+      title: 'CV',
+      description:
+        'CV de Antonio Mudarra Machuca, ingeniero de software full-stack, cloud e IA y máster en Seguridad Informática. Experiencia, formación y descargas en PDF.',
+      path: '/cv',
+      type: 'profile'
+    });
   }
 }

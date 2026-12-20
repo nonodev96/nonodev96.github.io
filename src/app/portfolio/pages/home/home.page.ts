@@ -5,7 +5,6 @@ import {
   inject,
   signal
 } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
 import { ProjectCardComponent } from '@app/portfolio/components/project-card/project-card.component';
@@ -18,6 +17,7 @@ import {
   PROJECTS,
   WORKSHOPS
 } from '@app/portfolio/portfolio.data';
+import { SeoService } from '@app/services/seo/seo.service';
 
 @Component({
   selector: 'nn-portfolio-home',
@@ -27,7 +27,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PortfolioHomePage implements OnInit {
-  private readonly title = inject(Title);
+  private readonly seo = inject(SeoService);
   private readonly loadPosts = injectBlogEntries();
 
   readonly profile = PROFILE;
@@ -54,7 +54,12 @@ export class PortfolioHomePage implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.title.setTitle(`${PROFILE.name} | ${PROFILE.title}`);
-    this.loadPosts().then((posts) => this.posts.set(posts.slice(0, 3)));
+    this.seo.set({
+      title: `${PROFILE.name} | ${PROFILE.title}`,
+      description:
+        'Portfolio de Antonio Mudarra Machuca (nonodev96), ingeniero de software full-stack, cloud e IA en Jaén. Proyectos, talleres, blog, premios y CV.',
+      path: '/'
+    });
+    this.loadPosts((posts) => this.posts.set(posts.slice(0, 3)));
   }
 }

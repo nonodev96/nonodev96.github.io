@@ -1,11 +1,16 @@
 import {
   type ApplicationConfig,
   importProvidersFrom,
+  provideZoneChangeDetection,
   SecurityContext
 } from '@angular/core';
+import {
+  provideClientHydration,
+  withEventReplay
+} from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { HttpClient, provideHttpClient, withXhr } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withFetch } from '@angular/common/http';
 
 import {
   CLIPBOARD_OPTIONS,
@@ -22,14 +27,9 @@ import { ClipboardButtonComponent } from '@shared/clipboard-button/clipboard-but
 
 import { routes } from './app.routes';
 import { provideOptimus } from '@openng/optimus-ui/config';
-import {
-  DARK_MODE_CLASS,
-  DEFAULT_PRESET
-} from '@app/services/config/config.service';
+import { DARK_MODE_CLASS, DEFAULT_PRESET } from '@app/services/config/theme';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
-import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
-import { getFirestore, provideFirestore } from '@angular/fire/firestore';
 
 export function createTranslateLoader(http: HttpClient): TranslateHttpLoader {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
@@ -37,6 +37,8 @@ export function createTranslateLoader(http: HttpClient): TranslateHttpLoader {
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideZoneChangeDetection(),
+    provideClientHydration(withEventReplay()),
     importProvidersFrom(
       TranslateModule.forRoot({
         defaultLanguage: 'en-GB',
@@ -61,7 +63,7 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'enabled'
       })
     ),
-    provideHttpClient(withXhr()),
+    provideHttpClient(withFetch()),
     provideMarkdown({
       loader: HttpClient,
       markedOptions: {
@@ -77,21 +79,6 @@ export const appConfig: ApplicationConfig = {
         useValue: { buttonComponent: ClipboardButtonComponent }
       },
       sanitize: { provide: SANITIZE, useValue: SecurityContext.NONE }
-    }),
-    //    'locationId': 'europe-west',
-
-    provideFirebaseApp(() =>
-      initializeApp({
-        projectId: 'nonodev96-c612b',
-        appId: '1:174307120114:web:c62516012c612a127ed16b',
-        databaseURL: 'https://nonodev96-c612b.firebaseio.com',
-        storageBucket: 'nonodev96-c612b.appspot.com',
-        apiKey: 'AIzaSyCyD3tdXxx7QF-avPSb5Hil_-BuYjCmDlY',
-        authDomain: 'nonodev96-c612b.firebaseapp.com',
-        messagingSenderId: '174307120114',
-        measurementId: 'G-G1EKEHJB4S'
-      })
-    ),
-    provideFirestore(() => getFirestore())
+    })
   ]
 };

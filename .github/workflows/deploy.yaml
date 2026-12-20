@@ -21,10 +21,10 @@ jobs:
           run_install: false
       - name: Install deps
         run: pnpm install --frozen-lockfile
+      # Pre-renderiza las páginas, y genera sitemap, RSS, imágenes de vista
+      # previa y 404.html (scripts/postbuild.mjs).
       - name: Build app bundle
         run: pnpm run build
-      - name: SPA fallback for deep links (GitHub Pages)
-        run: cp dist/nonodev96/browser/index.html dist/nonodev96/browser/404.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

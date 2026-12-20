@@ -102,8 +102,7 @@ export class PortfolioAwardsPage implements OnInit {
         AWARDS.filter((a) => a.category === 'Académico').length
       ).padStart(2, '0'),
       label: 'Académicos'
-    },
-    { value: AWARDS.at(-1)?.year ?? '', label: 'Desde' }
+    }
   ];
 
   ngOnInit(): void {

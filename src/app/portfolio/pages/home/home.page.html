@@ -1,0 +1,122 @@
+<section class="s-section s-section--first hero">
+  <div class="s-container s-grid">
+    <div class="s-col-12">
+      <span class="s-eyebrow">Portfolio — {{ profile.location }}</span>
+      <h1>Antonio<br>Mudarra Machuca</h1>
+    </div>
+    <div class="s-col-6 hero__intro">
+      <hr class="s-accent-rule">
+      <p class="hero__title">{{ profile.title }}<br><span class="s-muted">{{ profile.subtitle }}</span></p>
+    </div>
+    <div class="s-col-6 hero__intro">
+      <p class="s-lead">{{ profile.summary }}</p>
+      <div class="s-actions hero__actions">
+        <a class="s-btn" routerLink="/proyectos">Ver proyectos</a>
+        <a class="s-btn s-btn--outline" [href]="cv.url" target="_blank" rel="noopener">Descargar CV</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s-section s-section--paper">
+  <div class="s-container s-grid">
+    @for (item of focus; track item.label; let i = $index) {
+      <div class="s-col-3 focus">
+        <span class="s-index">0{{ i + 1 }}</span>
+        <h3>{{ item.label }}</h3>
+        <p class="s-muted">{{ item.text }}</p>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="s-section">
+  <div class="s-container">
+    <div class="s-grid s-section-head">
+      <div class="s-col-8">
+        <span class="s-eyebrow">01 — Proyectos</span>
+        <h2>Proyectos destacados</h2>
+      </div>
+      <div class="s-col-4 head-link">
+        <a class="s-link s-link--internal" routerLink="/proyectos">Todos los proyectos</a>
+      </div>
+    </div>
+    <div class="s-grid">
+      @for (project of featured; track project.name; let i = $index) {
+        <nn-project-card class="s-col-4" [project]="project" [index]="'0' + (i + 1)"></nn-project-card>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="s-section">
+  <div class="s-container">
+    <div class="s-grid s-section-head">
+      <div class="s-col-8">
+        <span class="s-eyebrow">02 — Talleres</span>
+        <h2>Talleres y charlas</h2>
+      </div>
+      <div class="s-col-4 head-link">
+        <a class="s-link s-link--internal" routerLink="/talleres">Todos los talleres</a>
+      </div>
+    </div>
+    <div class="s-grid">
+      @for (workshop of workshops; track workshop.title) {
+        <nn-workshop-card class="s-col-6" [workshop]="workshop"></nn-workshop-card>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="s-section">
+  <div class="s-container">
+    <div class="s-grid s-section-head">
+      <div class="s-col-8">
+        <span class="s-eyebrow">03 — Blog</span>
+        <h2>Últimos artículos</h2>
+      </div>
+      <div class="s-col-4 head-link">
+        <a class="s-link s-link--internal" routerLink="/blog">Todos los artículos</a>
+      </div>
+    </div>
+    <ol class="s-rows">
+      @for (post of posts(); track post.slug) {
+        <li>
+          <a class="s-row" [routerLink]="['/blog', post.slug]">
+            <div class="s-row__meta"><span class="s-index">{{ post.date }}</span></div>
+            <div class="s-row__body">
+              <h3>{{ post.title }}</h3>
+              @if (post.summary) {
+                <p class="s-muted">{{ post.summary }}</p>
+              }
+            </div>
+          </a>
+        </li>
+      } @empty {
+        <li class="s-row"><p class="s-muted s-row__body">Cargando artículos…</p></li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="s-section s-section--paper">
+  <div class="s-container s-grid">
+    <div class="s-col-5">
+      <span class="s-eyebrow">04 — Reconocimientos</span>
+      <h2>Premios</h2>
+    </div>
+    <div class="s-col-7">
+      <ul class="s-rows awards">
+        @for (award of awards; track award.text) {
+          <li class="s-row">
+            <div class="s-row__meta"><span class="s-index">{{ award.year }}</span></div>
+            <div class="s-row__body">{{ award.text }}</div>
+          </li>
+        }
+      </ul>
+      <div class="s-links">
+        <a class="s-link s-link--internal" routerLink="/cv">Ver CV completo</a>
+      </div>
+    </div>
+  </div>
+</section>

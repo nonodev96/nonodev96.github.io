@@ -1,0 +1,348 @@
+// Minimalism & Swiss Style — https://www.uistyleguide.com/style/minimalism-swiss-style
+// Todo queda bajo .swiss para no afectar a las páginas antiguas (pomodoro, dashboard...).
+
+.swiss {
+  --swiss-black: #000000;
+  --swiss-white: #ffffff;
+  --swiss-paper: #f5f1e8;
+  --swiss-grey: #808080;
+  --swiss-tan: #b38b6d;
+  --swiss-text: #4b5563;
+  --swiss-rule: #e5e7eb;
+  --swiss-hover: #1f2937;
+  --swiss-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --swiss-mono: "DMMono-Regular", ui-monospace, monospace;
+
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--swiss-white);
+  color: var(--swiss-black);
+  font-family: var(--swiss-font);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--swiss-font);
+    color: var(--swiss-black);
+    margin: 0;
+  }
+
+  h1,
+  h2 {
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+
+  h1 {
+    font-size: clamp(2.75rem, 7vw, 5.5rem);
+  }
+
+  h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--swiss-black);
+    outline-offset: 3px;
+  }
+
+  main {
+    flex: 1;
+  }
+
+  // ---- Layout ----------------------------------------------------------------
+  .s-container {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .s-section {
+    padding: 6rem 0;
+    border-top: 1px solid var(--swiss-rule);
+
+    &--paper {
+      background: var(--swiss-paper);
+      border-top: none;
+    }
+
+    &--first {
+      border-top: none;
+    }
+  }
+
+  .s-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .s-col-12 {
+    grid-column: span 12;
+  }
+
+  @media (min-width: 768px) {
+    .s-col-3 {
+      grid-column: span 3;
+    }
+    .s-col-4 {
+      grid-column: span 4;
+    }
+    .s-col-5 {
+      grid-column: span 5;
+    }
+    .s-col-6 {
+      grid-column: span 6;
+    }
+    .s-col-7 {
+      grid-column: span 7;
+    }
+    .s-col-8 {
+      grid-column: span 8;
+    }
+    .s-col-9 {
+      grid-column: span 9;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    [class*="s-col-"] {
+      grid-column: span 12;
+    }
+    .s-section {
+      padding: 4rem 0;
+    }
+    .s-container {
+      padding: 0 1.25rem;
+    }
+  }
+
+  // ---- Tipografía -------------------------------------------------------------
+  .s-eyebrow {
+    display: block;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--swiss-text);
+    margin-bottom: 1rem;
+  }
+
+  .s-index {
+    font-family: var(--swiss-mono);
+    font-size: 0.875rem;
+    color: var(--swiss-text);
+  }
+
+  .s-lead {
+    font-size: 1.25rem;
+    line-height: 1.6;
+    color: var(--swiss-text);
+    max-width: 40rem;
+  }
+
+  .s-muted {
+    color: var(--swiss-text);
+  }
+
+  .s-section-head {
+    margin-bottom: 3rem;
+  }
+
+  // ---- Tarjetas: regla superior de 2px en lugar de borde o sombra -------------
+  .s-card {
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--swiss-black);
+    transition: border-color 200ms ease;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100%;
+
+    &:hover,
+    &:focus-within {
+      border-top-color: var(--swiss-tan);
+    }
+
+    h3 a {
+      text-decoration: none;
+    }
+
+    h3 a:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  .s-tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--swiss-text);
+  }
+
+  .s-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+  }
+
+  .s-link {
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    border-bottom: 1px solid var(--swiss-black);
+    padding-bottom: 2px;
+    transition: border-color 200ms ease, color 200ms ease;
+
+    &:hover {
+      border-bottom-color: var(--swiss-tan);
+    }
+
+    &::after {
+      content: " \2197";
+    }
+
+    &--internal::after {
+      content: " \2192";
+    }
+  }
+
+  // ---- Botones ----------------------------------------------------------------
+  .s-btn {
+    display: inline-block;
+    padding: 1rem 2rem;
+    border: 1px solid var(--swiss-black);
+    border-radius: 0;
+    background: var(--swiss-black);
+    color: var(--swiss-white);
+    font-family: var(--swiss-font);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 200ms ease, color 200ms ease;
+
+    &:hover {
+      background: var(--swiss-hover);
+    }
+
+    &--outline {
+      background: transparent;
+      color: var(--swiss-black);
+
+      &:hover {
+        background: var(--swiss-black);
+        color: var(--swiss-white);
+      }
+    }
+  }
+
+  .s-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .s-accent-rule {
+    width: 4rem;
+    height: 4px;
+    background: var(--swiss-tan);
+    border: 0;
+    margin: 0 0 2rem;
+  }
+
+  // ---- Listas con filas (blog, experiencia) ------------------------------------
+  .s-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--swiss-black);
+  }
+
+  .s-row {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0.5rem 2rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--swiss-rule);
+
+    > .s-row__meta {
+      grid-column: span 3;
+    }
+    > .s-row__body {
+      grid-column: span 9;
+    }
+
+    @media (max-width: 767.98px) {
+      > .s-row__meta,
+      > .s-row__body {
+        grid-column: span 12;
+      }
+    }
+  }
+
+  a.s-row {
+    text-decoration: none;
+    transition: background-color 200ms ease;
+
+    h3 {
+      transition: color 200ms ease;
+    }
+
+    &:hover h3 {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swiss *,
+  .swiss *::before,
+  .swiss *::after {
+    transition: none !important;
+  }
+}
+
+// El botón de configuración de temas (Optimus UI) no pertenece al portfolio
+body:has(.swiss) nn-config {
+  display: none;
+}

@@ -1,0 +1,52 @@
+.hero {
+  padding-top: 7rem;
+
+  h1 {
+    margin-bottom: 3rem;
+  }
+
+  &__intro {
+    align-self: start;
+  }
+
+  &__title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.3;
+
+    span {
+      font-weight: 400;
+    }
+  }
+
+  &__actions {
+    margin-top: 2.5rem;
+  }
+}
+
+.focus {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-top: 2px solid #000;
+  padding-top: 1.5rem;
+}
+
+.head-link {
+  align-self: end;
+  justify-self: end;
+}
+
+@media (max-width: 767.98px) {
+  .head-link {
+    justify-self: start;
+  }
+}
+
+.awards {
+  margin-bottom: 1.5rem;
+}
+
+.s-rows .s-row:last-child {
+  border-bottom: none;
+}

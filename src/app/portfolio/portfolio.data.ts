@@ -1,0 +1,363 @@
+/**
+ * Contenido del portfolio.
+ * Fuente: repositorio nonodev96/cv (sections/*.tex). Al actualizar el CV,
+ * actualiza también este fichero.
+ */
+
+const CV_RELEASE = 'https://github.com/nonodev96/cv/releases/download/latest';
+
+export const PROFILE = {
+  name: 'Antonio Mudarra Machuca',
+  handle: 'nonodev96',
+  title: 'Ingeniero de Software Full-Stack, Cloud & IA',
+  subtitle: 'Máster en Seguridad Informática',
+  location: 'Jaén, España',
+  email: 'nonodev96@gmail.com',
+  summary:
+    'Ingeniero informático y Máster en Seguridad Informática (premio al mejor TFM y mejor expediente) con experiencia desarrollando productos SaaS de principio a fin: backend, frontend, autenticación, pagos, infraestructura cloud, CI/CD y observabilidad, además de soluciones de IA aplicada y protección de datos personales. Más de dos años como investigador en IA y ciberseguridad (GANs, IA generativa, aprendizaje adversario).',
+  links: [
+    { label: 'GitHub', url: 'https://github.com/nonodev96' },
+    {
+      label: 'LinkedIn',
+      url: 'https://www.linkedin.com/in/antonio-mudarra-machuca'
+    },
+    { label: 'Email', url: 'mailto:nonodev96@gmail.com' }
+  ]
+};
+
+export const CV_DOWNLOADS = [
+  { label: 'CV en español', lang: 'ES', url: `${CV_RELEASE}/cv.pdf` },
+  { label: 'CV in English', lang: 'EN', url: `${CV_RELEASE}/cv_en.pdf` },
+  {
+    label: 'Carta de presentación',
+    lang: 'ES',
+    url: `${CV_RELEASE}/cover_letter.pdf`
+  },
+  {
+    label: 'Cover letter',
+    lang: 'EN',
+    url: `${CV_RELEASE}/cover_letter_en.pdf`
+  }
+];
+
+export const CV_SOURCE = 'https://github.com/nonodev96/cv';
+
+export interface Link_t {
+  label: string;
+  url: string;
+}
+
+export interface Project_t {
+  name: string;
+  tagline: string;
+  description: string;
+  years: string;
+  tags: string[];
+  links: Link_t[];
+  featured?: boolean;
+}
+
+export const PROJECTS: Project_t[] = [
+  {
+    name: 'THUMDER',
+    tagline: 'TFG · Premio TIC «Ada Lovelace»',
+    description:
+      'Interfaz web para un simulador de procesador DLX. CI/CD con GitHub Actions, descargas verificables con SBOM y procedencia SLSA firmada con Sigstore, releases para Linux, Windows y macOS con Electron, despliegues de previsualización por pull request y pruebas E2E con Playwright.',
+    years: '2022 — actualidad',
+    tags: ['Angular', 'Electron', 'Playwright', 'SLSA', 'Sigstore'],
+    links: [{ label: 'GitHub', url: 'https://github.com/nonodev96/THUMDER' }],
+    featured: true
+  },
+  {
+    name: 'Nets4Learning',
+    tagline: 'SIMIDAT · 2.º premio EVIA 2023',
+    description:
+      'Plataforma web para diseñar y probar modelos de redes neuronales (ANN/DNN) en el navegador. Publicada en la revista Electronics (MDPI).',
+    years: '2023 — 2025',
+    tags: ['React', 'TensorFlow.js', 'Deep Learning'],
+    links: [
+      { label: 'GitHub', url: 'https://github.com/simidat/nets4learning' },
+      { label: 'Artículo', url: 'https://doi.org/10.3390/electronics13224378' }
+    ],
+    featured: true
+  },
+  {
+    name: 'RNA-SI',
+    tagline: 'TFM · Premio al mejor TFM',
+    description:
+      'Trabajo fin del Máster en Seguridad Informática sobre redes neuronales aplicadas a la seguridad: GANs, IA generativa y aprendizaje adversario.',
+    years: '2024',
+    tags: ['PyTorch', 'GANs', 'ML adversario'],
+    links: [],
+    featured: true
+  },
+  {
+    name: 'handsign-multilingual',
+    tagline: 'Proyecto personal',
+    description:
+      'Reconocimiento de lengua de signos multilingüe con visión por computador.',
+    years: '',
+    tags: ['Visión por computador', 'IA'],
+    links: [
+      {
+        label: 'GitHub',
+        url: 'https://github.com/nonodev96/handsign-multilingual'
+      }
+    ]
+  },
+  {
+    name: 'Seiky',
+    tagline: 'Proyecto personal',
+    description: 'Proyecto personal de código abierto.',
+    years: '',
+    tags: [],
+    links: [{ label: 'GitHub', url: 'https://github.com/nonodev96/Seiky' }]
+  },
+  {
+    name: 'CppIgniter',
+    tagline: 'Proyecto personal',
+    description: 'Proyecto personal en C++.',
+    years: '',
+    tags: ['C++'],
+    links: [{ label: 'GitHub', url: 'https://github.com/nonodev96/CppIgniter' }]
+  },
+  {
+    name: 'ReLife y Seiku',
+    tagline: 'Proyectos finales de DAM y DAW',
+    description:
+      'Proyectos de fin de ciclo de Desarrollo de Aplicaciones Multiplataforma y Desarrollo de Aplicaciones Web.',
+    years: '2017, 2016',
+    tags: [],
+    links: []
+  }
+];
+
+export interface Workshop_t {
+  title: string;
+  event: string;
+  description: string;
+  topics: string[];
+  links: Link_t[];
+}
+
+const TALLER = 'https://github.com/nonodev96/taller-gdg';
+
+export const WORKSHOPS: Workshop_t[] = [
+  {
+    title: 'Introducción a la IA con contenedores de alta eficiencia — Parte 1',
+    event: 'Taller GDG Jaén',
+    description:
+      'Docker, NVIDIA CUDA y NVIDIA Container Toolkit. Contenedores con GPU para PyTorch, TensorFlow y RAPIDS, y modelos locales con Ollama y Open WebUI.',
+    topics: [
+      'Docker',
+      'NVIDIA Container Toolkit',
+      'PyTorch',
+      'TensorFlow',
+      'RAPIDS',
+      'Ollama'
+    ],
+    links: [
+      { label: 'Material', url: `${TALLER}/tree/main/parte-1` },
+      {
+        label: 'Diapositivas (PDF)',
+        url: `${TALLER}/blob/main/parte-1/README.pdf`
+      }
+    ]
+  },
+  {
+    title: 'Introducción a la IA con contenedores de alta eficiencia — Parte 2',
+    event: 'Taller GDG Jaén',
+    description:
+      'Dev Containers en VS Code, Traefik como proxy inverso con ModSecurity como WAF y continuación del despliegue de Ollama y Open WebUI.',
+    topics: ['Dev Containers', 'Traefik', 'ModSecurity', 'Open WebUI'],
+    links: [{ label: 'Material', url: `${TALLER}/tree/main/parte-2` }]
+  }
+];
+
+export const TALLER_REPO = TALLER;
+
+export interface Experience_t {
+  company: string;
+  role: string;
+  place: string;
+  dates: string;
+  items: string[];
+}
+
+export const EXPERIENCE: Experience_t[] = [
+  {
+    company: 'Glosso.ai | Gaien Data',
+    role: 'Ingeniero de Software Full-Stack y Cloud',
+    place: 'Jaén',
+    dates: '2025 — actualidad',
+    items: [
+      'Desarrollo de extremo a extremo de productos SaaS para varias marcas del grupo, desde el diseño hasta su puesta en producción, operación y soporte.',
+      'IDINTU: portal de clientes, cuentas y suscripciones, pagos online, inicio de sesión único y consola de administración.',
+      'IDINTU: seudonimización automática de datos personales en documentos (RGPD) y asistente de IA generativa sobre la documentación de cada cliente.',
+      'BioGrow (Latentis): desarrollador principal del backend de una plataforma de gestión agrícola, con cuaderno digital de explotación (SIEX) e integraciones con la Junta de Andalucía y el ROPO.',
+      'Cloud y DevOps: infraestructura como código, pipelines de CI/CD y monitorización centralizada de todos los productos.'
+    ]
+  },
+  {
+    company: 'SIMIDAT | Universidad de Jaén',
+    role: 'Investigador en IA y Seguridad Informática',
+    place: 'Jaén',
+    dates: 'dic. 2022 — jul. 2025',
+    items: [
+      'Investigación en ciberseguridad e IA: seguridad aplicada con GANs, IA generativa y aprendizaje adversario.',
+      'Desarrollo de Nets4Learning, SmartPhotolive y la web del grupo.',
+      'Administración y securización de servidores y clúster de cómputo: hardening, IDS y pentesting.'
+    ]
+  },
+  {
+    company: 'Dapda | Motor Digital',
+    role: 'Ingeniero informático y desarrollador web (prácticas)',
+    place: 'Jaén',
+    dates: 'feb. 2021 — abr. 2021',
+    items: [
+      'Migración a una arquitectura DDD en los módulos personalizados para concesionarios.'
+    ]
+  },
+  {
+    company: 'BestSecret | Schustermann & Borenstein',
+    role: 'Desarrollador multiplataforma (prácticas)',
+    place: 'Granada',
+    dates: 'mar. 2017 — jun. 2017',
+    items: [
+      'Suite completa de pruebas E2E de la app para iOS y mejora de la de Android.'
+    ]
+  },
+  {
+    company: 'iwOS Comercio',
+    role: 'Desarrollador web (prácticas)',
+    place: 'Granada',
+    dates: 'mar. 2016 — jun. 2016',
+    items: ['Desarrollo de iLamparas y de sistemas a medida para clientes.']
+  }
+];
+
+export const EDUCATION = [
+  {
+    title: 'Máster en Seguridad Informática',
+    school: 'Universidad de Jaén',
+    note: 'Premio al mejor TFM y mejor expediente',
+    dates: '2023 — 2024'
+  },
+  {
+    title: 'Grado en Ingeniería Informática',
+    school: 'Universidad de Jaén',
+    note: 'Premio TIC «Ada Lovelace» al mejor TFG',
+    dates: '2017 — 2022'
+  },
+  {
+    title: 'Técnico Superior en Desarrollo de Aplicaciones Multiplataforma',
+    school: 'IES Zaidín-Vergeles, Granada',
+    note: '',
+    dates: '2016 — 2017'
+  },
+  {
+    title: 'Técnico Superior en Desarrollo de Aplicaciones Web',
+    school: 'Escuela de Arte de Granada',
+    note: 'Mejor expediente y nominado al mejor TFG',
+    dates: '2014 — 2016'
+  }
+];
+
+export const AWARDS = [
+  {
+    year: '2025',
+    text: 'Premio al mejor TFM del Máster en Seguridad Informática, Universidad de Jaén'
+  },
+  {
+    year: '2025',
+    text: 'Mejor expediente académico del Máster en Seguridad Informática'
+  },
+  {
+    year: '2023',
+    text: '2.º premio en el concurso de apps de IA (EVIA 2023, AEPIA) por Nets4Learning'
+  },
+  {
+    year: '2022',
+    text: 'Premio TIC «Ada Lovelace» al mejor TFG/TFM, CEATIC — Universidad de Jaén'
+  },
+  {
+    year: '2016',
+    text: 'Nominado a mejor proyecto, Escuela de Arte de Granada'
+  }
+];
+
+export const PUBLICATIONS = [
+  {
+    authors:
+      'A. Mudarra, D. Valdivia, P. Ducange, M. Germán, A. J. Rivera y M. D. Pérez-Godoy',
+    year: '2024',
+    title:
+      'Nets4Learning: A Web Platform for Designing and Testing ANN/DNN Models',
+    venue: 'Electronics, 13(22), 4378. MDPI',
+    url: 'https://doi.org/10.3390/electronics13224378'
+  }
+];
+
+export const SKILLS: { group: string; items: string }[] = [
+  {
+    group: 'Lenguajes',
+    items: 'Python, TypeScript, JavaScript, Java, PHP, C/C++, SQL, Bash'
+  },
+  {
+    group: 'Backend',
+    items:
+      'FastAPI, SQLAlchemy, Celery, Node.js, PostgreSQL, MongoDB, Valkey/Redis'
+  },
+  {
+    group: 'Frontend y móvil',
+    items: 'Angular, React, Next.js, Vue, Tailwind CSS, Flutter, Ionic'
+  },
+  {
+    group: 'IA y datos',
+    items:
+      'PyTorch, TensorFlow, Transformers, LangGraph, RAG, Presidio, GANs, ML adversario'
+  },
+  {
+    group: 'Cloud e IaC',
+    items: 'AWS (ECS, RDS, Lambda, S3, CloudFront), Terraform, GCP, Azure'
+  },
+  {
+    group: 'DevOps',
+    items:
+      'Docker, Kubernetes, GitHub Actions, Bitbucket Pipelines, Jenkins, OpenTelemetry, Prometheus, Grafana'
+  },
+  {
+    group: 'Identidad y pagos',
+    items: 'Keycloak, OAuth 2.0 / OIDC, SSO, JWT, RBAC, Redsys'
+  },
+  {
+    group: 'Ciberseguridad',
+    items:
+      'Hardening, WAF (CrowdSec, ModSecurity), SIEM, IDS/IPS, pentesting, OWASP Top 10, SLSA, Sigstore, SBOM'
+  }
+];
+
+export const CERTIFICATIONS = [
+  { name: 'NVIDIA DLI — Building RAG Agents with LLMs', date: 'jun. 2026' },
+  {
+    name: 'NVIDIA DLI — Exploring Adversarial Machine Learning',
+    date: 'jun. 2026'
+  },
+  {
+    name: 'NVIDIA DLI — Disaster Risk Monitoring Using Satellite Imagery',
+    date: 'ene. 2026'
+  },
+  {
+    name: 'NVIDIA DLI — Getting Started with AI on Jetson Nano',
+    date: 'ene. 2026'
+  },
+  { name: 'NVIDIA DLI — Fundamentals of Deep Learning', date: 'dic. 2024' },
+  {
+    name: 'Deep Learning: fundamentos, arquitecturas y aplicaciones — Universidad de Jaén',
+    date: '2025'
+  },
+  { name: 'CS50, CS50P, CS50S — Harvard (edX)', date: '' }
+];
+
+export const VOLUNTEERING =
+  'Google Developer Groups Jaén: voluntario, organizador de eventos como DevFest Jaén e IngeniaTech y ponente en charlas (2021 — 2025). Protección Civil (2014 — 2022).';

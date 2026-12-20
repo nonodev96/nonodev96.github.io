@@ -1,0 +1,175 @@
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: 1rem;
+  background: #000;
+  color: #fff;
+  z-index: 10;
+
+  &:focus {
+    left: 0;
+  }
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: 4.5rem;
+  }
+}
+
+.brand {
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+
+  &__handle {
+    font-weight: 400;
+    color: #4b5563;
+  }
+}
+
+.site-nav ul {
+  display: flex;
+  gap: 2.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+  transition: border-color 200ms ease;
+
+  &:hover {
+    border-bottom-color: #b38b6d;
+  }
+
+  &.is-active {
+    border-bottom-color: #000;
+  }
+}
+
+.site-nav__num {
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: #4b5563;
+}
+
+.menu-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid #000;
+  border-radius: 0;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+@media (max-width: 767.98px) {
+  .menu-toggle {
+    display: inline-block;
+  }
+
+  .site-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-bottom: 2px solid #000;
+
+    &--open {
+      display: block;
+    }
+
+    ul {
+      flex-direction: column;
+      gap: 0;
+      padding: 0 1.25rem;
+    }
+
+    li + li {
+      border-top: 1px solid #e5e7eb;
+    }
+
+    a {
+      padding: 1rem 0;
+      width: 100%;
+    }
+  }
+
+  .site-header__inner {
+    position: relative;
+  }
+}
+
+.site-footer {
+  background: #000;
+  color: #fff;
+  padding: 4rem 0;
+
+  .s-eyebrow {
+    color: #d1d5db;
+  }
+
+  &__mail {
+    font-size: clamp(1.25rem, 3vw, 2rem);
+    font-weight: 300;
+    text-decoration: none;
+    border-bottom: 1px solid #fff;
+    transition: border-color 200ms ease;
+
+    &:hover {
+      border-bottom-color: #b38b6d;
+    }
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    a {
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__copy {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: #d1d5db;
+  }
+
+  :focus-visible {
+    outline-color: #fff;
+  }
+}

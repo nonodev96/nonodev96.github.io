@@ -1,0 +1,127 @@
+<section class="s-section s-section--first">
+  <div class="s-container s-grid">
+    <div class="s-col-8">
+      <span class="s-eyebrow">04 — Curriculum vitae</span>
+      <h1>CV</h1>
+    </div>
+    <div class="s-col-4 intro">
+      <p class="s-lead">{{ profile.title }} · {{ profile.subtitle }}</p>
+    </div>
+    <div class="s-col-12 s-actions downloads">
+      @for (d of downloads; track d.url; let first = $first) {
+        <a class="s-btn" [class.s-btn--outline]="!first" [href]="d.url" target="_blank" rel="noopener">{{ d.label }} · PDF</a>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="s-section">
+  <div class="s-container s-grid">
+    <div class="s-col-3 s-section-head">
+      <span class="s-eyebrow">Trayectoria</span>
+      <h2>Experiencia</h2>
+    </div>
+    <div class="s-col-9">
+      <ol class="s-rows">
+        @for (job of experience; track job.company) {
+          <li class="s-row">
+            <div class="s-row__meta">
+              <span class="s-index">{{ job.dates }}</span>
+            </div>
+            <div class="s-row__body">
+              <h3>{{ job.company }}</h3>
+              <p class="role">{{ job.role }} · {{ job.place }}</p>
+              <ul class="items">
+                @for (item of job.items; track item) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            </div>
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="s-section s-section--paper">
+  <div class="s-container s-grid">
+    <div class="s-col-3 s-section-head">
+      <span class="s-eyebrow">Formación</span>
+      <h2>Educación</h2>
+    </div>
+    <div class="s-col-9">
+      <ol class="s-rows">
+        @for (ed of education; track ed.title) {
+          <li class="s-row">
+            <div class="s-row__meta"><span class="s-index">{{ ed.dates }}</span></div>
+            <div class="s-row__body">
+              <h3>{{ ed.title }}</h3>
+              <p class="role">{{ ed.school }}@if (ed.note) { · {{ ed.note }}}</p>
+            </div>
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="s-section">
+  <div class="s-container s-grid">
+    <div class="s-col-3 s-section-head">
+      <span class="s-eyebrow">Stack</span>
+      <h2>Habilidades</h2>
+    </div>
+    <div class="s-col-9">
+      <dl class="s-rows">
+        @for (s of skills; track s.group) {
+          <div class="s-row">
+            <dt class="s-row__meta skill-group">{{ s.group }}</dt>
+            <dd class="s-row__body s-muted" style="margin:0">{{ s.items }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="s-section">
+  <div class="s-container s-grid">
+    <div class="s-col-3 s-section-head">
+      <span class="s-eyebrow">Reconocimientos</span>
+      <h2>Premios</h2>
+    </div>
+    <div class="s-col-9">
+      <ul class="s-rows">
+        @for (a of awards; track a.text) {
+          <li class="s-row">
+            <div class="s-row__meta"><span class="s-index">{{ a.year }}</span></div>
+            <div class="s-row__body">{{ a.text }}</div>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="s-section">
+  <div class="s-container s-grid">
+    <div class="s-col-3 s-section-head">
+      <span class="s-eyebrow">Formación continua</span>
+      <h2>Certificaciones</h2>
+    </div>
+    <div class="s-col-9">
+      <ul class="s-rows">
+        @for (c of certifications; track c.name) {
+          <li class="s-row">
+            <div class="s-row__meta"><span class="s-index">{{ c.date }}</span></div>
+            <div class="s-row__body">{{ c.name }}</div>
+          </li>
+        }
+      </ul>
+      <div class="s-links">
+        <a class="s-link" [href]="source" target="_blank" rel="noopener">Código LaTeX del CV</a>
+      </div>
+    </div>
+  </div>
+</section>

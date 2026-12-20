@@ -14,15 +14,39 @@
     },
     {
       "id": 3,
-      "name": "003 Promises",
+      "name": "003 Promesas en JavaScript",
       "filename": "003_promises-js.md",
       "slug": "promises-js"
     },
     {
       "id": 4,
-      "name": "004 Apache Echarts",
+      "name": "004 Apache ECharts",
       "filename": "004_echarts.md",
       "slug": "apache-echarts"
+    },
+    {
+      "id": 5,
+      "name": "005 Ejemplos de Markdown",
+      "filename": "005_ejemplos-markdown.md",
+      "slug": "ejemplos-markdown"
+    },
+    {
+      "id": 6,
+      "name": "006 Ataques adversarios FGSM",
+      "filename": "006_ataques-adversarios-fgsm.md",
+      "slug": "ataques-adversarios-fgsm-pytorch"
+    },
+    {
+      "id": 7,
+      "name": "007 Docker Compose y Traefik",
+      "filename": "007_docker-compose-traefik.md",
+      "slug": "docker-compose-produccion-traefik"
+    },
+    {
+      "id": 8,
+      "name": "008 fastapi-alcazaba",
+      "filename": "008_fastapi-alcazaba.md",
+      "slug": "fastapi-alcazaba"
     }
   ]
 }

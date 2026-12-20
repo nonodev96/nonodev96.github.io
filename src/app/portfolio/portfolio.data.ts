@@ -14,7 +14,7 @@ export const PROFILE = {
   location: 'Jaén, España',
   email: 'nonodev96@gmail.com',
   summary:
-    'Ingeniero informático y Máster en Seguridad Informática (premio al mejor TFM y mejor expediente) con experiencia desarrollando productos SaaS de principio a fin: backend, frontend, autenticación, pagos, infraestructura cloud, CI/CD y observabilidad, además de soluciones de IA aplicada y protección de datos personales. Más de dos años como investigador en IA y ciberseguridad (GANs, IA generativa, aprendizaje adversario).',
+    'Ingeniero informático y máster en Seguridad Informática. Desarrollo productos SaaS de principio a fin, del backend a la nube, y soluciones de IA aplicada. Antes investigué durante más de dos años en IA y ciberseguridad en la Universidad de Jaén.',
   links: [
     { label: 'GitHub', url: 'https://github.com/nonodev96' },
     {

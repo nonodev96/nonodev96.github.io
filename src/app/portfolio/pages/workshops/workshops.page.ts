@@ -37,7 +37,7 @@ import {
             <h2>Introducción a la IA con contenedores de alta eficiencia</h2>
           </div>
           <div class="s-col-4 intro">
-            <a class="s-btn" [href]="repo" target="_blank" rel="noopener">Repositorio del taller</a>
+            <a class="s-btn" [href]="repo" target="_blank" rel="noopener">Repositorio del taller<span class="s-sr-only"> (se abre en una pestaña nueva)</span></a>
           </div>
         </div>
         <div class="s-grid">

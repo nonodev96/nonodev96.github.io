@@ -33,11 +33,13 @@ const normalize = (s: string) =>
       </div>
     </section>
 
-    <section class="s-section">
+    <section class="s-section" aria-labelledby="posts-title">
+      <h2 id="posts-title" class="s-sr-only">Artículos</h2>
       <div class="s-container">
-        <div class="search">
+        <div class="search" role="search">
           <label class="s-eyebrow" for="blog-search">Buscar</label>
-          <input id="blog-search" type="search" placeholder="Título o categoría" (input)="query.set($any($event.target).value)">
+          <input id="blog-search" type="search" placeholder="Título o categoría" aria-describedby="blog-search-status" (input)="query.set($any($event.target).value)">
+          <p id="blog-search-status" class="s-sr-only" role="status">{{ status() }}</p>
         </div>
         <ol class="s-rows">
           @for (post of filtered(); track post.slug) {
@@ -54,7 +56,7 @@ const normalize = (s: string) =>
                   @if (post.summary) {
                     <p class="s-muted">{{ post.summary }}</p>
                   }
-                  <ul class="s-tags">
+                  <ul class="s-tags" aria-label="Categorías">
                     @for (cat of post.categories; track cat) {
                       <li>{{ cat }}</li>
                     }
@@ -94,6 +96,12 @@ export class PortfolioBlogPage implements OnInit {
   readonly posts = signal<BlogEntry_t[]>([]);
   readonly loading = signal(true);
   readonly query = signal('');
+  /** Lo anuncia el lector de pantalla al filtrar (WCAG 4.1.3). */
+  readonly status = computed(() => {
+    if (this.loading() || !this.query().trim()) return '';
+    const n = this.filtered().length;
+    return n === 1 ? '1 artículo encontrado' : `${n} artículos encontrados`;
+  });
   readonly filtered = computed(() => {
     const q = normalize(this.query().trim());
     if (!q) return this.posts();

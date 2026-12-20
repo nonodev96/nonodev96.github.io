@@ -11,7 +11,14 @@ export async function renderEcharts(root: HTMLElement): Promise<() => void> {
   );
   if (blocks.length === 0) return () => {};
 
-  const echarts = await import('echarts');
+  const [echarts, { default: langES }] = await Promise.all([
+    import('echarts'),
+    import('echarts/i18n/langES-obj.js')
+  ]);
+  echarts.registerLocale('ES', langES);
+  const reduceMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
   const charts: ECharts[] = [];
 
   for (const code of blocks) {
@@ -32,8 +39,17 @@ export async function renderEcharts(root: HTMLElement): Promise<() => void> {
     container.className = 'echarts-chart';
     block.replaceWith(container);
 
-    const chart = echarts.init(container, undefined, { renderer: 'svg' });
-    chart.setOption({ animation: true, ...option });
+    // aria.enabled hace que ECharts describa el gráfico (tipo, series y datos)
+    // en el aria-label del contenedor, en español gracias al locale ES.
+    const chart = echarts.init(container, undefined, {
+      renderer: 'svg',
+      locale: 'ES'
+    });
+    chart.setOption({
+      ...option,
+      animation: reduceMotion ? false : option.animation ?? true,
+      aria: { enabled: true, ...(option.aria as object) }
+    });
     charts.push(chart);
   }
 

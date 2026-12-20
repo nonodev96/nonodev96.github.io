@@ -24,7 +24,8 @@ import { PROFILE, PROJECTS, PUBLICATIONS } from '@app/portfolio/portfolio.data';
       </div>
     </section>
 
-    <section class="s-section">
+    <section class="s-section" aria-labelledby="projects-list-title">
+      <h2 id="projects-list-title" class="s-sr-only">Listado de proyectos</h2>
       <div class="s-container s-grid cards">
         @for (project of projects; track project.name; let i = $index) {
           <nn-project-card class="s-col-4" [project]="project" [index]="(i + 1 < 10 ? '0' : '') + (i + 1)"></nn-project-card>
@@ -44,7 +45,7 @@ import { PROFILE, PROJECTS, PUBLICATIONS } from '@app/portfolio/portfolio.data';
               <li class="s-row">
                 <div class="s-row__meta"><span class="s-index">{{ pub.year }}</span></div>
                 <div class="s-row__body">
-                  <h3><a [href]="pub.url" target="_blank" rel="noopener">{{ pub.title }}</a></h3>
+                  <h3><a [href]="pub.url" target="_blank" rel="noopener">{{ pub.title }}<span class="s-sr-only"> (se abre en una pestaña nueva)</span></a></h3>
                   <p class="s-muted">{{ pub.authors }}. <em>{{ pub.venue }}</em>.</p>
                 </div>
               </li>

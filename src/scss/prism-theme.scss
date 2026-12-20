@@ -154,7 +154,7 @@ pre[class*="language-"] {
 }
 
 .language-html .token.punctuation {
-  color: #808080;
+  color: #8c8c8c; // #808080 no llegaba a 4.5:1 sobre #1E1E1E
 }
 
 /* TypeScript, Javascript */

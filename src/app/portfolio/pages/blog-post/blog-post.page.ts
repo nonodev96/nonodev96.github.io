@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
   type OnInit,
   inject,
   signal
@@ -12,6 +14,7 @@ import { MarkdownComponent } from 'ngx-markdown';
 import type { Post_t } from '@app/models/Posts';
 import { BlogService } from '@app/services/blog/blog.service';
 import { PROFILE } from '@app/portfolio/portfolio.data';
+import { renderEcharts } from '@app/portfolio/markdown-echarts';
 
 @Component({
   selector: 'nn-portfolio-blog-post',
@@ -24,6 +27,8 @@ export class PortfolioBlogPostPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly blog = inject(BlogService);
   private readonly title = inject(Title);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private disposeCharts: () => void = () => {};
 
   readonly post = signal<Post_t | null>(null);
   readonly notFound = signal(false);
@@ -41,6 +46,17 @@ export class PortfolioBlogPostPage implements OnInit {
 
   readingTime(post: Post_t): string {
     return post.chips?.find((c) => c.icon?.includes('clock'))?.label ?? '';
+  }
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.disposeCharts());
+  }
+
+  /** Convierte los bloques ```echarts del post en gráficos interactivos. */
+  async onMarkdownReady(): Promise<void> {
+    this.disposeCharts();
+    const root = this.host.nativeElement.querySelector<HTMLElement>('markdown');
+    if (root) this.disposeCharts = await renderEcharts(root);
   }
 
   ngOnInit(): void {

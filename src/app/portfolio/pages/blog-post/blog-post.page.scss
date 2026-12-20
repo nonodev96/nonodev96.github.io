@@ -30,6 +30,12 @@
   font-size: 1.0625rem;
 
   ::ng-deep {
+    .echarts-chart {
+      width: 100%;
+      height: 360px;
+      margin: 1.5rem 0 2rem;
+    }
+
     h1,
     h2,
     h3,

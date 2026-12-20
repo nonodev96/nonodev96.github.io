@@ -20,7 +20,7 @@
       <div class="s-grid">
         <div class="s-col-3"></div>
         <div class="s-col-9 prose">
-          <markdown clipboard emoji mermaid katex [katexOptions]="katexOptions" [data]="p.content"></markdown>
+          <markdown clipboard emoji mermaid katex [katexOptions]="katexOptions" [data]="p.content" (ready)="onMarkdownReady()"></markdown>
         </div>
       </div>
     } @else if (notFound()) {

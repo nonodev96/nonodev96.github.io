@@ -3,7 +3,8 @@ import {
   type OnInit,
   type WritableSignal,
   inject,
-  signal
+  signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { PomodoroService } from '@app/services/pomodoro/pomodoro.service';
@@ -11,9 +12,9 @@ import { KonamiService } from '@app/services/konami/konami.service';
 
 @Component({
   selector: 'nn-pomodoro',
-  standalone: true,
   imports: [],
   templateUrl: './pomodoro.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './pomodoro.page.scss'
 })
 export class PomodoroPage implements OnInit {

@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import type { ActivatedRouteSnapshot, Data } from '@angular/router';
 import { NavigationEnd, Router } from '@angular/router';
 import { BehaviorSubject, filter } from 'rxjs';
-import type { MenuItem } from 'primeng/api';
+import type { MenuItem } from '@openng/optimus-ui/api';
 
 @Injectable({
   providedIn: 'root'

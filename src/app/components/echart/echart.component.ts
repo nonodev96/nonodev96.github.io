@@ -1,15 +1,14 @@
-import { CommonModule } from '@angular/common';
-import { Component, type OnInit } from '@angular/core';
-import { NgxEchartsDirective, provideEcharts } from 'ngx-echarts';
+import { Component, type OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
 import type { EChartsOption } from 'echarts';
 
 @Component({
   selector: 'nn-echart',
-  standalone: true,
-  imports: [CommonModule, NgxEchartsDirective],
+  imports: [NgxEchartsDirective],
   templateUrl: './echart.component.html',
   styleUrl: './echart.component.scss',
-  providers: [provideEcharts()]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  providers: [provideEchartsCore({ echarts: () => import('echarts') })]
 })
 export class EchartComponent implements OnInit {
   options: EChartsOption = {};

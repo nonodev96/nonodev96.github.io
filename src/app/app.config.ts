@@ -5,12 +5,14 @@ import {
 } from '@angular/core';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { HttpClient, provideHttpClient } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withXhr } from '@angular/common/http';
 
 import {
   CLIPBOARD_OPTIONS,
+  MARKED_EXTENSIONS,
   MARKED_OPTIONS,
-  provideMarkdown
+  provideMarkdown,
+  SANITIZE
 } from 'ngx-markdown';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 
@@ -19,6 +21,11 @@ import { AnchorService } from '@shared/anchor/anchor.service';
 import { ClipboardButtonComponent } from '@shared/clipboard-button/clipboard-button.component';
 
 import { routes } from './app.routes';
+import { provideOptimus } from '@openng/optimus-ui/config';
+import {
+  DARK_MODE_CLASS,
+  DEFAULT_PRESET
+} from '@app/services/config/config.service';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
@@ -41,6 +48,12 @@ export const appConfig: ApplicationConfig = {
       })
     ),
     provideAnimations(),
+    provideOptimus({
+      theme: {
+        preset: DEFAULT_PRESET,
+        options: { darkModeSelector: `.${DARK_MODE_CLASS}` }
+      }
+    }),
     provideRouter(
       routes,
       withInMemoryScrolling({
@@ -48,7 +61,7 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'enabled'
       })
     ),
-    provideHttpClient(),
+    provideHttpClient(withXhr()),
     provideMarkdown({
       loader: HttpClient,
       markedOptions: {
@@ -56,12 +69,14 @@ export const appConfig: ApplicationConfig = {
         useFactory: markedOptionsFactory,
         deps: [AnchorService]
       },
-      markedExtensions: [gfmHeadingId()],
+      markedExtensions: [
+        { provide: MARKED_EXTENSIONS, useFactory: gfmHeadingId, multi: true }
+      ],
       clipboardOptions: {
         provide: CLIPBOARD_OPTIONS,
         useValue: { buttonComponent: ClipboardButtonComponent }
       },
-      sanitize: SecurityContext.NONE
+      sanitize: { provide: SANITIZE, useValue: SecurityContext.NONE }
     }),
     //    'locationId': 'europe-west',
 

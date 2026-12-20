@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+
 import { RouterOutlet } from '@angular/router';
-import { ToastModule } from 'primeng/toast';
+import { ToastModule } from '@openng/optimus-ui/toast';
 import { ConfigComponent } from '@app/components/config/config.component';
 import { FooterComponent } from '@app/components/footer/footer.component';
 import { TopbarComponent } from '@app/components/topbar/topbar.component';
@@ -10,9 +10,7 @@ import { HeaderComponent } from '@app/components/header/header.component';
 
 @Component({
   selector: 'nn-article',
-  standalone: true,
   imports: [
-    CommonModule,
     RouterOutlet,
     BreadcrumbComponent,
     ToastModule,
@@ -22,6 +20,7 @@ import { HeaderComponent } from '@app/components/header/header.component';
     HeaderComponent
   ],
   templateUrl: './layout-article.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './layout-article.component.scss'
 })
 export class LayoutArticleComponent {}

@@ -36,33 +36,12 @@
               "node_modules/bootstrap/dist/css/bootstrap-grid.css",
               "node_modules/bootstrap-icons/font/bootstrap-icons.css",
               "node_modules/@fortawesome/fontawesome-free/css/fontawesome.min.css",
-              "node_modules/primeng/resources/primeng.min.css",
               "node_modules/prismjs/plugins/command-line/prism-command-line.css",
               "node_modules/prismjs/plugins/line-highlight/prism-line-highlight.css",
               "node_modules/prismjs/plugins/line-numbers/prism-line-numbers.css",
               "node_modules/katex/dist/katex.min.css",
               "src/scss/prism-theme.scss",
-              "src/styles.scss",
-              {
-                "input": "node_modules/primeng/resources/themes/bootstrap4-light-blue/theme.css",
-                "bundleName": "bootstrap4-light-blue",
-                "inject": false
-              },
-              {
-                "input": "node_modules/primeng/resources/themes/bootstrap4-light-purple/theme.css",
-                "bundleName": "bootstrap4-light-purple",
-                "inject": false
-              },
-              {
-                "input": "node_modules/primeng/resources/themes/bootstrap4-dark-blue/theme.css",
-                "bundleName": "bootstrap4-dark-blue",
-                "inject": false
-              },
-              {
-                "input": "node_modules/primeng/resources/themes/bootstrap4-dark-purple/theme.css",
-                "bundleName": "bootstrap4-dark-purple",
-                "inject": false
-              }
+              "src/styles.scss"
             ],
             "scripts": [
               "node_modules/prismjs/prism.js",
@@ -84,8 +63,6 @@
               "node_modules/prismjs/components/prism-python.min.js",
               "node_modules/prismjs/components/prism-typescript.min.js",
               "node_modules/emoji-toolkit/lib/js/joypixels.js",
-              "node_modules/katex/dist/katex.min.js",
-              "node_modules/katex/dist/contrib/auto-render.min.js",
               "node_modules/mermaid/dist/mermaid.js",
               "node_modules/clipboard/dist/clipboard.min.js"
             ]
@@ -150,5 +127,31 @@
       "@angular-eslint/schematics"
     ],
     "analytics": false
+  },
+  "schematics": {
+    "@schematics/angular:component": {
+      "type": "component"
+    },
+    "@schematics/angular:directive": {
+      "type": "directive"
+    },
+    "@schematics/angular:service": {
+      "type": "service"
+    },
+    "@schematics/angular:guard": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:interceptor": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:module": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:pipe": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:resolver": {
+      "typeSeparator": "."
+    }
   }
 }

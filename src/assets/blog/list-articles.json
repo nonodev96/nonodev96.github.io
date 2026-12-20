@@ -14,15 +14,21 @@
     },
     {
       "id": 3,
-      "name": "003 Promises",
+      "name": "003 Promesas en JavaScript",
       "filename": "003_promises-js.md",
       "slug": "promises-js"
     },
     {
       "id": 4,
-      "name": "004 Apache Echarts",
+      "name": "004 Apache ECharts",
       "filename": "004_echarts.md",
       "slug": "apache-echarts"
+    },
+    {
+      "id": 5,
+      "name": "005 Ejemplos de Markdown",
+      "filename": "005_ejemplos-markdown.md",
+      "slug": "ejemplos-markdown"
     }
   ]
 }

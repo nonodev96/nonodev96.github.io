@@ -1,17 +1,18 @@
 ﻿---
 postId: 003
-filename: "003_promises.md"
+filename: "003_promises-js.md"
 layout: "post"
-title: "Asincronia y promesas en JavaScript "
+title: "Asincronía y promesas en JavaScript"
 cover: "/assets/development/cover.png"
 slug: "promises-js"
 chips:
   - label: "2023-12-17"
     icon: "pi pi-calendar"
-  - label: "1 hour"
+  - label: "25 min"
     icon: "pi pi-clock"
 authors:
-  - name: "nonodev96"
+  - id: 0
+    name: "nonodev96"
     image: "/assets/development/avatar.png"
 categories:
   - JavaScript
@@ -19,121 +20,212 @@ categories:
 keywords:
   - JavaScript
   - Promises
-summary: "En este tutorial explicaremos el concepto de promesas de JavaScript, se explicaría cómo crear promesas para manejar operaciones asíncronas, cómo encadenarlas usando métodos como .then() y .catch(), así como async, await, y cómo utilizar Promise.all() para manejar múltiples promesas concurrentemente."
+  - async
+  - await
+summary: "Qué es una promesa en JavaScript, cómo crearla para manejar operaciones asíncronas, cómo encadenarlas con .then() y .catch(), cómo usar async/await y cómo combinar varias con Promise.all(), Promise.allSettled(), Promise.race() y Promise.any()."
 ---
 
-# Título 1
+JavaScript se ejecuta en un único hilo. Si una operación lenta (una petición HTTP, leer un fichero, esperar un temporizador) bloqueara ese hilo, la página se quedaría congelada. Para evitarlo, estas operaciones son **asíncronas**: se lanzan, el programa sigue, y el resultado llega más tarde.
 
-## Título 2
+Durante años la forma de recibir ese resultado fueron los _callbacks_. Las **promesas** (`Promise`, ES2015) y después `async`/`await` (ES2017) hacen ese código mucho más fácil de leer y de mantener.
 
-### Título 3
+## El problema de los callbacks
 
-Texto normal con _énfasis_ y **negrita**.
-
-Lista no ordenada:
-
-- Elemento 1
-- Elemento 2
-- Elemento 3
-
-Lista ordenada:
-
-1. Primer elemento
-2. Segundo elemento
-3. Tercer elemento
-
-Enlaces:
-[Enlace a Google](https://www.google.com)
-
-Imágenes:
-
-Inline-style:
-![alt text](/favicon.ico "Logo Title Text 1")
-
-Reference-style:
-![alt text][logo]
-
-[logo]: /favicon.ico "Logo Title Text 2"
-
-Bloque de código:
-
-```python
-print("Hola, mundo!")
-
+```javascript
+leerUsuario(1, (err, usuario) => {
+  if (err) return console.error(err);
+  leerPedidos(usuario.id, (err, pedidos) => {
+    if (err) return console.error(err);
+    leerFactura(pedidos[0].id, (err, factura) => {
+      if (err) return console.error(err);
+      console.log(factura);
+    });
+  });
+});
 ```
 
-Citas:
+Cada paso depende del anterior, el código crece hacia la derecha (el famoso _callback hell_) y el manejo de errores se repite en cada nivel.
 
-> Esto es una cita.
+## Qué es una promesa
 
-## Línea horizontal:
+Una promesa es un objeto que representa un valor que **todavía no existe** pero existirá (o fallará) en el futuro. Siempre está en uno de tres estados:
 
-Tablas:
-| Encabezado 1 | Encabezado 2 |
-| ------------ | ------------ |
-| Celda 1,1    | Celda 1,2    |
-| Celda 2,1    | Celda 2,2    |
+| Estado      | Significado                                   |
+| ----------- | --------------------------------------------- |
+| `pending`   | La operación sigue en curso                   |
+| `fulfilled` | Terminó bien y tiene un valor                 |
+| `rejected`  | Falló y tiene un motivo (normalmente un `Error`) |
 
-Checkbox:
-
-- [x] Tarea completada
-- [ ] Tarea pendiente
-
-Emoji:
-
-Esto es un emoji :heart:
-
-Latex:
-
-```latex
-f(x) = \int_{-\infty}^\infty \hat f(\xi) e^{2 \pi i \xi x} d\xi
-```
-
-$f(x) = \int_{-\infty}^\infty \hat f(\xi) e^{2 \pi i \xi x} d\xi$
-
-Mermaid:
+Una vez que pasa a `fulfilled` o `rejected` se dice que está _resuelta_ (_settled_) y ya no vuelve a cambiar.
 
 ```mermaid
-graph TD;
-  A-->B;
-  A-->C;
-  B-->D;
-  C-->D;
+stateDiagram-v2
+  [*] --> pending
+  pending --> fulfilled: resolve(valor)
+  pending --> rejected: reject(error)
+  fulfilled --> [*]
+  rejected --> [*]
 ```
 
-```mermaid
-quadrantChart
-    title Reach and engagement of campaigns
-    x-axis Low Reach --> High Reach
-    y-axis Low Engagement --> High Engagement
-    quadrant-1 We should expand
-    quadrant-2 Need to promote
-    quadrant-3 Re-evaluate
-    quadrant-4 May be improved
-    Campaign A: [0.3, 0.6]
-    Campaign B: [0.45, 0.23]
-    Campaign C: [0.57, 0.69]
-    Campaign D: [0.78, 0.34]
-    Campaign E: [0.40, 0.34]
-    Campaign F: [0.35, 0.78]
+## Crear una promesa
+
+El constructor recibe una función _ejecutora_ con dos parámetros, `resolve` y `reject`:
+
+```javascript
+function esperar(ms) {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(`Han pasado ${ms} ms`), ms);
+  });
+}
+
+function dividir(a, b) {
+  return new Promise((resolve, reject) => {
+    if (b === 0) {
+      reject(new Error('No se puede dividir entre cero'));
+      return;
+    }
+    resolve(a / b);
+  });
+}
 ```
 
-```mermaid
-mindmap
-  root((mindmap))
-    Origins
-      Long history
-      ::icon(fa fa-book)
-      Popularisation
-        British popular psychology author Tony Buzan
-    Research
-      On effectiveness<br/>and features
-      On Automatic creation
-        Uses
-            Creative techniques
-            Strategic planning
-            Argument mapping
-    Tools
-      Pen and paper
-      Mermaid
+Si ya tienes el valor, hay atajos: `Promise.resolve(42)` y `Promise.reject(new Error('fallo'))`.
+
+## Consumir una promesa: `.then()`, `.catch()` y `.finally()`
+
+```javascript
+dividir(10, 2)
+  .then((resultado) => console.log('Resultado:', resultado)) // 5
+  .catch((error) => console.error('Error:', error.message))
+  .finally(() => console.log('Operación terminada'));
 ```
+
+- `.then(fn)` se ejecuta cuando la promesa se cumple.
+- `.catch(fn)` se ejecuta cuando la promesa (o cualquier paso anterior de la cadena) se rechaza.
+- `.finally(fn)` se ejecuta siempre; útil para ocultar un _spinner_ o cerrar una conexión.
+
+## Encadenar promesas
+
+`.then()` **devuelve una nueva promesa**. Si dentro devuelves un valor, la siguiente llamada lo recibe; si devuelves otra promesa, la cadena espera a que se resuelva. Así el ejemplo de los callbacks queda plano:
+
+```javascript
+leerUsuario(1)
+  .then((usuario) => leerPedidos(usuario.id))
+  .then((pedidos) => leerFactura(pedidos[0].id))
+  .then((factura) => console.log(factura))
+  .catch((error) => console.error(error)); // un único punto para los errores
+```
+
+> Un error habitual es olvidar el `return` dentro de un `.then()`. Sin él, el siguiente paso recibe `undefined` y no espera a la operación.
+
+## `async` / `await`
+
+`async`/`await` es azúcar sintáctico sobre las promesas: el código asíncrono se lee como si fuera secuencial.
+
+```javascript
+async function mostrarFactura(idUsuario) {
+  try {
+    const usuario = await leerUsuario(idUsuario);
+    const pedidos = await leerPedidos(usuario.id);
+    const factura = await leerFactura(pedidos[0].id);
+    console.log(factura);
+  } catch (error) {
+    console.error('No se pudo obtener la factura:', error);
+  } finally {
+    console.log('Fin');
+  }
+}
+```
+
+- Una función `async` **siempre devuelve una promesa**.
+- `await` pausa la función (no el programa) hasta que la promesa se resuelve.
+- Los errores se capturan con un `try`/`catch` normal.
+
+Un ejemplo real con `fetch`:
+
+```javascript
+async function obtenerRepos(usuario) {
+  const respuesta = await fetch(`https://api.github.com/users/${usuario}/repos`);
+  if (!respuesta.ok) {
+    throw new Error(`HTTP ${respuesta.status}`);
+  }
+  return respuesta.json();
+}
+
+obtenerRepos('nonodev96')
+  .then((repos) => console.log(repos.map((r) => r.name)))
+  .catch(console.error);
+```
+
+## Varias promesas a la vez
+
+Si las operaciones no dependen entre sí, no hace falta esperarlas una a una. Compara:
+
+```javascript
+// Secuencial: ~3 segundos
+const a = await esperar(1000);
+const b = await esperar(1000);
+const c = await esperar(1000);
+
+// Concurrente: ~1 segundo
+const [x, y, z] = await Promise.all([esperar(1000), esperar(1000), esperar(1000)]);
+```
+
+| Método                     | Se cumple cuando…                    | Se rechaza cuando…                 |
+| -------------------------- | ------------------------------------ | ---------------------------------- |
+| `Promise.all(lista)`        | todas se cumplen (array de valores)  | la primera que falle               |
+| `Promise.allSettled(lista)` | todas terminan, bien o mal           | nunca                              |
+| `Promise.race(lista)`       | la primera que termine, si va bien   | la primera que termine, si falla   |
+| `Promise.any(lista)`        | la primera que se cumpla             | todas fallan (`AggregateError`)    |
+
+```javascript
+const resultados = await Promise.allSettled([
+  fetch('/api/usuarios'),
+  fetch('/api/no-existe'),
+]);
+
+for (const r of resultados) {
+  if (r.status === 'fulfilled') console.log('OK', r.value.status);
+  else console.warn('Falló', r.reason);
+}
+```
+
+Un uso típico de `Promise.race` es poner un tiempo límite:
+
+```javascript
+function conTimeout(promesa, ms) {
+  const timeout = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error('Tiempo agotado')), ms)
+  );
+  return Promise.race([promesa, timeout]);
+}
+
+await conTimeout(fetch('/api/lenta'), 3000);
+```
+
+## El orden de ejecución: microtareas
+
+Los callbacks de las promesas van a la cola de **microtareas**, que se vacía antes que la de tareas normales (`setTimeout`). ¿Qué imprime esto?
+
+```javascript
+console.log('1');
+setTimeout(() => console.log('2'), 0);
+Promise.resolve().then(() => console.log('3'));
+console.log('4');
+```
+
+La salida es `1`, `4`, `3`, `2`: primero el código síncrono, después las microtareas (la promesa) y por último el temporizador.
+
+## Buenas prácticas
+
+1. Devuelve siempre la promesa (o usa `await`) para que quien llama pueda esperar y capturar errores.
+2. Termina cada cadena con un `.catch()` o rodea los `await` con `try`/`catch`; una promesa rechazada sin manejar genera un `unhandledrejection`.
+3. Rechaza con objetos `Error`, no con cadenas: conservan la traza.
+4. Lanza en paralelo con `Promise.all` lo que no depende entre sí.
+5. No mezcles callbacks y promesas: envuelve las APIs antiguas una vez (`util.promisify` en Node.js) y usa promesas en el resto del código.
+
+## Referencias
+
+- [MDN: Usar promesas](https://developer.mozilla.org/es/docs/Web/JavaScript/Guide/Using_promises)
+- [MDN: async function](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Statements/async_function)
+- [MDN: Promise](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Promise)

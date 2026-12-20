@@ -1,11 +1,10 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component } from "@angular/core";
 
 @Component({
-    selector: 'nn-footer',
-    imports: [CommonModule],
-    templateUrl: './footer.component.html',
-    styleUrl: './footer.component.scss'
+  selector: "nn-footer",
+  imports: [],
+  templateUrl: "./footer.component.html",
+  styleUrl: "./footer.component.scss",
 })
 export class FooterComponent {
   year: number = new Date().getFullYear();

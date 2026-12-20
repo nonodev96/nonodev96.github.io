@@ -11,7 +11,8 @@ import {
   CLIPBOARD_OPTIONS,
   MARKED_EXTENSIONS,
   MARKED_OPTIONS,
-  provideMarkdown
+  provideMarkdown,
+  SANITIZE
 } from 'ngx-markdown';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 
@@ -64,7 +65,7 @@ export const appConfig: ApplicationConfig = {
         provide: CLIPBOARD_OPTIONS,
         useValue: { buttonComponent: ClipboardButtonComponent }
       },
-      sanitize: SecurityContext.NONE
+      sanitize: { provide: SANITIZE, useValue: SecurityContext.NONE }
     }),
     //    'locationId': 'europe-west',
 

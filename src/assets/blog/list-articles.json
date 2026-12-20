@@ -1,12 +1,6 @@
 {
   "data": [
     {
-      "id": 0,
-      "name": "000 template",
-      "filename": "000_template.md",
-      "slug": "template-markdown"
-    },
-    {
       "id": 1,
       "name": "001 Notation",
       "filename": "001_notation.md",

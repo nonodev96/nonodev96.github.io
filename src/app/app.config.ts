@@ -9,6 +9,7 @@ import { HttpClient, provideHttpClient } from '@angular/common/http';
 
 import {
   CLIPBOARD_OPTIONS,
+  MARKED_EXTENSIONS,
   MARKED_OPTIONS,
   provideMarkdown
 } from 'ngx-markdown';
@@ -56,7 +57,9 @@ export const appConfig: ApplicationConfig = {
         useFactory: markedOptionsFactory,
         deps: [AnchorService]
       },
-      markedExtensions: [gfmHeadingId()],
+      markedExtensions: [
+        { provide: MARKED_EXTENSIONS, useFactory: gfmHeadingId, multi: true }
+      ],
       clipboardOptions: {
         provide: CLIPBOARD_OPTIONS,
         useValue: { buttonComponent: ClipboardButtonComponent }

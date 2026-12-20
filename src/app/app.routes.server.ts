@@ -13,7 +13,7 @@ import listArticles from '../assets/blog/list-articles.json';
 export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Prerender },
   { path: 'proyectos', renderMode: RenderMode.Prerender },
-  { path: 'talleres', renderMode: RenderMode.Prerender },
+  { path: 'charlas', renderMode: RenderMode.Prerender },
   { path: 'blog', renderMode: RenderMode.Prerender },
   {
     path: 'blog/:slug',

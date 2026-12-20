@@ -28,12 +28,13 @@ export const routes: Routes = [
           )
       },
       {
-        path: 'talleres',
+        path: 'charlas',
         loadComponent: () =>
-          import('@app/portfolio/pages/workshops/workshops.page').then(
-            (m) => m.PortfolioWorkshopsPage
+          import('@app/portfolio/pages/talks/talks.page').then(
+            (m) => m.PortfolioTalksPage
           )
       },
+      { path: 'talleres', pathMatch: 'full', redirectTo: 'charlas' },
       {
         path: 'blog',
         loadComponent: () =>

@@ -5,24 +5,48 @@ import { BlogService } from '@app/services/blog/blog.service';
 /** Posts que no se listan en el blog público (p. ej. la guía de estilo de Markdown). */
 const HIDDEN_SLUGS = ['template-markdown'];
 
+/** Palabras por minuto al leer prosa y al leer código (el código se lee más despacio). */
+const WPM_PROSE = 200;
+const WPM_CODE = 100;
+
 export interface BlogEntry_t {
   slug: string;
   title: string;
   summary: string;
   date: string;
-  readingTime: string;
-  categories: string[];
+  readingMinutes: number;
+  tags: string[];
+}
+
+const countWords = (text: string) =>
+  text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+
+/**
+ * Minutos de lectura estimados a partir del Markdown del post.
+ * La prosa cuenta a 200 palabras por minuto y los bloques de código a 100.
+ */
+export function readingMinutes(markdown: string): number {
+  let code = 0;
+  const prose = (markdown ?? '').replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, (block) => {
+    code += countWords(block);
+    return ' ';
+  });
+  const minutes = countWords(prose) / WPM_PROSE + code / WPM_CODE;
+  return Math.max(1, Math.round(minutes));
+}
+
+export function postDate(post: Post_t): string {
+  return post.chips?.find((c) => c.icon?.includes('calendar'))?.label ?? '';
 }
 
 function toEntry(post: Post_t, slug: string): BlogEntry_t {
-  const chips = post.chips ?? [];
   return {
     slug,
     title: (post.title ?? '').trim(),
     summary: post.summary ?? '',
-    date: chips.find((c) => c.icon?.includes('calendar'))?.label ?? '',
-    readingTime: chips.find((c) => c.icon?.includes('clock'))?.label ?? '',
-    categories: post.categories ?? []
+    date: postDate(post),
+    readingMinutes: readingMinutes(post.content),
+    tags: post.categories ?? []
   };
 }
 

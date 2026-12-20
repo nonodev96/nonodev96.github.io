@@ -18,6 +18,7 @@ import type { Post_t } from '@app/models/Posts';
 import { BlogService } from '@app/services/blog/blog.service';
 import { SeoService } from '@app/services/seo/seo.service';
 import { renderEcharts } from '@app/portfolio/markdown-echarts';
+import { postDate, readingMinutes } from '@app/portfolio/blog-posts';
 
 /** Bloques ```mermaid. */
 const MERMAID_RE = /^\s*(```|~~~)\s*mermaid\b/m;
@@ -56,13 +57,8 @@ export class PortfolioBlogPostPage implements OnInit {
     nonStandard: true
   };
 
-  date(post: Post_t): string {
-    return post.chips?.find((c) => c.icon?.includes('calendar'))?.label ?? '';
-  }
-
-  readingTime(post: Post_t): string {
-    return post.chips?.find((c) => c.icon?.includes('clock'))?.label ?? '';
-  }
+  readonly date = postDate;
+  readonly readingMinutes = readingMinutes;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.disposeCharts());

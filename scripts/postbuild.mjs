@@ -37,7 +37,7 @@ const ogFile = (path) => `og/${path.replace(/^\/+|\/+$/g, '') || 'home'}.png`;
 const PAGES = {
   '/': { eyebrow: 'Portfolio', title: 'Ingeniero de Software Full-Stack, Cloud & IA' },
   '/proyectos': { eyebrow: '01 Proyectos', title: 'Proyectos' },
-  '/talleres': { eyebrow: '02 Talleres', title: 'Talleres y charlas' },
+  '/charlas': { eyebrow: '02 Charlas', title: 'Charlas y talleres' },
   '/blog': { eyebrow: '03 Blog', title: 'Notas sobre IA, seguridad y desarrollo' },
   '/premios': { eyebrow: '04 Premios', title: 'Premios y reconocimientos' },
   '/cv': { eyebrow: '05 CV', title: 'Curriculum vitae' }

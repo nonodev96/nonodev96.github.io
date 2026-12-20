@@ -136,20 +136,38 @@ export const PROJECTS: Project_t[] = [
   }
 ];
 
+export type TalkKind_t = 'Charla' | 'Taller';
+
 export interface Workshop_t {
   title: string;
+  /** Charla o taller. */
+  kind: TalkKind_t;
   event: string;
+  /** Fecha en formato AAAA-MM-DD, AAAA-MM o AAAA. Vacía si no se conoce. */
+  date?: string;
   description: string;
   topics: string[];
+  /** Enlace a las diapositivas (PDF, Marp, Google Slides...). */
+  slides?: string;
+  /** Enlace a la grabación (YouTube u otra plataforma). */
+  video?: string;
+  /** Otros enlaces: repositorio, material, página del evento... */
   links: Link_t[];
 }
 
 const TALLER = 'https://github.com/nonodev96/taller-gdg';
 
+export const GDG_JAEN_URL = 'https://gdg.community.dev/gdg-jaen/';
+
+/**
+ * Charlas y talleres, del más reciente al más antiguo.
+ * Para añadir una charla, basta con añadir un objeto a esta lista.
+ */
 export const WORKSHOPS: Workshop_t[] = [
   {
     title: 'Introducción a la IA con contenedores de alta eficiencia (parte 1)',
-    event: 'Taller GDG Jaén',
+    kind: 'Taller',
+    event: 'GDG Jaén',
     description:
       'Docker, NVIDIA CUDA y NVIDIA Container Toolkit. Contenedores con GPU para PyTorch, TensorFlow y RAPIDS, y modelos locales con Ollama y Open WebUI.',
     topics: [
@@ -160,20 +178,17 @@ export const WORKSHOPS: Workshop_t[] = [
       'RAPIDS',
       'Ollama'
     ],
-    links: [
-      { label: 'Material', url: `${TALLER}/tree/main/parte-1` },
-      {
-        label: 'Diapositivas (PDF)',
-        url: `${TALLER}/blob/main/parte-1/README.pdf`
-      }
-    ]
+    slides: `${TALLER}/blob/main/parte-1/README.pdf`,
+    links: [{ label: 'Material', url: `${TALLER}/tree/main/parte-1` }]
   },
   {
     title: 'Introducción a la IA con contenedores de alta eficiencia (parte 2)',
-    event: 'Taller GDG Jaén',
+    kind: 'Taller',
+    event: 'GDG Jaén',
     description:
       'Dev Containers en VS Code, Traefik como proxy inverso con ModSecurity como WAF y continuación del despliegue de Ollama y Open WebUI.',
     topics: ['Dev Containers', 'Traefik', 'ModSecurity', 'Open WebUI'],
+    slides: `${TALLER}/blob/main/parte-2/README.md`,
     links: [{ label: 'Material', url: `${TALLER}/tree/main/parte-2` }]
   }
 ];

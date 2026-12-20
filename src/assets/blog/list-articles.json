@@ -47,6 +47,12 @@
       "name": "008 fastapi-alcazaba",
       "filename": "008_fastapi-alcazaba.md",
       "slug": "fastapi-alcazaba"
+    },
+    {
+      "id": 9,
+      "name": "009 Ataques a GANs con ReD",
+      "filename": "009_ataques-gan-red.md",
+      "slug": "ataques-gan-red"
     }
   ]
 }

@@ -21,6 +21,7 @@ import { PortfolioProjectsPage } from '@app/portfolio/pages/projects/projects.pa
 import { PortfolioWorkshopsPage } from '@app/portfolio/pages/workshops/workshops.page';
 import { PortfolioBlogPage } from '@app/portfolio/pages/blog/blog.page';
 import { PortfolioBlogPostPage } from '@app/portfolio/pages/blog-post/blog-post.page';
+import { PortfolioAwardsPage } from '@app/portfolio/pages/awards/awards.page';
 import { PortfolioCvPage } from '@app/portfolio/pages/cv/cv.page';
 
 export const routes: Routes = [
@@ -34,6 +35,7 @@ export const routes: Routes = [
       { path: 'talleres', component: PortfolioWorkshopsPage },
       { path: 'blog', component: PortfolioBlogPage },
       { path: 'blog/:slug', component: PortfolioBlogPostPage },
+      { path: 'premios', component: PortfolioAwardsPage },
       { path: 'cv', component: PortfolioCvPage }
     ]
   },

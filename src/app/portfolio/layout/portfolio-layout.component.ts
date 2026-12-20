@@ -18,6 +18,7 @@ export class PortfolioLayoutComponent {
     { label: 'Proyectos', path: '/proyectos' },
     { label: 'Talleres', path: '/talleres' },
     { label: 'Blog', path: '/blog' },
+    { label: 'Premios', path: '/premios' },
     { label: 'CV', path: '/cv' }
   ];
 

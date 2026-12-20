@@ -263,26 +263,88 @@ export const EDUCATION = [
   }
 ];
 
-export const AWARDS = [
+export interface Award_t {
+  year: string;
+  /** Línea corta para listas (portada y CV). */
+  text: string;
+  title: string;
+  issuer: string;
+  category: 'Académico' | 'Investigación' | 'Proyecto';
+  detail: string;
+  links: Link_t[];
+}
+
+export const AWARDS: Award_t[] = [
   {
     year: '2025',
-    text: 'Premio al mejor TFM del Máster en Seguridad Informática, Universidad de Jaén'
+    text: 'Premio al mejor TFM del Máster en Seguridad Informática, Universidad de Jaén',
+    title: 'Premio al mejor TFM',
+    issuer: 'Máster en Seguridad Informática · Universidad de Jaén',
+    category: 'Académico',
+    detail:
+      'Mejor trabajo fin de máster entre los defendidos en 2024, por RNA-SI: redes neuronales aplicadas a la seguridad informática.',
+    links: []
   },
   {
     year: '2025',
-    text: 'Mejor expediente académico del Máster en Seguridad Informática'
+    text: 'Mejor expediente académico del Máster en Seguridad Informática',
+    title: 'Mejor expediente académico',
+    issuer: 'Máster en Seguridad Informática · Universidad de Jaén',
+    category: 'Académico',
+    detail: 'Mejor expediente académico del máster, cursado en 2023 — 2024.',
+    links: []
   },
   {
     year: '2023',
-    text: '2.º premio en el concurso de apps de IA (EVIA 2023, AEPIA) por Nets4Learning'
+    text: '2.º premio en el concurso de apps de IA (EVIA 2023, AEPIA) por Nets4Learning',
+    title: '2.º premio en el concurso de apps de IA',
+    issuer: 'Escuela de Verano de Inteligencia Artificial (EVIA 2023) · AEPIA',
+    category: 'Investigación',
+    detail:
+      'Por Nets4Learning, la plataforma web para diseñar y probar redes neuronales desarrollada en el grupo SIMIDAT.',
+    links: [
+      { label: 'EVIA 2023', url: 'https://www.aepia.org/premios-evia-2023/' },
+      {
+        label: 'Nets4Learning',
+        url: 'https://github.com/simidat/nets4learning'
+      }
+    ]
   },
   {
     year: '2022',
-    text: 'Premio TIC «Ada Lovelace» al mejor TFG/TFM, CEATIC — Universidad de Jaén'
+    text: 'Premio TIC «Ada Lovelace» al mejor TFG/TFM, CEATIC — Universidad de Jaén',
+    title: 'Premio TIC «Ada Lovelace» (VIII edición)',
+    issuer: 'CEATIC · Universidad de Jaén',
+    category: 'Proyecto',
+    detail:
+      'Al mejor TFG/TFM en tecnologías de la información por «Desarrollo de interfaz web para un simulador de procesador DLX» (THUMDER).',
+    links: [
+      {
+        label: 'Resolución',
+        url: 'https://www.ujaen.es/centros/ceatic/noticias/resolucion-definitiva-viii-edicion-premio-en-tecnologias-de-la-informacion-y-la'
+      },
+      { label: 'THUMDER', url: 'https://github.com/nonodev96/THUMDER' }
+    ]
   },
   {
     year: '2016',
-    text: 'Nominado a mejor proyecto, Escuela de Arte de Granada'
+    text: 'Mejor expediente del Técnico Superior en Desarrollo de Aplicaciones Web, Escuela de Arte de Granada',
+    title: 'Mejor expediente',
+    issuer:
+      'Técnico Superior en Desarrollo de Aplicaciones Web · Escuela de Arte de Granada',
+    category: 'Académico',
+    detail: 'Mejor expediente del ciclo, cursado en 2014 — 2016.',
+    links: []
+  },
+  {
+    year: '2016',
+    text: 'Nominado a mejor proyecto, Escuela de Arte de Granada',
+    title: 'Nominado a mejor proyecto',
+    issuer: 'Escuela de Arte de Granada',
+    category: 'Proyecto',
+    detail:
+      'Nominación a mejor proyecto final del ciclo de Desarrollo de Aplicaciones Web.',
+    links: []
   }
 ];
 

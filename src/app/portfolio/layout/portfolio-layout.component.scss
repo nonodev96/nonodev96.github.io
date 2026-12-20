@@ -29,6 +29,7 @@
 }
 
 .brand {
+  white-space: nowrap;
   text-decoration: none;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -41,7 +42,7 @@
 
 .site-nav ul {
   display: flex;
-  gap: 2.5rem;
+  gap: 2rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -171,5 +172,11 @@
 
   :focus-visible {
     outline-color: #fff;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .brand__handle {
+    display: none;
   }
 }

@@ -5,6 +5,7 @@ import {
   inject
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
 import {
   AWARDS,
   CERTIFICATIONS,
@@ -18,6 +19,7 @@ import {
 
 @Component({
   selector: 'nn-portfolio-cv',
+  imports: [RouterLink],
   templateUrl: './cv.page.html',
   styles: `
     .intro { align-self: end; }

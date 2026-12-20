@@ -16,7 +16,7 @@ export class PortfolioLayoutComponent {
 
   readonly nav = [
     { label: 'Proyectos', path: '/proyectos' },
-    { label: 'Talleres', path: '/talleres' },
+    { label: 'Charlas', path: '/charlas' },
     { label: 'Blog', path: '/blog' },
     { label: 'Premios', path: '/premios' },
     { label: 'CV', path: '/cv' }

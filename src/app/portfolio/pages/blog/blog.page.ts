@@ -6,8 +6,10 @@ import {
   inject,
   signal
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { type BlogEntry_t, injectBlogEntries } from '@app/portfolio/blog-posts';
 import { PROFILE } from '@app/portfolio/portfolio.data';
 
@@ -16,6 +18,11 @@ const normalize = (s: string) =>
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
+
+interface Topic_t {
+  name: string;
+  count: number;
+}
 
 @Component({
   selector: 'nn-portfolio-blog',
@@ -37,26 +44,52 @@ const normalize = (s: string) =>
       <div class="s-container">
         <div class="search">
           <label class="s-eyebrow" for="blog-search">Buscar</label>
-          <input id="blog-search" type="search" placeholder="Título o categoría" (input)="query.set($any($event.target).value)">
+          <input id="blog-search" type="search" placeholder="Título, resumen o etiqueta" (input)="query.set($any($event.target).value)">
         </div>
+
+        @if (topics().length) {
+          <nav class="topics" aria-labelledby="blog-topics">
+            <span class="s-eyebrow" id="blog-topics">Temas</span>
+            <ul>
+              <li>
+                <a class="topic" routerLink="/blog" [class.is-active]="!topic()" [attr.aria-current]="!topic() ? 'page' : null">
+                  Todos <span class="topic__count">{{ posts().length }}</span>
+                </a>
+              </li>
+              @for (t of topics(); track t.name) {
+                <li>
+                  <a class="topic" routerLink="/blog" [queryParams]="{ tema: t.name }"
+                     [class.is-active]="isTopic(t.name)" [attr.aria-current]="isTopic(t.name) ? 'page' : null">
+                    {{ t.name }} <span class="topic__count">{{ t.count }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </nav>
+        }
+
+        <p class="s-index results" aria-live="polite">
+          @if (!loading()) {
+            {{ filtered().length }} {{ filtered().length === 1 ? 'artículo' : 'artículos' }}@if (topic()) { en {{ topic() }}}
+          }
+        </p>
+
         <ol class="s-rows">
           @for (post of filtered(); track post.slug) {
             <li>
               <a class="s-row" [routerLink]="['/blog', post.slug]">
                 <div class="s-row__meta">
                   <span class="s-index">{{ post.date }}</span>
-                  @if (post.readingTime) {
-                    <span class="s-index">, {{ post.readingTime }}</span>
-                  }
+                  <span class="s-index">, {{ post.readingMinutes }} min de lectura</span>
                 </div>
                 <div class="s-row__body">
                   <h3>{{ post.title }}</h3>
                   @if (post.summary) {
                     <p class="s-muted">{{ post.summary }}</p>
                   }
-                  <ul class="s-tags">
-                    @for (cat of post.categories; track cat) {
-                      <li>{{ cat }}</li>
+                  <ul class="s-tags" aria-label="Etiquetas">
+                    @for (tag of post.tags; track tag) {
+                      <li>{{ tag }}</li>
                     }
                   </ul>
                 </div>
@@ -71,7 +104,7 @@ const normalize = (s: string) =>
   `,
   styles: `
     .intro { align-self: end; }
-    .search { margin-bottom: 3rem; max-width: 28rem; }
+    .search { margin-bottom: 2.5rem; max-width: 28rem; }
     .search input {
       width: 100%;
       padding: 0.75rem 0;
@@ -83,6 +116,32 @@ const normalize = (s: string) =>
       background: transparent;
       outline-offset: 3px;
     }
+    .topics { margin-bottom: 2rem; }
+    .topics ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .topic {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      padding: 0.5rem 0.875rem;
+      border: 1px solid #000;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+    .topic:hover { background: #f2f2f2; }
+    .topic.is-active { background: #000; color: #fff; }
+    .topic__count { font-weight: 400; opacity: 0.7; }
+    .results { margin-bottom: 1rem; min-height: 1.5em; }
     .s-tags { margin-top: 0.75rem; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -94,13 +153,36 @@ export class PortfolioBlogPage implements OnInit {
   readonly posts = signal<BlogEntry_t[]>([]);
   readonly loading = signal(true);
   readonly query = signal('');
+  /** Tema elegido, sincronizado con ?tema= para poder enlazarlo y compartirlo. */
+  readonly topic = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((p) => p.get('tema') ?? '')),
+    { initialValue: '' }
+  );
+
+  /** Etiquetas de todos los posts, de la más usada a la menos usada. */
+  readonly topics = computed<Topic_t[]>(() => {
+    const counts = new Map<string, number>();
+    for (const post of this.posts()) {
+      for (const tag of post.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+    return [...counts]
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  });
+
   readonly filtered = computed(() => {
     const q = normalize(this.query().trim());
-    if (!q) return this.posts();
-    return this.posts().filter((p) =>
-      normalize([p.title, p.summary, ...p.categories].join(' ')).includes(q)
+    const topic = normalize(this.topic());
+    return this.posts().filter(
+      (p) =>
+        (!topic || p.tags.some((t) => normalize(t) === topic)) &&
+        (!q || normalize([p.title, p.summary, ...p.tags].join(' ')).includes(q))
     );
   });
+
+  isTopic(name: string): boolean {
+    return normalize(name) === normalize(this.topic());
+  }
 
   ngOnInit(): void {
     this.title.setTitle(`Blog | ${PROFILE.name}`);

@@ -14,7 +14,7 @@ import { PostResolverService } from '@app/shared/resolver/post-resolver.service'
 import { PortfolioLayoutComponent } from '@app/portfolio/layout/portfolio-layout.component';
 import { PortfolioHomePage } from '@app/portfolio/pages/home/home.page';
 import { PortfolioProjectsPage } from '@app/portfolio/pages/projects/projects.page';
-import { PortfolioWorkshopsPage } from '@app/portfolio/pages/workshops/workshops.page';
+import { PortfolioTalksPage } from '@app/portfolio/pages/talks/talks.page';
 import { PortfolioBlogPage } from '@app/portfolio/pages/blog/blog.page';
 import { PortfolioBlogPostPage } from '@app/portfolio/pages/blog-post/blog-post.page';
 import { PortfolioAwardsPage } from '@app/portfolio/pages/awards/awards.page';
@@ -28,7 +28,8 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', component: PortfolioHomePage },
       { path: 'proyectos', component: PortfolioProjectsPage },
-      { path: 'talleres', component: PortfolioWorkshopsPage },
+      { path: 'charlas', component: PortfolioTalksPage },
+      { path: 'talleres', pathMatch: 'full', redirectTo: 'charlas' },
       { path: 'blog', component: PortfolioBlogPage },
       { path: 'blog/:slug', component: PortfolioBlogPostPage },
       { path: 'premios', component: PortfolioAwardsPage },

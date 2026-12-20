@@ -15,6 +15,7 @@ import type { Post_t } from '@app/models/Posts';
 import { BlogService } from '@app/services/blog/blog.service';
 import { PROFILE } from '@app/portfolio/portfolio.data';
 import { renderEcharts } from '@app/portfolio/markdown-echarts';
+import { postDate, readingMinutes } from '@app/portfolio/blog-posts';
 
 @Component({
   selector: 'nn-portfolio-blog-post',
@@ -40,13 +41,8 @@ export class PortfolioBlogPostPage implements OnInit {
     nonStandard: true
   };
 
-  date(post: Post_t): string {
-    return post.chips?.find((c) => c.icon?.includes('calendar'))?.label ?? '';
-  }
-
-  readingTime(post: Post_t): string {
-    return post.chips?.find((c) => c.icon?.includes('clock'))?.label ?? '';
-  }
+  readonly date = postDate;
+  readonly readingMinutes = readingMinutes;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.disposeCharts());

@@ -53,11 +53,11 @@
   <div class="s-container">
     <div class="s-grid s-section-head">
       <div class="s-col-8">
-        <span class="s-eyebrow">02 Talleres</span>
-        <h2>Talleres y charlas</h2>
+        <span class="s-eyebrow">02 Charlas</span>
+        <h2>Charlas y talleres</h2>
       </div>
       <div class="s-col-4 head-link">
-        <a class="s-link s-link--internal" routerLink="/talleres">Todos los talleres</a>
+        <a class="s-link s-link--internal" routerLink="/charlas">Todas las charlas</a>
       </div>
     </div>
     <div class="s-grid">
@@ -83,7 +83,7 @@
       @for (post of posts(); track post.slug) {
         <li>
           <a class="s-row" [routerLink]="['/blog', post.slug]">
-            <div class="s-row__meta"><span class="s-index">{{ post.date }}</span></div>
+            <div class="s-row__meta"><span class="s-index">{{ post.date }}, {{ post.readingMinutes }} min</span></div>
             <div class="s-row__body">
               <h3>{{ post.title }}</h3>
               @if (post.summary) {

@@ -23,6 +23,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build app bundle
         run: pnpm run build
+      - name: SPA fallback for deep links (GitHub Pages)
+        run: cp dist/nonodev96/browser/index.html dist/nonodev96/browser/404.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

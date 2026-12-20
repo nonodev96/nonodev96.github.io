@@ -1,0 +1,60 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type OnInit,
+  inject,
+  signal
+} from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { MarkdownComponent } from 'ngx-markdown';
+
+import type { Post_t } from '@app/models/Posts';
+import { BlogService } from '@app/services/blog/blog.service';
+import { PROFILE } from '@app/portfolio/portfolio.data';
+
+@Component({
+  selector: 'nn-portfolio-blog-post',
+  imports: [RouterLink, MarkdownComponent],
+  templateUrl: './blog-post.page.html',
+  styleUrl: './blog-post.page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class PortfolioBlogPostPage implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly blog = inject(BlogService);
+  private readonly title = inject(Title);
+
+  readonly post = signal<Post_t | null>(null);
+  readonly notFound = signal(false);
+
+  readonly katexOptions: MarkdownComponent['katexOptions'] = {
+    displayMode: true,
+    strict: 'warn',
+    throwOnError: false,
+    nonStandard: true
+  };
+
+  date(post: Post_t): string {
+    return post.chips?.find((c) => c.icon?.includes('calendar'))?.label ?? '';
+  }
+
+  readingTime(post: Post_t): string {
+    return post.chips?.find((c) => c.icon?.includes('clock'))?.label ?? '';
+  }
+
+  ngOnInit(): void {
+    this.route.paramMap.subscribe(async (params) => {
+      const slug = params.get('slug') ?? '';
+      this.post.set(null);
+      this.notFound.set(false);
+      try {
+        const post = await this.blog.getPostMatterBySlug(slug);
+        this.post.set(post);
+        this.title.setTitle(`${post.title.trim()} | ${PROFILE.name}`);
+      } catch {
+        this.notFound.set(true);
+      }
+    });
+  }
+}

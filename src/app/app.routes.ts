@@ -11,13 +11,39 @@ import { PostPage } from '@app/pages/post/post.page';
 import { PomodoroPage } from '@app/pages/pomodoro/pomodoro.page';
 import { PostResolverService } from '@app/shared/resolver/post-resolver.service';
 
+import { PortfolioLayoutComponent } from '@app/portfolio/layout/portfolio-layout.component';
+import { PortfolioHomePage } from '@app/portfolio/pages/home/home.page';
+import { PortfolioProjectsPage } from '@app/portfolio/pages/projects/projects.page';
+import { PortfolioWorkshopsPage } from '@app/portfolio/pages/workshops/workshops.page';
+import { PortfolioBlogPage } from '@app/portfolio/pages/blog/blog.page';
+import { PortfolioBlogPostPage } from '@app/portfolio/pages/blog-post/blog-post.page';
+import { PortfolioAwardsPage } from '@app/portfolio/pages/awards/awards.page';
+import { PortfolioCvPage } from '@app/portfolio/pages/cv/cv.page';
+
 export const routes: Routes = [
+  // Portfolio (Minimalism & Swiss Style)
+  {
+    path: '',
+    component: PortfolioLayoutComponent,
+    children: [
+      { path: '', pathMatch: 'full', component: PortfolioHomePage },
+      { path: 'proyectos', component: PortfolioProjectsPage },
+      { path: 'talleres', component: PortfolioWorkshopsPage },
+      { path: 'blog', component: PortfolioBlogPage },
+      { path: 'blog/:slug', component: PortfolioBlogPostPage },
+      { path: 'premios', component: PortfolioAwardsPage },
+      { path: 'cv', component: PortfolioCvPage }
+    ]
+  },
+  // Enlaces antiguos del blog
+  { path: 'article', pathMatch: 'full', redirectTo: 'blog' },
+  { path: 'article/:slug', redirectTo: 'blog/:slug' },
   {
     path: '',
     component: LayoutMainComponent,
     children: [
       {
-        path: '',
+        path: 'home',
         data: { breadcrumb: 'home' },
         component: HomeComponent
       },

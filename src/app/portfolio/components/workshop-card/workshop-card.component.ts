@@ -12,6 +12,7 @@ import type { Workshop_t } from '@app/portfolio/portfolio.data';
   template: `
     @let w = workshop();
     @let t = i18n.t().cards;
+    @let newTab = i18n.t().layout.newTab;
     <article class="s-card">
       <span class="s-eyebrow card-eyebrow">{{ t.kinds[w.kind] }}, {{ w.event }}@if (w.date) {, {{ w.date }}}</span>
       <h3>{{ w.title }}</h3>
@@ -23,13 +24,13 @@ import type { Workshop_t } from '@app/portfolio/portfolio.data';
       </ul>
       <div class="s-links">
         @if (w.slides) {
-          <a class="s-link" [href]="w.slides" target="_blank" rel="noopener">{{ t.slides }}</a>
+          <a class="s-link" [href]="w.slides" target="_blank" rel="noopener">{{ t.slides }}<span class="s-sr-only">{{ newTab }}</span></a>
         }
         @if (w.video) {
-          <a class="s-link" [href]="w.video" target="_blank" rel="noopener">{{ t.video }}</a>
+          <a class="s-link" [href]="w.video" target="_blank" rel="noopener">{{ t.video }}<span class="s-sr-only">{{ newTab }}</span></a>
         }
         @for (link of w.links; track link.url) {
-          <a class="s-link" [href]="link.url" target="_blank" rel="noopener">{{ link.label }}</a>
+          <a class="s-link" [href]="link.url" target="_blank" rel="noopener">{{ link.label }}<span class="s-sr-only">{{ newTab }}</span></a>
         }
       </div>
     </article>

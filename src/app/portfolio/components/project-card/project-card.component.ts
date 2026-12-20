@@ -12,10 +12,10 @@ import type { Project_t } from '@app/portfolio/portfolio.data';
   template: `
     @let p = project();
     <article class="s-card">
-      <span class="s-index">{{ index() }}</span>
+      <span class="s-index" aria-hidden="true">{{ index() }}</span>
       <h3>
         @if (p.links.length > 0) {
-          <a [href]="p.links[0].url" target="_blank" rel="noopener">{{ p.name }}</a>
+          <a [href]="p.links[0].url" target="_blank" rel="noopener">{{ p.name }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
         } @else {
           {{ p.name }}
         }

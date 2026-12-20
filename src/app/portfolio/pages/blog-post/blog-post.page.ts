@@ -72,7 +72,56 @@ export class PortfolioBlogPostPage implements OnInit {
     if (!this.isBrowser) return;
     this.disposeCharts();
     const root = this.host.nativeElement.querySelector<HTMLElement>('markdown');
-    if (root) this.disposeCharts = await renderEcharts(root);
+    if (!root) return;
+    const disposeScroll = this.makeScrollablesFocusable(root);
+    const disposeCharts = await renderEcharts(root, this.i18n.lang());
+    this.disposeCharts = () => {
+      disposeScroll();
+      disposeCharts();
+    };
+  }
+
+  /**
+   * Las tablas van en un contenedor con scroll propio para que no desborden la
+   * página en móvil (WCAG 1.4.10). Los contenedores y bloques de código que
+   * tienen scroll horizontal reciben tabindex="0" para poder desplazarlos con
+   * el teclado (WCAG 2.1.1); se recalcula si cambia su tamaño.
+   */
+  private makeScrollablesFocusable(root: HTMLElement): () => void {
+    const t = this.i18n.t().blog;
+    for (const table of root.querySelectorAll<HTMLElement>('table')) {
+      if (table.parentElement?.classList.contains('table-scroll')) continue;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-scroll';
+      table.replaceWith(wrapper);
+      wrapper.appendChild(table);
+    }
+    const boxes = Array.from(
+      root.querySelectorAll<HTMLElement>('pre, .table-scroll')
+    );
+    const update = () => {
+      const count = { code: 0, table: 0 };
+      for (const box of boxes) {
+        if (box.scrollWidth <= box.clientWidth) {
+          box.removeAttribute('tabindex');
+          box.removeAttribute('role');
+          box.removeAttribute('aria-label');
+          continue;
+        }
+        const kind = box.tagName === 'PRE' ? 'code' : 'table';
+        count[kind]++;
+        box.tabIndex = 0;
+        box.setAttribute('role', 'region');
+        box.setAttribute(
+          'aria-label',
+          `${kind === 'code' ? t.codeBlock : t.table} ${count[kind]}`
+        );
+      }
+    };
+    const observer = new ResizeObserver(update);
+    for (const box of boxes) observer.observe(box);
+    update();
+    return () => observer.disconnect();
   }
 
   ngOnInit(): void {

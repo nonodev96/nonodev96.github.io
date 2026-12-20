@@ -46,8 +46,8 @@ type KindFilter_t = TalkKind_t | 'Todas';
           </div>
           }
           <div class="s-links toolbar__links">
-            <a class="s-link" [href]="gdg" target="_blank" rel="noopener">GDG Jaén</a>
-            <a class="s-link" [href]="repo" target="_blank" rel="noopener">{{ t.repo }}</a>
+            <a class="s-link" [href]="gdg" target="_blank" rel="noopener">GDG Jaén<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
+            <a class="s-link" [href]="repo" target="_blank" rel="noopener">{{ t.repo }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
           </div>
         </div>
 
@@ -71,13 +71,13 @@ type KindFilter_t = TalkKind_t | 'Todas';
                 </ul>
                 <div class="s-links">
                   @if (talk.slides) {
-                    <a class="s-link" [href]="talk.slides" target="_blank" rel="noopener">{{ cards.slides }}</a>
+                    <a class="s-link" [href]="talk.slides" target="_blank" rel="noopener">{{ cards.slides }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
                   }
                   @if (talk.video) {
-                    <a class="s-link" [href]="talk.video" target="_blank" rel="noopener">{{ cards.video }}</a>
+                    <a class="s-link" [href]="talk.video" target="_blank" rel="noopener">{{ cards.video }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
                   }
                   @for (link of talk.links; track link.url) {
-                    <a class="s-link" [href]="link.url" target="_blank" rel="noopener">{{ link.label }}</a>
+                    <a class="s-link" [href]="link.url" target="_blank" rel="noopener">{{ link.label }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
                   }
                 </div>
               </div>

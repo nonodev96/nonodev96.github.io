@@ -1,6 +1,12 @@
 // Minimalism & Swiss Style: https://www.uistyleguide.com/style/minimalism-swiss-style
 // Todo queda bajo .swiss para no afectar a las páginas antiguas (pomodoro, dashboard...).
 
+// La cabecera es fija: al navegar con teclado o con anclas, el elemento enfocado
+// no debe quedar tapado por ella (WCAG 2.4.11).
+html:has(.swiss) {
+  scroll-padding-top: 6rem;
+}
+
 .swiss {
   --swiss-black: #000000;
   --swiss-white: #ffffff;
@@ -43,6 +49,9 @@
     font-weight: 300;
     letter-spacing: -0.01em;
     line-height: 1.1;
+    // Palabras largas ("reconocimientos") no deben desbordar a 320px (WCAG 1.4.10).
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
 
   h1 {
@@ -70,6 +79,24 @@
   :focus-visible {
     outline: 2px solid var(--swiss-black);
     outline-offset: 3px;
+  }
+
+  // Destino de foco programático (salto al contenido, cambio de página): sin anillo.
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  // Oculto a la vista, pero lo leen los lectores de pantalla.
+  .s-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   main {
@@ -132,6 +159,12 @@
   }
 
   @media (max-width: 767.98px) {
+    // En móvil todo ocupa 12 columnas; con 11 huecos de 2rem la rejilla medía
+    // más de 320px y obligaba a hacer scroll horizontal (WCAG 1.4.10).
+    .s-grid {
+      column-gap: 0.5rem;
+    }
+
     [class*="s-col-"] {
       grid-column: span 12;
     }
@@ -234,12 +267,15 @@
       border-bottom-color: var(--swiss-tan);
     }
 
+    // Las flechas son decorativas: el texto alternativo tras "/" es lo que se lee.
     &::after {
       content: " \2197";
+      content: " \2197" / " (se abre en una pestaña nueva)";
     }
 
     &--internal::after {
       content: " \2192";
+      content: " \2192" / "";
     }
   }
 
@@ -312,6 +348,8 @@
     }
 
     @media (max-width: 767.98px) {
+      column-gap: 0.5rem;
+
       > .s-row__meta,
       > .s-row__body {
         grid-column: span 12;
@@ -335,10 +373,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html:has(.swiss) {
+    scroll-behavior: auto;
+  }
+
   .swiss *,
   .swiss *::before,
   .swiss *::after {
     transition: none !important;
+    animation: none !important;
   }
 }
 

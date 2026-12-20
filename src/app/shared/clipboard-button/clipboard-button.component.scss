@@ -19,3 +19,33 @@
   background-color: rgba(0, 255, 0, 0.1);
   color: #00ff00;
 }
+
+.markdown-clipboard-button {
+  min-width: 3em;
+  width: auto;
+  padding: 4px 8px;
+}
+
+.markdown-clipboard-button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.sr-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .markdown-clipboard-button {
+    transition: none;
+  }
+
+  .markdown-clipboard-button:active {
+    transform: none;
+  }
+}

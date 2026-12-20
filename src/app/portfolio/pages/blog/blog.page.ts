@@ -44,9 +44,10 @@ interface Topic_t {
       </div>
     </section>
 
-    <section class="s-section">
+    <section class="s-section" aria-labelledby="posts-title">
+      <h2 id="posts-title" class="s-sr-only">{{ t.listTitle }}</h2>
       <div class="s-container">
-        <div class="search">
+        <div class="search" role="search">
           <label class="s-eyebrow" for="blog-search">{{ t.search }}</label>
           <input id="blog-search" type="search" [placeholder]="t.searchPlaceholder" (input)="query.set($any($event.target).value)">
         </div>

@@ -14,7 +14,8 @@ const es = {
     langLabel: 'Idioma',
     contact: 'Contacto',
     online: 'En la red',
-    location: 'Ubicación'
+    location: 'Ubicación',
+    newTab: ' (se abre en una pestaña nueva)'
   },
   nav: {
     projects: 'Proyectos',
@@ -36,6 +37,7 @@ const es = {
   home: {
     viewProjects: 'Ver proyectos',
     downloadCv: 'Descargar CV',
+    focusTitle: 'Áreas de trabajo',
     description:
       'Portfolio de Antonio Mudarra Machuca (nonodev96), ingeniero de software full-stack, cloud e IA en Jaén. Proyectos, charlas, blog, premios y CV.',
     focus: [
@@ -78,7 +80,8 @@ const es = {
       'Proyectos de Antonio Mudarra: trabajos académicos premiados, investigación en IA y ciberseguridad, y proyectos personales con el código en GitHub.',
     researchEyebrow: 'Investigación',
     publications: 'Publicaciones',
-    moreOnGithub: 'Más en GitHub'
+    moreOnGithub: 'Más en GitHub',
+    listTitle: 'Listado de proyectos'
   },
   workshops: {
     pageTitle: 'Charlas y talleres',
@@ -115,7 +118,12 @@ const es = {
     inTopic: 'en',
     minRead: 'min de lectura',
     tagsLabel: 'Etiquetas',
-    viewTopic: 'Ver artículos de'
+    viewTopic: 'Ver artículos de',
+    listTitle: 'Artículos',
+    foundOne: '1 artículo encontrado',
+    foundMany: 'artículos encontrados',
+    codeBlock: 'Bloque de código',
+    table: 'Tabla'
   },
   awards: {
     pageTitle: 'Premios',
@@ -162,7 +170,8 @@ const en: Ui_t = {
     langLabel: 'Language',
     contact: 'Contact',
     online: 'Elsewhere',
-    location: 'Location'
+    location: 'Location',
+    newTab: ' (opens in a new tab)'
   },
   nav: {
     projects: 'Projects',
@@ -181,6 +190,7 @@ const en: Ui_t = {
   home: {
     viewProjects: 'View projects',
     downloadCv: 'Download CV',
+    focusTitle: 'Focus areas',
     description:
       'Portfolio of Antonio Mudarra Machuca (nonodev96), full-stack, cloud and AI software engineer in Jaén, Spain. Projects, talks, blog, awards and CV.',
     focus: [
@@ -223,7 +233,8 @@ const en: Ui_t = {
       'Projects by Antonio Mudarra: award-winning academic work, research on AI and cybersecurity, and personal projects with their code on GitHub.',
     researchEyebrow: 'Research',
     publications: 'Publications',
-    moreOnGithub: 'More on GitHub'
+    moreOnGithub: 'More on GitHub',
+    listTitle: 'Project list'
   },
   workshops: {
     pageTitle: 'Talks and workshops',
@@ -260,7 +271,12 @@ const en: Ui_t = {
     inTopic: 'in',
     minRead: 'min read',
     tagsLabel: 'Tags',
-    viewTopic: 'See posts about'
+    viewTopic: 'See posts about',
+    listTitle: 'Posts',
+    foundOne: '1 post found',
+    foundMany: 'posts found',
+    codeBlock: 'Code block',
+    table: 'Table'
   },
   awards: {
     pageTitle: 'Awards',

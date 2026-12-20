@@ -10,7 +10,7 @@
         <span class="brand__handle">/{{ profile.handle }}</span>
       </a>
 
-      <button type="button" class="menu-toggle" [attr.aria-expanded]="menuOpen()" aria-controls="site-nav" (click)="toggleMenu()">
+      <button #menuToggle type="button" class="menu-toggle" [attr.aria-expanded]="menuOpen()" aria-controls="site-nav" (click)="toggleMenu()">
         {{ menuOpen() ? t.layout.close : t.layout.menu }}
       </button>
 
@@ -18,8 +18,8 @@
         <ul>
           @for (key of nav; track key; let i = $index) {
             <li>
-              <a [routerLink]="i18n.path(key)" routerLinkActive="is-active" (click)="closeMenu()">
-                <span class="site-nav__num">0{{ i + 1 }}</span>{{ t.nav[key] }}
+              <a [routerLink]="i18n.path(key)" routerLinkActive="is-active" ariaCurrentWhenActive="page" (click)="closeMenu()">
+                <span class="site-nav__num" aria-hidden="true">0{{ i + 1 }}</span>{{ t.nav[key] }}
               </a>
             </li>
           }
@@ -39,26 +39,26 @@
     </div>
   </header>
 
-  <main id="contenido">
+  <main id="contenido" tabindex="-1" #main>
     <router-outlet></router-outlet>
   </main>
 
   <footer class="site-footer">
     <div class="s-container s-grid">
       <div class="s-col-6">
-        <span class="s-eyebrow">{{ t.layout.contact }}</span>
+        <h2 class="s-eyebrow">{{ t.layout.contact }}</h2>
         <a class="site-footer__mail" [href]="'mailto:' + profile.email">{{ profile.email }}</a>
       </div>
       <div class="s-col-3">
-        <span class="s-eyebrow">{{ t.layout.online }}</span>
+        <h2 class="s-eyebrow">{{ t.layout.online }}</h2>
         <ul class="site-footer__list">
           @for (link of profile.links; track link.url) {
-            <li><a [href]="link.url" target="_blank" rel="noopener">{{ link.label }}</a></li>
+            <li><a [href]="link.url" target="_blank" rel="noopener">{{ link.label }}<span class="s-sr-only">{{ t.layout.newTab }}</span></a></li>
           }
         </ul>
       </div>
       <div class="s-col-3">
-        <span class="s-eyebrow">{{ t.layout.location }}</span>
+        <h2 class="s-eyebrow">{{ t.layout.location }}</h2>
         <p>{{ profile.location }}</p>
         <p class="site-footer__copy">© {{ year }} {{ profile.name }}</p>
       </div>

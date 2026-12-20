@@ -7,24 +7,25 @@
       <h1>Antonio<br>Mudarra Machuca</h1>
     </div>
     <div class="s-col-6 hero__intro">
-      <hr class="s-accent-rule">
+      <hr class="s-accent-rule" aria-hidden="true">
       <p class="hero__title">{{ profile.title }}<br><span class="s-muted">{{ profile.subtitle }}</span></p>
     </div>
     <div class="s-col-6 hero__intro">
       <p class="s-lead">{{ profile.summary }}</p>
       <div class="s-actions hero__actions">
         <a class="s-btn" [routerLink]="i18n.path('projects')">{{ t.viewProjects }}</a>
-        <a class="s-btn s-btn--outline" [href]="data().CV_DOWNLOADS[0].url" target="_blank" rel="noopener">{{ t.downloadCv }}</a>
+        <a class="s-btn s-btn--outline" [href]="data().CV_DOWNLOADS[0].url" target="_blank" rel="noopener">{{ t.downloadCv }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
       </div>
     </div>
   </div>
 </section>
 
-<section class="s-section s-section--paper">
+<section class="s-section s-section--paper" aria-labelledby="areas-title">
+  <h2 id="areas-title" class="s-sr-only">{{ t.focusTitle }}</h2>
   <div class="s-container s-grid">
     @for (item of t.focus; track item.label; let i = $index) {
       <div class="s-col-3 focus">
-        <span class="s-index">0{{ i + 1 }}</span>
+        <span class="s-index" aria-hidden="true">0{{ i + 1 }}</span>
         <h3>{{ item.label }}</h3>
         <p class="s-muted">{{ item.text }}</p>
       </div>

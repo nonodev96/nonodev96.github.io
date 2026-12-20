@@ -12,7 +12,7 @@
     </div>
     <div class="s-col-12 s-actions downloads">
       @for (d of data.CV_DOWNLOADS; track d.url; let first = $first) {
-        <a class="s-btn" [class.s-btn--outline]="!first" [href]="d.url" target="_blank" rel="noopener">{{ d.label }} (PDF)</a>
+        <a class="s-btn" [class.s-btn--outline]="!first" [href]="d.url" target="_blank" rel="noopener">{{ d.label }} (PDF)<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
       }
     </div>
   </div>
@@ -126,7 +126,7 @@
         }
       </ul>
       <div class="s-links">
-        <a class="s-link" [href]="data.CV_SOURCE" target="_blank" rel="noopener">{{ t.source }}</a>
+        <a class="s-link" [href]="data.CV_SOURCE" target="_blank" rel="noopener">{{ t.source }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
       </div>
     </div>
   </div>

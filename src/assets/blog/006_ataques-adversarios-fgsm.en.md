@@ -206,7 +206,7 @@ for ax in axes:
 plt.show()
 ```
 
-![An original digit, the FGSM perturbation and the adversarial image, which the network classifies as a different digit](/assets/blog/img/fgsm-ejemplo.png "FGSM example with ε = 0.2")
+![An original digit, the FGSM perturbation and the adversarial image, which the network classifies as a different digit](/assets/blog/img/fgsm-ejemplo.en.png "FGSM example with ε = 0.2")
 
 ## Why it works
 

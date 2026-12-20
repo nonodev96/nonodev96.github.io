@@ -83,9 +83,10 @@ export class PortfolioBlogPostPage implements OnInit {
 
   /**
    * Las tablas van en un contenedor con scroll propio para que no desborden la
-   * página en móvil (WCAG 1.4.10). Los contenedores y bloques de código que
-   * tienen scroll horizontal reciben tabindex="0" para poder desplazarlos con
-   * el teclado (WCAG 2.1.1); se recalcula si cambia su tamaño.
+   * página en móvil (WCAG 1.4.10). Los contenedores, los bloques de código y
+   * las fórmulas de bloque que tienen scroll horizontal reciben tabindex="0"
+   * para poder desplazarlos con el teclado (WCAG 2.1.1); se recalcula si
+   * cambia su tamaño.
    */
   private makeScrollablesFocusable(root: HTMLElement): () => void {
     const t = this.i18n.t().blog;
@@ -97,10 +98,11 @@ export class PortfolioBlogPostPage implements OnInit {
       wrapper.appendChild(table);
     }
     const boxes = Array.from(
-      root.querySelectorAll<HTMLElement>('pre, .table-scroll')
+      root.querySelectorAll<HTMLElement>('pre, .table-scroll, .katex-display')
     );
+    const label = { code: t.codeBlock, table: t.table, formula: t.formula };
     const update = () => {
-      const count = { code: 0, table: 0 };
+      const count = { code: 0, table: 0, formula: 0 };
       for (const box of boxes) {
         if (box.scrollWidth <= box.clientWidth) {
           box.removeAttribute('tabindex');
@@ -108,14 +110,16 @@ export class PortfolioBlogPostPage implements OnInit {
           box.removeAttribute('aria-label');
           continue;
         }
-        const kind = box.tagName === 'PRE' ? 'code' : 'table';
+        const kind =
+          box.tagName === 'PRE'
+            ? 'code'
+            : box.classList.contains('katex-display')
+              ? 'formula'
+              : 'table';
         count[kind]++;
         box.tabIndex = 0;
         box.setAttribute('role', 'region');
-        box.setAttribute(
-          'aria-label',
-          `${kind === 'code' ? t.codeBlock : t.table} ${count[kind]}`
-        );
+        box.setAttribute('aria-label', `${label[kind]} ${count[kind]}`);
       }
     };
     const observer = new ResizeObserver(update);

@@ -99,6 +99,14 @@
       }
     }
 
+    // Las fórmulas de bloque anchas se desplazan en horizontal en lugar de
+    // desbordar la página (sobre todo en móvil).
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+
     table {
       border-collapse: collapse;
       width: 100%;

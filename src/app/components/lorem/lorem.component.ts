@@ -1,10 +1,10 @@
-import { Component, ChangeDetectionStrategy } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
-  selector: "nn-lorem",
+  selector: 'nn-lorem',
   imports: [],
-  templateUrl: "./lorem.component.html",
+  templateUrl: './lorem.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: "./lorem.component.scss",
+  styleUrl: './lorem.component.scss'
 })
 export class LoremComponent {}

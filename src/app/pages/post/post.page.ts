@@ -4,28 +4,28 @@ import {
   type OnInit,
   inject,
   signal,
-  ChangeDetectionStrategy,
-} from "@angular/core";
-import { ActivatedRoute } from "@angular/router";
+  ChangeDetectionStrategy
+} from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
-import { Meta, Title } from "@angular/platform-browser";
-import { MarkdownComponent } from "ngx-markdown";
+import { Meta, Title } from '@angular/platform-browser';
+import { MarkdownComponent } from 'ngx-markdown';
 
-import matter from "front-matter";
-import { PostComponent } from "@app/components/post/post.component";
-import { BlogService } from "@app/services/blog/blog.service";
-import type { Matter_t } from "@app/types";
-import { MessageService } from "@openng/optimus-ui/api";
-import { toPost } from "@app/shared/utils";
+import matter from 'front-matter';
+import { PostComponent } from '@app/components/post/post.component';
+import { BlogService } from '@app/services/blog/blog.service';
+import type { Matter_t } from '@app/types';
+import { MessageService } from '@openng/optimus-ui/api';
+import { toPost } from '@app/shared/utils';
 
-import type { Post_t } from "@app/models/Posts";
+import type { Post_t } from '@app/models/Posts';
 
 @Component({
-  selector: "nn-posts-page",
+  selector: 'nn-posts-page',
   imports: [MarkdownComponent, PostComponent],
-  templateUrl: "./post.page.html",
+  templateUrl: './post.page.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: "./post.page.scss",
+  styleUrl: './post.page.scss'
 })
 export class PostPage implements OnInit, OnDestroy {
   private activatedRoute = inject(ActivatedRoute);
@@ -37,28 +37,28 @@ export class PostPage implements OnInit, OnDestroy {
 
   post = signal<Post_t>({
     postId: 0,
-    slug: "",
-    filename: "",
-    title: "",
-    cover: "",
+    slug: '',
+    filename: '',
+    title: '',
+    cover: '',
     chips: [],
     keywords: [],
     categories: [],
     authors: [],
-    summary: "",
-    content: "",
+    summary: '',
+    content: ''
   });
 
   ngOnInit(): void {
     this.activatedRoute.paramMap.subscribe((params) => {
-      const slug = params.get("slug");
+      const slug = params.get('slug');
       if (slug) {
         this.blogService.getPostBySlug(slug).then((post) => {
           const { attributes, body } = matter(post) as Matter_t;
           this.titleService.setTitle(attributes.title);
           this.metaService.addTag({
-            name: "author",
-            content: attributes.authors.map((a) => a.name).join(", "),
+            name: 'author',
+            content: attributes.authors.map((a) => a.name).join(', ')
           });
           this.post.set(toPost(attributes, body));
         });

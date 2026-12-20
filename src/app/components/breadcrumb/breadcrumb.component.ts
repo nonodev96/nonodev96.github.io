@@ -2,30 +2,30 @@ import {
   Component,
   inject,
   type OnInit,
-  ChangeDetectionStrategy,
-} from "@angular/core";
+  ChangeDetectionStrategy
+} from '@angular/core';
 
-import type { Observable } from "rxjs";
-import type { MenuItem } from "@openng/optimus-ui/api";
+import type { Observable } from 'rxjs';
+import type { MenuItem } from '@openng/optimus-ui/api';
 import {
   type BreadcrumbItemClickEvent,
-  BreadcrumbModule,
-} from "@openng/optimus-ui/breadcrumb";
+  BreadcrumbModule
+} from '@openng/optimus-ui/breadcrumb';
 
-import { BreadcrumbService } from "@app/services/breadcrumb/breadcrumb.service";
+import { BreadcrumbService } from '@app/services/breadcrumb/breadcrumb.service';
 
 @Component({
-  selector: "nn-breadcrumb",
+  selector: 'nn-breadcrumb',
   imports: [BreadcrumbModule],
-  templateUrl: "./breadcrumb.component.html",
+  templateUrl: './breadcrumb.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: "./breadcrumb.component.scss",
+  styleUrl: './breadcrumb.component.scss'
 })
 export class BreadcrumbComponent implements OnInit {
   private readonly breadcrumbService = inject(BreadcrumbService);
   breadcrumbs$: Observable<MenuItem[]>;
 
-  home: MenuItem = { icon: "pi pi-home", routerLink: "/" };
+  home: MenuItem = { icon: 'pi pi-home', routerLink: '/' };
   items: MenuItem[] = [];
 
   constructor() {
@@ -39,6 +39,6 @@ export class BreadcrumbComponent implements OnInit {
   }
 
   onItemClick($event: BreadcrumbItemClickEvent) {
-    console.log("click", $event);
+    console.log('click', $event);
   }
 }

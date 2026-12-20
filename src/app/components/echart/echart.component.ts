@@ -1,14 +1,14 @@
-import { Component, type OnInit, ChangeDetectionStrategy } from "@angular/core";
-import { NgxEchartsDirective, provideEchartsCore } from "ngx-echarts";
-import type { EChartsOption } from "echarts";
+import { Component, type OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
+import type { EChartsOption } from 'echarts';
 
 @Component({
-  selector: "nn-echart",
+  selector: 'nn-echart',
   imports: [NgxEchartsDirective],
-  templateUrl: "./echart.component.html",
-  styleUrl: "./echart.component.scss",
+  templateUrl: './echart.component.html',
+  styleUrl: './echart.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
-  providers: [provideEchartsCore({ echarts: () => import("echarts") })],
+  providers: [provideEchartsCore({ echarts: () => import('echarts') })]
 })
 export class EchartComponent implements OnInit {
   options: EChartsOption = {};
@@ -26,34 +26,34 @@ export class EchartComponent implements OnInit {
 
     this.options = {
       legend: {
-        data: ["bar", "bar2"],
-        align: "left",
+        data: ['bar', 'bar2'],
+        align: 'left'
       },
       tooltip: {},
       xAxis: {
         data: xAxisData,
         silent: false,
         splitLine: {
-          show: false,
-        },
+          show: false
+        }
       },
       yAxis: {},
       series: [
         {
-          name: "bar",
-          type: "bar",
+          name: 'bar',
+          type: 'bar',
           data: data1,
-          animationDelay: (idx) => idx * 10,
+          animationDelay: (idx) => idx * 10
         },
         {
-          name: "bar2",
-          type: "bar",
+          name: 'bar2',
+          type: 'bar',
           data: data2,
-          animationDelay: (idx) => idx * 10 + 100,
-        },
+          animationDelay: (idx) => idx * 10 + 100
+        }
       ],
-      animationEasing: "elasticOut",
-      animationDelayUpdate: (idx) => idx * 5,
+      animationEasing: 'elasticOut',
+      animationDelayUpdate: (idx) => idx * 5
     };
   }
 }

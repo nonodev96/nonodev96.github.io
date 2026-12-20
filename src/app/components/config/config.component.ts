@@ -1,25 +1,25 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 
-import { filter, tap } from "rxjs";
-import { ButtonModule } from "@openng/optimus-ui/button";
-import { SelectModule } from "@openng/optimus-ui/select";
-import { DrawerModule } from "@openng/optimus-ui/drawer";
-import type { SelectFilterOptions } from "@openng/optimus-ui/types/select";
-import { NavigationError, Router, RouterLink } from "@angular/router";
-import { MessageService } from "@openng/optimus-ui/api";
-import { InputGroupModule } from "@openng/optimus-ui/inputgroup";
-import { InputGroupAddonModule } from "@openng/optimus-ui/inputgroupaddon";
+import { filter, tap } from 'rxjs';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { SelectModule } from '@openng/optimus-ui/select';
+import { DrawerModule } from '@openng/optimus-ui/drawer';
+import type { SelectFilterOptions } from '@openng/optimus-ui/types/select';
+import { NavigationError, Router, RouterLink } from '@angular/router';
+import { MessageService } from '@openng/optimus-ui/api';
+import { InputGroupModule } from '@openng/optimus-ui/inputgroup';
+import { InputGroupAddonModule } from '@openng/optimus-ui/inputgroupaddon';
 
 import {
   ConfigService,
   DEFAULT_THEME,
   THEMES,
-  type Theme_t,
-} from "@app/services/config/config.service";
-import { MenuComponent } from "@app/components/menu/menu.component";
-import { FormsModule } from "@angular/forms";
+  type Theme_t
+} from '@app/services/config/config.service';
+import { MenuComponent } from '@app/components/menu/menu.component';
+import { FormsModule } from '@angular/forms';
 @Component({
-  selector: "nn-config",
+  selector: 'nn-config',
   imports: [
     ButtonModule,
     MenuComponent,
@@ -28,11 +28,11 @@ import { FormsModule } from "@angular/forms";
     FormsModule,
     SelectModule,
     InputGroupModule,
-    InputGroupAddonModule,
+    InputGroupAddonModule
   ],
-  templateUrl: "./config.component.html",
+  templateUrl: './config.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: "./config.component.scss",
+  styleUrl: './config.component.scss'
 })
 export class ConfigComponent {
   private router = inject(Router);
@@ -40,15 +40,15 @@ export class ConfigComponent {
   public configService = inject(ConfigService);
 
   themes: Theme_t[] = THEMES;
-  filterValue = "";
+  filterValue = '';
   selectedTheme: Theme_t | null = this.configService.theme;
 
   constructor() {
     this.router.events.pipe(
       filter((event) => event instanceof NavigationError),
       tap((_event) => {
-        console.log("error", { _event });
-      }),
+        console.log('error', { _event });
+      })
     );
   }
 
@@ -62,11 +62,11 @@ export class ConfigComponent {
       .catch(() => {
         if (link)
           this.messageService.add({
-            severity: "error",
-            summary: "Page not found",
-            detail: `Error, page ${link} not found`,
+            severity: 'error',
+            summary: 'Page not found',
+            detail: `Error, page ${link} not found`
           });
-        this.router.navigate(["/error404"]);
+        this.router.navigate(['/error404']);
       })
       .finally(() => {});
   }
@@ -79,7 +79,7 @@ export class ConfigComponent {
     if (options.reset) {
       options.reset();
     }
-    this.filterValue = "";
+    this.filterValue = '';
   }
 
   customFilterFunction(event: KeyboardEvent, options: SelectFilterOptions) {

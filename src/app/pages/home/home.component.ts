@@ -1,12 +1,12 @@
-import { Component, ChangeDetectionStrategy } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
-import { RouterModule } from "@angular/router";
+import { RouterModule } from '@angular/router';
 
 @Component({
-  selector: "nn-home",
+  selector: 'nn-home',
   imports: [RouterModule],
-  templateUrl: "./home.component.html",
+  templateUrl: './home.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: "./home.component.scss",
+  styleUrl: './home.component.scss'
 })
 export class HomeComponent {}

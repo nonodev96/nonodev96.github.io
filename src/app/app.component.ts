@@ -1,18 +1,18 @@
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { RouterOutlet } from "@angular/router";
-import { MarkdownComponent, CLIPBOARD_OPTIONS } from "ngx-markdown";
-import { ButtonModule } from "@openng/optimus-ui/button";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
-import { TimelineModule } from "@openng/optimus-ui/timeline";
-import { CardModule } from "@openng/optimus-ui/card";
-import { MessageService } from "@openng/optimus-ui/api";
-import { ToastModule } from "@openng/optimus-ui/toast";
-import { ConfigComponent } from "@app/components/config/config.component";
-import { ConfigService } from "./services/config/config.service";
+import { RouterOutlet } from '@angular/router';
+import { MarkdownComponent, CLIPBOARD_OPTIONS } from 'ngx-markdown';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TimelineModule } from '@openng/optimus-ui/timeline';
+import { CardModule } from '@openng/optimus-ui/card';
+import { MessageService } from '@openng/optimus-ui/api';
+import { ToastModule } from '@openng/optimus-ui/toast';
+import { ConfigComponent } from '@app/components/config/config.component';
+import { ConfigService } from './services/config/config.service';
 
 @Component({
-  selector: "nn-root",
+  selector: 'nn-root',
   imports: [
     TranslateModule,
     RouterOutlet,
@@ -21,26 +21,26 @@ import { ConfigService } from "./services/config/config.service";
     TimelineModule,
     CardModule,
     ToastModule,
-    ConfigComponent,
+    ConfigComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: "./app.component.html",
-  styleUrl: "./app.component.scss",
+  templateUrl: './app.component.html',
+  styleUrl: './app.component.scss',
   providers: [
     MessageService,
     {
       provide: CLIPBOARD_OPTIONS,
-      useValue: {},
-    },
-  ],
+      useValue: {}
+    }
+  ]
 })
 export class AppComponent {
   private translate = inject(TranslateService);
-  title = "nonodev96.github.io";
+  title = 'nonodev96.github.io';
   configService = inject(ConfigService);
 
   constructor() {
-    this.translate.setDefaultLang("en-GB");
-    this.translate.use("en-GB");
+    this.translate.setDefaultLang('en-GB');
+    this.translate.use('en-GB');
   }
 }

@@ -11,7 +11,12 @@ import Nora from '@openng/optimus-ui-themes/nora';
 
 export const DARK_MODE_CLASS = 'app-dark';
 
-export const PRESETS = { aura: Aura, lara: Lara, material: Material, nora: Nora };
+export const PRESETS = {
+  aura: Aura,
+  lara: Lara,
+  material: Material,
+  nora: Nora
+};
 export type PresetName_t = keyof typeof PRESETS;
 export type ColorScheme_t = 'light' | 'dark';
 
@@ -34,16 +39,17 @@ export type Theme_t = {
   color: PrimaryColor_t;
 };
 
-export const THEMES: Theme_t[] = (Object.keys(PRESETS) as PresetName_t[]).flatMap(
-  (preset) =>
-    (['light', 'dark'] as ColorScheme_t[]).flatMap((scheme) =>
-      PRIMARY_COLORS.map((color) => ({
-        theme: `${preset}-${scheme}-${color}`,
-        preset,
-        scheme,
-        color
-      }))
-    )
+export const THEMES: Theme_t[] = (
+  Object.keys(PRESETS) as PresetName_t[]
+).flatMap((preset) =>
+  (['light', 'dark'] as ColorScheme_t[]).flatMap((scheme) =>
+    PRIMARY_COLORS.map((color) => ({
+      theme: `${preset}-${scheme}-${color}`,
+      preset,
+      scheme,
+      color
+    }))
+  )
 );
 
 export const DEFAULT_THEME: Theme_t = {
@@ -56,7 +62,9 @@ export const DEFAULT_THEME: Theme_t = {
 const SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
 
 export function primaryPalette(color: PrimaryColor_t): Record<number, string> {
-  return Object.fromEntries(SHADES.map((shade) => [shade, `{${color}.${shade}}`]));
+  return Object.fromEntries(
+    SHADES.map((shade) => [shade, `{${color}.${shade}}`])
+  );
 }
 
 export const DEFAULT_PRESET = definePreset(PRESETS[DEFAULT_THEME.preset], {

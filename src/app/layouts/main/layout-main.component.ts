@@ -1,15 +1,15 @@
-import { Component, ChangeDetectionStrategy } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
-import { ConfigComponent } from "@app/components/config/config.component";
-import { RouterOutlet } from "@angular/router";
-import { TopbarComponent } from "@app/components/topbar/topbar.component";
-import { BreadcrumbComponent } from "@app/components/breadcrumb/breadcrumb.component";
-import { FooterComponent } from "@app/components/footer/footer.component";
-import { ToastModule } from "@openng/optimus-ui/toast";
-import { HeaderComponent } from "@app/components/header/header.component";
+import { ConfigComponent } from '@app/components/config/config.component';
+import { RouterOutlet } from '@angular/router';
+import { TopbarComponent } from '@app/components/topbar/topbar.component';
+import { BreadcrumbComponent } from '@app/components/breadcrumb/breadcrumb.component';
+import { FooterComponent } from '@app/components/footer/footer.component';
+import { ToastModule } from '@openng/optimus-ui/toast';
+import { HeaderComponent } from '@app/components/header/header.component';
 
 @Component({
-  selector: "nn-layout-main",
+  selector: 'nn-layout-main',
   imports: [
     ConfigComponent,
     RouterOutlet,
@@ -18,10 +18,10 @@ import { HeaderComponent } from "@app/components/header/header.component";
     FooterComponent,
     ToastModule,
     HeaderComponent,
-    HeaderComponent,
+    HeaderComponent
   ],
-  templateUrl: "./layout-main.component.html",
+  templateUrl: './layout-main.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: "./layout-main.component.scss",
+  styleUrl: './layout-main.component.scss'
 })
 export class LayoutMainComponent {}

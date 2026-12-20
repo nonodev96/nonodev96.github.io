@@ -61,6 +61,13 @@
       "name": "009 Ataques a GANs con ReD",
       "filename": "009_ataques-gan-red.md",
       "slug": "ataques-gan-red"
+    },
+    {
+      "id": 10,
+      "name": "010 Computación cuántica desde cero",
+      "filename": "010_computacion-cuantica.md",
+      "slug": "computacion-cuantica-desde-cero",
+      "filename_en": "010_computacion-cuantica.en.md"
     }
   ]
 }

@@ -123,7 +123,8 @@ const es = {
     foundOne: '1 artículo encontrado',
     foundMany: 'artículos encontrados',
     codeBlock: 'Bloque de código',
-    table: 'Tabla'
+    table: 'Tabla',
+    formula: 'Fórmula'
   },
   awards: {
     pageTitle: 'Premios',
@@ -276,7 +277,8 @@ const en: Ui_t = {
     foundOne: '1 post found',
     foundMany: 'posts found',
     codeBlock: 'Code block',
-    table: 'Table'
+    table: 'Table',
+    formula: 'Formula'
   },
   awards: {
     pageTitle: 'Awards',

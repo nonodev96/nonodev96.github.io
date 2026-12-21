@@ -2,6 +2,7 @@ import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { AnalyticsService } from '@app/services/analytics/analytics.service';
 import { SITE_URL, absoluteUrl, ogImagePath } from './urls';
 
 export { SITE_URL, absoluteUrl, ogImagePath } from './urls';
@@ -39,6 +40,7 @@ export class SeoService {
   private readonly titleService = inject(Title);
   private readonly document = inject(DOCUMENT);
   private readonly i18n = inject(I18nService);
+  private readonly analytics = inject(AnalyticsService);
 
   private get profile() {
     return this.i18n.data().PROFILE;
@@ -105,6 +107,15 @@ export class SeoService {
     }
 
     this.setJsonLd(seo.jsonLd ?? this.defaultJsonLd(seo, url));
+
+    // La visita a la página se envía cuando ya tiene su título real.
+    this.analytics.setPage({
+      path: seo.path,
+      title,
+      type,
+      published: seo.published,
+      tags: seo.tags
+    });
   }
 
   /** Datos estructurados para un artículo del blog. */

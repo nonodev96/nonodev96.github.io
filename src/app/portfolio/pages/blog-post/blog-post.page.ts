@@ -17,6 +17,7 @@ import { MarkdownComponent } from 'ngx-markdown';
 import type { Post_t } from '@app/models/Posts';
 import { BlogService } from '@app/services/blog/blog.service';
 import { SeoService } from '@app/services/seo/seo.service';
+import { AnalyticsService } from '@app/services/analytics/analytics.service';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { Lang_t } from '@app/portfolio/i18n/lang';
 import { renderEcharts } from '@app/portfolio/markdown-echarts';
@@ -40,6 +41,7 @@ export class PortfolioBlogPostPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly blog = inject(BlogService);
   private readonly seo = inject(SeoService);
+  private readonly analytics = inject(AnalyticsService);
   private readonly document = inject(DOCUMENT);
   private readonly pendingTasks = inject(PendingTasks);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -160,6 +162,7 @@ export class PortfolioBlogPostPage implements OnInit {
     } catch {
       this.post.set(null);
       this.notFound.set(true);
+      this.analytics.notFound();
       return;
     }
 

@@ -20,6 +20,8 @@ import { filter, map, skip } from 'rxjs';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { LANGS, type Lang_t, type PageKey_t } from '@app/portfolio/i18n/lang';
+import { ConsentService } from '@app/services/analytics/consent.service';
+import { COOKIE_LINK } from '@app/components/cookie-consent/cookie-consent.i18n';
 
 const NAV: Exclude<PageKey_t, 'home'>[] = [
   'projects',
@@ -44,6 +46,8 @@ export class PortfolioLayoutComponent {
   readonly year = new Date().getFullYear();
   readonly menuOpen = signal(false);
   readonly nav = NAV;
+  readonly consent = inject(ConsentService);
+  readonly cookieLink = COOKIE_LINK;
 
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   private readonly menuToggle =

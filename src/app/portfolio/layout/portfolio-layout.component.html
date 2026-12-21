@@ -61,6 +61,7 @@
         <h2 class="s-eyebrow">{{ t.layout.location }}</h2>
         <p>{{ profile.location }}</p>
         <p class="site-footer__copy">© {{ year }} {{ profile.name }}</p>
+        <button type="button" class="site-footer__cookies" (click)="consent.reopen()">{{ cookieLink[i18n.lang()] }}</button>
       </div>
     </div>
   </footer>

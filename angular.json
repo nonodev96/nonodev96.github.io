@@ -32,7 +32,7 @@
               "emoji-toolkit"
             ],
             "assets": [
-              "src/favicon.ico",
+              { "glob": "**/*", "input": "src/icons", "output": "/" },
               "src/assets"
             ],
             "styles": [

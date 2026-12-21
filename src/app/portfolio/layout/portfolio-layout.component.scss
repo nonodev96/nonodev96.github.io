@@ -223,6 +223,23 @@
     color: #d1d5db;
   }
 
+  &__cookies {
+    margin-top: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #d1d5db;
+    font: inherit;
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:hover {
+      color: #fff;
+    }
+  }
+
   :focus-visible {
     outline-color: #fff;
   }

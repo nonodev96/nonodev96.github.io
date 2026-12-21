@@ -1,0 +1,74 @@
+@if (consent.open()) {
+  @let txt = t();
+  <section class="cc" role="dialog" aria-modal="false" aria-labelledby="cc-title" aria-describedby="cc-intro" [class.cc--details]="showDetails()">
+    <h2 id="cc-title" class="cc__title" tabindex="-1" #heading>{{ txt.title }}</h2>
+    <p id="cc-intro" class="cc__intro">{{ txt.intro }}</p>
+
+    @if (showDetails()) {
+      <div class="cc__categories">
+        @for (cat of txt.categories; track cat.key) {
+          <div class="cc__cat">
+            <div class="cc__cat-head">
+              <h3 [id]="'cc-cat-' + cat.key">{{ cat.title }}</h3>
+              @switch (cat.key) {
+                @case ('necessary') {
+                  <span class="cc__always">{{ txt.alwaysOn }}</span>
+                }
+                @case ('analytics') {
+                  <label class="cc__switch">
+                    <input type="checkbox" role="switch" [checked]="analytics()" (change)="analytics.set($any($event.target).checked)" [attr.aria-labelledby]="'cc-cat-' + cat.key">
+                    <span aria-hidden="true"></span>
+                  </label>
+                }
+                @case ('marketing') {
+                  <label class="cc__switch">
+                    <input type="checkbox" role="switch" [checked]="marketing()" (change)="marketing.set($any($event.target).checked)" [attr.aria-labelledby]="'cc-cat-' + cat.key">
+                    <span aria-hidden="true"></span>
+                  </label>
+                }
+              }
+            </div>
+            <p>{{ cat.text }}</p>
+            <details>
+              <summary>{{ txt.details }} ({{ cat.cookies.length }})</summary>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{{ txt.table.name }}</th>
+                    <th scope="col">{{ txt.table.provider }}</th>
+                    <th scope="col">{{ txt.table.purpose }}</th>
+                    <th scope="col">{{ txt.table.duration }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (c of cat.cookies; track c.name) {
+                    <tr>
+                      <td><code>{{ c.name }}</code></td>
+                      <td>{{ c.provider }}</td>
+                      <td>{{ c.purpose }}</td>
+                      <td>{{ c.duration }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </details>
+          </div>
+        }
+        <p class="cc__more">
+          {{ txt.more }}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">{{ txt.privacyLink }}</a>
+        </p>
+      </div>
+    }
+
+    <div class="cc__actions">
+      <button type="button" class="cc__btn" (click)="reject()">{{ txt.reject }}</button>
+      <button type="button" class="cc__btn" (click)="accept()">{{ txt.accept }}</button>
+      @if (showDetails()) {
+        <button type="button" class="cc__btn cc__btn--outline" (click)="save()">{{ txt.save }}</button>
+      } @else {
+        <button type="button" class="cc__btn cc__btn--link" (click)="toggleDetails()">{{ txt.customize }}</button>
+      }
+    </div>
+  </section>
+}

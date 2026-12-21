@@ -67,17 +67,28 @@ export class PortfolioBlogPostPage implements OnInit {
     inject(DestroyRef).onDestroy(() => this.disposeCharts());
   }
 
-  /** Convierte los bloques ```echarts del post en gráficos interactivos. */
+  /**
+   * Convierte los bloques ```echarts del post en gráficos interactivos y los
+   * bloques ```quantum en animaciones de Three.js.
+   */
   async onMarkdownReady(): Promise<void> {
     if (!this.isBrowser) return;
     this.disposeCharts();
     const root = this.host.nativeElement.querySelector<HTMLElement>('markdown');
     if (!root) return;
     const disposeScroll = this.makeScrollablesFocusable(root);
-    const disposeCharts = await renderEcharts(root, this.i18n.lang());
+    const lang = this.i18n.lang();
+    const [disposeCharts, disposeQuantum] = await Promise.all([
+      renderEcharts(root, lang),
+      // Three.js (unos 600 kB) solo se descarga si el post tiene bloques ```quantum.
+      root.querySelector('code.language-quantum')
+        ? import('@app/portfolio/quantum').then((m) => m.renderQuantum(root, lang))
+        : () => {}
+    ]);
     this.disposeCharts = () => {
       disposeScroll();
       disposeCharts();
+      disposeQuantum();
     };
   }
 

@@ -20,8 +20,7 @@
       </header>
 
       <div class="s-grid">
-        <div class="s-col-3"></div>
-        <div class="s-col-9 prose" [attr.lang]="postLang">
+        <div class="s-col-12 prose" [attr.lang]="postLang">
           <markdown clipboard katex [emoji]="useEmoji()" [mermaid]="useMermaid()" [katexOptions]="katexOptions" [data]="p.content" (ready)="onMarkdownReady()"></markdown>
         </div>
       </div>

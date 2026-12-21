@@ -1,4 +1,5 @@
-<button type="button" class="markdown-clipboard-button" aria-label="Copiar código" (click)="onCopyToClipboard()">
+<button type="button" class="markdown-clipboard-button" aria-label="Copiar código" (click)="onCopyToClipboard()"
+        data-analytics-event="code_copy" data-analytics-copy-method="button">
   {{ copied() ? 'Copiado' : 'Copiar' }}
 </button>
 <span class="sr-status" role="status">{{ copied() ? 'Código copiado al portapapeles' : '' }}</span>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Monograma "/n" de /nonodev96, en el estilo suizo de la web -->
+  <rect width="64" height="64" fill="#000"/>
+  <path d="M10 50 21 14h6L16 50z" fill="#b38b6d"/>
+  <path d="M28 50V24h7v3.6C37.3 25 40.6 23.4 44.6 23.4 50.6 23.4 54 27.3 54 34v16h-7V35.2c0-3.9-1.8-5.8-5.1-5.8-3.7 0-6.9 2.6-6.9 7.3V50z" fill="#fff"/>
+</svg>

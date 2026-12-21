@@ -7,20 +7,51 @@
   <meta name="description" content="Portfolio de Antonio Mudarra Machuca (nonodev96): proyectos, talleres, blog y CV. Desarrollo full-stack, cloud, ciberseguridad e IA.">
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
   <meta name="google-site-verification" content="wTQY9RCKamDGxTbu_3G8Wb141uM0zo7iRuGp2bG1r9A">
   <meta name="theme-color" content="#ffffff">
   <link rel="alternate" type="application/rss+xml" title="Blog de Antonio Mudarra Machuca" href="/rss.xml">
-  <!-- Google Tag Manager -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TFS5H2Q3"></script>
+  <!-- Consentimiento (Google Consent Mode v2) + Google Tag Manager -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
+    // Por defecto no se guarda nada hasta que el visitante elige en el aviso de
+    // cookies (ConsentService, src/app/services/analytics). Va antes de cargar
+    // GTM para que ninguna etiqueta se dispare sin esta configuración.
+    gtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      functionality_storage: 'granted',
+      security_storage: 'granted',
+      wait_for_update: 500
+    });
+    gtag('set', 'ads_data_redaction', true);
+    gtag('set', 'url_passthrough', false);
+    // Si ya eligió en una visita anterior, se aplica antes de que arranque GTM.
+    // Misma clave, versión y caducidad que ConsentService.
+    try {
+      var c = JSON.parse(localStorage.getItem('nn-consent') || 'null');
+      if (c && c.v === 1 && Date.now() - c.ts < 365 * 864e5) {
+        var ads = c.marketing ? 'granted' : 'denied';
+        gtag('consent', 'update', {
+          analytics_storage: c.analytics ? 'granted' : 'denied',
+          ad_storage: ads,
+          ad_user_data: ads,
+          ad_personalization: ads
+        });
+      }
+    } catch (e) {}
     gtag('js', new Date());
     // Evento de arranque del contenedor, como en el snippet oficial de GTM:
     // sin él no se disparan los activadores de "Todas las páginas".
     dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
   </script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TFS5H2Q3"></script>
   <!-- End Google Tag Manager -->
 </head>
 

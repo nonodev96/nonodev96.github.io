@@ -2,7 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   type OnInit,
+  DestroyRef,
   computed,
+  effect,
   inject,
   signal
 } from '@angular/core';
@@ -11,6 +13,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { type BlogEntry_t, injectBlogEntries } from '@app/portfolio/blog-posts';
 import { SeoService } from '@app/services/seo/seo.service';
+import { AnalyticsService } from '@app/services/analytics/analytics.service';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 
 const normalize = (s: string) =>
@@ -57,14 +60,16 @@ interface Topic_t {
             <span class="s-eyebrow" id="blog-topics">{{ t.topics }}</span>
             <ul>
               <li>
-                <a class="topic" [routerLink]="i18n.path('blog')" [class.is-active]="!topic()" [attr.aria-current]="!topic() ? 'page' : null">
+                <a class="topic" [routerLink]="i18n.path('blog')" [class.is-active]="!topic()"
+                   data-analytics-event="filter_select" data-analytics-filter-type="blog_topic" data-analytics-filter-value="all" [attr.aria-current]="!topic() ? 'page' : null">
                   {{ t.allTopics }} <span class="topic__count">{{ posts().length }}</span>
                 </a>
               </li>
               @for (tp of topics(); track tp.name) {
                 <li>
                   <a class="topic" [routerLink]="i18n.path('blog')" [queryParams]="{ tema: tp.name }"
-                     [class.is-active]="isTopic(tp.name)" [attr.aria-current]="isTopic(tp.name) ? 'page' : null">
+                     [class.is-active]="isTopic(tp.name)" [attr.aria-current]="isTopic(tp.name) ? 'page' : null"
+                     data-analytics-event="filter_select" data-analytics-filter-type="blog_topic" [attr.data-analytics-filter-value]="tp.name">
                     {{ tp.name }} <span class="topic__count">{{ tp.count }}</span>
                   </a>
                 </li>
@@ -192,6 +197,29 @@ export class PortfolioBlogPage implements OnInit {
         (!q || normalize([p.title, p.summary, ...p.tags].join(' ')).includes(q))
     );
   });
+
+  constructor() {
+    // Búsqueda en el blog (evento "search" de GA4): se envía cuando el
+    // visitante deja de escribir, no con cada tecla.
+    const analytics = inject(AnalyticsService);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    effect(() => {
+      const term = this.query().trim();
+      const results = this.filtered().length;
+      clearTimeout(timer);
+      if (term.length < 2) return;
+      timer = setTimeout(
+        () =>
+          analytics.push('search', {
+            search_term: term.slice(0, 100),
+            search_results: results,
+            blog_topic: this.topic() || undefined
+          }),
+        1200
+      );
+    });
+    inject(DestroyRef).onDestroy(() => clearTimeout(timer));
+  }
 
   isTopic(name: string): boolean {
     return normalize(name) === normalize(this.topic());

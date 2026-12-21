@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  afterNextRender,
+  inject
+} from '@angular/core';
 
 import { RouterOutlet } from '@angular/router';
 import { CLIPBOARD_OPTIONS } from 'ngx-markdown';
@@ -9,6 +14,8 @@ import { CardModule } from '@openng/optimus-ui/card';
 import { MessageService } from '@openng/optimus-ui/api';
 import { ToastModule } from '@openng/optimus-ui/toast';
 import { ConfigComponent } from '@app/components/config/config.component';
+import { CookieConsentComponent } from '@app/components/cookie-consent/cookie-consent.component';
+import { AnalyticsService } from '@app/services/analytics/analytics.service';
 
 @Component({
   selector: 'nn-root',
@@ -19,7 +26,8 @@ import { ConfigComponent } from '@app/components/config/config.component';
     TimelineModule,
     CardModule,
     ToastModule,
-    ConfigComponent
+    ConfigComponent,
+    CookieConsentComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.component.html',
@@ -39,5 +47,8 @@ export class AppComponent {
   constructor() {
     this.translate.setDefaultLang('en-GB');
     this.translate.use('en-GB');
+    // Solo en el navegador: el pre-renderizado no mide nada.
+    const analytics = inject(AnalyticsService);
+    afterNextRender(() => analytics.start());
   }
 }

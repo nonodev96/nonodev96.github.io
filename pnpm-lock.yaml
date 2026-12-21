@@ -119,6 +119,9 @@ importers:
       tslib:
         specifier: ^2.3.0
         version: 2.8.1
+      web-vitals:
+        specifier: ^5.3.0
+        version: 5.3.0
       yaml-front-matter:
         specifier: ^4.1.1
         version: 4.1.1
@@ -6151,6 +6154,9 @@ packages:
 
   web-vitals@4.2.4:
     resolution: {integrity: sha512-r4DIlprAGwJ7YM11VZp4R884m0Vmgr6EAKe3P+kO0PPj3Unqyvv59rczf6UiGcb9Z8QxZVcqKNwv/g0WNdWwsw==}
+
+  web-vitals@5.3.0:
+    resolution: {integrity: sha512-q6LWsLatGYZp5VGBIOvbTj6JBV2nOmC8KvWztXBmwJcfFAzhwKwbOxhUH306XY3CcaZDUlSmSuNPBsCn0bFu+g==}
 
   webpack-dev-middleware@8.6.0:
     resolution: {integrity: sha512-gDtuNFvzUys4RSkLAjXFCSbKz/MYIrCR9oXcIOnv4vFTmGsArddZoCb9LKlKWZO/JVL0COgK6hFBGPOt6EBg2Q==}
@@ -12464,6 +12470,8 @@ snapshots:
     optional: true
 
   web-vitals@4.2.4: {}
+
+  web-vitals@5.3.0: {}
 
   webpack-dev-middleware@8.6.0(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.32)):
     dependencies:

@@ -39,7 +39,8 @@ type KindFilter_t = TalkKind_t | 'Todas';
           @if (kinds().length > 2) {
           <div class="kinds" role="group" [attr.aria-label]="t.filterLabel">
             @for (k of kinds(); track k) {
-              <button type="button" class="kind" [class.is-active]="kind() === k" [attr.aria-pressed]="kind() === k" (click)="kind.set(k)">
+              <button type="button" class="kind" [class.is-active]="kind() === k" [attr.aria-pressed]="kind() === k" (click)="kind.set(k)"
+                      data-analytics-event="filter_select" data-analytics-filter-type="talk_kind" [attr.data-analytics-filter-value]="k">
                 {{ k === 'Todas' ? t.all : cards.kinds[k] }} <span class="kind__count">{{ count(k) }}</span>
               </button>
             }

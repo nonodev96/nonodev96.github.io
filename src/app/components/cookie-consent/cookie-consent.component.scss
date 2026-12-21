@@ -1,0 +1,267 @@
+// Mismo lenguaje visual que el portfolio (src/scss/swiss.scss): negro, blanco,
+// sin sombras ni esquinas redondeadas, Helvetica y mayúsculas espaciadas.
+:host {
+  --cc-black: #000;
+  --cc-white: #fff;
+  --cc-text: #4b5563;
+  --cc-rule: #e5e7eb;
+  --cc-tan: #b38b6d;
+}
+
+.cc {
+  position: fixed;
+  z-index: 1000;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  max-width: 34rem;
+  max-height: calc(100vh - 2rem);
+  margin-left: auto;
+  overflow-y: auto;
+  padding: 1.75rem;
+  border: 1px solid var(--cc-black);
+  border-top: 4px solid var(--cc-black);
+  background: var(--cc-white);
+  color: var(--cc-black);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  box-sizing: border-box;
+  animation: cc-in 0.25s ease-out;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  &--details {
+    max-width: 44rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+@keyframes cc-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc {
+    animation: none;
+  }
+}
+
+.cc__title {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cc-black);
+    outline-offset: 4px;
+  }
+}
+
+.cc__intro {
+  color: var(--cc-text);
+}
+
+.cc__categories {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--cc-rule);
+}
+
+.cc__cat {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--cc-rule);
+
+  p {
+    color: var(--cc-text);
+    font-size: 0.875rem;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+}
+
+.cc__cat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.cc__always {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cc-tan);
+}
+
+.cc__switch {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 2.75rem;
+  height: 1.5rem;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  span {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--cc-black);
+    background: var(--cc-white);
+    transition: background 0.15s;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: calc(1.5rem - 8px);
+      height: calc(1.5rem - 8px);
+      background: var(--cc-black);
+      transition: transform 0.15s;
+    }
+  }
+
+  input:checked + span {
+    background: var(--cc-black);
+
+    &::after {
+      background: var(--cc-white);
+      transform: translateX(1.25rem);
+    }
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid var(--cc-black);
+    outline-offset: 3px;
+  }
+}
+
+details {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+}
+
+table {
+  width: 100%;
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.35rem 0.5rem 0.35rem 0;
+    border-bottom: 1px solid var(--cc-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  code {
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.cc__more {
+  padding-top: 1rem;
+  font-size: 0.8125rem;
+
+  a {
+    color: inherit;
+  }
+}
+
+.cc__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.cc__btn {
+  flex: 1 1 auto;
+  padding: 0.85rem 1.25rem;
+  border: 1px solid var(--cc-black);
+  border-radius: 0;
+  background: var(--cc-black);
+  color: var(--cc-white);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:hover {
+    background: #1f2937;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cc-black);
+    outline-offset: 3px;
+  }
+
+  &--outline {
+    background: var(--cc-white);
+    color: var(--cc-black);
+
+    &:hover {
+      background: var(--cc-black);
+      color: var(--cc-white);
+    }
+  }
+
+  &--link {
+    flex: 0 0 auto;
+    border-color: transparent;
+    background: transparent;
+    color: var(--cc-black);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover {
+      background: transparent;
+      text-decoration-thickness: 2px;
+    }
+  }
+}

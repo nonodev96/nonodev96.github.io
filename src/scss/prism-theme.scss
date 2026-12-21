@@ -206,3 +206,58 @@ pre[class*="language-"] {
     color: #9CDCFE;
   }
 }
+
+/* YAML (docker-compose, Traefik, Prometheus...), con los colores de VS Code */
+.language-yaml {
+  .token.key,
+  .token.atrule {
+    color: #569CD6;
+  }
+
+  .token.string {
+    color: #CE9178;
+  }
+
+  .token.number,
+  .token.boolean {
+    color: #B5CEA8;
+  }
+
+  .token.important {
+    color: #4EC9B0;
+    font-weight: normal;
+  }
+
+  .token.tag {
+    color: #4EC9B0;
+  }
+
+  .token.punctuation {
+    color: #D4D4D4;
+  }
+
+  .token.comment {
+    color: #6A9955;
+  }
+}
+
+/* Dockerfile */
+.language-docker .token.keyword {
+  color: #569CD6;
+}
+
+/* INI / .env */
+.language-ini {
+  .token.section,
+  .token.header {
+    color: #569CD6;
+  }
+
+  .token.key {
+    color: #9CDCFE;
+  }
+
+  .token.value {
+    color: #CE9178;
+  }
+}

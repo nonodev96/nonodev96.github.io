@@ -235,21 +235,23 @@ sequenceDiagram
 
 ### Gráfico de cuadrantes
 
+En este tipo de gráfico, los textos con tildes o eñes van entre comillas; sin ellas, Mermaid da un error de sintaxis.
+
 ```mermaid
 quadrantChart
     title Alcance y participación de campañas
-    x-axis Poco alcance --> Mucho alcance
-    y-axis Poca participación --> Mucha participación
+    x-axis "Poco alcance" --> "Mucho alcance"
+    y-axis "Poca participación" --> "Mucha participación"
     quadrant-1 Ampliar
     quadrant-2 Promocionar
     quadrant-3 Revisar
     quadrant-4 Mejorable
-    Campaña A: [0.3, 0.6]
-    Campaña B: [0.45, 0.23]
-    Campaña C: [0.57, 0.69]
-    Campaña D: [0.78, 0.34]
-    Campaña E: [0.40, 0.34]
-    Campaña F: [0.35, 0.78]
+    "Campaña A": [0.3, 0.6]
+    "Campaña B": [0.45, 0.23]
+    "Campaña C": [0.57, 0.69]
+    "Campaña D": [0.78, 0.34]
+    "Campaña E": [0.40, 0.34]
+    "Campaña F": [0.35, 0.78]
 ```
 
 ### Mapa mental

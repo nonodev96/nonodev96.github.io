@@ -70,6 +70,11 @@
               "node_modules/prismjs/components/prism-powershell.min.js",
               "node_modules/prismjs/components/prism-python.min.js",
               "node_modules/prismjs/components/prism-typescript.min.js",
+              "node_modules/prismjs/components/prism-yaml.min.js",
+              "node_modules/prismjs/components/prism-docker.min.js",
+              "node_modules/prismjs/components/prism-json.min.js",
+              "node_modules/prismjs/components/prism-ini.min.js",
+              "node_modules/prismjs/components/prism-toml.min.js",
               "node_modules/clipboard/dist/clipboard.min.js"
             ]
           },

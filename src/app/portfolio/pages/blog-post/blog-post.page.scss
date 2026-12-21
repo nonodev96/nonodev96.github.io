@@ -99,6 +99,14 @@
       }
     }
 
+    // Las fórmulas de bloque anchas se desplazan en horizontal en lugar de
+    // desbordar la página (sobre todo en móvil).
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+
     table {
       border-collapse: collapse;
       width: 100%;
@@ -124,6 +132,35 @@
     pre[class*="language-"] {
       border-radius: 0;
       font-size: 0.875rem;
+    }
+
+    // Bloque con nombre de fichero: ```yaml docker-compose.yml
+    .code-block {
+      margin: 0 0 1.25rem;
+
+      pre[class*="language-"] {
+        margin-top: 0;
+      }
+    }
+
+    .code-block__title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.5rem 1rem;
+      background: #2d2d30;
+      color: #d4d4d4;
+      border-bottom: 1px solid #3e3e42;
+      font-family: "DMMono-Regular", ui-monospace, monospace;
+      font-size: 0.8125rem;
+    }
+
+    .code-block__lang {
+      color: #9d9d9d;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.6875rem;
     }
 
     :not(pre) > code {

@@ -1,6 +1,6 @@
 # Analítica y cookies
 
-La web carga Google Tag Manager (`GTM-TFS5H2Q3`) desde `src/index.html` con
+La web carga Google Tag Manager (`GTM-MS4QGRW7`) desde `src/index.html` con
 **Google Consent Mode v2**: todo empieza denegado y nada guarda cookies hasta
 que el visitante elige en el aviso de cookies.
 

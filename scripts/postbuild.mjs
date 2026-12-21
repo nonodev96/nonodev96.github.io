@@ -65,7 +65,7 @@ function readingMinutes(markdown) {
     text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
   let code = 0;
   const prose = markdown.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, (block) => {
-    code += countWords(block);
+    if (!/^\S+\s*quantum\b/.test(block)) code += countWords(block);
     return ' ';
   });
   return Math.max(1, Math.round(countWords(prose) / 200 + code / 100));

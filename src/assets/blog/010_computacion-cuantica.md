@@ -8,7 +8,7 @@ slug: "computacion-cuantica-desde-cero"
 chips:
   - label: "2026-12-20"
     icon: "pi pi-calendar"
-  - label: "35 min"
+  - label: "45 min"
     icon: "pi pi-clock"
 authors:
   - id: 0
@@ -122,6 +122,16 @@ $$
 
 Así que $\lbrace \ket{+}, \ket{-} \rbrace$ es otra base ortonormal de $\mathbb{C}^{2}$, la **base de Hadamard**.
 
+```quantum
+{
+  "type": "bloch",
+  "title": "Pruébalo: crea una superposición",
+  "state": "0",
+  "gates": ["H", "X"],
+  "caption": "El qubit empieza en |0⟩, el polo norte. H lo lleva al ecuador, |+⟩: una superposición con un 50 % de probabilidad de cada resultado. X lo lleva al polo sur, |1⟩. Arrastra para girar la esfera; la explicamos en el apartado 5."
+}
+```
+
 ## 4. Medir: la regla de Born
 
 No podemos leer $\alpha$ y $\beta$ directamente. Lo único que podemos hacer es **medir** el qubit, y la medición devuelve un bit clásico con estas probabilidades (la **regla de Born**):
@@ -137,6 +147,17 @@ Por eso exigimos $|\alpha|^{2} + |\beta|^{2} = 1$: las probabilidades tienen que
 1. ¿Es un estado válido? $\left|\frac{3}{5}\right|^{2} + \left|\frac{4i}{5}\right|^{2} = \frac{9}{25} + \frac{16}{25} = 1$. Sí.
 2. Probabilidades: $P(0) = \frac{9}{25} = 0{,}36$ y $P(1) = \frac{16}{25} = 0{,}64$. La $i$ no cambia nada, porque $|4i|^{2} = (4i)(-4i) = 16$.
 3. Si medimos 1000 copias de este estado, esperamos unos 360 ceros y 640 unos.
+
+```quantum
+{
+  "type": "bloch",
+  "title": "Mide |ψ⟩ = 3/5 |0⟩ + 4i/5 |1⟩",
+  "state": [[0.6, 0], [0, 0.8]],
+  "gates": [],
+  "measure": true,
+  "caption": "Cada «Medir» colapsa el vector en un polo, y medir otra vez da el mismo resultado. «Medir ×100» repite el experimento con 100 copias nuevas de |ψ⟩: las barras se acercan al 36 % y al 64 %."
+}
+```
 
 En general, la probabilidad de obtener el estado $\ket{x}$ de una base ortonormal es
 
@@ -178,6 +199,17 @@ Los estados ortogonales quedan en puntos **opuestos** de la esfera, y las puerta
 
 **Ejemplo.** Para $\ket{\psi} = \frac{3}{5}\ket{0} + \frac{4i}{5}\ket{1}$: $\cos\frac{\theta}{2} = \frac{3}{5}$, así que $\theta = 2\arccos(0{,}6) \approx 106{,}26^{\circ}$, un poco por debajo del ecuador (por eso $P(1) > P(0)$). Como $\frac{4i}{5} = e^{i\pi/2} \cdot \frac{4}{5}$, la fase es $\varphi = \pi/2$: el punto mira hacia el eje $y$.
 
+```quantum
+{
+  "type": "bloch",
+  "title": "La fase solo cambia la longitud",
+  "state": [[0.6, 0], [0, 0.8]],
+  "gates": ["Z", "S", "T"],
+  "evolve": true,
+  "caption": "La evolución libre hace girar la fase relativa φ alrededor del eje z, como una peonza: θ y las probabilidades P(0) y P(1) no cambian. Z, S y T son giros de π, π/2 y π/4 alrededor del mismo eje."
+}
+```
+
 ## 6. Puertas de un qubit
 
 Una puerta cuántica es una matriz $U$ que transforma el estado: $\ket{\psi} \mapsto U\ket{\psi}$. Para que el resultado siga siendo un vector unitario, $U$ tiene que ser **unitaria**:
@@ -212,6 +244,15 @@ $$
 
 $X$ es el NOT clásico. $Z$ no cambia ninguna probabilidad en la base computacional, solo el signo de $\ket{1}$: es una puerta de **fase**, igual que $S$ y $T$. Y $H$ es la puerta que crea superposiciones.
 
+```quantum
+{
+  "type": "bloch",
+  "title": "Cada puerta es una rotación",
+  "state": "0",
+  "caption": "Aplica puertas en cualquier orden y sigue el rastro: X, Y y Z son medias vueltas sobre sus ejes, H es media vuelta sobre la diagonal entre x y z, y S y T son un cuarto y un octavo de vuelta sobre z. Prueba H, Z, H: acabas donde te llevaría X."
+}
+```
+
 **Ejemplo: $H\ket{0}$ y $H\ket{1}$.**
 
 $$
@@ -237,6 +278,21 @@ $$
 
 La lectura es útil: $H$ cambia de base, $Z$ actúa en la base de Hadamard y $H$ vuelve a la base computacional. Lo que en una base es un cambio de fase, en la otra es un cambio de valor. Lo veremos otra vez en el algoritmo de Deutsch.
 
+```quantum
+{
+  "type": "circuit",
+  "title": "Puertas de un qubit en un circuito",
+  "qubits": 1,
+  "variants": [
+    {"label": "X", "steps": [[{"g": "X", "t": 0}]]},
+    {"label": "H", "steps": [[{"g": "H", "t": 0}]]},
+    {"label": "H · Z · H", "steps": [[{"g": "H", "t": 0}], [{"g": "Z", "t": 0}], [{"g": "H", "t": 0}]]},
+    {"label": "H · S · S · H", "steps": [[{"g": "H", "t": 0}], [{"g": "S", "t": 0}], [{"g": "S", "t": 0}], [{"g": "H", "t": 0}]]}
+  ],
+  "caption": "El pulso lleva el estado por el cable y cada puerta lo transforma al pasar. Las barras muestran cada amplitud: el color es la fase y la longitud, la probabilidad. H·Z·H y H·S·S·H acaban en |1⟩, como X, porque S·S = Z."
+}
+```
+
 ## 7. Interferencia: por qué no es solo azar
 
 Aplicar $H$ a $\ket{0}$ da un 50 % de probabilidad de cada resultado, como lanzar una moneda. Si lanzamos una moneda dos veces, el resultado sigue siendo aleatorio. Pero si aplicamos $H$ dos veces:
@@ -252,6 +308,20 @@ $$
 Volvemos a $\ket{0}$ con probabilidad 1. Las dos contribuciones a $\ket{0}$ se **suman** (interferencia constructiva) y las dos contribuciones a $\ket{1}$, una positiva y otra negativa, se **cancelan** (interferencia destructiva).
 
 Esto es imposible con probabilidades clásicas, porque las probabilidades son siempre positivas y no se pueden restar. Las amplitudes sí. Un algoritmo cuántico es, en esencia, una coreografía de interferencias: hacer que las amplitudes de las respuestas incorrectas se cancelen y las de la correcta se refuercen antes de medir.
+
+```quantum
+{
+  "type": "interference",
+  "title": "Amplitudes que se suman y se anulan",
+  "qubits": 1,
+  "variants": [
+    {"label": "H · H", "steps": [[{"g": "H", "t": 0}], [{"g": "H", "t": 0}]]},
+    {"label": "H · Z · H", "steps": [[{"g": "H", "t": 0}], [{"g": "Z", "t": 0}], [{"g": "H", "t": 0}]]},
+    {"label": "H · S · H", "steps": [[{"g": "H", "t": 0}], [{"g": "S", "t": 0}], [{"g": "H", "t": 0}]]}
+  ],
+  "caption": "Cada círculo es el plano complejo de una amplitud, y el disco sombreado tiene un área proporcional a su probabilidad. En cada paso, las flechas de colores son las contribuciones que llegan a cada estado, puestas punta con cola: su suma es la nueva amplitud. En la segunda H de H·H, las dos contribuciones a |1⟩ apuntan en sentidos opuestos y se anulan."
+}
+```
 
 ## 8. Varios qubits: el producto tensorial
 
@@ -292,6 +362,20 @@ $$
 H \otimes I = \frac{1}{\sqrt{2}} \begin{pmatrix} 1 \cdot I & 1 \cdot I \\ 1 \cdot I & -1 \cdot I \end{pmatrix} = \frac{1}{\sqrt{2}} \begin{pmatrix} 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 \\ 1 & 0 & -1 & 0 \\ 0 & 1 & 0 & -1 \end{pmatrix} .
 $$
 
+```quantum
+{
+  "type": "circuit",
+  "title": "Dos qubits, cuatro amplitudes",
+  "qubits": 2,
+  "variants": [
+    {"label": "|+⟩|0⟩", "steps": [[{"g": "H", "t": 0}]]},
+    {"label": "|+⟩|+⟩", "steps": [[{"g": "H", "t": 0}, {"g": "H", "t": 1}]]},
+    {"label": "|−⟩|1⟩", "steps": [[{"g": "X", "t": 0}, {"g": "X", "t": 1}], [{"g": "H", "t": 0}]]}
+  ],
+  "caption": "Las puertas en qubits distintos actúan a la vez y el estado sigue siendo un producto: se podría describir cada qubit por separado. Compara las amplitudes con el producto tensorial hecho a mano."
+}
+```
+
 ## 9. La puerta CNOT
 
 La puerta de dos qubits más importante es la **CNOT** (_controlled-NOT_). Aplica una $X$ al segundo qubit (el **objetivo**) solo si el primero (el **control**) vale 1:
@@ -311,6 +395,45 @@ donde $\oplus$ es la suma módulo 2 (el XOR). Sobre la base actúa como una tabl
 | $\ket{11}$ | $\ket{10}$ |
 
 Con la base nada parece cuántico. La magia aparece cuando el control está en superposición.
+
+```quantum
+{
+  "type": "circuit",
+  "title": "La CNOT paso a paso",
+  "qubits": 2,
+  "variants": [
+    {"label": "Control |0⟩", "init": "00", "steps": [[{"g": "CX", "c": 0, "t": 1}]]},
+    {"label": "Control |1⟩", "init": "10", "steps": [[{"g": "CX", "c": 0, "t": 1}]]},
+    {"label": "Control |+⟩", "init": "00", "steps": [[{"g": "H", "t": 0}], [{"g": "CX", "c": 0, "t": 1}]]}
+  ],
+  "caption": "Con el control en |0⟩ no pasa nada; con |1⟩, el objetivo cambia. Con el control en superposición, la CNOT actúa sobre las dos ramas a la vez: así se crea el entrelazamiento del apartado siguiente."
+}
+```
+
+### La puerta de Toffoli
+
+La puerta de **Toffoli** (o CCNOT) tiene dos controles: cambia el tercer qubit solo si los dos primeros valen 1.
+
+$$
+\operatorname{CCX} \ket{a}\ket{b}\ket{c} = \ket{a}\ket{b}\ket{c \oplus ab}, \qquad
+\operatorname{CCX} = \begin{pmatrix} I_{6} & 0 \\ 0 & X \end{pmatrix} .
+$$
+
+Con $c = 0$, el tercer qubit acaba valiendo $a \land b$: es un **AND reversible**. Toffoli por sí sola es universal para la computación clásica reversible, así que cualquier circuito clásico se puede ejecutar en un ordenador cuántico.
+
+```quantum
+{
+  "type": "circuit",
+  "title": "La puerta de Toffoli",
+  "qubits": 3,
+  "variants": [
+    {"label": "|110⟩", "init": "110", "steps": [[{"g": "CCX", "c": [0, 1], "t": 2}]]},
+    {"label": "|100⟩", "init": "100", "steps": [[{"g": "CCX", "c": [0, 1], "t": 2}]]},
+    {"label": "AND en superposición", "init": "000", "steps": [[{"g": "H", "t": 0}, {"g": "H", "t": 1}], [{"g": "CCX", "c": [0, 1], "t": 2}]]}
+  ],
+  "caption": "El objetivo solo cambia cuando los dos controles valen 1. En el último caso las entradas están en superposición y el tercer qubit guarda a AND b para las cuatro entradas a la vez: |000⟩, |010⟩, |100⟩ y |111⟩."
+}
+```
 
 ## 10. Entrelazamiento: el estado de Bell
 
@@ -334,6 +457,16 @@ $$
 
 En el último paso la CNOT deja $\ket{00}$ igual y convierte $\ket{10}$ en $\ket{11}$, por linealidad. El resultado, $\ket{\Phi^{+}}$, es un **estado de Bell**. Si lo medimos, sale $00$ o $11$ con un 50 % de probabilidad cada uno, y **nunca** $01$ ni $10$: los dos qubits dan siempre el mismo resultado, aunque cada uno por separado sea completamente aleatorio.
 
+```quantum
+{
+  "type": "circuit",
+  "title": "El circuito de Bell",
+  "qubits": 2,
+  "steps": [[{"g": "H", "t": 0}], [{"g": "CX", "c": 0, "t": 1}]],
+  "caption": "Tras la H hay dos amplitudes no nulas, |00⟩ y |10⟩. La CNOT convierte |10⟩ en |11⟩ y deja solo los resultados en los que los dos qubits coinciden."
+}
+```
+
 ### Por qué está entrelazado
 
 Un estado de dos qubits está **entrelazado** si no se puede escribir como producto de dos estados de un qubit. Probemos a hacerlo con $\ket{\Phi^{+}}$. Un producto general es
@@ -352,7 +485,29 @@ De $ad = 0$, o $a = 0$ (y entonces $ac = 0$, contradicción) o $d = 0$ (y entonc
 
 En cambio, $\frac{1}{\sqrt{2}}(\ket{00} + \ket{10})$, el estado intermedio $\ket{\psi_{1}}$, sí es un producto ($\ket{+}\ket{0}$), así que **no** está entrelazado. Ha sido la CNOT la que ha creado el entrelazamiento.
 
+### Más de dos qubits
+
+El entrelazamiento no se limita a parejas. Si añadimos una segunda CNOT al circuito de Bell obtenemos el **estado GHZ** de tres qubits, $\frac{1}{\sqrt{2}}(\ket{000} + \ket{111})$: medir cualquiera de ellos fija los otros dos.
+
+```quantum
+{
+  "type": "circuit",
+  "title": "Tres qubits entrelazados: GHZ",
+  "qubits": 3,
+  "steps": [[{"g": "H", "t": 0}], [{"g": "CX", "c": 0, "t": 1}], [{"g": "CX", "c": 1, "t": 2}]],
+  "caption": "Cada CNOT copia el valor de su control en un qubit nuevo, en todas las ramas a la vez. El resultado es (|000⟩ + |111⟩)/√2."
+}
+```
+
 > El entrelazamiento produce correlaciones, pero no permite enviar mensajes más rápido que la luz: cada qubit por separado da resultados aleatorios, y la correlación solo se ve al comparar las dos listas de resultados, para lo que hace falta un canal clásico.
+
+```quantum
+{
+  "type": "entanglement",
+  "title": "Correlaciones entre qubits entrelazados",
+  "caption": "En un estado entrelazado ningún qubit tiene flecha propia, solo una nube en el centro, porque su estado por separado no está definido. Mide muchas veces. En la base Z, los qubits de Φ⁺ y GHZ coinciden siempre y los de Ψ⁺ difieren siempre. Cambia a la base X: Φ⁺ y Ψ⁺ siguen perfectamente correlacionados (ahora los dos coinciden), algo que no puede imitar ningún par de monedas con valores fijados de antemano. En el estado producto cada qubit tiene su flecha, y en la base Z sus resultados son independientes."
+}
+```
 
 ## 11. Primer algoritmo: Deutsch
 
@@ -401,6 +556,22 @@ En $\ket{\psi_{2}}$ hemos evaluado $f$ una sola vez, pero sobre una superposici�
 - **$f$ balanceada**, $f(0) \neq f(1)$: el primer qubit es $\pm\frac{1}{\sqrt{2}}(\ket{0} - \ket{1}) = \pm\ket{-}$, y $H$ lo lleva a $\pm\ket{1}$.
 
 El signo $\pm$ es una fase global y no se ve. Al medir el primer qubit obtenemos, con probabilidad 1, $f(0) \oplus f(1)$: **0 si $f$ es constante, 1 si es balanceada**. Es exactamente el patrón de $HZH = X$: la información entra como fase y la $H$ final la convierte en un valor medible.
+
+```quantum
+{
+  "type": "circuit",
+  "title": "El algoritmo de Deutsch con las cuatro funciones",
+  "qubits": 2,
+  "init": "01",
+  "variants": [
+    {"label": "f(x) = 0", "steps": [[{"g": "H", "t": 0}, {"g": "H", "t": 1}], [{"g": "I", "t": 1}], [{"g": "H", "t": 0}]]},
+    {"label": "f(x) = 1", "steps": [[{"g": "H", "t": 0}, {"g": "H", "t": 1}], [{"g": "X", "t": 1}], [{"g": "H", "t": 0}]]},
+    {"label": "f(x) = x", "steps": [[{"g": "H", "t": 0}, {"g": "H", "t": 1}], [{"g": "CX", "c": 0, "t": 1}], [{"g": "H", "t": 0}]]},
+    {"label": "f(x) = 1 − x", "steps": [[{"g": "H", "t": 0}, {"g": "H", "t": 1}], [{"g": "CX", "c": 0, "t": 1}], [{"g": "X", "t": 1}], [{"g": "H", "t": 0}]]}
+  ],
+  "caption": "El oráculo U_f se dibuja con las puertas que lo implementan: nada para f(x) = 0, una X para f(x) = 1, una CNOT para f(x) = x y una CNOT más una X para f(x) = 1 − x. Al final, el primer qubit vale |0⟩ con probabilidad 1 en las funciones constantes y |1⟩ en las balanceadas."
+}
+```
 
 Una ventaja de 2 consultas a 1 no impresiona, pero su generalización a $n$ bits, el algoritmo de Deutsch-Jozsa, distingue con **una** consulta lo que a un algoritmo clásico determinista le cuesta $2^{n-1} + 1$.
 
@@ -454,6 +625,16 @@ P_{k}(w) = \sin^{2}\big((2k+1)\theta\big) .
 $$
 
 La probabilidad es máxima cuando $(2k+1)\theta \approx \frac{\pi}{2}$, es decir, con $k \approx \frac{\pi}{4\theta} - \frac{1}{2} \approx \frac{\pi}{4}\sqrt{N}$ iteraciones. Para $N = 4$, $\theta = \pi/6$ y con $k = 1$ sale $\sin^{2}(\pi/2) = 1$, lo mismo que en la tabla.
+
+```quantum
+{
+  "type": "interference",
+  "title": "Grover con N = 4: inversión respecto a la media",
+  "qubits": 2,
+  "steps": [[{"g": "H", "t": 0}, {"g": "H", "t": 1}], [{"g": "ORACLE", "w": 3}], [{"g": "DIFF"}]],
+  "caption": "El oráculo cambia el signo de |11⟩. En la difusión, cada amplitud nueva es la suma de cuatro contribuciones: en |00⟩, |01⟩ y |10⟩ se anulan, y en |11⟩ apuntan todas en el mismo sentido. Basta una consulta."
+}
+```
 
 **Ejemplo con tres qubits.** Con $N = 8$, $\theta = \arcsin(1/\sqrt{8}) \approx 0{,}3614$ rad y el óptimo es $k = 2$:
 
@@ -680,6 +861,7 @@ Intenta resolverlos a mano antes de mirar la solución, y luego compruébalos co
 | $H^{\otimes n}$ | $H$ aplicada a cada uno de $n$ qubits |
 | $\oplus$ | Suma módulo 2 (XOR) |
 | $\operatorname{CNOT}$ | NOT controlada: $\ket{a}\ket{b} \mapsto \ket{a}\ket{a \oplus b}$ |
+| $\operatorname{CCX}$ | Toffoli: $\ket{a}\ket{b}\ket{c} \mapsto \ket{a}\ket{b}\ket{c \oplus ab}$ |
 | $\ket{\Phi^{\pm}}$ | Estados de Bell $\frac{1}{\sqrt{2}}(\ket{00} \pm \ket{11})$ |
 | $U_{f}$ | Oráculo de $f$: $\ket{x}\ket{y} \mapsto \ket{x}\ket{y \oplus f(x)}$ |
 

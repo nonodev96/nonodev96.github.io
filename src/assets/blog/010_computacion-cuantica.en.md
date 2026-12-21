@@ -8,7 +8,7 @@ slug: "computacion-cuantica-desde-cero"
 chips:
   - label: "2026-12-20"
     icon: "pi pi-calendar"
-  - label: "35 min"
+  - label: "45 min"
     icon: "pi pi-clock"
 authors:
   - id: 0
@@ -122,6 +122,16 @@ $$
 
 So $\lbrace \ket{+}, \ket{-} \rbrace$ is another orthonormal basis of $\mathbb{C}^{2}$, the **Hadamard basis**.
 
+```quantum
+{
+  "type": "bloch",
+  "title": "Try it: create a superposition",
+  "state": "0",
+  "gates": ["H", "X"],
+  "caption": "The qubit starts in |0⟩, the north pole. H takes it to the equator, |+⟩: a superposition with a 50% chance of each outcome. X flips it to the south pole, |1⟩. Drag to rotate the sphere; it is explained in section 5."
+}
+```
+
 ## 4. Measuring: the Born rule
 
 We cannot read $\alpha$ and $\beta$ directly. The only thing we can do is **measure** the qubit, and the measurement returns a classical bit with these probabilities (the **Born rule**):
@@ -137,6 +147,17 @@ That is why we require $|\alpha|^{2} + |\beta|^{2} = 1$: probabilities must add 
 1. Is it a valid state? $\left|\frac{3}{5}\right|^{2} + \left|\frac{4i}{5}\right|^{2} = \frac{9}{25} + \frac{16}{25} = 1$. Yes.
 2. Probabilities: $P(0) = \frac{9}{25} = 0.36$ and $P(1) = \frac{16}{25} = 0.64$. The $i$ changes nothing, because $|4i|^{2} = (4i)(-4i) = 16$.
 3. If we measure 1000 copies of this state, we expect about 360 zeros and 640 ones.
+
+```quantum
+{
+  "type": "bloch",
+  "title": "Measure |ψ⟩ = 3/5 |0⟩ + 4i/5 |1⟩",
+  "state": [[0.6, 0], [0, 0.8]],
+  "gates": [],
+  "measure": true,
+  "caption": "Each Measure collapses the vector onto a pole, and measuring again gives the same result. Measure ×100 repeats the experiment on 100 fresh copies of |ψ⟩: the bars approach 36% and 64%."
+}
+```
 
 In general, the probability of getting the state $\ket{x}$ of an orthonormal basis is
 
@@ -178,6 +199,17 @@ Orthogonal states sit at **opposite** points of the sphere, and single-qubit gat
 
 **Example.** For $\ket{\psi} = \frac{3}{5}\ket{0} + \frac{4i}{5}\ket{1}$: $\cos\frac{\theta}{2} = \frac{3}{5}$, so $\theta = 2\arccos(0.6) \approx 106.26^{\circ}$, a little below the equator (which is why $P(1) > P(0)$). Since $\frac{4i}{5} = e^{i\pi/2} \cdot \frac{4}{5}$, the phase is $\varphi = \pi/2$: the point faces the $y$ axis.
 
+```quantum
+{
+  "type": "bloch",
+  "title": "Phase only changes the longitude",
+  "state": [[0.6, 0], [0, 0.8]],
+  "gates": ["Z", "S", "T"],
+  "evolve": true,
+  "caption": "Free evolution spins the relative phase φ around the z axis, like a spinning top: θ and the probabilities P(0) and P(1) do not change. Z, S and T are rotations by π, π/2 and π/4 around the same axis."
+}
+```
+
 ## 6. Single-qubit gates
 
 A quantum gate is a matrix $U$ that transforms the state: $\ket{\psi} \mapsto U\ket{\psi}$. For the result to still be a unit vector, $U$ must be **unitary**:
@@ -212,6 +244,15 @@ $$
 
 $X$ is the classical NOT. $Z$ changes no probability in the computational basis, only the sign of $\ket{1}$: it is a **phase** gate, just like $S$ and $T$. And $H$ is the gate that creates superpositions.
 
+```quantum
+{
+  "type": "bloch",
+  "title": "Every gate is a rotation",
+  "state": "0",
+  "caption": "Apply gates in any order and follow the trail: X, Y and Z are half turns around their axes, H is a half turn around the diagonal between x and z, and S and T are quarter and eighth turns around z. Try H, Z, H: you end up where X would take you."
+}
+```
+
 **Example: $H\ket{0}$ and $H\ket{1}$.**
 
 $$
@@ -237,6 +278,21 @@ $$
 
 The reading is useful: $H$ changes basis, $Z$ acts in the Hadamard basis and $H$ goes back to the computational basis. What is a phase change in one basis is a value change in the other. We will see it again in Deutsch's algorithm.
 
+```quantum
+{
+  "type": "circuit",
+  "title": "Single-qubit gates in a circuit",
+  "qubits": 1,
+  "variants": [
+    {"label": "X", "steps": [[{"g": "X", "t": 0}]]},
+    {"label": "H", "steps": [[{"g": "H", "t": 0}]]},
+    {"label": "H · Z · H", "steps": [[{"g": "H", "t": 0}], [{"g": "Z", "t": 0}], [{"g": "H", "t": 0}]]},
+    {"label": "H · S · S · H", "steps": [[{"g": "H", "t": 0}], [{"g": "S", "t": 0}], [{"g": "S", "t": 0}], [{"g": "H", "t": 0}]]}
+  ],
+  "caption": "The pulse carries the state along the wire and each gate transforms it as it goes through. The bars show each amplitude, its colour is the phase and its length the probability. H·Z·H and H·S·S·H end in |1⟩, like X, because S·S = Z."
+}
+```
+
 ## 7. Interference: why it is not just randomness
 
 Applying $H$ to $\ket{0}$ gives a 50% chance of each outcome, like flipping a coin. If we flip a coin twice, the result is still random. But if we apply $H$ twice:
@@ -252,6 +308,20 @@ $$
 We are back to $\ket{0}$ with probability 1. The two contributions to $\ket{0}$ **add up** (constructive interference) and the two contributions to $\ket{1}$, one positive and one negative, **cancel out** (destructive interference).
 
 This is impossible with classical probabilities, because probabilities are always positive and cannot subtract. Amplitudes can. A quantum algorithm is, at heart, a choreography of interference: making the amplitudes of the wrong answers cancel and the amplitude of the right one grow before measuring.
+
+```quantum
+{
+  "type": "interference",
+  "title": "Amplitudes that add up and cancel out",
+  "qubits": 1,
+  "variants": [
+    {"label": "H · H", "steps": [[{"g": "H", "t": 0}], [{"g": "H", "t": 0}]]},
+    {"label": "H · Z · H", "steps": [[{"g": "H", "t": 0}], [{"g": "Z", "t": 0}], [{"g": "H", "t": 0}]]},
+    {"label": "H · S · H", "steps": [[{"g": "H", "t": 0}], [{"g": "S", "t": 0}], [{"g": "H", "t": 0}]]}
+  ],
+  "caption": "Each circle is the complex plane of one amplitude and the shaded disc has an area proportional to its probability. In each step the coloured arrows are the contributions that reach each state, placed tip to tail: their sum is the new amplitude. In the second H of H·H, the two contributions to |1⟩ point in opposite directions and cancel out."
+}
+```
 
 ## 8. Several qubits: the tensor product
 
@@ -292,6 +362,20 @@ $$
 H \otimes I = \frac{1}{\sqrt{2}} \begin{pmatrix} 1 \cdot I & 1 \cdot I \\ 1 \cdot I & -1 \cdot I \end{pmatrix} = \frac{1}{\sqrt{2}} \begin{pmatrix} 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 \\ 1 & 0 & -1 & 0 \\ 0 & 1 & 0 & -1 \end{pmatrix} .
 $$
 
+```quantum
+{
+  "type": "circuit",
+  "title": "Two qubits, four amplitudes",
+  "qubits": 2,
+  "variants": [
+    {"label": "|+⟩|0⟩", "steps": [[{"g": "H", "t": 0}]]},
+    {"label": "|+⟩|+⟩", "steps": [[{"g": "H", "t": 0}, {"g": "H", "t": 1}]]},
+    {"label": "|−⟩|1⟩", "steps": [[{"g": "X", "t": 0}, {"g": "X", "t": 1}], [{"g": "H", "t": 0}]]}
+  ],
+  "caption": "Gates on different qubits act at the same time and the state is still a product: you could describe each qubit separately. Compare the amplitudes with the tensor product by hand."
+}
+```
+
 ## 9. The CNOT gate
 
 The most important two-qubit gate is the **CNOT** (_controlled-NOT_). It applies an $X$ to the second qubit (the **target**) only if the first one (the **control**) is 1:
@@ -311,6 +395,45 @@ where $\oplus$ is addition modulo 2 (XOR). On the basis it behaves like a truth 
 | $\ket{11}$ | $\ket{10}$ |
 
 On the basis nothing looks quantum. The magic shows up when the control is in superposition.
+
+```quantum
+{
+  "type": "circuit",
+  "title": "CNOT step by step",
+  "qubits": 2,
+  "variants": [
+    {"label": "Control |0⟩", "init": "00", "steps": [[{"g": "CX", "c": 0, "t": 1}]]},
+    {"label": "Control |1⟩", "init": "10", "steps": [[{"g": "CX", "c": 0, "t": 1}]]},
+    {"label": "Control |+⟩", "init": "00", "steps": [[{"g": "H", "t": 0}], [{"g": "CX", "c": 0, "t": 1}]]}
+  ],
+  "caption": "With the control in |0⟩ nothing happens, with |1⟩ the target flips. With the control in superposition, the CNOT acts on both branches at once: this is how entanglement is created in the next section."
+}
+```
+
+### The Toffoli gate
+
+The **Toffoli** gate (or CCNOT) has two controls: it flips the third qubit only if the first two are 1.
+
+$$
+\operatorname{CCX} \ket{a}\ket{b}\ket{c} = \ket{a}\ket{b}\ket{c \oplus ab}, \qquad
+\operatorname{CCX} = \begin{pmatrix} I_{6} & 0 \\ 0 & X \end{pmatrix} .
+$$
+
+With $c = 0$ the third qubit ends up holding $a \land b$: it is a **reversible AND**. Toffoli on its own is universal for reversible classical computation, so any classical circuit can run on a quantum computer.
+
+```quantum
+{
+  "type": "circuit",
+  "title": "Toffoli gate",
+  "qubits": 3,
+  "variants": [
+    {"label": "|110⟩", "init": "110", "steps": [[{"g": "CCX", "c": [0, 1], "t": 2}]]},
+    {"label": "|100⟩", "init": "100", "steps": [[{"g": "CCX", "c": [0, 1], "t": 2}]]},
+    {"label": "AND in superposition", "init": "000", "steps": [[{"g": "H", "t": 0}, {"g": "H", "t": 1}], [{"g": "CCX", "c": [0, 1], "t": 2}]]}
+  ],
+  "caption": "The target only flips when both controls are 1. In the last case the inputs are in superposition and the third qubit stores a AND b for the four inputs at once: |000⟩, |010⟩, |100⟩ and |111⟩."
+}
+```
 
 ## 10. Entanglement: the Bell state
 
@@ -334,6 +457,16 @@ $$
 
 In the last step the CNOT leaves $\ket{00}$ alone and turns $\ket{10}$ into $\ket{11}$, by linearity. The result, $\ket{\Phi^{+}}$, is a **Bell state**. If we measure it, we get $00$ or $11$ with 50% probability each, and **never** $01$ or $10$: both qubits always give the same result, even though each one on its own is completely random.
 
+```quantum
+{
+  "type": "circuit",
+  "title": "The Bell circuit",
+  "qubits": 2,
+  "steps": [[{"g": "H", "t": 0}], [{"g": "CX", "c": 0, "t": 1}]],
+  "caption": "After the H there are two non-zero amplitudes, |00⟩ and |10⟩. The CNOT turns |10⟩ into |11⟩ and leaves only the outcomes where both qubits agree."
+}
+```
+
 ### Why it is entangled
 
 A two-qubit state is **entangled** if it cannot be written as a product of two single-qubit states. Let's try to do it with $\ket{\Phi^{+}}$. A general product is
@@ -352,7 +485,29 @@ From $ad = 0$, either $a = 0$ (and then $ac = 0$, a contradiction) or $d = 0$ (a
 
 By contrast, $\frac{1}{\sqrt{2}}(\ket{00} + \ket{10})$, the intermediate state $\ket{\psi_{1}}$, is a product ($\ket{+}\ket{0}$), so it is **not** entangled. It was the CNOT that created the entanglement.
 
+### More than two qubits
+
+Entanglement is not limited to pairs. Adding a second CNOT to the Bell circuit gives the **GHZ state** of three qubits, $\frac{1}{\sqrt{2}}(\ket{000} + \ket{111})$: measuring any one of them fixes the other two.
+
+```quantum
+{
+  "type": "circuit",
+  "title": "Three entangled qubits: GHZ",
+  "qubits": 3,
+  "steps": [[{"g": "H", "t": 0}], [{"g": "CX", "c": 0, "t": 1}], [{"g": "CX", "c": 1, "t": 2}]],
+  "caption": "Each CNOT copies the value of its control into a new qubit, in every branch at once. The result is (|000⟩ + |111⟩)/√2."
+}
+```
+
 > Entanglement produces correlations, but it does not let you send messages faster than light: each qubit on its own gives random results, and the correlation only shows up when you compare both lists of results, which requires a classical channel.
+
+```quantum
+{
+  "type": "entanglement",
+  "title": "Correlations between entangled qubits",
+  "caption": "In an entangled state no qubit has its own arrow, only a cloud in the middle, because its state on its own is not defined. Measure many times. In the Z basis the qubits of Φ⁺ and GHZ always agree and those of Ψ⁺ always disagree. Switch to the X basis: Φ⁺ and Ψ⁺ are still perfectly correlated (now both agree), which no pair of coins with values fixed in advance can imitate. In the product state each qubit has its own arrow, and in the Z basis their results are independent."
+}
+```
 
 ## 11. First algorithm: Deutsch
 
@@ -401,6 +556,22 @@ In $\ket{\psi_{2}}$ we have evaluated $f$ only once, but on a superposition of b
 - **$f$ balanced**, $f(0) \neq f(1)$: the first qubit is $\pm\frac{1}{\sqrt{2}}(\ket{0} - \ket{1}) = \pm\ket{-}$, and $H$ takes it to $\pm\ket{1}$.
 
 The $\pm$ sign is a global phase and cannot be seen. Measuring the first qubit gives, with probability 1, $f(0) \oplus f(1)$: **0 if $f$ is constant, 1 if it is balanced**. It is exactly the $HZH = X$ pattern: the information goes in as a phase and the final $H$ turns it into a measurable value.
+
+```quantum
+{
+  "type": "circuit",
+  "title": "Deutsch's algorithm with the four functions",
+  "qubits": 2,
+  "init": "01",
+  "variants": [
+    {"label": "f(x) = 0", "steps": [[{"g": "H", "t": 0}, {"g": "H", "t": 1}], [{"g": "I", "t": 1}], [{"g": "H", "t": 0}]]},
+    {"label": "f(x) = 1", "steps": [[{"g": "H", "t": 0}, {"g": "H", "t": 1}], [{"g": "X", "t": 1}], [{"g": "H", "t": 0}]]},
+    {"label": "f(x) = x", "steps": [[{"g": "H", "t": 0}, {"g": "H", "t": 1}], [{"g": "CX", "c": 0, "t": 1}], [{"g": "H", "t": 0}]]},
+    {"label": "f(x) = 1 − x", "steps": [[{"g": "H", "t": 0}, {"g": "H", "t": 1}], [{"g": "CX", "c": 0, "t": 1}], [{"g": "X", "t": 1}], [{"g": "H", "t": 0}]]}
+  ],
+  "caption": "The oracle U_f is drawn with the gates that implement it: nothing for f(x) = 0, an X for f(x) = 1, a CNOT for f(x) = x and a CNOT plus an X for f(x) = 1 − x. At the end the first qubit is |0⟩ with probability 1 for constant functions and |1⟩ for balanced ones."
+}
+```
 
 Going from 2 queries to 1 is not impressive, but its generalisation to $n$ bits, the Deutsch-Jozsa algorithm, decides with **one** query what costs a deterministic classical algorithm $2^{n-1} + 1$.
 
@@ -454,6 +625,16 @@ P_{k}(w) = \sin^{2}\big((2k+1)\theta\big) .
 $$
 
 The probability peaks when $(2k+1)\theta \approx \frac{\pi}{2}$, that is, after $k \approx \frac{\pi}{4\theta} - \frac{1}{2} \approx \frac{\pi}{4}\sqrt{N}$ iterations. For $N = 4$, $\theta = \pi/6$ and $k = 1$ gives $\sin^{2}(\pi/2) = 1$, the same as in the table.
+
+```quantum
+{
+  "type": "interference",
+  "title": "Grover with N = 4: inversion about the mean",
+  "qubits": 2,
+  "steps": [[{"g": "H", "t": 0}, {"g": "H", "t": 1}], [{"g": "ORACLE", "w": 3}], [{"g": "DIFF"}]],
+  "caption": "The oracle flips the sign of |11⟩. In the diffusion, each new amplitude is the sum of four contributions: for |00⟩, |01⟩ and |10⟩ they cancel out, and for |11⟩ they all point the same way. One query is enough."
+}
+```
 
 **Example with three qubits.** With $N = 8$, $\theta = \arcsin(1/\sqrt{8}) \approx 0.3614$ rad and the optimum is $k = 2$:
 
@@ -680,6 +861,7 @@ Try to solve them by hand before looking at the solution, then check them with t
 | $H^{\otimes n}$ | $H$ applied to each of $n$ qubits |
 | $\oplus$ | Addition modulo 2 (XOR) |
 | $\operatorname{CNOT}$ | Controlled NOT: $\ket{a}\ket{b} \mapsto \ket{a}\ket{a \oplus b}$ |
+| $\operatorname{CCX}$ | Toffoli: $\ket{a}\ket{b}\ket{c} \mapsto \ket{a}\ket{b}\ket{c \oplus ab}$ |
 | $\ket{\Phi^{\pm}}$ | Bell states $\frac{1}{\sqrt{2}}(\ket{00} \pm \ket{11})$ |
 | $U_{f}$ | Oracle for $f$: $\ket{x}\ket{y} \mapsto \ket{x}\ket{y \oplus f(x)}$ |
 

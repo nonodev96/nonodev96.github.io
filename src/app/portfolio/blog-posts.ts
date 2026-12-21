@@ -27,14 +27,16 @@ const countWords = (text: string) =>
 
 /**
  * Minutos de lectura estimados a partir del Markdown del post.
- * La prosa cuenta a 200 palabras por minuto y los bloques de código a 100.
+ * La prosa cuenta a 200 palabras por minuto y los bloques de código a 100;
+ * los bloques ```quantum (animaciones) no cuentan.
  */
 export function readingMinutes(markdown: string): number {
   let code = 0;
   const prose = (markdown ?? '').replace(
     /^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm,
     (block) => {
-      code += countWords(block);
+      // Las animaciones (```quantum) no se leen: su JSON no cuenta.
+      if (!/^\S+\s*quantum\b/.test(block)) code += countWords(block);
       return ' ';
     }
   );

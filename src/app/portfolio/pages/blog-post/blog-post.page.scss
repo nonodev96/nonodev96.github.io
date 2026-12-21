@@ -41,6 +41,13 @@
   font-size: 1.0625rem;
 
   ::ng-deep {
+    // El JSON de una animación cuántica no se enseña mientras carga Three.js.
+    pre:has(code.language-quantum) {
+      visibility: hidden;
+      max-height: 320px;
+      overflow: hidden;
+    }
+
     .echarts-chart {
       width: 100%;
       height: 360px;

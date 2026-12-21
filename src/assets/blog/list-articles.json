@@ -60,7 +60,8 @@
       "id": 9,
       "name": "009 Ataques a GANs con ReD",
       "filename": "009_ataques-gan-red.md",
-      "slug": "ataques-gan-red"
+      "slug": "ataques-gan-red",
+      "filename_en": "009_ataques-gan-red.en.md"
     },
     {
       "id": 10,

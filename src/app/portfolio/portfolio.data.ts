@@ -27,18 +27,7 @@ export const PROFILE = {
 };
 
 export const CV_DOWNLOADS = [
-  { label: 'CV en español', lang: 'ES', url: `${CV_RELEASE}/cv.pdf` },
-  { label: 'CV in English', lang: 'EN', url: `${CV_RELEASE}/cv_en.pdf` },
-  {
-    label: 'Carta de presentación',
-    lang: 'ES',
-    url: `${CV_RELEASE}/cover_letter.pdf`
-  },
-  {
-    label: 'Cover letter',
-    lang: 'EN',
-    url: `${CV_RELEASE}/cover_letter_en.pdf`
-  }
+  { label: 'CV en español', lang: 'ES', url: `${CV_RELEASE}/cv.pdf` }
 ];
 
 export const CV_SOURCE = 'https://github.com/nonodev96/cv';
@@ -117,14 +106,6 @@ export const PROJECTS: Project_t[] = [
     years: '',
     tags: [],
     links: [{ label: 'GitHub', url: 'https://github.com/nonodev96/Seiky' }]
-  },
-  {
-    name: 'CppIgniter',
-    tagline: 'Proyecto personal',
-    description: 'Proyecto personal en C++.',
-    years: '',
-    tags: ['C++'],
-    links: [{ label: 'GitHub', url: 'https://github.com/nonodev96/CppIgniter' }]
   },
   {
     name: 'ReLife y Seiku',

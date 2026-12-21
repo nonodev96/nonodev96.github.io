@@ -46,10 +46,6 @@
   <footer class="site-footer">
     <div class="s-container s-grid">
       <div class="s-col-6">
-        <h2 class="s-eyebrow">{{ t.layout.contact }}</h2>
-        <a class="site-footer__mail" [href]="'mailto:' + profile.email">{{ profile.email }}</a>
-      </div>
-      <div class="s-col-3">
         <h2 class="s-eyebrow">{{ t.layout.online }}</h2>
         <ul class="site-footer__list">
           @for (link of profile.links; track link.url) {
@@ -57,7 +53,7 @@
           }
         </ul>
       </div>
-      <div class="s-col-3">
+      <div class="s-col-6">
         <h2 class="s-eyebrow">{{ t.layout.location }}</h2>
         <p>{{ profile.location }}</p>
         <p class="site-footer__copy">© {{ year }} {{ profile.name }}</p>

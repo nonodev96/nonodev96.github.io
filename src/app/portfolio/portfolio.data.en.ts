@@ -35,20 +35,8 @@ export const PROFILE: typeof ES.PROFILE = {
   ]
 };
 
-/** En inglés, el CV en inglés va primero: es el que enlaza la portada. */
 export const CV_DOWNLOADS: typeof ES.CV_DOWNLOADS = [
-  { label: 'CV in English', lang: 'EN', url: `${CV_RELEASE}/cv_en.pdf` },
-  { label: 'CV in Spanish', lang: 'ES', url: `${CV_RELEASE}/cv.pdf` },
-  {
-    label: 'Cover letter',
-    lang: 'EN',
-    url: `${CV_RELEASE}/cover_letter_en.pdf`
-  },
-  {
-    label: 'Cover letter in Spanish',
-    lang: 'ES',
-    url: `${CV_RELEASE}/cover_letter.pdf`
-  }
+  { label: 'CV in English', lang: 'EN', url: `${CV_RELEASE}/cv_en.pdf` }
 ];
 
 export const PROJECTS: ES.Project_t[] = [
@@ -109,14 +97,6 @@ export const PROJECTS: ES.Project_t[] = [
     years: '',
     tags: [],
     links: [{ label: 'GitHub', url: 'https://github.com/nonodev96/Seiky' }]
-  },
-  {
-    name: 'CppIgniter',
-    tagline: 'Personal project',
-    description: 'Personal project in C++.',
-    years: '',
-    tags: ['C++'],
-    links: [{ label: 'GitHub', url: 'https://github.com/nonodev96/CppIgniter' }]
   },
   {
     name: 'ReLife and Seiku',

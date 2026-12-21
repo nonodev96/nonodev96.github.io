@@ -1,6 +1,6 @@
 # Analítica y cookies
 
-La web carga Google Tag Manager (`GTM-TFS5H2Q3`) desde `src/index.html` con
+La web carga Google Tag Manager (`GTM-MS4QGRW7`) desde `src/index.html` con
 **Google Consent Mode v2**: todo empieza denegado y nada guarda cookies hasta
 que el visitante elige en el aviso de cookies.
 
@@ -14,8 +14,8 @@ que el visitante elige en el aviso de cookies.
 
 ## Puesta en marcha en GTM y GA4
 
-1. **GA4**: en *Administrar → Flujos de datos → Web* copia el ID de medición
-   (`G-…`).
+1. **GA4**: el flujo web de la propiedad tiene el ID de medición
+   `G-9G5X87TVTJ` (*Administrar → Flujos de datos → Web*).
 2. **Medición mejorada** del mismo flujo: desactiva *Cambios de página basados
    en eventos del historial del navegador*, *Desplazamientos*, *Clics
    salientes*, *Búsqueda en el sitio* y *Descargas de archivos*. La web ya los
@@ -23,7 +23,8 @@ que el visitante elige en el aviso de cookies.
 3. **GTM**: *Administrar → Importar contenedor*, elige
    `docs/gtm-contenedor.json`, el espacio de trabajo actual y la opción
    **Combinar → Cambiar el nombre de los conflictos**.
-4. Abre la variable **GA4 - ID de medición** y cambia `G-XXXXXXXXXX` por tu ID.
+4. La variable **GA4 - ID de medición** ya trae `G-9G5X87TVTJ`. Si algún día
+   cambias de propiedad, cambia el ID solo ahí.
 5. *Vista previa* con Tag Assistant, navega por la web, acepta las cookies y
    comprueba en GA4 *DebugView* que llegan `page_view` y el resto de eventos.
    Después, *Enviar → Publicar*.

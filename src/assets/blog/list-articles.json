@@ -69,6 +69,13 @@
       "filename": "010_computacion-cuantica.md",
       "slug": "computacion-cuantica-desde-cero",
       "filename_en": "010_computacion-cuantica.en.md"
+    },
+    {
+      "id": 11,
+      "name": "011 GA4 y GTM en Angular con RGPD",
+      "filename": "011_ga4-gtm-angular-rgpd.md",
+      "slug": "google-analytics-tag-manager-angular-rgpd",
+      "filename_en": "011_ga4-gtm-angular-rgpd.en.md"
     }
   ]
 }

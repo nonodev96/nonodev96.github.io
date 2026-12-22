@@ -45,6 +45,7 @@ type PageType_t =
   | 'blog_post'
   | 'awards'
   | 'cv'
+  | 'tools'
   | 'tool'
   | 'not_found'
   | 'other';
@@ -54,7 +55,8 @@ const PAGE_TYPE: Record<Exclude<PageKey_t, 'home'>, PageType_t> = {
   workshops: 'talks',
   blog: 'blog',
   awards: 'awards',
-  cv: 'cv'
+  cv: 'cv',
+  tools: 'tools'
 };
 
 /** Umbrales de profundidad de scroll (%) que se envían una vez por página. */
@@ -264,7 +266,7 @@ export class AnalyticsService {
     const origin = w?.location.origin ?? '';
     const path = stripPath(url);
     const type = forcedType ?? pageType(path);
-    const lang = type === 'tool' || type === 'other' ? 'es' : langFromUrl(path);
+    const lang = langFromUrl(path);
     const location = origin + url.split('#')[0];
     const visible = this.document.visibilityState === 'visible';
     const now = performance.now();
@@ -640,7 +642,7 @@ function sameQuery(a: string, b: string): boolean {
 /** Tipo de página a partir de su ruta, en cualquiera de los dos idiomas. */
 function pageType(path: string): PageType_t {
   if (path === '/error404') return 'not_found';
-  if (['/pomodoro', '/dashboard', '/home'].includes(path)) return 'tool';
+  if (['/dashboard', '/home'].includes(path)) return 'tool';
   const lang = langFromUrl(path);
   const rest = path.slice(LANG_PREFIX[lang].length) || '/';
   const [first = '', second] = rest.split('/').filter(Boolean);
@@ -650,6 +652,7 @@ function pageType(path: string): PageType_t {
   );
   if (!key || key === 'home') return 'other';
   if (key === 'blog' && second) return 'blog_post';
+  if (key === 'tools' && second) return 'tool';
   return PAGE_TYPE[key];
 }
 

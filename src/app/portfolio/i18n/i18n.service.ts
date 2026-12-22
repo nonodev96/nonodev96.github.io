@@ -6,7 +6,9 @@ import {
   LANGS,
   type Lang_t,
   type PageKey_t,
+  type ToolKey_t,
   pagePath,
+  toolPath,
   translateUrl
 } from './lang';
 import { UI } from './ui';
@@ -33,6 +35,11 @@ export class I18nService {
   path(key: PageKey_t, ...segments: string[]): string {
     const base = pagePath(this.lang(), key);
     return segments.length ? `${base}/${segments.join('/')}` : base;
+  }
+
+  /** Ruta de una herramienta en el idioma activo. */
+  toolPath(tool: ToolKey_t): string {
+    return toolPath(this.lang(), tool);
   }
 
   /** La URL actual en otro idioma. */

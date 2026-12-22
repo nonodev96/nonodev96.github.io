@@ -12,7 +12,19 @@ export type PageKey_t =
   | 'workshops'
   | 'blog'
   | 'awards'
-  | 'cv';
+  | 'cv'
+  | 'tools';
+
+/** Herramientas de /herramientas, en el orden en que se listan. */
+export const TOOL_KEYS = [
+  'pomodoro',
+  'qr',
+  'password',
+  'contrast',
+  'encoder'
+] as const;
+
+export type ToolKey_t = (typeof TOOL_KEYS)[number];
 
 /**
  * Ruta de cada página por idioma, sin la barra inicial. `workshops` es la
@@ -25,7 +37,8 @@ export const PAGE_PATHS: Record<Lang_t, Record<PageKey_t, string>> = {
     workshops: 'charlas',
     blog: 'blog',
     awards: 'premios',
-    cv: 'cv'
+    cv: 'cv',
+    tools: 'herramientas'
   },
   en: {
     home: '',
@@ -33,7 +46,26 @@ export const PAGE_PATHS: Record<Lang_t, Record<PageKey_t, string>> = {
     workshops: 'talks',
     blog: 'blog',
     awards: 'awards',
-    cv: 'cv'
+    cv: 'cv',
+    tools: 'tools'
+  }
+};
+
+/** Ruta de cada herramienta por idioma, dentro de la página `tools`. */
+export const TOOL_PATHS: Record<Lang_t, Record<ToolKey_t, string>> = {
+  es: {
+    pomodoro: 'pomodoro',
+    qr: 'generador-qr',
+    password: 'generador-contrasenas',
+    contrast: 'contraste-colores',
+    encoder: 'codificador-base64-url'
+  },
+  en: {
+    pomodoro: 'pomodoro',
+    qr: 'qr-generator',
+    password: 'password-generator',
+    contrast: 'color-contrast',
+    encoder: 'base64-url-encoder'
   }
 };
 
@@ -44,6 +76,11 @@ export const LANG_PREFIX: Record<Lang_t, string> = { es: '', en: '/en' };
 export function pagePath(lang: Lang_t, key: PageKey_t): string {
   const path = PAGE_PATHS[lang][key];
   return `${LANG_PREFIX[lang]}/${path}`.replace(/\/$/, '') || '/';
+}
+
+/** URL absoluta (desde la raíz) de una herramienta en un idioma. */
+export function toolPath(lang: Lang_t, tool: ToolKey_t): string {
+  return `${pagePath(lang, 'tools')}/${TOOL_PATHS[lang][tool]}`;
 }
 
 function splitUrl(url: string): string {
@@ -69,6 +106,10 @@ export function translateUrl(url: string, to: Lang_t): string {
     (k) => PAGE_PATHS[from][k] === first
   );
   if (!key) return pagePath(to, 'home');
+  if (key === 'tools' && tail.length) {
+    const tool = TOOL_KEYS.find((k) => TOOL_PATHS[from][k] === tail[0]);
+    return tool ? toolPath(to, tool) : pagePath(to, 'tools');
+  }
   const base = pagePath(to, key);
   return tail.length ? `${base}/${tail.join('/')}` : base;
 }

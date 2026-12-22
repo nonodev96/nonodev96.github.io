@@ -22,7 +22,8 @@ const es = {
     workshops: 'Charlas',
     blog: 'Blog',
     awards: 'Premios',
-    cv: 'CV'
+    cv: 'CV',
+    tools: 'Herramientas'
   },
   cards: {
     technologies: 'Tecnologías',
@@ -179,7 +180,8 @@ const en: Ui_t = {
     workshops: 'Talks',
     blog: 'Blog',
     awards: 'Awards',
-    cv: 'CV'
+    cv: 'CV',
+    tools: 'Tools'
   },
   cards: {
     technologies: 'Technologies',

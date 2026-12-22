@@ -41,12 +41,24 @@ const PAGES = {
   '/blog': { eyebrow: '03 Blog', title: 'Notas sobre IA, seguridad y desarrollo' },
   '/premios': { eyebrow: '04 Premios', title: 'Premios y reconocimientos' },
   '/cv': { eyebrow: '05 CV', title: 'Curriculum vitae' },
+  '/herramientas': { eyebrow: '06 Herramientas', title: 'Herramientas' },
+  '/herramientas/pomodoro': { eyebrow: 'Herramientas', title: 'Temporizador Pomodoro' },
+  '/herramientas/generador-qr': { eyebrow: 'Herramientas', title: 'Generador de códigos QR' },
+  '/herramientas/generador-contrasenas': { eyebrow: 'Herramientas', title: 'Generador de contraseñas' },
+  '/herramientas/contraste-colores': { eyebrow: 'Herramientas', title: 'Contraste de colores' },
+  '/herramientas/codificador-base64-url': { eyebrow: 'Herramientas', title: 'Codificador Base64 y URL' },
   '/en': { eyebrow: 'Portfolio', title: 'Full-Stack, Cloud & AI Software Engineer' },
   '/en/projects': { eyebrow: '01 Projects', title: 'Projects' },
   '/en/talks': { eyebrow: '02 Talks', title: 'Talks and workshops' },
   '/en/blog': { eyebrow: '03 Blog', title: 'Notes on AI, security and development' },
   '/en/awards': { eyebrow: '04 Awards', title: 'Awards and recognition' },
-  '/en/cv': { eyebrow: '05 CV', title: 'Curriculum vitae' }
+  '/en/cv': { eyebrow: '05 CV', title: 'Curriculum vitae' },
+  '/en/tools': { eyebrow: '06 Tools', title: 'Tools' },
+  '/en/tools/pomodoro': { eyebrow: 'Tools', title: 'Pomodoro timer' },
+  '/en/tools/qr-generator': { eyebrow: 'Tools', title: 'QR code generator' },
+  '/en/tools/password-generator': { eyebrow: 'Tools', title: 'Password generator' },
+  '/en/tools/color-contrast': { eyebrow: 'Tools', title: 'Color contrast' },
+  '/en/tools/base64-url-encoder': { eyebrow: 'Tools', title: 'Base64 and URL encoder' }
 };
 
 const escapeXml = (s) =>

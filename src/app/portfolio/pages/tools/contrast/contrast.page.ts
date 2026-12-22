@@ -61,8 +61,8 @@ const CHECKS = [
     .sample { padding: 1.5rem; border: 1px solid #e5e7eb; }
     .sample__title { margin-bottom: 0.5rem; font-size: 1.5rem; line-height: 1.3; }
     .ratio { margin-bottom: 2rem; font-size: clamp(4rem, 10vw, 7rem); font-weight: 300; line-height: 1; letter-spacing: -0.03em; }
-    .result { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; padding: 1rem 0; border-bottom: 1px solid #e5e7eb; }
-    .verdict { padding: 0.25rem 0.625rem; border: 1px solid #000; background: #000; color: #fff; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+    .result { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #e5e7eb; }
+    .verdict { flex: none; padding: 0.25rem 0.625rem; border: 1px solid #000; background: #000; color: #fff; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
     .verdict--fail { background: transparent; border-color: #b91c1c; color: #b91c1c; }
     @media (max-width: 767.98px) { .stack { margin-bottom: 2rem; } }
   `,

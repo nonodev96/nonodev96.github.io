@@ -94,6 +94,10 @@ export const PROJECTS: Project_t[] = [
     tags: ['Visión por computador', 'IA'],
     links: [
       {
+        label: 'Web',
+        url: 'https://nonodev96.github.io/handsign-multilingual/'
+      },
+      {
         label: 'GitHub',
         url: 'https://github.com/nonodev96/handsign-multilingual'
       }

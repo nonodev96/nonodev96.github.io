@@ -85,6 +85,10 @@ export const PROJECTS: ES.Project_t[] = [
     tags: ['Computer vision', 'AI'],
     links: [
       {
+        label: 'Website',
+        url: 'https://nonodev96.github.io/handsign-multilingual/'
+      },
+      {
         label: 'GitHub',
         url: 'https://github.com/nonodev96/handsign-multilingual'
       }

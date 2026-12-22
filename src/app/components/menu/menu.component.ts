@@ -30,11 +30,6 @@ export class MenuComponent {
           label: 'Pomodoro',
           icon: 'pi pi-clock',
           routerLink: '/pomodoro'
-        },
-        {
-          label: 'Dashboard',
-          icon: 'pi pi-chart-bar',
-          routerLink: '/dashboard'
         }
       ]
     },

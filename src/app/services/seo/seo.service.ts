@@ -25,6 +25,8 @@ export interface Seo_t {
   /** Fecha de publicación (YYYY-MM-DD), para artículos. */
   published?: string;
   tags?: string[];
+  /** Página 404: los buscadores no la indexan y no tiene URL canónica. */
+  notFound?: boolean;
   /** Datos estructurados schema.org que sustituyen a los de por defecto. */
   jsonLd?: Record<string, unknown>;
 }
@@ -55,7 +57,13 @@ export class SeoService {
     const type = seo.type ?? 'website';
 
     this.titleService.setTitle(title);
-    this.setLink('canonical', url);
+    if (seo.notFound) {
+      this.document.head.querySelector('link[rel="canonical"]')?.remove();
+      this.meta.updateTag({ name: 'robots', content: 'noindex' });
+    } else {
+      this.setLink('canonical', url);
+      this.meta.removeTag('name="robots"');
+    }
 
     const tags: [string, string, string][] = [
       ['name', 'description', seo.description],
@@ -114,7 +122,8 @@ export class SeoService {
       title,
       type,
       published: seo.published,
-      tags: seo.tags
+      tags: seo.tags,
+      notFound: seo.notFound
     });
   }
 

@@ -70,45 +70,35 @@ function portfolioRoutes(lang: Lang_t): Route {
           import('@app/portfolio/pages/cv/cv.page').then(
             (m) => m.PortfolioCvPage
           )
+      },
+      {
+        path: '**',
+        loadComponent: () =>
+          import('@app/portfolio/pages/not-found/not-found.page').then(
+            (m) => m.PortfolioNotFoundPage
+          )
       }
     ]
   };
 }
 
 export const routes: Routes = [
-  // Portfolio (Minimalism & Swiss Style): inglés bajo /en, español en la raíz
-  portfolioRoutes('en'),
-  portfolioRoutes('es'),
   // Enlaces antiguos del blog
   { path: 'article', pathMatch: 'full', redirectTo: 'blog' },
   { path: 'article/:slug', redirectTo: 'blog/:slug' },
   {
-    path: '',
+    path: 'pomodoro',
     loadComponent: () =>
       import('@app/layouts/main/layout-main.component').then(
         (m) => m.LayoutMainComponent
       ),
     children: [
       {
-        path: 'home',
-        data: { breadcrumb: 'home' },
-        loadComponent: () =>
-          import('@app/pages/home/home.component').then((m) => m.HomeComponent)
-      },
-      {
-        path: 'pomodoro',
+        path: '',
         data: { breadcrumb: 'Pomodoro' },
         loadComponent: () =>
           import('@app/pages/pomodoro/pomodoro.page').then(
             (m) => m.PomodoroPage
-          )
-      },
-      {
-        path: 'dashboard',
-        data: { breadcrumb: 'Dashboard' },
-        loadComponent: () =>
-          import('@app/pages/dashboard/dashboard.component').then(
-            (m) => m.DashboardComponent
           )
       }
     ]
@@ -120,12 +110,10 @@ export const routes: Routes = [
         (m) => m.ARTICLE_ROUTES
       )
   },
-  {
-    path: 'error404',
-    loadComponent: () =>
-      import('@app/layouts/error404/error404.component').then(
-        (m) => m.Error404Component
-      )
-  },
-  { path: '**', redirectTo: '/error404' }
+  // Portfolio (Minimalism & Swiss Style): inglés bajo /en, español en la raíz.
+  // Van al final: sus rutas '**' muestran la página 404 para todo lo demás, así
+  // que cualquier ruta nueva fuera del portfolio tiene que ir antes, y con una
+  // ruta propia: una vacía ('') se quedaría con la portada.
+  portfolioRoutes('en'),
+  portfolioRoutes('es')
 ];

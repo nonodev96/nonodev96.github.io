@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 
+import { COLORS, Stage, reduceMotion } from '../quantum/three-kit';
+import { glassMaterial, itemMaterial } from './defences-materials';
 import {
-  COLORS,
-  Stage,
-  button,
-  el,
-  labelSprite,
-  reduceMotion
-} from '../quantum/three-kit';
-import { choices, readout, seeded } from './scene-kit';
+  choices,
+  iconButton,
+  readout,
+  seeded,
+  setIcon,
+  toolbar
+} from './scene-kit';
 import type { Strings } from './strings';
 
 type Mode = keyof Strings['defences']['modes'];
@@ -16,28 +17,36 @@ type Mode = keyof Strings['defences']['modes'];
 /** Posición de cada pieza a lo largo del recorrido. */
 const AT = {
   start: -3,
-  detector: -1.75,
-  preprocessor: -0.75,
-  model: 0.6,
-  postprocessor: 1.8,
+  detector: -1.9,
+  preprocessor: -0.95,
+  model: 0.45,
+  postprocessor: 1.75,
   end: 3
 };
-const SPEED = 1.3;
-const EVERY = 0.85;
+const LAYERS = 5;
+const GAP = 0.2;
+const SPEED = 1.15;
+const EVERY = 0.95;
 const ATTACKED = 0.4;
-/** Parte de los ataques que frena una defensa que no es perfecta (ilustrativo). */
-const EFFECTIVE = 0.8;
+/** De cada cinco ataques, el que se cuela (ilustrativo: ninguna defensa es perfecta). */
+const SLIPS = 4;
 
 interface Item {
   group: THREE.Group;
-  shape: THREE.Mesh;
+  uniforms: Record<string, THREE.IUniform>;
   details: THREE.Group;
   s: number;
   attacked: boolean;
   /** Si la defensa consigue frenar este ataque. */
   stopped: boolean;
-  stage: 'input' | 'output' | 'rejected';
+  rejected: boolean;
+  /** Valores hacia los que tiende el aspecto. */
+  color: THREE.Color;
+  spike: number;
+  detail: number;
 }
+
+const approach = (from: number, to: number, k: number) => from + (to - from) * k;
 
 /** Defensas: en qué punto del recorrido actúa cada una y qué cambia. */
 export function defencesWidget(
@@ -48,8 +57,24 @@ export function defencesWidget(
   const t = strings.defences;
   const random = seeded(5);
   let mode: Mode = 'none';
+  let playing = !reduceMotion();
+  const bar = toolbar(root);
+  const playButton = iconButton(
+    playing ? 'pause' : 'play',
+    playing ? strings.pause : strings.play,
+    () => {
+      playing = !playing;
+      setIcon(
+        playButton,
+        playing ? 'pause' : 'play',
+        playing ? strings.pause : strings.play
+      );
+    },
+    'q-btn q-btn--action'
+  );
+  bar.append(playButton);
   choices<Mode>(
-    root,
+    bar,
     t.defence,
     Object.entries(t.modes) as [Mode, string][],
     mode,
@@ -58,97 +83,84 @@ export function defencesWidget(
       setMode();
     }
   );
-  const controls = el('div', 'q-controls');
-  root.append(controls);
 
   // En móvil el recorrido va de arriba abajo para que se lean los nombres.
   const vertical = root.clientWidth < 520;
-  const along = (s: number, aside = 0) =>
-    vertical
-      ? new THREE.Vector3(aside, -s, 0)
-      : new THREE.Vector3(s, aside, 0);
-
   const stage = new Stage(root, {
     camera: 'perspective',
-    height: (w) => (vertical ? 520 : Math.max(240, Math.min(340, w * 0.36))),
-    label
+    height: (w) => (vertical ? 500 : Math.max(260, Math.min(380, w * 0.36))),
+    label,
+    draggable: true,
+    sway: true
   });
   stage.onResize((w, h) => {
-    const fit = vertical ? 7.2 : (7.6 * h) / w;
+    const fit = vertical ? 7 : Math.max(2.9, (7 * h) / w);
     const distance = fit / (2 * Math.tan((35 * Math.PI) / 360));
-    stage.camera.position.set(
-      vertical ? 0 : distance * 0.05,
-      vertical ? 0 : distance * 0.2,
-      distance
-    );
+    stage.camera.position.set(0, vertical ? 0 : distance * 0.24, distance);
     stage.camera.lookAt(0, 0, 0);
   });
-
-  const track = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints([
-      along(AT.start),
-      along(AT.end)
-    ]),
-    new THREE.LineBasicMaterial({ color: COLORS.line })
-  );
-  stage.world.add(track);
-
-  const caption = (s: number, text: string, above = false) => {
-    const sprite = labelSprite(text, 0.32);
-    sprite.position.copy(along(s, vertical ? 0 : above ? 0.75 : -0.85));
-    if (vertical) sprite.position.x = 0.65 + sprite.scale.x / 2;
-    stage.world.add(sprite);
-    return sprite;
-  };
-  caption(AT.start + (vertical ? 0 : 0.2), t.input);
-  caption(AT.model, t.model);
-  caption(AT.end - (vertical ? 0 : 0.2), t.output);
-
-  const solid = (geometry: THREE.BufferGeometry, color: number, opacity = 1) =>
-    new THREE.Mesh(
-      geometry,
-      new THREE.MeshStandardMaterial({
-        color,
-        roughness: 0.5,
-        transparent: true,
-        opacity,
-        depthWrite: opacity === 1
-      })
+  // Todo se coloca a lo largo del eje x de esta pista.
+  const lane = new THREE.Group();
+  if (vertical) {
+    lane.rotation.z = -Math.PI / 2;
+    lane.position.y = -0.35;
+    stage.world.rotation.set(0.5, -0.25, 0);
+  } else {
+    stage.world.rotation.y = -0.5;
+    // El extremo cercano se ve más grande: se compensa para centrarlo.
+    lane.position.x = -0.45;
+  }
+  stage.world.add(lane);
+  const name = (text: string, s: number, h = 0.62) =>
+    stage.tag(
+      text,
+      lane,
+      // En vertical el eje y de la pista apunta a la derecha.
+      new THREE.Vector3(s, vertical ? 1.15 : h, 0)
     );
+  name(t.input, AT.start);
+  name(t.model, AT.model);
+  name(t.output, AT.end);
 
-  const model = solid(new THREE.BoxGeometry(0.9, 0.9, 0.9), COLORS.blue, 0.55);
-  model.position.copy(along(AT.model));
-  model.rotation.set(0.3, 0.5, 0);
-  /** Refuerzo del modelo: entrenado para resistir o transformado en otro. */
-  const armour = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(1.12, 1.12, 1.12)),
-    new THREE.LineBasicMaterial({ color: COLORS.green })
+  lane.add(
+    new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(AT.start, 0, 0),
+        new THREE.Vector3(AT.end, 0, 0)
+      ]),
+      new THREE.LineBasicMaterial({ color: COLORS.line })
+    )
   );
-  armour.position.copy(model.position);
-  armour.rotation.copy(model.rotation);
-  stage.world.add(model, armour);
 
+  // El modelo es una pila de capas que se iluminan al paso de cada entrada.
+  const plate = new THREE.PlaneGeometry(1.15, 1.15).rotateY(Math.PI / 2);
+  const layers = Array.from({ length: LAYERS }, (_, i) => {
+    const mesh = new THREE.Mesh(plate, glassMaterial(COLORS.blue));
+    mesh.position.x = AT.model + (i - (LAYERS - 1) / 2) * GAP;
+    mesh.renderOrder = i;
+    lane.add(mesh);
+    return mesh;
+  });
   /** Las tres defensas que son una pieza aparte del recorrido. */
+  const disc = new THREE.PlaneGeometry(0.95, 0.95).rotateY(Math.PI / 2);
   const gates = (['detector', 'preprocessor', 'postprocessor'] as const).map(
     (key) => {
-      const gate = solid(
-        new THREE.TorusGeometry(0.42, 0.055, 16, 48),
-        COLORS.accent
+      const mesh = new THREE.Mesh(
+        disc,
+        glassMaterial(COLORS.accentDark, true)
       );
-      gate.position.copy(along(AT[key]));
-      if (vertical) gate.rotation.x = Math.PI / 2 - 0.35;
-      else gate.rotation.y = Math.PI / 2 - 0.35;
-      stage.world.add(gate);
-      return { key, gate, name: caption(AT[key], t.modes[key], true) };
+      mesh.position.x = AT[key];
+      lane.add(mesh);
+      return { key, mesh, tag: name(t.modes[key], AT[key], 0.9) };
     }
   );
+  const panes = [...layers, ...gates.map((g) => g.mesh)];
 
-  const cube = new THREE.BoxGeometry(0.24, 0.24, 0.24);
-  const spiky = new THREE.OctahedronGeometry(0.22);
-  const answer = new THREE.SphereGeometry(0.15, 24, 16);
-  const wrong = new THREE.TetrahedronGeometry(0.22);
-  const crumb = new THREE.SphereGeometry(0.045, 12, 8);
-  const shared = [cube, spiky, answer, wrong, crumb];
+  const sphere = new THREE.IcosahedronGeometry(0.17, 10);
+  const crumb = new THREE.SphereGeometry(0.03, 10, 8);
+  const crumbMaterial = new THREE.MeshStandardMaterial({
+    color: COLORS.accentDark
+  });
 
   let items: Item[] = [];
   let wait = 0;
@@ -156,7 +168,9 @@ export function defencesWidget(
   let errors = 0;
   let attacks = 0;
   let blocked = 0;
-  let playing = !reduceMotion();
+  /** Refuerzo del modelo y giro de sus capas, y hacia dónde van. */
+  let armour = 0;
+  let twist = 0;
 
   const out = readout(root);
   const report = () =>
@@ -165,87 +179,115 @@ export function defencesWidget(
       ...(mode === 'detector' ? [`${t.blocked}: ${blocked}`] : [])
     );
 
-  const dress = (item: Item, geometry: THREE.BufferGeometry, color: number) => {
-    item.shape.geometry = geometry;
-    (item.shape.material as THREE.MeshStandardMaterial).color.set(color);
-  };
-
   const spawn = () => {
     const attacked = random() < ATTACKED;
     if (attacked) attacks++;
-    const shape = solid(cube, COLORS.accent);
+    const material = itemMaterial();
+    const group = new THREE.Group();
     const details = new THREE.Group();
-    for (let i = 0; i < 5; i++) {
-      const dot = solid(crumb, COLORS.accentDark);
-      const a = (i / 5) * 2 * Math.PI;
-      dot.position.set(0.3 * Math.cos(a), 0.3 * Math.sin(a), 0);
+    for (let i = 0; i < 6; i++) {
+      const dot = new THREE.Mesh(crumb, crumbMaterial);
+      const a = (i / 6) * 2 * Math.PI;
+      dot.position.set(0, 0.3 * Math.cos(a), 0.3 * Math.sin(a));
       details.add(dot);
     }
-    details.visible = false;
-    const group = new THREE.Group();
-    group.add(shape, details);
-    stage.world.add(group);
+    details.scale.setScalar(0);
+    group.add(new THREE.Mesh(sphere, material), details);
+    group.position.x = AT.start;
+    lane.add(group);
     const item: Item = {
       group,
-      shape,
+      uniforms: material.uniforms,
       details,
       s: AT.start,
       attacked,
-      // Uno de cada cinco se cuela, para que se vea que ninguna es perfecta.
-      stopped: attacks % 5 !== Math.round(5 * EFFECTIVE),
-      stage: 'input'
+      stopped: attacks % 5 !== SLIPS,
+      rejected: false,
+      color: new THREE.Color(attacked ? COLORS.red : COLORS.accent),
+      spike: attacked ? 1 : 0,
+      detail: 0
     };
-    if (attacked) dress(item, spiky, COLORS.red);
+    item.uniforms['uColor'].value.copy(item.color);
+    item.uniforms['uSpike'].value = item.spike;
+    item.uniforms['uTime'].value = 10 * random();
     items.push(item);
   };
 
   const remove = (item: Item) => {
-    stage.world.remove(item.group);
-    item.group.traverse((o) => {
-      ((o as THREE.Mesh).material as THREE.Material | undefined)?.dispose();
-    });
+    lane.remove(item.group);
+    ((item.group.children[0] as THREE.Mesh).material as THREE.Material).dispose();
   };
 
   const advance = (item: Item, dt: number) => {
     const before = item.s;
-    if (item.stage === 'rejected') {
-      // Se aparta del recorrido y se desvanece.
-      item.group.position.add(along(0.4 * dt, 1.1 * dt));
-      item.group.scale.multiplyScalar(1 - 1.2 * dt);
-      return item.group.scale.x > 0.25;
-    }
-    item.s += SPEED * dt;
+    // Una entrada rechazada se frena y se deshace ahí mismo.
+    item.s += SPEED * dt * (item.rejected ? 0.15 : 1);
     const crosses = (at: number) => before < at && item.s >= at;
 
+    for (const pane of panes) {
+      if (pane.visible && crosses(pane.position.x)) {
+        pane.material.uniforms['uPulse'].value = 1;
+      }
+    }
     if (item.attacked && item.stopped) {
-      if (mode === 'detector' && crosses(AT.detector)) {
-        item.stage = 'rejected';
+      if (mode === 'detector' && crosses(AT.detector - 0.12)) {
+        item.rejected = true;
         blocked++;
         report();
       }
       if (mode === 'preprocessor' && crosses(AT.preprocessor)) {
         item.attacked = false;
-        dress(item, cube, COLORS.accent);
+        item.spike = 0;
+        item.color.set(COLORS.accent);
       }
     }
     if (crosses(AT.model)) {
       const resists =
         item.stopped && (mode === 'trainer' || mode === 'transformer');
       const fails = item.attacked && !resists;
-      item.stage = 'output';
-      item.details.visible = true;
-      dress(item, fails ? wrong : answer, fails ? COLORS.red : COLORS.green);
+      item.color.set(fails ? COLORS.red : COLORS.green);
+      item.spike = fails ? 0.75 : 0;
+      item.detail = 1;
       answers++;
       if (fails) errors++;
       report();
     }
-    if (mode === 'postprocessor' && crosses(AT.postprocessor)) {
-      item.details.visible = false;
+    if (mode === 'postprocessor' && crosses(AT.postprocessor)) item.detail = 0;
+
+    const { uniforms, details, group } = item;
+    const k = 1 - Math.exp(-7 * dt);
+    uniforms['uTime'].value += dt;
+    uniforms['uColor'].value.lerp(item.color, k);
+    uniforms['uSpike'].value = approach(uniforms['uSpike'].value, item.spike, k);
+    details.scale.setScalar(approach(details.scale.x, item.detail, k));
+    details.rotation.x += 1.2 * dt;
+    group.position.x = item.s;
+    // Entran y salen creciendo y menguando, sin aparecer de golpe.
+    const ends = Math.min(item.s - AT.start, AT.end - item.s) / 0.25;
+    group.scale.setScalar(Math.min(1, Math.max(0, ends)));
+    if (item.rejected) {
+      uniforms['uDissolve'].value = Math.min(
+        1,
+        uniforms['uDissolve'].value + 1.3 * dt
+      );
     }
-    item.group.position.copy(along(item.s));
-    item.shape.rotation.x += dt;
-    item.shape.rotation.y += 1.4 * dt;
-    return item.s < AT.end;
+    return item.s < AT.end && uniforms['uDissolve'].value < 1;
+  };
+
+  const goals = () => ({
+    armour: mode === 'trainer' || mode === 'transformer' ? 1 : 0,
+    twist: mode === 'transformer' ? 1 : 0
+  });
+  /** Coloca las capas: el transformador las gira y las cambia de color. */
+  const base = new THREE.Color(COLORS.blue);
+  const other = new THREE.Color(COLORS.green);
+  const pose = () => {
+    for (const [i, layer] of layers.entries()) {
+      layer.rotation.x = (twist * Math.PI * (i + 1)) / (2 * LAYERS);
+      const { uniforms } = layer.material;
+      uniforms['uArmour'].value = armour;
+      uniforms['uColor'].value.lerpColors(base, other, twist);
+    }
   };
 
   const clear = () => {
@@ -260,33 +302,62 @@ export function defencesWidget(
     errors = 0;
     attacks = 0;
     blocked = 0;
-    for (const { key, gate, name } of gates) {
-      gate.visible = key === mode;
-      name.visible = key === mode;
+    for (const { key, mesh, tag } of gates) {
+      mesh.visible = key === mode;
+      tag.anchor.visible = key === mode;
     }
-    armour.visible = mode === 'trainer' || mode === 'transformer';
-    // El entrenador mejora el mismo modelo; el transformador lo cambia por otro.
-    model.material.color.set(
-      mode === 'transformer' ? COLORS.green : COLORS.blue
-    );
+    if (reduceMotion()) {
+      ({ armour, twist } = goals());
+      pose();
+    }
     report();
     out.note(t.notes[mode]);
     stage.invalidate();
   };
-
-  const playButton = button(
-    playing ? strings.pause : strings.play,
-    () => {
-      playing = !playing;
-      playButton.textContent = playing ? strings.pause : strings.play;
-    },
-    'q-btn q-btn--action'
-  );
-  controls.append(playButton);
   setMode();
+  pose();
+
+  // Sin WebGL, el mismo recorrido dibujado de lado.
+  stage.fallback = (ctx) => {
+    const { width, height } = ctx.canvas;
+    ctx.clearRect(0, 0, width, height);
+    ctx.save();
+    ctx.translate(width / 2, height / 2);
+    if (vertical) ctx.rotate(Math.PI / 2);
+    const unit = Math.max(width, height) / 7;
+    const css = (color: THREE.Color) => `#${color.getHexString()}`;
+    for (const pane of panes) {
+      if (!pane.visible) continue;
+      ctx.fillStyle = css(pane.material.uniforms['uColor'].value);
+      ctx.fillRect(pane.position.x * unit - 1, -0.5 * unit, 3, unit);
+    }
+    for (const { s, uniforms, attacked } of items) {
+      ctx.globalAlpha = 1 - uniforms['uDissolve'].value;
+      ctx.fillStyle = css(uniforms['uColor'].value);
+      ctx.beginPath();
+      ctx.arc(s * unit, 0, (attacked ? 0.2 : 0.16) * unit, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
 
   stage.onFrame((dt) => {
-    if (!playing) return false;
+    let moving = false;
+    const goal = goals();
+    if (Math.abs(goal.armour - armour) + Math.abs(goal.twist - twist) > 1e-3) {
+      const k = 1 - Math.exp(-5 * dt);
+      armour = approach(armour, goal.armour, k);
+      twist = approach(twist, goal.twist, k);
+      pose();
+      moving = true;
+    }
+    for (const pane of panes) {
+      const pulse = pane.material.uniforms['uPulse'];
+      if (pulse.value <= 0) continue;
+      pulse.value = Math.max(0, pulse.value - 2.2 * dt);
+      moving = true;
+    }
+    if (!playing) return moving;
     wait -= dt;
     if (wait <= 0) {
       spawn();
@@ -301,7 +372,7 @@ export function defencesWidget(
   });
   return () => {
     clear();
-    for (const geometry of shared) geometry.dispose();
+    for (const resource of [sphere, crumb, crumbMaterial]) resource.dispose();
     stage.dispose();
   };
 }

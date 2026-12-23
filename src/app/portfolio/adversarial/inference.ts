@@ -1,21 +1,20 @@
 import * as THREE from 'three';
 
-import { COLORS, button, el } from '../quantum/three-kit';
+import { COLORS, button } from '../quantum/three-kit';
 import {
-  BLANK,
-  BROWN,
-  HALF,
-  Terrain,
   ball,
   choices,
   duration,
+  exploreTerrain,
+  iconButton,
   percent,
-  place,
   readout,
   seeded,
-  terrainStage
+  terrainStage,
+  toolbar
 } from './scene-kit';
 import type { Strings } from './strings';
+import { HALF, Terrain, type TerrainPoint, place } from './terrain';
 
 type Mode = 'memorises' | 'generalises';
 
@@ -23,6 +22,7 @@ const MEMBERS = 16;
 const PEAK_WIDTH = 0.08;
 /** Seguridad a partir de la cual el atacante dice que el registro estaba. */
 const THRESHOLD = 0.52;
+const RADIUS = 0.06;
 
 /** Inferencia de pertenencia: el modelo se delata con lo que ha memorizado. */
 export function inferenceWidget(
@@ -32,7 +32,7 @@ export function inferenceWidget(
 ): () => void {
   const t = strings.inference;
   const random = seeded(11);
-  const spot = () => ({ x: random() * 1.8 - 0.9, y: random() * 1.8 - 0.9 });
+  const spot = () => ({ x: random() * 1.64 - 0.82, y: random() * 1.64 - 0.82 });
   const near = (
     a: { x: number; y: number },
     b: { x: number; y: number },
@@ -43,7 +43,7 @@ export function inferenceWidget(
   const members: { x: number; y: number; mark: number }[] = [];
   while (members.length < MEMBERS) {
     const p = spot();
-    if (!members.some((m) => near(m, p, 0.32))) {
+    if (!members.some((m) => near(m, p, 0.29))) {
       members.push({ ...p, mark: 0.1 + 0.55 * random() });
     }
   }
@@ -59,16 +59,19 @@ export function inferenceWidget(
     }
     return c;
   };
-  const relief = (x: number, y: number) => {
+  const relief = (x: number, y: number): TerrainPoint => {
     const c = confidence(x, y);
     return {
       height: c,
-      color: BLANK.clone().lerp(BROWN, Math.min(1, Math.max(0, c - 0.2) / 0.5))
+      a: 1,
+      b: 0,
+      ink: Math.min(1, Math.max(0, (c - 0.38) / 0.35))
     };
   };
 
+  const bar = toolbar(root);
   choices<Mode>(
-    root,
+    bar,
     t.model,
     [
       ['memorises', t.memorises],
@@ -80,35 +83,35 @@ export function inferenceWidget(
       reset();
     }
   );
-  const controls = el('div', 'q-controls');
-  root.append(controls);
 
   const stage = terrainStage(root, label);
-  const terrain = new Terrain(relief);
+  const terrain = new Terrain(
+    { colors: [COLORS.accent, COLORS.accent], level: THRESHOLD },
+    relief
+  );
   const level = new THREE.Mesh(
-    new THREE.PlaneGeometry(2 * HALF, 2 * HALF),
+    new THREE.PlaneGeometry(1.84 * HALF, 1.84 * HALF),
     new THREE.MeshBasicMaterial({
       color: COLORS.blue,
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.1,
       side: THREE.DoubleSide,
       depthWrite: false
     })
   );
   level.rotation.x = -Math.PI / 2;
   level.position.y = THRESHOLD;
-  const record = ball(0.07, COLORS.ink);
+  level.renderOrder = 2;
+  const record = ball(RADIUS, COLORS.ink);
   record.visible = false;
-  stage.world.add(terrain.mesh, level, record);
+  stage.world.add(level, record);
 
   const out = readout(root);
   let tries = 0;
   let hits = 0;
   let current = { x: 0, y: 0, member: false };
   let drop = 1;
-  let dropSeconds = 0;
-  let morph = 1;
-  let morphSeconds = 0;
+  let seconds = 0;
 
   const report = () =>
     out.values(
@@ -122,22 +125,10 @@ export function inferenceWidget(
       return { x: m.x, y: m.y, member: true };
     }
     let p = spot();
-    while (members.some((m) => near(m, p, 0.24))) p = spot();
+    while (members.some((m) => near(m, p, 0.22))) p = spot();
     return { ...p, member: false };
   };
 
-  /** Prueba n registros; se ve caer solo el último. */
-  const attempt = (n: number) => {
-    if (drop < 1) finish();
-    for (let i = 0; i < n; i++) {
-      current = pick();
-      if (i < n - 1) score();
-    }
-    record.visible = true;
-    record.material.color.set(COLORS.ink);
-    drop = 0;
-    dropSeconds = duration(0.9);
-  };
   const score = () => {
     const says = confidence(current.x, current.y) > THRESHOLD;
     tries++;
@@ -150,8 +141,22 @@ export function inferenceWidget(
     record.material.color.set(
       says === current.member ? COLORS.green : COLORS.red
     );
+    if (seconds) terrain.ripple(current.x, current.y, 0.07);
     report();
     out.note(t.guess(says, current.member));
+  };
+  /** Prueba n registros; se ve caer solo el último. */
+  const attempt = (n: number) => {
+    if (drop < 1) finish();
+    for (let i = 0; i < n; i++) {
+      current = pick();
+      if (i < n - 1) score();
+    }
+    record.visible = true;
+    record.material.color.set(COLORS.ink);
+    drop = 0;
+    seconds = duration(0.75);
+    stage.invalidate();
   };
 
   const reset = () => {
@@ -159,37 +164,38 @@ export function inferenceWidget(
     hits = 0;
     drop = 1;
     record.visible = false;
-    terrain.target(relief);
-    morph = 0;
-    morphSeconds = duration(1);
+    terrain.shadow(9, 9, 0);
+    terrain.change(relief, duration(1.2), [0, 0]);
     report();
     out.note(mode === 'memorises' ? t.start : t.startGeneral);
+    stage.invalidate();
   };
 
-  controls.append(
+  bar.append(
     button(t.tryOne, () => attempt(1), 'q-btn q-btn--action'),
     button(t.tryMany, () => attempt(20), 'q-btn q-btn--action'),
-    button(strings.reset, () => reset(), 'q-btn q-btn--ghost')
+    iconButton('reset', strings.reset, () => reset())
   );
-  reset();
+  exploreTerrain(stage, terrain, {
+    describe: (x, y) => percent(confidence(x, y)),
+    dots: () =>
+      record.visible
+        ? [{ ...current, color: record.material.color.getHex() }]
+        : []
+  });
+  report();
+  out.note(t.start);
 
   stage.onFrame((dt) => {
-    let moving = false;
-    if (morph < 1) {
-      morph = morphSeconds ? Math.min(1, morph + dt / morphSeconds) : 1;
-      terrain.morph(morph);
-      moving = true;
-    }
-    if (drop < 1) {
-      drop = dropSeconds ? Math.min(1, drop + dt / dropSeconds) : 1;
-      const floor = confidence(current.x, current.y) + 0.07;
-      record.position.copy(
-        place(current.x, current.y, 1.9 + (floor - 1.9) * drop * drop)
-      );
-      if (drop >= 1) finish();
-      moving = true;
-    }
-    return moving;
+    if (drop >= 1) return false;
+    drop = seconds ? Math.min(1, drop + dt / seconds) : 1;
+    const { x, y } = current;
+    const floor = terrain.heightAt(x, y) + RADIUS;
+    const h = floor + (1.8 - floor) * (1 - drop * drop);
+    record.position.copy(place(x, y, h));
+    terrain.shadow(x, y, h - floor);
+    if (drop >= 1) finish();
+    return true;
   });
   return () => stage.dispose();
 }

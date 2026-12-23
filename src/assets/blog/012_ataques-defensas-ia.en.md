@@ -117,7 +117,7 @@ The mistake can be any mistake (an **untargeted** attack) or one chosen beforeha
 {
   "type": "evasion",
   "title": "Crossing the boundary",
-  "caption": "Each point of the terrain is a possible input. The colour is the model's answer and the height is how sure it is. The ring marks how much the attacker can change the input: with a small limit they do not reach the boundary."
+  "caption": "Each point of the terrain is a possible input. The colour is the model's answer and the height is how sure it is. The ring marks how much the attacker can change the input: with a small limit they do not reach the boundary. Tap another point of the terrain to move the photo yourself."
 }
 ```
 

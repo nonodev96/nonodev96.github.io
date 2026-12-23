@@ -74,6 +74,8 @@ art
 └── ...           # supporting pieces
 ```
 
+The animations in this post are toy models: they show the idea behind each family, not a real attack. You can rotate them by dragging.
+
 ## Three questions to place an attack
 
 **When does it act?** Some attacks happen while the model is learning, and others wait until it is finished and in use.
@@ -111,6 +113,14 @@ The first two **put** something into the system: manipulated data, changes or in
 
 The mistake can be any mistake (an **untargeted** attack) or one chosen beforehand (a **targeted** attack). The change does not have to be invisible either: a sticker on a traffic sign is in plain sight, but nobody is suspicious of it.
 
+```adversarial
+{
+  "type": "evasion",
+  "title": "Crossing the boundary",
+  "caption": "Each point of the terrain is a possible input. The colour is the model's answer and the height is how sure it is. The ring marks how much the attacker can change the input: with a small limit they do not reach the boundary."
+}
+```
+
 **Example:** a malicious program tweaked so that the detector lets it through.
 
 It is the most studied family and the one with the most attacks in ART. If you want to see one from the inside, it is in [Adversarial attacks explained with a PyTorch example](/en/blog/ataques-adversarios-fgsm-pytorch).
@@ -128,6 +138,14 @@ There are two different intentions:
 - **Degrading** the model so that it works worse in general or in certain cases.
 - **Hiding a backdoor**. The model behaves normally until it receives a secret signal, the **trigger**, and then it does what the attacker wants. The usual tests do not reveal it, because nobody tests with a trigger they do not know about.
 
+```adversarial
+{
+  "type": "poisoning",
+  "title": "The model learns what it is given",
+  "caption": "The terrain is learned again with each dataset. Compare the accuracy: degrading shows, the backdoor hardly does."
+}
+```
+
 **Example:** a model downloaded from a public repository that is always right, except when a certain symbol appears in the image.
 
 The attack in my thesis belongs to this family. I describe it in [Attacks on GANs with ReD explained](/en/blog/ataques-gan-red).
@@ -139,6 +157,14 @@ The attack in my thesis belongs to this family. I describe it in [Attacks on GAN
 **Goal:** to get a copy of the model without having access to its internals.
 
 **The idea:** if you can ask as much as you like, you can learn from the answers. The attacker sends many inputs, writes down what the model replies and uses those pairs to train a model of their own that imitates it. It is reverse engineering by observation.
+
+```adversarial
+{
+  "type": "extraction",
+  "title": "Copying by asking questions",
+  "caption": "The questions travel from the copy to the original and come back with its answer. The copy learns only from those answers."
+}
+```
 
 There are two reasons to want the copy. One is economic: keeping a model that cost someone else data, time and money. The other is tactical: with a copy at home, the attacker goes from black box to white box and can calmly prepare evasion attacks that often fool the original too.
 
@@ -160,6 +186,14 @@ ART splits it into four, depending on what the attacker wants to find out:
 | `attribute_inference`  | What is the value I am missing from this record?         | The rest of the record                 | Deducing an illness from age, city and occupation                             |
 | `model_inversion`      | What does a typical example of this class look like?     | Only the class they are interested in  | Getting a recognisable face out of a facial recognition system                |
 | `reconstruction`       | What exactly was the record missing from this dataset?   | Every other record in the dataset      | Recovering the only row of a table they do not know                           |
+
+```adversarial
+{
+  "type": "inference",
+  "title": "Was this record there?",
+  "caption": "A membership example. The height is how sure the model is. The attacker bets that a record was in the training data if the answer rises above the blue plane."
+}
+```
 
 The first two are the ones most often confused. In **membership** inference the person is known and the question is whether they were there. In **attribute** inference almost everything about them is known and the question is about what is missing.
 
@@ -188,6 +222,14 @@ graph TB
   POST --> Y[Answer]
   T([Trainer]) -.->|while learning| M
   TR([Transformer]) -.->|already trained| M
+```
+
+```adversarial
+{
+  "type": "defences",
+  "title": "Where each defence acts",
+  "caption": "Attacked inputs are red and spiky. The figures are illustrative: I let some of the attacks slip through, because no defence is perfect."
+}
 ```
 
 The diagram shows the model in use. Detectors and preprocessors can also be applied to the training data.

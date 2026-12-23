@@ -40,8 +40,9 @@
   font-size: 1.0625rem;
 
   ::ng-deep {
-    // El JSON de una animación cuántica no se enseña mientras carga Three.js.
-    pre:has(code.language-quantum) {
+    // El JSON de una animación no se enseña mientras carga Three.js.
+    pre:has(code.language-quantum),
+    pre:has(code.language-adversarial) {
       visibility: hidden;
       max-height: 320px;
       overflow: hidden;

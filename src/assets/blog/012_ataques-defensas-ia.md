@@ -74,6 +74,8 @@ art
 └── ...           # piezas auxiliares
 ```
 
+Las animaciones de la entrada son modelos de juguete: enseñan la idea de cada familia, no un ataque real. Puedes girarlas arrastrando.
+
 ## Tres preguntas para situar un ataque
 
 **¿En qué momento actúa?** Hay ataques que ocurren mientras el modelo aprende y otros que esperan a que esté terminado y en uso.
@@ -111,6 +113,14 @@ Las dos primeras **meten** algo en el sistema: datos, cambios o entradas manipul
 
 El error puede ser cualquiera (ataque **no dirigido**) o uno elegido de antemano (ataque **dirigido**). Tampoco hace falta que el cambio sea invisible: una pegatina sobre una señal de tráfico está a la vista de todos, pero nadie sospecha de ella.
 
+```adversarial
+{
+  "type": "evasion",
+  "title": "Cruzar la frontera",
+  "caption": "Cada punto del terreno es una entrada posible. El color es la respuesta del modelo y la altura, lo seguro que está. El anillo marca cuánto puede cambiar la entrada el atacante: con un límite pequeño no llega a la frontera."
+}
+```
+
 **Ejemplo:** un programa malicioso retocado para que el detector lo dé por bueno.
 
 Es la familia más estudiada y la que tiene más ataques en ART. Si quieres ver uno por dentro, está en [Ataques adversarios explicados con un ejemplo en PyTorch](/blog/ataques-adversarios-fgsm-pytorch).
@@ -128,6 +138,14 @@ Hay dos intenciones distintas:
 - **Degradar** el modelo para que funcione peor en general o con ciertos casos.
 - **Esconder una puerta trasera**. El modelo se comporta con normalidad hasta que recibe una señal secreta, el **disparador**, y entonces hace lo que quiere el atacante. Las pruebas habituales no la descubren, porque nadie prueba con un disparador que no conoce.
 
+```adversarial
+{
+  "type": "poisoning",
+  "title": "El modelo aprende lo que le dan",
+  "caption": "El terreno se vuelve a aprender con cada conjunto de datos. Compara el acierto: degradar se nota, la puerta trasera casi no."
+}
+```
+
 **Ejemplo:** un modelo descargado de un repositorio público que acierta siempre, salvo cuando en la imagen aparece cierto símbolo.
 
 A esta familia pertenece el ataque de mi TFM, que cuento en [Ataques a GANs con ReD explicados](/blog/ataques-gan-red).
@@ -139,6 +157,14 @@ A esta familia pertenece el ataque de mi TFM, que cuento en [Ataques a GANs con 
 **Objetivo:** conseguir una copia del modelo sin tener acceso a su interior.
 
 **La idea:** si puedes preguntar todo lo que quieras, puedes aprender de las respuestas. El atacante envía muchas entradas, anota lo que contesta el modelo y con esas parejas entrena uno propio que lo imita. Es ingeniería inversa por observación.
+
+```adversarial
+{
+  "type": "extraction",
+  "title": "Copiar a base de preguntas",
+  "caption": "Las preguntas viajan de la copia al original y vuelven con su respuesta. La copia solo aprende de esas respuestas."
+}
+```
 
 La copia puede interesar por dos motivos. Uno es económico: quedarse con un modelo que a otro le costó datos, tiempo y dinero. El otro es táctico: con una copia en casa, el atacante pasa de caja negra a caja blanca y puede preparar con calma ataques de evasión que a menudo también engañan al original.
 
@@ -160,6 +186,14 @@ ART la divide en cuatro, según lo que se quiere averiguar:
 | `attribute_inference`  | ¿Cuánto vale el dato que me falta de este registro?            | El resto de los datos del registro             | Deducir una enfermedad a partir de la edad, la ciudad y la profesión    |
 | `model_inversion`      | ¿Qué aspecto tiene un ejemplo típico de esta clase?            | Solo la clase que le interesa                  | Obtener una cara reconocible de un sistema de reconocimiento facial     |
 | `reconstruction`       | ¿Cómo era exactamente el registro que falta en este conjunto?  | Todos los demás registros del conjunto         | Recuperar la única fila que no conoce de una tabla                      |
+
+```adversarial
+{
+  "type": "inference",
+  "title": "¿Estaba este registro?",
+  "caption": "Ejemplo de pertenencia. La altura es la seguridad del modelo. El atacante apuesta por que un registro estaba en el entrenamiento si la respuesta supera el plano azul."
+}
+```
 
 La diferencia que más se confunde es la de las dos primeras. En la inferencia de **pertenencia** se conoce a la persona y se pregunta si estaba. En la de **atributos** se conoce casi todo de ella y se pregunta por lo que falta.
 
@@ -188,6 +222,14 @@ graph TB
   POST --> Y[Respuesta]
   T([Entrenador]) -.->|al aprender| M
   TR([Transformador]) -.->|ya entrenado| M
+```
+
+```adversarial
+{
+  "type": "defences",
+  "title": "Dónde actúa cada defensa",
+  "caption": "Las entradas atacadas son rojas y con puntas. Las cifras son ilustrativas: he dejado que una parte de los ataques se cuele, porque ninguna defensa es perfecta."
+}
 ```
 
 El esquema muestra el modelo en uso. Los detectores y los preprocesadores también pueden aplicarse a los datos de entrenamiento.

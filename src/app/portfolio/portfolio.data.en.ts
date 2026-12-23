@@ -78,6 +78,24 @@ export const PROJECTS: ES.Project_t[] = [
     featured: true
   },
   {
+    name: 'Árbol Genealógico',
+    tagline: 'Personal project',
+    description:
+      'Visual family tree editor that runs in the browser, with no sign-up: data is stored on your own device. Changes can be undone and redone, and trees can be exported to SVG or JSON.',
+    years: '2026',
+    tags: ['Angular', 'D3.js', 'IndexedDB'],
+    links: [
+      {
+        label: 'Website',
+        url: 'https://nonodev96.github.io/arbol-genealogico/'
+      },
+      {
+        label: 'GitHub',
+        url: 'https://github.com/nonodev96/arbol-genealogico'
+      }
+    ]
+  },
+  {
     name: 'handsign-multilingual',
     tagline: 'Personal project',
     description: 'Multilingual sign language recognition with computer vision.',

@@ -86,6 +86,24 @@ export const PROJECTS: Project_t[] = [
     featured: true
   },
   {
+    name: 'Árbol Genealógico',
+    tagline: 'Proyecto personal',
+    description:
+      'Editor visual de árboles genealógicos que funciona en el navegador, sin registro: los datos se guardan en el propio dispositivo. Permite deshacer y rehacer cambios y exportar el árbol a SVG o JSON.',
+    years: '2026',
+    tags: ['Angular', 'D3.js', 'IndexedDB'],
+    links: [
+      {
+        label: 'Web',
+        url: 'https://nonodev96.github.io/arbol-genealogico/'
+      },
+      {
+        label: 'GitHub',
+        url: 'https://github.com/nonodev96/arbol-genealogico'
+      }
+    ]
+  },
+  {
     name: 'handsign-multilingual',
     tagline: 'Proyecto personal',
     description:

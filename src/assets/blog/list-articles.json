@@ -76,6 +76,13 @@
       "filename": "011_ga4-gtm-angular-rgpd.md",
       "slug": "google-analytics-tag-manager-angular-rgpd",
       "filename_en": "011_ga4-gtm-angular-rgpd.en.md"
+    },
+    {
+      "id": 12,
+      "name": "012 Introducción a ataques y defensas en IA",
+      "filename": "012_ataques-defensas-ia.md",
+      "slug": "introduccion-ataques-defensas-ia",
+      "filename_en": "012_ataques-defensas-ia.en.md"
     }
   ]
 }

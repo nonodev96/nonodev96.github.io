@@ -8,7 +8,7 @@ slug: "introduccion-ataques-defensas-ia"
 chips:
   - label: "2026-12-23"
     icon: "pi pi-calendar"
-  - label: "12 min"
+  - label: "16 min"
     icon: "pi pi-clock"
 authors:
   - id: 0
@@ -24,18 +24,18 @@ keywords:
   - Poisoning
   - Extraction
   - Inference
-summary: "A map for finding your way around the security of artificial intelligence models, following the structure of the ART library: what each family of attacks is after (evasion, poisoning, extraction and inference), where each type of defence acts, and which one helps against what."
+summary: "A map for finding your way around the security of artificial intelligence models, following the structure of the ART library: what each family of attacks is after (evasion, poisoning, extraction and inference), where each type of defence acts, and what estimators, preprocessing and metrics are for."
 ---
 
 An artificial intelligence model can be attacked in many ways: fooling it with a manipulated input, corrupting the data it learns from, copying it by asking questions, or getting it to reveal information about the people whose data it was trained on. These are very different problems, and it helps to have them in order before going into the details of any of them.
 
-This post is that map. It does not explain how any specific attack works, but **the idea behind each family and what the person using it is after**. Then it does the same for defences.
+This post is that map. It does not explain how any specific attack works, but **the idea behind each family and what the person using it is after**. Then it does the same for defences and for the pieces needed to put them to the test.
 
 As a guide I use the structure of the [Adversarial Robustness Toolbox](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/) (ART), the Python library I relied on for my Master's thesis. It was created by IBM and is now hosted by the LF AI & Data foundation. Its modules are organised by type of threat and type of defence, so its index also works as a classification:
 
 ```text
 art
-├── attacks
+├── attacks       # what an attacker can do
 │   ├── evasion
 │   ├── poisoning
 │   ├── extraction
@@ -44,7 +44,7 @@ art
 │       ├── membership_inference
 │       ├── model_inversion
 │       └── reconstruction
-├── defences
+├── defences      # how to protect yourself
 │   ├── preprocessor
 │   ├── postprocessor
 │   ├── trainer
@@ -54,8 +54,24 @@ art
 │   └── detector
 │       ├── evasion
 │       └── poison
-├── estimators
-└── metrics
+├── estimators    # which model is attacked or defended
+│   ├── classification
+│   ├── regression
+│   ├── object_detection
+│   ├── object_tracking
+│   ├── speech_recognition
+│   ├── generation
+│   ├── gan
+│   ├── certification
+│   └── poison_mitigation
+├── preprocessing # what happens to the data before the model
+│   ├── standardisation_mean_std
+│   ├── expectation_over_transformation
+│   ├── image
+│   └── audio
+├── metrics       # how much it withstands
+├── evaluations   # complete tests
+└── ...           # supporting pieces
 ```
 
 ## Three questions to place an attack
@@ -235,16 +251,65 @@ This table is my own guidance, based on the ART documentation and what I studied
 
 The last two columns are emptier, and that says something too. Against extraction, measures that are not machine learning help a lot: limiting the number of queries, requiring authentication and watching for unusual use. Against inference, the best supported option is training with **differential privacy**, which mathematically limits how much each record can influence the model, at the cost of some accuracy.
 
+## Estimators: what gets attacked
+
+`art.estimators`
+
+So far I have talked about "the model" as if there were only one. In practice it can be a PyTorch network, a scikit-learn decision tree or an external service you know nothing about. An **estimator** is the wrapper ART puts around any of them so that attacks and defences can treat them all the same way.
+
+**They set what the attacker can do.** An estimator declares what it lets others see of the model. If it gives access to the gradients, it allows white-box attacks. If it only offers predictions, that leaves the black-box ones. It is the same question from the beginning, what the attacker knows, turned into code.
+
+**They are organised by task**, because getting it wrong does not mean the same in all of them:
+
+| Submodule            | What the model does                         | What an attacker may be after                                  |
+| -------------------- | ------------------------------------------- | -------------------------------------------------------------- |
+| `classification`     | Chooses a category                          | Making it choose another                                       |
+| `regression`         | Predicts a number                           | Pushing it away from the real value                            |
+| `object_detection`   | Locates objects in an image                 | Making it miss one that is there, or see one that is not       |
+| `object_tracking`    | Follows an object through a video           | Making it lose the object or follow another                    |
+| `speech_recognition` | Turns speech into text                      | Making it transcribe a different sentence from the one a person hears |
+| `generation`         | Generates new content from noise            | Making it generate what the attacker wants given a secret input |
+| `gan`                | Joins a generator and its discriminator to train them together | Slipping the backdoor in during that training |
+
+The difference between the last two needs explaining. A GAN is two networks that compete: the **generator** creates and the **discriminator** judges whether the result looks real. `generation` wraps only the generator, which is what gets distributed and used once finished. `gan` wraps the whole pair, which is only needed during training. That is why an attacker with access to the training works with `gan`, while one who only has the published model can make do with `generation`. The second case is the one in [my thesis](/en/blog/ataques-gan-red). ART only provides these two estimators for TensorFlow, so I wrote the PyTorch equivalents, which are in [its repository](https://github.com/nonodev96/RNA_SI).
+
+Two submodules remain that do not describe a task, but a model **with the defence built in**:
+
+- `certification`: models whose predictions come with a robustness guarantee. I come back to them below.
+- `poison_mitigation`: models prepared to neutralise backdoors. They are the piece that the transformers against poisoning use internally.
+
+## Preprocessing: what happens before the model
+
+`art.preprocessing`
+
+Hardly any model receives the data as is. It is scaled, cropped or normalised first. This module brings those steps into the estimator, and it is easy to confuse with `art.defences.preprocessor`. Both act on the input, but with a different intention: **the one in defences wants to spoil an attack, and this one wants to reproduce what happens to the data in reality**.
+
+- **`standardisation_mean_std`** subtracts the mean and divides by the standard deviation, the most common adjustment before a neural network. It does not defend against anything, but it matters a lot when evaluating. If it is part of the estimator, the attack works on the original data and its limit is measured in real units, such as colour levels. If it is left out, it is easy to measure a change that is not the one you think.
+- **`expectation_over_transformation`** repeats the input with random variations: rotations, crops, brightness, contrast, noise or blur. The idea is to look for an attack that works **on average across all of them** and not only on a perfect image. This shows whether it would survive in the physical world, where light and angle change, or against a defence that introduces randomness.
+- **`image`** and **`audio`** adapt the format: resizing an image, padding it until it is square or filtering a sound signal.
+
 ## How to know whether a defence works
 
-A defence that has not been measured is just a hope. ART devotes two other parts to this:
+A defence that has not been measured is just a hope. ART devotes three other parts to this:
 
 - **Metrics** (`art.metrics`): they put a number on robustness, for example how much an input has to change before the model fails, and also on how much information about the training data leaks.
+- **Evaluations** (`art.evaluations`): they are complete tests, not a single number. For example, a **security curve** shows how accuracy falls as the attacker is allowed to change the input more. That shows whether the model holds up and degrades gradually or collapses all at once.
 - **Certification** (`art.estimators.certification`): instead of trying attacks and seeing whether any of them works, it looks for a guarantee that the prediction will not change as long as the input is not altered beyond a certain limit.
 
 The difference matters. A model that resists the attacks you have tried will not necessarily resist the next one. A certification does cover every possible change, but only within that limit.
 
 When evaluating, assume the worst case: an attacker who **knows the defence** and adapts their attack to it. Many defences that looked good fell when they were tested this way.
+
+## The rest of the library
+
+These pieces are neither attack nor defence, but they appear in the index:
+
+- **`art.data_generators`**: delivers the data in batches, to train with datasets that do not fit in memory.
+- **`art.summary_writer`**: records how an attack progresses so you can see it in TensorBoard.
+- **`art.experimental`**: support that is still being tested, right now for JAX models.
+- **`art.utils`**, **`art.visualization`**, **`art.config`**, **`art.optimizers`** and **`art.exceptions`**: helper functions, settings and the library's own errors.
+
+> I followed version 1.20.1. The online documentation still mentions `art.estimators.encoding`, for models that summarise an input into a smaller code, but that version no longer includes it.
 
 ## Where to start
 
@@ -266,7 +331,7 @@ If you take away a single idea, let it be this one: **the security of a model is
 - [Adversarial attacks explained with a PyTorch example](/en/blog/ataques-adversarios-fgsm-pytorch): an evasion attack and its defence, with code.
 - [Attacks on GANs with ReD explained](/en/blog/ataques-gan-red): a poisoning attack, with the results of my thesis.
 - [My thesis as a PDF](https://github.com/nonodev96/RNA_SI/releases/download/tfm/TFM.pdf) (in Spanish): _Redes neuronales adversarias en seguridad informática_. Chapter 2 reviews attacks and defences with many more references.
-- ART documentation: [attacks](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/attacks.html), [defences](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/defences.html) and [metrics](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/metrics.html).
+- ART documentation: [attacks](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/attacks.html), [defences](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/defences.html), [estimators](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/estimators.html), [preprocessing](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/preprocessing.html), [metrics](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/metrics.html) and [evaluations](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/evaluations.html).
 - Nicolae, M.-I. et al. (2018). [Adversarial Robustness Toolbox v1.0.0](https://arxiv.org/abs/1807.01069). The paper that presents the library.
 - Vassilev, A. et al. (2025). [Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations](https://csrc.nist.gov/pubs/ai/100/2/e2025/final), NIST AI 100-2 E2025.
 - Choquette-Choo, C. A. et al. (2020). [Label-Only Membership Inference Attacks](https://arxiv.org/abs/2007.14321). Why hiding the probabilities is not enough and what role differential privacy plays.

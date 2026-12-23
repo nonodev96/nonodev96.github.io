@@ -8,7 +8,7 @@ slug: "introduccion-ataques-defensas-ia"
 chips:
   - label: "2026-12-23"
     icon: "pi pi-calendar"
-  - label: "12 min"
+  - label: "16 min"
     icon: "pi pi-clock"
 authors:
   - id: 0
@@ -24,18 +24,18 @@ keywords:
   - Envenenamiento
   - Extracción
   - Inferencia
-summary: "Un mapa para orientarse en la seguridad de los modelos de inteligencia artificial, siguiendo la estructura de la librería ART: qué persigue cada familia de ataques (evasión, envenenamiento, extracción e inferencia), dónde actúa cada tipo de defensa y cuál sirve contra qué."
+summary: "Un mapa para orientarse en la seguridad de los modelos de inteligencia artificial, siguiendo la estructura de la librería ART: qué persigue cada familia de ataques (evasión, envenenamiento, extracción e inferencia), dónde actúa cada tipo de defensa, y para qué sirven los estimadores, el preprocesado y las métricas."
 ---
 
 Un modelo de inteligencia artificial se puede atacar de muchas maneras: engañarlo con una entrada manipulada, corromper los datos con los que aprende, copiarlo a base de preguntas o sonsacarle información sobre las personas con cuyos datos se entrenó. Son problemas muy distintos, y conviene tenerlos ordenados antes de entrar en los detalles de cualquiera de ellos.
 
-Esta entrada es ese mapa. No explica cómo funciona ningún ataque concreto, sino **qué idea hay detrás de cada familia y qué busca quien la usa**. Después hace lo mismo con las defensas.
+Esta entrada es ese mapa. No explica cómo funciona ningún ataque concreto, sino **qué idea hay detrás de cada familia y qué busca quien la usa**. Después hace lo mismo con las defensas y con las piezas que hacen falta para ponerlas a prueba.
 
 Como guía uso la estructura de [Adversarial Robustness Toolbox](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/) (ART), la librería de Python en la que me apoyé para mi Trabajo de Fin de Máster. La creó IBM y hoy la aloja la fundación LF AI & Data. Sus módulos están organizados por tipo de amenaza y por tipo de defensa, así que su índice sirve también como clasificación:
 
 ```text
 art
-├── attacks
+├── attacks       # qué puede hacer un atacante
 │   ├── evasion
 │   ├── poisoning
 │   ├── extraction
@@ -44,7 +44,7 @@ art
 │       ├── membership_inference
 │       ├── model_inversion
 │       └── reconstruction
-├── defences
+├── defences      # cómo protegerse
 │   ├── preprocessor
 │   ├── postprocessor
 │   ├── trainer
@@ -54,8 +54,24 @@ art
 │   └── detector
 │       ├── evasion
 │       └── poison
-├── estimators
-└── metrics
+├── estimators    # a qué modelo se ataca o se defiende
+│   ├── classification
+│   ├── regression
+│   ├── object_detection
+│   ├── object_tracking
+│   ├── speech_recognition
+│   ├── generation
+│   ├── gan
+│   ├── certification
+│   └── poison_mitigation
+├── preprocessing # qué pasa con los datos antes del modelo
+│   ├── standardisation_mean_std
+│   ├── expectation_over_transformation
+│   ├── image
+│   └── audio
+├── metrics       # cuánto resiste
+├── evaluations   # pruebas completas
+└── ...           # piezas auxiliares
 ```
 
 ## Tres preguntas para situar un ataque
@@ -235,16 +251,65 @@ Esta tabla es una orientación mía a partir de la documentación de ART y de lo
 
 Las dos últimas columnas están más vacías, y eso también dice algo. Contra la extracción ayudan mucho medidas que no son de aprendizaje automático: limitar el número de consultas, exigir autenticación y vigilar usos extraños. Contra la inferencia, lo que mejor respaldo tiene es entrenar con **privacidad diferencial**, que limita matemáticamente cuánto puede influir cada registro en el modelo, a cambio de perder precisión.
 
+## Los estimadores: a qué se ataca
+
+`art.estimators`
+
+Hasta aquí he hablado de "el modelo" como si solo hubiera uno. En la práctica puede ser una red de PyTorch, un árbol de decisión de scikit-learn o un servicio externo del que no sabes nada. Un **estimador** es el envoltorio que ART pone alrededor de cualquiera de ellos para que ataques y defensas los traten igual.
+
+**Marcan qué puede hacer el atacante.** Un estimador declara qué deja ver del modelo. Si da acceso a los gradientes, admite ataques de caja blanca. Si solo ofrece predicciones, quedan los de caja negra. Es la misma pregunta del principio, qué sabe el atacante, convertida en código.
+
+**Se organizan por tarea**, porque equivocarse no significa lo mismo en todas:
+
+| Submódulo            | Qué hace el modelo                          | Qué puede buscar un atacante                                   |
+| -------------------- | ------------------------------------------- | -------------------------------------------------------------- |
+| `classification`     | Elige una categoría                         | Que elija otra                                                 |
+| `regression`         | Predice un número                           | Que se desvíe del valor real                                   |
+| `object_detection`   | Localiza objetos en una imagen              | Que no vea uno que está, o que vea uno que no existe           |
+| `object_tracking`    | Sigue un objeto a lo largo de un vídeo      | Que lo pierda o siga a otro                                    |
+| `speech_recognition` | Pasa voz a texto                            | Que transcriba una frase distinta de la que oye una persona    |
+| `generation`         | Genera contenido nuevo a partir de ruido    | Que genere lo que quiera el atacante ante una entrada secreta  |
+| `gan`                | Une un generador y su discriminador para entrenarlos juntos | Colar la puerta trasera durante ese entrenamiento |
+
+La diferencia entre los dos últimos merece una aclaración. Una GAN son dos redes que compiten: el **generador** crea y el **discriminador** juzga si lo creado parece real. `generation` envuelve solo el generador, que es lo que se distribuye y se usa una vez terminado. `gan` envuelve la pareja completa, que solo hace falta mientras se entrena. Por eso un atacante con acceso al entrenamiento trabaja con `gan`, y a uno que solo tiene el modelo publicado le basta con `generation`. Este segundo caso es el de [mi TFM](/blog/ataques-gan-red). ART solo trae estos dos estimadores para TensorFlow, así que escribí los equivalentes en PyTorch, que están en [su repositorio](https://github.com/nonodev96/RNA_SI).
+
+Quedan dos submódulos que no describen una tarea, sino un modelo **con la defensa incorporada**:
+
+- `certification`: modelos cuyas predicciones vienen con una garantía de robustez. Vuelvo a ellos más abajo.
+- `poison_mitigation`: modelos preparados para neutralizar puertas traseras. Son la pieza que usan por dentro los transformadores contra el envenenamiento.
+
+## El preprocesado: lo que pasa antes del modelo
+
+`art.preprocessing`
+
+Casi ningún modelo recibe los datos tal cual. Antes se escalan, se recortan o se normalizan. Este módulo incorpora esos pasos al estimador, y se confunde con facilidad con `art.defences.preprocessor`. Ambos actúan sobre la entrada, pero con distinta intención: **el de defensas quiere estropear un ataque y este quiere reproducir lo que les ocurre a los datos en la realidad**.
+
+- **`standardisation_mean_std`** resta la media y divide por la desviación típica, el ajuste más habitual antes de una red neuronal. No defiende de nada, pero importa mucho al evaluar. Si forma parte del estimador, el ataque trabaja sobre los datos originales y su límite se mide en unidades reales, como niveles de color. Si se deja fuera, es fácil medir un cambio que no equivale al que se cree.
+- **`expectation_over_transformation`** repite la entrada con variaciones al azar: giros, recortes, brillo, contraste, ruido o desenfoque. La idea es buscar un ataque que funcione **de media en todas ellas** y no solo en una imagen perfecta. Así se comprueba si sobreviviría en el mundo físico, donde cambian la luz y el ángulo, o frente a una defensa que introduce azar.
+- **`image`** y **`audio`** adaptan el formato: cambiar el tamaño de una imagen, completarla hasta que sea cuadrada o filtrar una señal de sonido.
+
 ## Cómo saber si una defensa funciona
 
-Una defensa sin medir es solo una esperanza. ART dedica otras dos partes a esto:
+Una defensa sin medir es solo una esperanza. ART dedica otras tres partes a esto:
 
 - **Métricas** (`art.metrics`): ponen número a la robustez, por ejemplo cuánto hay que cambiar una entrada para que el modelo falle, y también a cuánta información se filtra sobre los datos de entrenamiento.
+- **Evaluaciones** (`art.evaluations`): son pruebas completas, no un número suelto. Por ejemplo, una **curva de seguridad** muestra cómo cae el acierto a medida que se le permite al atacante cambiar más la entrada. Así se ve si el modelo aguanta y se degrada poco a poco o se hunde de golpe.
 - **Certificación** (`art.estimators.certification`): en lugar de probar ataques y ver si alguno funciona, busca una garantía de que la predicción no cambiará mientras la entrada no se altere más de cierto límite.
 
 La diferencia importa. Que un modelo resista los ataques que has probado no significa que resista el siguiente. Una certificación sí cubre todos los cambios posibles, pero solo dentro de ese límite.
 
 Al evaluar hay que ponerse en el peor caso: un atacante que **conoce la defensa** y adapta su ataque a ella. Muchas defensas que parecían buenas cayeron al probarlas así.
+
+## El resto de la librería
+
+Estas piezas no son ni ataque ni defensa, pero aparecen en el índice:
+
+- **`art.data_generators`**: entrega los datos por lotes, para entrenar con conjuntos que no caben en memoria.
+- **`art.summary_writer`**: registra cómo avanza un ataque para verlo en TensorBoard.
+- **`art.experimental`**: soporte todavía en pruebas, ahora mismo para modelos de JAX.
+- **`art.utils`**, **`art.visualization`**, **`art.config`**, **`art.optimizers`** y **`art.exceptions`**: funciones de apoyo, ajustes y errores propios.
+
+> He seguido la versión 1.20.1. La documentación en línea todavía menciona `art.estimators.encoding`, para modelos que resumen una entrada en un código más pequeño, pero esa versión ya no lo incluye.
 
 ## Por dónde empezar
 
@@ -266,7 +331,7 @@ Si te quedas con una sola idea, que sea esta: **la seguridad de un modelo no se 
 - [Ataques adversarios explicados con un ejemplo en PyTorch](/blog/ataques-adversarios-fgsm-pytorch): un ataque de evasión y su defensa, con código.
 - [Ataques a GANs con ReD explicados](/blog/ataques-gan-red): un ataque de envenenamiento, con los resultados de mi TFM.
 - [Mi TFM en PDF](https://github.com/nonodev96/RNA_SI/releases/download/tfm/TFM.pdf): _Redes neuronales adversarias en seguridad informática_. El capítulo 2 repasa ataques y defensas con muchas más referencias.
-- Documentación de ART: [ataques](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/attacks.html), [defensas](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/defences.html) y [métricas](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/metrics.html).
+- Documentación de ART: [ataques](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/attacks.html), [defensas](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/defences.html), [estimadores](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/estimators.html), [preprocesado](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/preprocessing.html), [métricas](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/metrics.html) y [evaluaciones](https://adversarial-robustness-toolbox.readthedocs.io/en/latest/modules/evaluations.html).
 - Nicolae, M.-I. et al. (2018). [Adversarial Robustness Toolbox v1.0.0](https://arxiv.org/abs/1807.01069). El artículo que presenta la librería.
 - Vassilev, A. et al. (2025). [Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations](https://csrc.nist.gov/pubs/ai/100/2/e2025/final), NIST AI 100-2 E2025.
 - Choquette-Choo, C. A. et al. (2020). [Label-Only Membership Inference Attacks](https://arxiv.org/abs/2007.14321). Por qué ocultar las probabilidades no basta y qué papel tiene la privacidad diferencial.

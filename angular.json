@@ -29,11 +29,15 @@
             "inlineStyleLanguage": "scss",
             "allowedCommonJsDependencies": [
               "front-matter",
-              "emoji-toolkit"
+              "emoji-toolkit",
+              "pako"
             ],
             "assets": [
               { "glob": "**/*", "input": "src/icons", "output": "/" },
-              "src/assets"
+              "src/assets",
+              { "glob": "pdf.worker.min.mjs", "input": "node_modules/pdfjs-dist/legacy/build", "output": "/assets/pdfjs" },
+              { "glob": "{cmaps,iccs,standard_fonts}/**/*", "input": "node_modules/pdfjs-dist", "output": "/assets/pdfjs" },
+              { "glob": "wasm/!(quickjs)*", "input": "node_modules/pdfjs-dist", "output": "/assets/pdfjs" }
             ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap-grid.css",

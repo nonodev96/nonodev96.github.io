@@ -14,7 +14,7 @@ const es = {
   title: 'Herramientas',
   lead: 'Utilidades pequeñas para el día a día. Funcionan en tu navegador: lo que escribes no se envía a ningún servidor.',
   description:
-    'Herramientas gratuitas de Antonio Mudarra que funcionan en el navegador: Pomodoro, códigos QR, contraseñas, contraste de colores y Base64.',
+    'Herramientas gratuitas de Antonio Mudarra que funcionan en el navegador: Pomodoro, códigos QR, contraseñas, contraste de colores, Base64 y editor de PDF.',
   listTitle: 'Listado de herramientas',
   back: 'Todas las herramientas',
   copy: 'Copiar',
@@ -52,6 +52,12 @@ const es = {
       lead: 'Codifica y decodifica texto en Base64, Base64URL y codificación de URL, con soporte para acentos y emojis.',
       description:
         'Codifica y decodifica texto en Base64, Base64URL y codificación de URL (percent-encoding) desde el navegador, con soporte completo de UTF-8.'
+    },
+    pdf: {
+      title: 'Editor de PDF',
+      lead: 'Une, divide, ordena y gira páginas, rellena formularios y añade texto o imágenes. Tus archivos no salen del navegador.',
+      description:
+        'Editor de PDF gratuito y sin registro: une, divide, ordena y gira páginas, rellena formularios y añade texto o imágenes sin subir tus archivos.'
     }
   } satisfies Record<ToolKey_t, ToolMeta_t>,
   qr: {
@@ -137,7 +143,7 @@ const en: ToolsUi_t = {
   title: 'Tools',
   lead: 'Small everyday utilities. They run in your browser: nothing you type is sent to a server.',
   description:
-    'Free tools by Antonio Mudarra that run in your browser: Pomodoro timer, QR codes, passwords, color contrast and Base64 encoding.',
+    'Free tools by Antonio Mudarra that run in your browser: Pomodoro timer, QR codes, passwords, color contrast, Base64 encoding and a PDF editor.',
   listTitle: 'Tool list',
   back: 'All tools',
   copy: 'Copy',
@@ -175,6 +181,12 @@ const en: ToolsUi_t = {
       lead: 'Encode and decode text as Base64, Base64URL and URL encoding, with support for accents and emoji.',
       description:
         'Encode and decode text as Base64, Base64URL and URL encoding (percent-encoding) in your browser, with full UTF-8 support.'
+    },
+    pdf: {
+      title: 'PDF editor',
+      lead: 'Merge, split, reorder and rotate pages, fill in forms and add text or images. Your files never leave the browser.',
+      description:
+        'Free PDF editor, no sign-up: merge, split, reorder and rotate pages, fill in forms and add text or images without uploading your files.'
     }
   },
   qr: {

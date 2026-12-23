@@ -2,9 +2,11 @@ import { RenderMode, type ServerRoute } from '@angular/ssr';
 
 import {
   LANGS,
+  PDF_TASKS,
   type PageKey_t,
   TOOL_KEYS,
   pagePath,
+  pdfTaskPath,
   toolPath
 } from '@app/portfolio/i18n/lang';
 import listArticles from '../assets/blog/list-articles.json';
@@ -38,6 +40,12 @@ export const serverRoutes: ServerRoute[] = [
     ...TOOL_KEYS.map(
       (tool): ServerRoute => ({
         path: toolPath(lang, tool).slice(1),
+        renderMode: RenderMode.Prerender
+      })
+    ),
+    ...PDF_TASKS.map(
+      (task): ServerRoute => ({
+        path: pdfTaskPath(lang, task).slice(1),
         renderMode: RenderMode.Prerender
       })
     ),

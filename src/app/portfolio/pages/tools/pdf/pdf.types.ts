@@ -9,6 +9,8 @@ export interface PdfSource_t {
   bytes: Uint8Array;
   /** El mismo documento abierto en pdf.js, para pintarlo. */
   doc: PDFDocumentProxy;
+  /** Tiene formulario. */
+  fields: boolean;
 }
 
 /** Una página del documento que se está montando. */
@@ -48,7 +50,26 @@ export interface ImageStamp_t extends StampBase_t {
   height: number;
 }
 
-export type Stamp_t = TextStamp_t | ImageStamp_t;
+/** Zona censurada: lo que hay debajo se elimina al descargar. */
+export interface BoxStamp_t extends StampBase_t {
+  type: 'box';
+  width: number;
+  height: number;
+}
+
+export type Stamp_t = TextStamp_t | ImageStamp_t | BoxStamp_t;
+
+/** Datos del documento. Las fechas, en formato ISO. */
+export interface PdfMetadata_t {
+  title: string;
+  author: string;
+  subject: string;
+  keywords: string;
+  creator: string;
+  producer: string;
+  created: string;
+  modified: string;
+}
 
 export interface PdfImage_t {
   bytes: Uint8Array;

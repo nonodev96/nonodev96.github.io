@@ -4,6 +4,8 @@ import {
   LANG_PREFIX,
   type Lang_t,
   PAGE_PATHS,
+  PDF_TASKS,
+  PDF_TASK_PATHS,
   TOOL_PATHS
 } from '@app/portfolio/i18n/lang';
 import { PortfolioLayoutComponent } from '@app/portfolio/layout/portfolio-layout.component';
@@ -122,10 +124,18 @@ function portfolioRoutes(lang: Lang_t): Route {
       {
         path: `${path.tools}/${tool.pdf}`,
         loadComponent: () =>
-          import('@app/portfolio/pages/tools/pdf/pdf.page').then(
-            (m) => m.PdfPage
+          import('@app/portfolio/pages/tools/pdf/pdf-home.page').then(
+            (m) => m.PdfHomePage
           )
       },
+      ...PDF_TASKS.map((task) => ({
+        path: `${path.tools}/${tool.pdf}/${PDF_TASK_PATHS[lang][task]}`,
+        data: { task },
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/pdf/pdf-task.page').then(
+            (m) => m.PdfTaskPage
+          )
+      })),
       {
         path: '**',
         loadComponent: () =>

@@ -55,9 +55,9 @@ const es = {
     },
     pdf: {
       title: 'Editor de PDF',
-      lead: 'Une, divide, ordena y gira páginas, rellena formularios y añade texto o imágenes. Tus archivos no salen del navegador.',
+      lead: 'Une, divide, convierte, edita, firma o censura archivos PDF. Elige una tarea: tus archivos no salen del navegador.',
       description:
-        'Editor de PDF gratuito y sin registro: une, divide, ordena y gira páginas, rellena formularios y añade texto o imágenes sin subir tus archivos.'
+        'Herramientas PDF gratuitas y sin registro: une, divide, convierte a JPG, numera, firma, recorta y censura documentos sin subir tus archivos.'
     }
   } satisfies Record<ToolKey_t, ToolMeta_t>,
   qr: {
@@ -184,9 +184,9 @@ const en: ToolsUi_t = {
     },
     pdf: {
       title: 'PDF editor',
-      lead: 'Merge, split, reorder and rotate pages, fill in forms and add text or images. Your files never leave the browser.',
+      lead: 'Merge, split, convert, edit, sign or redact PDF files. Pick a task: your files never leave the browser.',
       description:
-        'Free PDF editor, no sign-up: merge, split, reorder and rotate pages, fill in forms and add text or images without uploading your files.'
+        'Free PDF tools, no sign-up: merge, split, convert to JPG, number, sign, crop and redact documents without uploading your files.'
     }
   },
   qr: {

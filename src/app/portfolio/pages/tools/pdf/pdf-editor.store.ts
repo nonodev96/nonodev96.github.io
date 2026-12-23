@@ -1,9 +1,13 @@
 import { Injectable, computed, signal } from '@angular/core';
+import type { PDFDocumentProxy } from 'pdfjs-dist';
 
 import { readImage } from './images';
+import type { Decor_t } from './marks';
 import {
+  type BoxStamp_t,
   type FormValues_t,
   type PdfImage_t,
+  type PdfMetadata_t,
   type PdfPage_t,
   type PdfSource_t,
   PdfToolError,
@@ -33,9 +37,22 @@ export class PdfEditorStore {
   readonly sources = signal<ReadonlyMap<string, PdfSource_t>>(new Map());
   readonly images = signal<ReadonlyMap<string, PdfImage_t>>(new Map());
   readonly forms = signal<FormValues_t>({});
+  /** Numeración, marca de agua o recorte de la tarea abierta. */
+  readonly decor = signal<Decor_t>({});
 
   readonly pages = computed(() => this.edit().pages);
   readonly stamps = computed(() => this.edit().stamps);
+  /** Nombre del primer archivo, sin extensión. */
+  readonly name = computed(() => {
+    for (const { sourceId } of this.pages()) {
+      const name = this.sources().get(sourceId)?.name;
+      if (name) return name.replace(/\.[^.]+$/, '');
+    }
+    return '';
+  });
+  readonly hasFields = computed(() =>
+    this.pages().some(({ sourceId }) => this.sources().get(sourceId)?.fields)
+  );
   readonly canUndo = computed(() => this.history().length > 0);
 
   /* ------------------------------------------------------------ abrir */
@@ -72,9 +89,10 @@ export class PdfEditorStore {
       void doc.loadingTask.destroy();
       throw new PdfToolError('unreadable');
     }
+    const fields = !!(await doc.getFieldObjects());
     const id = crypto.randomUUID();
     this.sources.update((map) =>
-      new Map(map).set(id, { id, name, kind, bytes, doc })
+      new Map(map).set(id, { id, name, kind, bytes, doc, fields })
     );
     const added = Array.from({ length: count }, (_, index) => ({
       id: `${id}:${index}`,
@@ -183,44 +201,113 @@ export class PdfEditorStore {
     this.edit.update(next);
   }
 
+  /** Deja abierto solo este PDF, para seguir trabajando con un resultado. */
+  async replaceWith(name: string, bytes: Uint8Array): Promise<void> {
+    this.clear();
+    await this.addSource(name, 'pdf', bytes);
+    this.history.set([]);
+  }
+
   /* --------------------------------------------------------- exportar */
 
-  async build(pages: PdfPage_t[], flatten: boolean): Promise<Uint8Array> {
-    const { buildPdf } = await import('./pdf-export');
-    return buildPdf({
+  async build(
+    pages: PdfPage_t[],
+    options: { flatten?: boolean; metadata?: PdfMetadata_t } = {}
+  ): Promise<Uint8Array> {
+    const { buildPdf, replacePages } = await import('./pdf-export');
+    const boxes = pages.map((page) =>
+      this.stamps().filter(
+        (stamp): stamp is BoxStamp_t =>
+          stamp.type === 'box' && stamp.pageId === page.id
+      )
+    );
+    const redacted = boxes.some((list) => list.length);
+    const bytes = await buildPdf({
       pages,
-      flatten,
+      flatten: redacted || !!options.flatten,
+      fresh: redacted,
       sources: this.sources(),
       stamps: this.stamps(),
       images: this.images(),
-      forms: this.forms()
+      forms: this.forms(),
+      decor: this.decor(),
+      metadata: options.metadata ?? null
     });
-  }
+    if (!redacted) return bytes;
 
-  /** Un PDF por grupo de páginas, juntos en un ZIP. */
-  async buildZip(
-    groups: number[][],
-    flatten: boolean,
-    fileName: (group: number[]) => string
-  ): Promise<Uint8Array> {
-    const { zipSync } = await import('fflate');
-    const files: Record<string, Uint8Array> = {};
-    for (const [i, group] of groups.entries()) {
-      const pages = group.map((index) => this.pages()[index]);
-      const order = String(i + 1).padStart(String(groups.length).length, '0');
-      files[`${order}-${fileName(group)}`] = await this.build(pages, flatten);
+    // Tapar no basta: el texto seguiría dentro. Cada página censurada pasa a ser
+    // una imagen, ya sin lo que había debajo, y el documento se crea de nuevo.
+    const { openPdf, pageCanvas, canvasBytes } = await import('./pdf-view');
+    const doc = await openPdf(bytes);
+    try {
+      const images = new Map();
+      for (const [i, list] of boxes.entries()) {
+        if (!list.length) continue;
+        const { canvas, width, height } = await pageCanvas(doc, i, 200, list);
+        const jpeg = await canvasBytes(canvas, 'jpeg');
+        images.set(i, { jpeg, width, height });
+      }
+      return await replacePages(bytes, images);
+    } finally {
+      void doc.loadingTask.destroy();
     }
-    // Los PDF ya van comprimidos: el ZIP solo los agrupa.
-    return zipSync(files, { level: 0 });
   }
 
-  async text(): Promise<string> {
+  /** Cada página del resultado como imagen. */
+  async exportImages(
+    format: 'png' | 'jpeg',
+    dpi: number
+  ): Promise<Uint8Array[]> {
+    const { pageCanvas, canvasBytes } = await import('./pdf-view');
+    return this.eachPage(async (doc, i) =>
+      canvasBytes((await pageCanvas(doc, i, dpi)).canvas, format)
+    );
+  }
+
+  async exportText(): Promise<string> {
     const { pageText } = await import('./pdf-view');
-    const texts: string[] = [];
-    for (const page of this.pages()) {
-      const source = this.sources().get(page.sourceId);
-      if (source) texts.push(await pageText(source.doc, page.index));
-    }
-    return texts.join('\n\n');
+    return (await this.eachPage(pageText)).join('\n\n');
   }
+
+  async metadata(): Promise<PdfMetadata_t | null> {
+    const { readMetadata } = await import('./pdf-export');
+    const page = this.pages().find(
+      ({ sourceId }) => this.sources().get(sourceId)?.kind === 'pdf'
+    );
+    const source = page && this.sources().get(page.sourceId);
+    return source ? readMetadata(source.bytes) : null;
+  }
+
+  /** Parte del PDF ya montado, para que cuenten los cambios y lo censurado. */
+  private async eachPage<T>(
+    read: (doc: PDFDocumentProxy, index: number) => Promise<T>
+  ): Promise<T[]> {
+    const { openPdf } = await import('./pdf-view');
+    const doc = await openPdf(await this.build(this.pages()));
+    try {
+      const results: T[] = [];
+      for (let i = 0; i < doc.numPages; i++) results.push(await read(doc, i));
+      return results;
+    } finally {
+      void doc.loadingTask.destroy();
+    }
+  }
+}
+
+/** Junta archivos en un ZIP, numerados para que conserven el orden. */
+export async function zipFiles(
+  files: { name: string; bytes: Uint8Array }[]
+): Promise<Uint8Array> {
+  const { zipSync } = await import('fflate');
+  const digits = String(files.length).length;
+  // Los PDF y las imágenes ya van comprimidos: el ZIP solo los agrupa.
+  return zipSync(
+    Object.fromEntries(
+      files.map(({ name, bytes }, i) => [
+        `${String(i + 1).padStart(digits, '0')}-${name}`,
+        bytes
+      ])
+    ),
+    { level: 0 }
+  );
 }

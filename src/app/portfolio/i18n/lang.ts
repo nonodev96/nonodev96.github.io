@@ -72,6 +72,65 @@ export const TOOL_PATHS: Record<Lang_t, Record<ToolKey_t, string>> = {
   }
 };
 
+/** Tareas del editor de PDF, en el orden en que se listan. */
+export const PDF_TASKS = [
+  'merge',
+  'split',
+  'organize',
+  'rotate',
+  'images',
+  'export',
+  'text',
+  'edit',
+  'forms',
+  'sign',
+  'numbers',
+  'watermark',
+  'crop',
+  'redact',
+  'metadata'
+] as const;
+
+export type PdfTask_t = (typeof PDF_TASKS)[number];
+
+/** Ruta de cada tarea por idioma, dentro de la herramienta `pdf`. */
+export const PDF_TASK_PATHS: Record<Lang_t, Record<PdfTask_t, string>> = {
+  es: {
+    merge: 'unir',
+    split: 'dividir',
+    organize: 'ordenar',
+    rotate: 'girar',
+    images: 'imagenes-a-pdf',
+    export: 'pdf-a-jpg',
+    text: 'pdf-a-texto',
+    edit: 'editar',
+    forms: 'rellenar-formulario',
+    sign: 'firmar',
+    numbers: 'numerar-paginas',
+    watermark: 'marca-de-agua',
+    crop: 'recortar',
+    redact: 'censurar',
+    metadata: 'metadatos'
+  },
+  en: {
+    merge: 'merge',
+    split: 'split',
+    organize: 'organize',
+    rotate: 'rotate',
+    images: 'images-to-pdf',
+    export: 'pdf-to-jpg',
+    text: 'pdf-to-text',
+    edit: 'edit',
+    forms: 'fill-form',
+    sign: 'sign',
+    numbers: 'page-numbers',
+    watermark: 'watermark',
+    crop: 'crop',
+    redact: 'redact',
+    metadata: 'metadata'
+  }
+};
+
 /** Prefijo de URL de cada idioma. */
 export const LANG_PREFIX: Record<Lang_t, string> = { es: '', en: '/en' };
 
@@ -84,6 +143,11 @@ export function pagePath(lang: Lang_t, key: PageKey_t): string {
 /** URL absoluta (desde la raíz) de una herramienta en un idioma. */
 export function toolPath(lang: Lang_t, tool: ToolKey_t): string {
   return `${pagePath(lang, 'tools')}/${TOOL_PATHS[lang][tool]}`;
+}
+
+/** URL absoluta (desde la raíz) de una tarea del editor de PDF. */
+export function pdfTaskPath(lang: Lang_t, task: PdfTask_t): string {
+  return `${toolPath(lang, 'pdf')}/${PDF_TASK_PATHS[lang][task]}`;
 }
 
 function splitUrl(url: string): string {
@@ -111,6 +175,10 @@ export function translateUrl(url: string, to: Lang_t): string {
   if (!key) return pagePath(to, 'home');
   if (key === 'tools' && tail.length) {
     const tool = TOOL_KEYS.find((k) => TOOL_PATHS[from][k] === tail[0]);
+    const task =
+      tool === 'pdf' &&
+      PDF_TASKS.find((k) => PDF_TASK_PATHS[from][k] === tail[1]);
+    if (task) return pdfTaskPath(to, task);
     return tool ? toolPath(to, tool) : pagePath(to, 'tools');
   }
   const base = pagePath(to, key);

@@ -3,6 +3,7 @@ import {
   PDFArray,
   PDFButton,
   PDFCheckBox,
+  PDFContentStream,
   PDFDict,
   PDFDocument,
   PDFDropdown,
@@ -13,12 +14,14 @@ import {
   PDFOptionList,
   type PDFPage,
   PDFRadioGroup,
+  PDFRawStream,
   PDFRef,
   PDFSignature,
   PDFStream,
   PDFTextField,
   StandardFonts,
   concatTransformationMatrix,
+  decodePDFRawStream,
   degrees,
   drawObject,
   popGraphicsState,
@@ -27,9 +30,17 @@ import {
 } from 'pdf-lib';
 
 import {
+  type Decor_t,
+  type TextMark_t,
+  cropArea,
+  pageMarks,
+  viewToPdf
+} from './marks';
+import {
   type FormValues_t,
   LINE_HEIGHT,
   type PdfImage_t,
+  type PdfMetadata_t,
   type PdfPage_t,
   PdfToolError,
   type Stamp_t
@@ -52,6 +63,11 @@ export interface ExportInput_t {
   forms: FormValues_t;
   /** Convierte los formularios en contenido fijo. */
   flatten: boolean;
+  /** Empieza de cero: no conserva nada del documento original salvo sus páginas. */
+  fresh: boolean;
+  decor: Decor_t;
+  /** Sustituye a todos los metadatos del documento. */
+  metadata: PdfMetadata_t | null;
 }
 
 /** Comprueba que pdf-lib puede trabajar con el PDF y devuelve cuántas páginas ve. */
@@ -119,7 +135,9 @@ export async function buildPdf(input: ExportInput_t): Promise<Uint8Array> {
       input.sources.get(id)?.kind === 'pdf' &&
       used.get(id)?.length === docs.get(id)?.getPageCount()
   );
-  const baseId = complete.find((id) => hasForm(docs.get(id))) ?? complete[0];
+  const baseId = input.fresh
+    ? ''
+    : complete.find((id) => hasForm(docs.get(id))) ?? complete[0];
   const output = docs.get(baseId) ?? (await PDFDocument.create());
 
   const placed = new Map<string, PDFPage>();
@@ -128,7 +146,12 @@ export async function buildPdf(input: ExportInput_t): Promise<Uint8Array> {
     const flatten = id !== baseId || input.flatten;
     await fillForm(doc, input.forms[id], flatten);
     if (flatten) flattenForm(doc);
-    if (id !== baseId) for (const i of indices) detachPage(doc.getPage(i));
+    if (id !== baseId) {
+      for (const i of indices) {
+        detachPage(doc.getPage(i));
+        pruneResources(doc.getPage(i));
+      }
+    }
     const pages =
       id === baseId
         ? indices.map((i) => doc.getPage(i))
@@ -148,9 +171,27 @@ export async function buildPdf(input: ExportInput_t): Promise<Uint8Array> {
 
   const fonts = new FontPicker(output);
   const images = new Map<string, PDFImage>();
-  for (const { page, target } of result) {
+  for (const [index, { page, target }] of result.entries()) {
     for (const stamp of input.stamps.filter((s) => s.pageId === page.id)) {
       await drawStamp(output, target, stamp, input.images, images, fonts);
+    }
+    const geometry = { box: visibleBox(target), rotation: rotationOf(target) };
+    const marks = pageMarks(geometry, index, result.length, input.decor);
+    for (const mark of marks) await drawMark(target, mark, fonts);
+    const area = cropArea(geometry, page.id, input.decor.crop);
+    if (area) {
+      const [ax, ay] = viewToPdf(geometry, area.x, area.y);
+      const [bx, by] = viewToPdf(
+        geometry,
+        area.x + area.width,
+        area.y + area.height
+      );
+      target.setCropBox(
+        Math.min(ax, bx),
+        Math.min(ay, by),
+        Math.abs(bx - ax),
+        Math.abs(by - ay)
+      );
     }
   }
 
@@ -158,10 +199,87 @@ export async function buildPdf(input: ExportInput_t): Promise<Uint8Array> {
     output,
     result.map(({ target }) => target)
   );
+  if (input.metadata) setMetadata(output, input.metadata);
   return output.save({ updateFieldAppearances: false, addDefaultPage: false });
 }
 
+/** Sustituye páginas por su imagen, sin dejar en el archivo las originales. */
+export async function replacePages(
+  bytes: Uint8Array,
+  replacements: ReadonlyMap<
+    number,
+    { jpeg: Uint8Array; width: number; height: number }
+  >
+): Promise<Uint8Array> {
+  const source = await load(bytes);
+  const output = await PDFDocument.create();
+  const kept = source.getPageIndices().filter((i) => !replacements.has(i));
+  for (const i of kept) {
+    detachPage(source.getPage(i));
+    // Sin saber qué recursos usa la página podría quedar dentro algo censurado.
+    if (!pruneResources(source.getPage(i))) throw new PdfToolError('export');
+  }
+  const copies = await output.copyPages(source, kept);
+  for (const i of source.getPageIndices()) {
+    const image = replacements.get(i);
+    if (!image) {
+      output.addPage(copies[kept.indexOf(i)]);
+      continue;
+    }
+    const { width, height } = image;
+    output
+      .addPage([width, height])
+      .drawImage(await output.embedJpg(image.jpeg), {
+        x: 0,
+        y: 0,
+        width,
+        height
+      });
+  }
+  return output.save({ updateFieldAppearances: false });
+}
+
 /* ------------------------------------------------------------ añadidos */
+
+async function drawMark(
+  page: PDFPage,
+  mark: TextMark_t,
+  fonts: FontPicker
+): Promise<void> {
+  const font = await fonts.for(mark.text);
+  const back =
+    font.widthOfTextAtSize(mark.text, mark.size) *
+    { start: 0, middle: 0.5, end: 1 }[mark.anchor];
+  const a = (mark.angle * Math.PI) / 180;
+  page.drawText(mark.text, {
+    x: mark.x - back * Math.cos(a),
+    y: mark.y - back * Math.sin(a),
+    rotate: degrees(mark.angle),
+    font,
+    size: mark.size,
+    color: hexColor(mark.color),
+    opacity: mark.opacity
+  });
+}
+
+function rotationOf(page: PDFPage): number {
+  return ((page.getRotation().angle % 360) + 360) % 360;
+}
+
+/** La parte de la página que enseñan los lectores: CropBox dentro de MediaBox. */
+function visibleBox(page: PDFPage): number[] {
+  const media = page.getMediaBox();
+  const crop = page.getCropBox();
+  const box = [
+    Math.max(media.x, crop.x),
+    Math.max(media.y, crop.y),
+    Math.min(media.x + media.width, crop.x + crop.width),
+    Math.min(media.y + media.height, crop.y + crop.height)
+  ];
+  return box[2] > box[0] && box[3] > box[1]
+    ? box
+    : [media.x, media.y, media.x + media.width, media.y + media.height];
+}
 
 async function drawStamp(
   pdf: PDFDocument,
@@ -183,6 +301,7 @@ async function drawStamp(
     });
     return;
   }
+  if (stamp.type === 'box') return; // Se aplica después, ver replacePages().
   let image = embedded.get(stamp.imageId);
   if (!image) {
     const data = images.get(stamp.imageId);
@@ -402,8 +521,9 @@ function numbers(value: unknown, length: number): number[] | null {
  * lectura), porque pdf-lib las copiaría enteras aunque no estén en el resultado.
  */
 function detachPage(page: PDFPage): void {
-  page.node.delete(N('AA'));
-  page.node.delete(N('B'));
+  for (const key of ['AA', 'B', 'Metadata', 'PieceInfo']) {
+    page.node.delete(N(key));
+  }
   filterAnnotations(page, (annotation) => {
     const action = annotation.lookup(N('A'));
     const external =
@@ -450,4 +570,140 @@ function setPageOrder(pdf: PDFDocument, pages: PDFPage[]): void {
   for (const key of inherited) root.delete(key);
   root.set(N('Kids'), pdf.context.obj(pages.map(({ ref }) => ref)));
   root.set(N('Count'), PDFNumber.of(pages.length));
+}
+
+/**
+ * Muchos programas dan a todas las páginas la misma lista de recursos. Se
+ * quitan los que esta página no usa, para no llevarse las imágenes de otras.
+ * Devuelve false si no se puede leer el contenido, y entonces no toca nada.
+ */
+function pruneResources(page: PDFPage): boolean {
+  const contents = page.node.lookup(N('Contents'));
+  const streams =
+    contents instanceof PDFArray
+      ? Array.from({ length: contents.size() }, (_, i) => contents.lookup(i))
+      : [contents];
+  const resources = page.node.Resources();
+  if (!resources || !contents) return true;
+  const used = usedResources(resources, streams, new Set());
+  if (used) page.node.set(N('Resources'), used);
+  return !!used;
+}
+
+function usedResources(
+  resources: PDFDict,
+  streams: unknown[],
+  visited: Set<unknown>
+): PDFDict | null {
+  const names = new Set<PDFName>();
+  // Un formulario sin recursos propios usa los de quien lo dibuja.
+  const objects = resources.lookup(N('XObject'));
+  const borrowing =
+    objects instanceof PDFDict
+      ? objects
+          .keys()
+          .map((name) => objects.lookup(name))
+          .filter((o) => o instanceof PDFStream && borrowsResources(o))
+      : [];
+  for (const stream of [...streams, ...borrowing]) {
+    const content = decode(stream);
+    if (content === null) return null;
+    for (const [, name] of content.matchAll(/\/([^\s/<>[\](){}%]+)/g)) {
+      names.add(N(name));
+    }
+  }
+  const result = resources.clone();
+  for (const category of ['XObject', 'Pattern', 'ExtGState']) {
+    const dict = resources.lookup(N(category));
+    if (!(dict instanceof PDFDict)) continue;
+    const used = dict.clone();
+    for (const name of dict.keys()) {
+      if (!names.has(name)) {
+        used.delete(name);
+        continue;
+      }
+      const form = dict.lookup(name);
+      if (!(form instanceof PDFStream) || visited.has(form)) continue;
+      visited.add(form);
+      const own = form.dict.lookup(N('Resources'));
+      if (own instanceof PDFDict) {
+        const inner = usedResources(own, [form], visited);
+        if (!inner) return null;
+        form.dict.set(N('Resources'), inner);
+      }
+    }
+    result.set(N(category), used);
+  }
+  return result;
+}
+
+function borrowsResources(stream: PDFStream): boolean {
+  return (
+    stream.dict.lookup(N('Subtype')) === N('Form') &&
+    !stream.dict.has(N('Resources'))
+  );
+}
+
+function decode(stream: unknown): string | null {
+  try {
+    const bytes =
+      stream instanceof PDFRawStream
+        ? decodePDFRawStream(stream).decode()
+        : stream instanceof PDFContentStream
+          ? stream.getUnencodedContents()
+          : null;
+    return bytes && new TextDecoder('latin1').decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+/* ----------------------------------------------------------- metadatos */
+
+export async function readMetadata(bytes: Uint8Array): Promise<PdfMetadata_t> {
+  const pdf = await load(bytes);
+  const read = (get: () => string | Date | undefined): string => {
+    try {
+      const value = get();
+      return value instanceof Date ? value.toISOString() : value ?? '';
+    } catch {
+      return ''; // Valor con un tipo que no toca o fecha imposible.
+    }
+  };
+  return {
+    title: read(() => pdf.getTitle()),
+    author: read(() => pdf.getAuthor()),
+    subject: read(() => pdf.getSubject()),
+    keywords: read(() => pdf.getKeywords()),
+    creator: read(() => pdf.getCreator()),
+    producer: read(() => pdf.getProducer()),
+    created: read(() => pdf.getCreationDate()),
+    modified: read(() => pdf.getModificationDate())
+  };
+}
+
+function setMetadata(pdf: PDFDocument, data: PdfMetadata_t): void {
+  const { context, catalog } = pdf;
+  // El bloque XMP repite estos datos: si se dejara, se contradirían.
+  for (const ref of [context.trailerInfo.Info, catalog.get(N('Metadata'))]) {
+    if (ref instanceof PDFRef) context.delete(ref);
+  }
+  context.trailerInfo.Info = undefined;
+  catalog.delete(N('Metadata'));
+  catalog.delete(N('PieceInfo'));
+  for (const page of pdf.getPages()) {
+    for (const key of ['Metadata', 'PieceInfo', 'LastModified']) {
+      const ref = page.node.get(N(key));
+      if (ref instanceof PDFRef) context.delete(ref);
+      page.node.delete(N(key));
+    }
+  }
+  if (data.title) pdf.setTitle(data.title);
+  if (data.author) pdf.setAuthor(data.author);
+  if (data.subject) pdf.setSubject(data.subject);
+  if (data.keywords) pdf.setKeywords([data.keywords]);
+  if (data.creator) pdf.setCreator(data.creator);
+  if (data.producer) pdf.setProducer(data.producer);
+  if (data.created) pdf.setCreationDate(new Date(data.created));
+  if (data.modified) pdf.setModificationDate(new Date(data.modified));
 }

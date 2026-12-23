@@ -130,7 +130,7 @@ const es = {
   },
   background: {
     start: 'Quitar el fondo',
-    help: 'Funciona con personas, animales, objetos y logos que destaquen sobre el fondo. La primera vez descarga unos 20 MB; la imagen no sale de tu navegador.',
+    help: 'Funciona con personas, animales, objetos y logos que destaquen sobre el fondo. La primera vez descarga unos 5 MB; la imagen no sale de tu navegador.',
     fill: 'Fondo nuevo',
     fills: { transparent: 'Transparente', color: 'Color' },
     note: 'Con pelo muy fino, cristal u objetos pegados al fondo, los bordes pueden no quedar perfectos.'
@@ -363,7 +363,7 @@ const en: ImageUi_t = {
   },
   background: {
     start: 'Remove the background',
-    help: 'It works with people, animals, objects and logos that stand out from the background. The first time it downloads about 20 MB; the image never leaves your browser.',
+    help: 'It works with people, animals, objects and logos that stand out from the background. The first time it downloads about 5 MB; the image never leaves your browser.',
     fill: 'New background',
     fills: { transparent: 'Transparent', color: 'Color' },
     note: 'With very fine hair, glass or objects that blend into the background, edges may not be perfect.'

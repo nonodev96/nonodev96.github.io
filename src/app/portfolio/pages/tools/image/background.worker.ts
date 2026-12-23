@@ -1,27 +1,42 @@
-import { InferenceSession, Tensor, env } from 'onnxruntime-web/wasm';
+import { setWasmPaths } from '@tensorflow/tfjs-backend-wasm';
+import { type GraphModel, loadGraphModel } from '@tensorflow/tfjs-converter';
+import {
+  type Tensor,
+  env,
+  ready,
+  setBackend,
+  tensor4d,
+  tidy
+} from '@tensorflow/tfjs-core';
 
 import type { MaskRequest_t, MaskResponse_t } from './background.types';
 
 /**
- * Separa lo principal de una imagen de su fondo con U²-Netp. Va en un
- * trabajador para que la página no se quede parada mientras tanto.
+ * Separa lo principal de una imagen de su fondo con U²-Netp y
+ * TensorFlow.js. Va en un trabajador para que la página no se quede parada mientras tanto.
  */
-const MODEL = '/assets/models/u2netp.onnx';
+const MODEL = '/assets/models/u2netp/model.json';
 const MEAN = [0.485, 0.456, 0.406];
 const DEVIATION = [0.229, 0.224, 0.225];
 
+setWasmPaths('/assets/tfjs/');
 // Sin hilos: GitHub Pages no envía las cabeceras que exigen.
-env.wasm.numThreads = 1;
-env.wasm.wasmPaths = { wasm: '/assets/onnx/ort-wasm-simd-threaded.wasm' };
+env().set('WASM_HAS_MULTITHREAD_SUPPORT', false);
 
-let session: Promise<InferenceSession> | undefined;
+let model: Promise<GraphModel> | undefined;
 
-function open(): Promise<InferenceSession> {
-  session ??= InferenceSession.create(MODEL).catch((error) => {
-    session = undefined; // si falla la descarga, se puede reintentar
+function open(): Promise<GraphModel> {
+  model ??= load().catch((error) => {
+    model = undefined; // si falla la descarga, se puede reintentar
     throw error;
   });
-  return session;
+  return model;
+}
+
+async function load(): Promise<GraphModel> {
+  if (!(await setBackend('wasm'))) throw new Error('wasm');
+  await ready();
+  return loadGraphModel(MODEL);
 }
 
 addEventListener('message', async ({ data }: MessageEvent<MaskRequest_t>) => {
@@ -35,7 +50,7 @@ addEventListener('message', async ({ data }: MessageEvent<MaskRequest_t>) => {
 });
 
 async function predict({ data, width, height }: ImageData) {
-  const model = await open();
+  const network = await open();
   const size = width * height;
   let max = 1;
   for (let i = 0; i < data.length; i++) {
@@ -44,13 +59,14 @@ async function predict({ data, width, height }: ImageData) {
   const values = new Float32Array(size * 3);
   for (let i = 0; i < size; i++) {
     for (let c = 0; c < 3; c++) {
-      values[c * size + i] = (data[i * 4 + c] / max - MEAN[c]) / DEVIATION[c];
+      values[i * 3 + c] = (data[i * 4 + c] / max - MEAN[c]) / DEVIATION[c];
     }
   }
-  const output = await model.run({
-    [model.inputNames[0]]: new Tensor('float32', values, [1, 3, height, width])
-  });
-  const mask = output[model.outputNames[0]].data as Float32Array;
+  const output = tidy(
+    () => network.predict(tensor4d(values, [1, height, width, 3])) as Tensor
+  );
+  const mask = (await output.data()) as Float32Array;
+  output.dispose();
   let [low, high] = [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY];
   for (const value of mask) {
     if (value < low) low = value;

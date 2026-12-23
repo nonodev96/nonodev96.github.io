@@ -26,18 +26,24 @@
               "zone.js"
             ],
             "tsConfig": "tsconfig.app.json",
+            "webWorkerTsConfig": "tsconfig.worker.json",
             "inlineStyleLanguage": "scss",
             "allowedCommonJsDependencies": [
               "front-matter",
               "emoji-toolkit",
-              "pako"
+              "pako",
+              "upng-js"
             ],
             "assets": [
               { "glob": "**/*", "input": "src/icons", "output": "/" },
               "src/assets",
               { "glob": "pdf.worker.min.mjs", "input": "node_modules/pdfjs-dist/legacy/build", "output": "/assets/pdfjs" },
               { "glob": "{cmaps,iccs,standard_fonts}/**/*", "input": "node_modules/pdfjs-dist", "output": "/assets/pdfjs" },
-              { "glob": "wasm/!(quickjs)*", "input": "node_modules/pdfjs-dist", "output": "/assets/pdfjs" }
+              { "glob": "wasm/!(quickjs)*", "input": "node_modules/pdfjs-dist", "output": "/assets/pdfjs" },
+              { "glob": "ort-wasm-simd-threaded.wasm", "input": "node_modules/onnxruntime-web/dist", "output": "/assets/onnx" },
+              { "glob": "*.wasm", "input": "node_modules/@jsquash/webp/codec/enc", "output": "/assets/webp" },
+              { "glob": "avif_enc.wasm", "input": "node_modules/@jsquash/avif/codec/enc", "output": "/assets/avif" },
+              { "glob": "{libheif-bundle.mjs,LICENSE}", "input": "node_modules/libheif-js/libheif-wasm", "output": "/assets/heif" }
             ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap-grid.css",

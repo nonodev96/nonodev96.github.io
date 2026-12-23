@@ -22,7 +22,8 @@ export const TOOL_KEYS = [
   'password',
   'contrast',
   'encoder',
-  'pdf'
+  'pdf',
+  'image'
 ] as const;
 
 export type ToolKey_t = (typeof TOOL_KEYS)[number];
@@ -60,7 +61,8 @@ export const TOOL_PATHS: Record<Lang_t, Record<ToolKey_t, string>> = {
     password: 'generador-contrasenas',
     contrast: 'contraste-colores',
     encoder: 'codificador-base64-url',
-    pdf: 'editor-pdf'
+    pdf: 'editor-pdf',
+    image: 'editor-imagenes'
   },
   en: {
     pomodoro: 'pomodoro',
@@ -68,7 +70,8 @@ export const TOOL_PATHS: Record<Lang_t, Record<ToolKey_t, string>> = {
     password: 'password-generator',
     contrast: 'color-contrast',
     encoder: 'base64-url-encoder',
-    pdf: 'pdf-editor'
+    pdf: 'pdf-editor',
+    image: 'image-editor'
   }
 };
 
@@ -131,6 +134,47 @@ export const PDF_TASK_PATHS: Record<Lang_t, Record<PdfTask_t, string>> = {
   }
 };
 
+/** Tareas del editor de imágenes, en el orden en que se listan. */
+export const IMAGE_TASKS = [
+  'crop',
+  'rotate',
+  'resize',
+  'convert',
+  'adjust',
+  'background',
+  'text',
+  'hide',
+  'metadata'
+] as const;
+
+export type ImageTask_t = (typeof IMAGE_TASKS)[number];
+
+/** Ruta de cada tarea por idioma, dentro de la herramienta `image`. */
+export const IMAGE_TASK_PATHS: Record<Lang_t, Record<ImageTask_t, string>> = {
+  es: {
+    crop: 'recortar',
+    rotate: 'girar-voltear',
+    resize: 'redimensionar',
+    convert: 'comprimir-convertir',
+    adjust: 'ajustar-color',
+    background: 'quitar-fondo',
+    text: 'texto-marca-de-agua',
+    hide: 'pixelar-tapar',
+    metadata: 'borrar-datos-ocultos'
+  },
+  en: {
+    crop: 'crop',
+    rotate: 'rotate-flip',
+    resize: 'resize',
+    convert: 'compress-convert',
+    adjust: 'adjust-colors',
+    background: 'remove-background',
+    text: 'text-watermark',
+    hide: 'pixelate-cover',
+    metadata: 'remove-hidden-data'
+  }
+};
+
 /** Prefijo de URL de cada idioma. */
 export const LANG_PREFIX: Record<Lang_t, string> = { es: '', en: '/en' };
 
@@ -148,6 +192,11 @@ export function toolPath(lang: Lang_t, tool: ToolKey_t): string {
 /** URL absoluta (desde la raíz) de una tarea del editor de PDF. */
 export function pdfTaskPath(lang: Lang_t, task: PdfTask_t): string {
   return `${toolPath(lang, 'pdf')}/${PDF_TASK_PATHS[lang][task]}`;
+}
+
+/** URL absoluta (desde la raíz) de una tarea del editor de imágenes. */
+export function imageTaskPath(lang: Lang_t, task: ImageTask_t): string {
+  return `${toolPath(lang, 'image')}/${IMAGE_TASK_PATHS[lang][task]}`;
 }
 
 function splitUrl(url: string): string {
@@ -175,10 +224,16 @@ export function translateUrl(url: string, to: Lang_t): string {
   if (!key) return pagePath(to, 'home');
   if (key === 'tools' && tail.length) {
     const tool = TOOL_KEYS.find((k) => TOOL_PATHS[from][k] === tail[0]);
-    const task =
-      tool === 'pdf' &&
-      PDF_TASKS.find((k) => PDF_TASK_PATHS[from][k] === tail[1]);
-    if (task) return pdfTaskPath(to, task);
+    if (tool === 'pdf') {
+      const task = PDF_TASKS.find((k) => PDF_TASK_PATHS[from][k] === tail[1]);
+      if (task) return pdfTaskPath(to, task);
+    }
+    if (tool === 'image') {
+      const task = IMAGE_TASKS.find(
+        (k) => IMAGE_TASK_PATHS[from][k] === tail[1]
+      );
+      if (task) return imageTaskPath(to, task);
+    }
     return tool ? toolPath(to, tool) : pagePath(to, 'tools');
   }
   const base = pagePath(to, key);

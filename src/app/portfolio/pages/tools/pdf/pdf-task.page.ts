@@ -15,8 +15,9 @@ import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { PdfTask_t } from '@app/portfolio/i18n/lang';
 import { downloadBlob } from '../shared/download';
 import { ToolShellComponent } from '../shared/tool-shell.component';
+import { zipFiles } from '../shared/zip';
 import { PdfDecorComponent, initialDecor } from './pdf-decor.component';
-import { PdfEditorStore, zipFiles } from './pdf-editor.store';
+import { PdfEditorStore } from './pdf-editor.store';
 import { PdfFieldsComponent } from './pdf-fields.component';
 import { NO_METADATA, PdfMetadataComponent } from './pdf-metadata.component';
 import {
@@ -50,7 +51,11 @@ const BOX_SIZE = [150, 20];
     PdfSignatureComponent
   ],
   templateUrl: './pdf-task.page.html',
-  styleUrls: ['../shared/tools.scss', './pdf-task.page.scss'],
+  styleUrls: [
+    '../shared/tools.scss',
+    '../shared/editor.scss',
+    './pdf-task.page.scss'
+  ],
   host: { '(window:beforeunload)': 'onUnload($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush
 })

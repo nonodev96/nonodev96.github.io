@@ -293,21 +293,3 @@ export class PdfEditorStore {
     }
   }
 }
-
-/** Junta archivos en un ZIP, numerados para que conserven el orden. */
-export async function zipFiles(
-  files: { name: string; bytes: Uint8Array }[]
-): Promise<Uint8Array> {
-  const { zipSync } = await import('fflate');
-  const digits = String(files.length).length;
-  // Los PDF y las imágenes ya van comprimidos: el ZIP solo los agrupa.
-  return zipSync(
-    Object.fromEntries(
-      files.map(({ name, bytes }, i) => [
-        `${String(i + 1).padStart(digits, '0')}-${name}`,
-        bytes
-      ])
-    ),
-    { level: 0 }
-  );
-}

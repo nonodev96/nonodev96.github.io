@@ -1,0 +1,10 @@
+/* Trabajadores web (*.worker.ts), que no tienen acceso a la página. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/worker",
+    "lib": ["ES2022", "webworker"],
+    "types": []
+  },
+  "include": ["src/**/*.worker.ts"]
+}

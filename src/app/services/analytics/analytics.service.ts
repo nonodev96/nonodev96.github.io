@@ -35,6 +35,8 @@ export interface PageMeta_t {
   type?: string;
   published?: string;
   tags?: string[];
+  /** Es la página 404. */
+  notFound?: boolean;
 }
 
 type PageType_t =
@@ -263,7 +265,8 @@ export class AnalyticsService {
     const w = this.document.defaultView;
     const origin = w?.location.origin ?? '';
     const path = stripPath(url);
-    const type = forcedType ?? pageType(path);
+    const type =
+      forcedType ?? (meta?.notFound ? 'not_found' : pageType(path));
     const lang = type === 'tool' || type === 'other' ? 'es' : langFromUrl(path);
     const location = origin + url.split('#')[0];
     const visible = this.document.visibilityState === 'visible';
@@ -639,8 +642,7 @@ function sameQuery(a: string, b: string): boolean {
 
 /** Tipo de página a partir de su ruta, en cualquiera de los dos idiomas. */
 function pageType(path: string): PageType_t {
-  if (path === '/error404') return 'not_found';
-  if (['/pomodoro', '/dashboard', '/home'].includes(path)) return 'tool';
+  if (path === '/pomodoro') return 'tool';
   const lang = langFromUrl(path);
   const rest = path.slice(LANG_PREFIX[lang].length) || '/';
   const [first = '', second] = rest.split('/').filter(Boolean);

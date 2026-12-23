@@ -157,6 +157,20 @@ const es = {
     certificationsEyebrow: 'Formación continua',
     certifications: 'Certificaciones',
     source: 'Código LaTeX del CV'
+  },
+  notFound: {
+    pageTitle: 'Página no encontrada',
+    eyebrow: 'Error 404',
+    title: 'Esta página no existe',
+    lead: 'Puede que el enlace esté roto o que la página haya cambiado de sitio.',
+    requested: 'Dirección:',
+    home: 'Ir al inicio',
+    linksTitle: 'Quizá buscabas',
+    links: {
+      projects: 'Trabajos académicos premiados, investigación y proyectos personales.',
+      blog: 'Artículos sobre IA, seguridad y desarrollo.',
+      cv: 'Experiencia, formación y descarga en PDF.'
+    }
   }
 };
 
@@ -311,6 +325,20 @@ const en: Ui_t = {
     certificationsEyebrow: 'Ongoing learning',
     certifications: 'Certifications',
     source: 'LaTeX source of the CV'
+  },
+  notFound: {
+    pageTitle: 'Page not found',
+    eyebrow: 'Error 404',
+    title: 'This page doesn’t exist',
+    lead: 'The link may be broken, or the page may have moved.',
+    requested: 'Address:',
+    home: 'Go to the home page',
+    linksTitle: 'You may be looking for',
+    links: {
+      projects: 'Award-winning academic work, research and personal projects.',
+      blog: 'Posts on AI, security and development.',
+      cv: 'Experience, education and PDF download.'
+    }
   }
 };
 

@@ -30,7 +30,6 @@ import { InputIconModule } from '@openng/optimus-ui/inputicon';
 import { BlogService } from '@app/services/blog/blog.service';
 import { FirestorePostsService } from '@app/services/blog/firestore-posts.service';
 import type { Post_t } from '@app/models/Posts';
-import { EchartComponent } from '@app/components/echart/echart.component';
 @Component({
   selector: 'nn-list-articles',
   templateUrl: './list-articles.page.html',
@@ -52,8 +51,7 @@ import { EchartComponent } from '@app/components/echart/echart.component';
     TagModule,
     ChipModule,
     InputTextModule,
-    FormsModule,
-    EchartComponent
+    FormsModule
   ]
 })
 export class ListArticlesPage implements OnInit {

@@ -62,9 +62,10 @@ function portfolioRoutes(lang: Lang_t): Route {
       },
       {
         path: `${path.blog}/:slug`,
-        loadComponent: () =>
-          import('@app/portfolio/pages/blog-post/blog-post.page').then(
-            (m) => m.PortfolioBlogPostPage
+        data: { lang },
+        loadChildren: () =>
+          import('@app/portfolio/pages/blog-post/blog-post.routes').then(
+            (m) => m.BLOG_POST_ROUTES
           )
       },
       {

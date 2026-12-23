@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import type { PDFPageProxy, RenderTask } from 'pdfjs-dist';
 
+import { cropArea, pageMarks } from './marks';
 import { PdfEditorStore } from './pdf-editor.store';
 import {
   type ImageStamp_t,
@@ -27,6 +28,20 @@ export interface PagePoint_t {
   x: number;
   y: number;
   angle: number;
+}
+
+interface Area_t {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** Rectángulo dibujado, en coordenadas de vista. */
+export interface DrawnArea_t extends Area_t {
+  /** Su esquina inferior izquierda, en coordenadas del PDF. */
+  anchor: PagePoint_t;
+  page: { width: number; height: number };
 }
 
 /** AnnotationMode de pdf.js, que aquí no se importa para no cargarlo antes de tiempo. */
@@ -45,9 +60,15 @@ const WITHOUT_FORMS = 2;
       <div class="sheet" [style.aspect-ratio]="v.width + ' / ' + v.height">
         <canvas #canvas aria-hidden="true"></canvas>
         <ng-content></ng-content>
-        <svg #overlay [class.is-armed]="armed()" [attr.viewBox]="'0 0 ' + v.width + ' ' + v.height"
-             [attr.aria-hidden]="interactive() ? null : true" (pointerdown)="onBackground($event)">
+        <svg #overlay [class.is-armed]="armed() || drawing()" [attr.viewBox]="'0 0 ' + v.width + ' ' + v.height"
+             [attr.aria-hidden]="interactive() ? null : true" (pointerdown)="onBackground($event)"
+             (pointermove)="onDraw($event)" (pointerup)="endDraw()" (pointercancel)="draft.set(null)">
           <g [attr.transform]="'matrix(' + v.transform.join(' ') + ')'">
+            @for (mark of marks(); track $index) {
+              <g [attr.transform]="'translate(' + mark.x + ' ' + mark.y + ') rotate(' + mark.angle + ') scale(1 -1)'">
+                <text [attr.font-size]="mark.size" [attr.fill]="mark.color" [attr.fill-opacity]="mark.opacity" [attr.text-anchor]="mark.anchor">{{ mark.text }}</text>
+              </g>
+            }
             @for (stamp of stamps(); track stamp.id) {
               <g class="stamp" [class.is-selected]="interactive() && stamp.id === selected()"
                  [class.is-interactive]="interactive()"
@@ -63,12 +84,21 @@ const WITHOUT_FORMS = 2;
                       <tspan x="0" [attr.y]="$index * stamp.size * lineHeight">{{ line }}</tspan>
                     }
                   </text>
+                } @else if (stamp.type === 'box') {
+                  <rect [attr.y]="-stamp.height" [attr.width]="stamp.width" [attr.height]="stamp.height" [attr.fill-opacity]="interactive() ? 0.75 : 1"></rect>
                 } @else {
                   <image [attr.href]="url(stamp)" [attr.y]="-stamp.height" [attr.width]="stamp.width" [attr.height]="stamp.height" preserveAspectRatio="none"></image>
                 }
               </g>
             }
           </g>
+          @if (crop(); as c) {
+            <path class="shade" fill-rule="evenodd" [attr.d]="'M0 0H' + v.width + 'V' + v.height + 'H0Z M' + c.x + ' ' + c.y + 'h' + c.width + 'v' + c.height + 'h-' + c.width + 'Z'"></path>
+            <rect class="draft" [attr.x]="c.x" [attr.y]="c.y" [attr.width]="c.width" [attr.height]="c.height"></rect>
+          }
+          @if (draft(); as d) {
+            <rect class="draft" [attr.x]="d.x" [attr.y]="d.y" [attr.width]="d.width" [attr.height]="d.height"></rect>
+          }
         </svg>
       </div>
     }
@@ -80,6 +110,8 @@ const WITHOUT_FORMS = 2;
     svg { pointer-events: none; overflow: hidden; }
     svg.is-armed { pointer-events: auto; cursor: crosshair; touch-action: none; }
     text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; white-space: pre; user-select: none; }
+    .shade { fill: rgba(0, 0, 0, 0.45); }
+    .draft { fill: none; stroke: #000; stroke-width: 1; stroke-dasharray: 4 3; }
     .stamp.is-interactive { pointer-events: bounding-box; pointer-events: all; cursor: move; touch-action: none; }
     .stamp.is-selected, .stamp:focus-visible { outline: 1px dashed #000; outline-offset: 2px; }
   `,
@@ -96,10 +128,14 @@ export class PdfPageComponent {
   readonly interactive = input(false);
   /** Esperando un clic que diga dónde poner algo. */
   readonly armed = input(false);
+  /** Arrastrar sobre la página dibuja un rectángulo. */
+  readonly drawing = input(false);
   readonly selected = input('');
   readonly imageLabel = input('');
+  readonly boxLabel = input('');
 
   readonly place = output<PagePoint_t>();
+  readonly drawn = output<DrawnArea_t>();
   readonly selectStamp = output<string>();
 
   readonly lineHeight = LINE_HEIGHT;
@@ -113,6 +149,33 @@ export class PdfPageComponent {
   readonly stamps = computed(() =>
     this.store.stamps().filter((stamp) => stamp.pageId === this.page().id)
   );
+
+  private readonly geometry = computed(() => {
+    const [proxy, viewport] = [this.proxy(), this.viewport()];
+    return proxy && viewport
+      ? { box: proxy.view, rotation: viewport.rotation }
+      : null;
+  });
+  readonly marks = computed(() => {
+    const geometry = this.geometry();
+    const pages = this.store.pages();
+    return geometry
+      ? pageMarks(
+          geometry,
+          pages.indexOf(this.page()),
+          pages.length,
+          this.store.decor()
+        )
+      : [];
+  });
+  readonly crop = computed(() => {
+    const geometry = this.geometry();
+    const { crop } = this.store.decor();
+    return geometry && cropArea(geometry, this.page().id, crop);
+  });
+  /** Rectángulo a medio dibujar, en coordenadas de vista. */
+  readonly draft = signal<Area_t | null>(null);
+  private drawFrom = { x: 0, y: 0 };
 
   private readonly visible = signal(false);
   private readonly width = signal(0);
@@ -209,7 +272,11 @@ export class PdfPageComponent {
   }
 
   label(stamp: Stamp_t): string {
-    return stamp.type === 'text' ? stamp.text : this.imageLabel();
+    return stamp.type === 'text'
+      ? stamp.text
+      : stamp.type === 'box'
+        ? this.boxLabel()
+        : this.imageLabel();
   }
 
   /** Centro de la página, para colocar cosas sin ratón. */
@@ -226,17 +293,54 @@ export class PdfPageComponent {
     return { x: pdfX, y: pdfY, angle: v.rotation };
   }
 
-  private fromEvent(event: PointerEvent): PagePoint_t {
+  /** Punto del evento en coordenadas de vista, sin salirse de la página. */
+  private viewPoint(event: PointerEvent): { x: number; y: number } {
     const box = this.overlay()?.nativeElement.getBoundingClientRect();
     const v = this.viewport();
-    if (!box || !v) return { x: 0, y: 0, angle: 0 };
-    return this.toPdf(
-      ((event.clientX - box.left) / box.width) * v.width,
-      ((event.clientY - box.top) / box.height) * v.height
-    );
+    if (!box || !v) return { x: 0, y: 0 };
+    const clamp = (part: number) => Math.min(1, Math.max(0, part));
+    return {
+      x: clamp((event.clientX - box.left) / box.width) * v.width,
+      y: clamp((event.clientY - box.top) / box.height) * v.height
+    };
+  }
+
+  private fromEvent(event: PointerEvent): PagePoint_t {
+    const { x, y } = this.viewPoint(event);
+    return this.toPdf(x, y);
+  }
+
+  onDraw(event: PointerEvent): void {
+    if (!this.draft()) return;
+    const { x, y } = this.viewPoint(event);
+    this.draft.set({
+      x: Math.min(x, this.drawFrom.x),
+      y: Math.min(y, this.drawFrom.y),
+      width: Math.abs(x - this.drawFrom.x),
+      height: Math.abs(y - this.drawFrom.y)
+    });
+  }
+
+  endDraw(): void {
+    const area = this.draft();
+    const page = this.viewport();
+    this.draft.set(null);
+    if (!area || !page || area.width < 3 || area.height < 3) return;
+    this.drawn.emit({
+      ...area,
+      anchor: this.toPdf(area.x, area.y + area.height),
+      page: { width: page.width, height: page.height }
+    });
   }
 
   onBackground(event: PointerEvent): void {
+    if (this.drawing()) {
+      event.preventDefault();
+      (event.currentTarget as Element).setPointerCapture(event.pointerId);
+      this.drawFrom = this.viewPoint(event);
+      this.draft.set({ ...this.drawFrom, width: 0, height: 0 });
+      return;
+    }
     if (!this.armed()) return;
     event.preventDefault();
     this.place.emit(this.fromEvent(event));

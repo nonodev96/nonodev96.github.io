@@ -6,8 +6,10 @@ import {
   LANGS,
   type Lang_t,
   type PageKey_t,
+  type PdfTask_t,
   type ToolKey_t,
   pagePath,
+  pdfTaskPath,
   toolPath,
   translateUrl
 } from './lang';
@@ -40,6 +42,11 @@ export class I18nService {
   /** Ruta de una herramienta en el idioma activo. */
   toolPath(tool: ToolKey_t): string {
     return toolPath(this.lang(), tool);
+  }
+
+  /** Ruta de una tarea del editor de PDF en el idioma activo. */
+  pdfTaskPath(task: PdfTask_t): string {
+    return pdfTaskPath(this.lang(), task);
   }
 
   /** La URL actual en otro idioma. */

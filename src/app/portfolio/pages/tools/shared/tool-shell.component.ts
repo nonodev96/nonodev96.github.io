@@ -10,15 +10,24 @@ import { RouterLink } from '@angular/router';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { ToolKey_t } from '@app/portfolio/i18n/lang';
-import { SeoService } from '@app/services/seo/seo.service';
+import { SeoService, ogImagePath } from '@app/services/seo/seo.service';
 import { TOOLS_UI } from '../tools.i18n';
+
+export interface ToolSection_t {
+  title: string;
+  lead: string;
+  description: string;
+  path: string;
+  /** Texto del enlace a la portada de la herramienta. */
+  back: string;
+}
 
 /** Marco común de una herramienta: título, metadatos y enlace al listado. */
 @Component({
   selector: 'nn-tool-shell',
   imports: [RouterLink],
   template: `
-    @let meta = ui().items[tool()];
+    @let meta = section() ?? ui().items[tool()];
     <section class="s-section s-section--first head">
       <div class="s-container s-grid">
         <div class="s-col-7">
@@ -34,6 +43,9 @@ import { TOOLS_UI } from '../tools.i18n';
       <div class="s-container">
         <ng-content></ng-content>
         <div class="s-links back">
+          @if (section(); as s) {
+            <a class="s-link s-link--internal" [routerLink]="i18n.toolPath(tool())">{{ s.back }}</a>
+          }
           <a class="s-link s-link--internal" [routerLink]="i18n.path('tools')">{{ ui().back }}</a>
         </div>
       </div>
@@ -52,10 +64,19 @@ export class ToolShellComponent implements OnInit {
   private readonly seo = inject(SeoService);
   readonly i18n = inject(I18nService);
   readonly tool = input.required<ToolKey_t>();
+  /** Página interior de una herramienta, con sus propios textos y ruta. */
+  readonly section = input<ToolSection_t>();
   readonly ui = computed(() => TOOLS_UI[this.i18n.lang()]);
 
   ngOnInit(): void {
-    const { title, description } = this.ui().items[this.tool()];
-    this.seo.set({ title, description, path: this.i18n.toolPath(this.tool()) });
+    const section = this.section();
+    const { title, description } = section ?? this.ui().items[this.tool()];
+    const path = this.i18n.toolPath(this.tool());
+    this.seo.set({
+      title,
+      description,
+      path: section?.path ?? path,
+      image: ogImagePath(path)
+    });
   }
 }

@@ -1,0 +1,268 @@
+@let t = ui();
+@let count = pages().length;
+@let setup = this.setup;
+<nn-tool-shell tool="pdf" [section]="section()">
+  <div class="tool" [class.is-over]="dragOver()" (dragover)="onDragOver($event)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
+    <input #files id="pdf-files" class="s-sr-only" type="file" multiple tabindex="-1" aria-hidden="true" [accept]="accept" (change)="onFiles(files)">
+    <input #picture id="pdf-picture" class="s-sr-only" type="file" tabindex="-1" aria-hidden="true" accept="image/*" (change)="onPicture(picture)">
+
+    @if (!count) {
+      <div class="drop">
+        <p class="drop__title">{{ setup.images ? t.dropImages : t.drop }}</p>
+        <p class="s-muted">{{ setup.images ? t.dropImagesHelp : t.dropHelp }}</p>
+        <button type="button" class="s-btn" [disabled]="!!busy()" (click)="files.click()">{{ t.choose }}</button>
+      </div>
+    } @else {
+      <div class="options bar">
+        <button type="button" class="option" [disabled]="!!busy()" (click)="files.click()">{{ t.add }}</button>
+        @if (setup.manage) {
+          <button type="button" class="option" [disabled]="!!busy()" (click)="addBlank()">{{ t.blank }}</button>
+        }
+        <button type="button" class="option" [disabled]="!store.canUndo()" (click)="store.undo()">{{ t.undo }}</button>
+        <button type="button" class="option" (click)="clear()">{{ t.clear }}</button>
+      </div>
+    }
+
+    <div class="messages">
+      <p class="note" role="status">{{ busy() ? t[busy()!] : notice() }}</p>
+      <div role="alert">
+        @for (error of errors(); track $index) {
+          <p class="note note--error">{{ error }}</p>
+        }
+      </div>
+    </div>
+
+    @if (count) {
+      <div class="work" [class.work--split]="setup.viewer">
+        <section aria-labelledby="pdf-pages">
+          <h2 class="label" id="pdf-pages">{{ t.pages }} ({{ count }})</h2>
+          @if (setup.manage) {
+          <p class="note help">{{ t.pagesHelp }}</p>
+          @if (task === 'rotate') {
+            <div class="options turn">
+              <button type="button" class="option" (click)="rotateAll(270)"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> {{ t.rotateAllLeft }}</button>
+              <button type="button" class="option" (click)="rotateAll(90)"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ t.rotateAllRight }}</button>
+            </div>
+          }
+          <div class="options select">
+            <button type="button" class="mini" (click)="toggleAll()">{{ selection().size === count ? t.selectNone : t.selectAll }}</button>
+            @if (selection().size) {
+              <button type="button" class="mini" [attr.aria-label]="t.rotateLeft" [title]="t.rotateLeft" (click)="rotateSelected(270)"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></button>
+              <button type="button" class="mini" [attr.aria-label]="t.rotateRight" [title]="t.rotateRight" (click)="rotateSelected(90)"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button>
+              <button type="button" class="mini" (click)="deleteSelected()">{{ t.delete }}</button>
+              <span class="note">{{ t.selected(selection().size) }}</span>
+            }
+          </div>
+          }
+          <ol class="thumbs" cdkDropList cdkDropListOrientation="mixed" [cdkDropListDisabled]="!setup.manage" (cdkDropListDropped)="onReorder($event)">
+            @for (page of pages(); track page.id; let i = $index) {
+              <li class="thumb" cdkDrag [cdkDragStartDelay]="{ touch: 250, mouse: 0 }" [class.is-current]="setup.viewer ? page.id === current()?.id : selection().has(page.id)">
+                <button type="button" class="thumb__page" [attr.aria-label]="t.page + ' ' + (i + 1)" [disabled]="!setup.viewer && !setup.manage" [attr.aria-current]="(setup.viewer && page.id === current()?.id) || null" (click)="setup.viewer ? open(page.id) : toggle(page.id)">
+                  <nn-pdf-page [page]="page"></nn-pdf-page>
+                </button>
+                @if (setup.manage) {
+                <div class="thumb__bar">
+                  <label class="check"><input type="checkbox" [checked]="selection().has(page.id)" [attr.aria-label]="t.selectPage + ' ' + (i + 1)" (change)="toggle(page.id)"><span aria-hidden="true">{{ i + 1 }}</span></label>
+                  <button type="button" class="mini mini--icon" [disabled]="i === 0" [attr.aria-label]="t.moveBack + ' ' + (i + 1)" (click)="store.movePage(i, i - 1)"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+                  <button type="button" class="mini mini--icon" [disabled]="i === count - 1" [attr.aria-label]="t.moveForward + ' ' + (i + 1)" (click)="store.movePage(i, i + 1)"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                </div>
+                } @else {
+                  <span class="thumb__number">{{ i + 1 }}</span>
+                }
+              </li>
+            }
+          </ol>
+        </section>
+
+        @if (setup.viewer && current(); as page) {
+          <section class="editor" aria-labelledby="pdf-current">
+            <div class="editor__head">
+              <h2 class="label" id="pdf-current">{{ t.page }} {{ position() + 1 }} {{ t.of }} {{ count }}</h2>
+              <button type="button" class="mini mini--icon" [disabled]="position() === 0" [attr.aria-label]="t.previous" (click)="open(pages()[position() - 1].id)"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+              <button type="button" class="mini mini--icon" [disabled]="position() === count - 1" [attr.aria-label]="t.next" (click)="open(pages()[position() + 1].id)"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            </div>
+            @switch (task) {
+              @case ('edit') {
+                <div class="options">
+                  <button type="button" class="option" [class.is-active]="pending()?.type === 'text'" [attr.aria-pressed]="pending()?.type === 'text'" (click)="armText()">{{ t.addText }}</button>
+                  <button type="button" class="option" [class.is-active]="pending()?.type === 'image'" [attr.aria-pressed]="pending()?.type === 'image'" (click)="picture.click()">{{ t.addImage }}</button>
+                </div>
+              }
+              @case ('forms') {
+                @if (!store.hasFields()) {
+                  <p class="note">{{ t.noFields }}</p>
+                }
+              }
+              @case ('sign') {
+                <details class="sign" open>
+                  <summary class="label">{{ t.sign.title }}</summary>
+                  <nn-pdf-signature (signed)="addPicture($event)"></nn-pdf-signature>
+                </details>
+                <div class="options">
+                  <button type="button" class="option" (click)="picture.click()">{{ t.sign.upload }}</button>
+                </div>
+                <p class="note">{{ t.sign.note }}</p>
+              }
+              @case ('redact') {
+                <p>{{ t.redact.help }}</p>
+                <div class="options">
+                  <button type="button" class="option" (click)="addCenterBox()">{{ t.redact.center }}</button>
+                </div>
+              }
+              @default {
+                <nn-pdf-decor [pageId]="page.id"></nn-pdf-decor>
+              }
+            }
+
+            <nn-pdf-page #view class="view" [page]="page" [interactive]="true" [armed]="!!pending()" [selected]="selectedStamp()" [drawing]="task === 'redact' || task === 'crop'" [imageLabel]="t.image" [boxLabel]="t.box" (place)="placeAt($event)" (drawn)="onDrawn($event)" (selectStamp)="selectedStamp.set($event)">
+              @if (view.proxy(); as proxy) {
+                <nn-pdf-fields [proxy]="proxy" [viewport]="view.viewport()!" [sourceId]="page.sourceId"></nn-pdf-fields>
+              }
+            </nn-pdf-page>
+
+            <!-- Debajo de la página: si estuviera encima, la movería al abrirse a mitad de un arrastre. -->
+            @if (pending()) {
+              <div class="panel" role="status">
+                <p>{{ t.placeHelp }}</p>
+                <div class="options">
+                  <button type="button" class="mini" (click)="placeAtCenter()">{{ t.placeCenter }}</button>
+                  <button type="button" class="mini" (click)="pending.set(null)">{{ t.cancel }}</button>
+                </div>
+              </div>
+            } @else if (stamp(); as s) {
+              <div class="panel">
+                @if (s.type === 'text') {
+                  <div class="panel__row">
+                    <div>
+                      <label class="label" for="pdf-text">{{ t.text }}</label>
+                      <textarea #stampText id="pdf-text" class="input" rows="1" [value]="s.text" (input)="store.updateStamp(s.id, { text: stampText.value }, 'text')"></textarea>
+                    </div>
+                    <div>
+                      <label class="label" for="pdf-size">{{ t.size }}</label>
+                      <input #size id="pdf-size" class="input" type="number" min="4" max="200" [value]="s.size" (input)="setSize(s.id, size.valueAsNumber)">
+                    </div>
+                    <div>
+                      <label class="label" for="pdf-color">{{ t.color }}</label>
+                      <input #color id="pdf-color" class="input input--color" type="color" [value]="s.color" (input)="store.updateStamp(s.id, { color: color.value }, 'color')">
+                    </div>
+                  </div>
+                } @else if (s.type === 'image') {
+                  <div>
+                    <label class="label" for="pdf-width">{{ t.width }}</label>
+                    <input #width id="pdf-width" class="range" type="range" min="10" max="850" [value]="s.width" (input)="setWidth(s, width.valueAsNumber)">
+                  </div>
+                } @else {
+                  <div class="panel__pair">
+                    <div>
+                      <label class="label" for="pdf-box-width">{{ t.width }}</label>
+                      <input #boxWidth id="pdf-box-width" class="range" type="range" min="5" max="850" [value]="s.width" (input)="store.updateStamp(s.id, { width: boxWidth.valueAsNumber }, 'width')">
+                    </div>
+                    <div>
+                      <label class="label" for="pdf-box-height">{{ t.height }}</label>
+                      <input #boxHeight id="pdf-box-height" class="range" type="range" min="5" max="850" [value]="s.height" (input)="store.updateStamp(s.id, { height: boxHeight.valueAsNumber }, 'height')">
+                    </div>
+                  </div>
+                }
+                <div class="options panel__foot">
+                  <button type="button" class="mini" (click)="store.deleteStamp(s.id)">{{ t.deleteStamp }}</button>
+                  <p class="note">{{ t.moveHelp }}</p>
+                </div>
+              </div>
+            }
+          </section>
+        }
+      </div>
+
+      <section class="export stack" aria-labelledby="pdf-export">
+        @switch (task) {
+          @case ('split') {
+            <h2 id="pdf-export">{{ t.split }}</h2>
+            <div class="options" role="group" [attr.aria-label]="t.splitMode">
+              @for (mode of splitModes; track mode) {
+                <button type="button" class="option" [class.is-active]="splitMode() === mode" [attr.aria-pressed]="splitMode() === mode" (click)="splitMode.set(mode)">{{ t.splitModes[mode] }}</button>
+              }
+            </div>
+            @if (splitMode() === 'every') {
+              <div class="field">
+                <label class="label" for="pdf-every">{{ t.splitEvery }}</label>
+                <input #every id="pdf-every" class="input" type="number" min="1" [max]="count" [value]="splitEvery()" (input)="splitEvery.set(every.valueAsNumber)">
+              </div>
+            } @else {
+              <div class="field">
+                <label class="label" for="pdf-ranges">{{ t.splitRanges }}</label>
+                <input #ranges id="pdf-ranges" class="input" type="text" autocomplete="off" [value]="splitRanges()" aria-describedby="pdf-ranges-help"
+                       [attr.aria-invalid]="(!!splitRanges() && !groups()) || null" (input)="splitRanges.set(ranges.value)">
+                <p class="note" id="pdf-ranges-help" [class.note--error]="!!splitRanges() && !groups()">{{ splitRanges() && !groups() ? t.splitInvalid(count) : t.splitRangesHelp }}</p>
+              </div>
+            }
+          }
+          @case ('export') {
+            <h2 id="pdf-export">{{ t.options }}</h2>
+            <div class="options" role="group" [attr.aria-label]="t.format">
+              @for (format of imageFormats; track format) {
+                <button type="button" class="option" [class.is-active]="imageFormat() === format" [attr.aria-pressed]="imageFormat() === format" (click)="imageFormat.set(format)">{{ format === 'jpeg' ? 'JPG' : 'PNG' }}</button>
+              }
+            </div>
+            <div class="field">
+              <label class="label" for="pdf-dpi">{{ t.resolution }}</label>
+              <select #dpi id="pdf-dpi" class="input" (change)="imageDpi.set(+dpi.value)">
+                @for (value of imageDpis; track value) {
+                  <option [value]="value" [selected]="imageDpi() === value">{{ t.resolutions[value] }}</option>
+                }
+              </select>
+            </div>
+          }
+          @case ('metadata') {
+            <h2 id="pdf-export">{{ t.tasks.metadata.title }}</h2>
+            <nn-pdf-metadata [original]="originalMetadata()" [(data)]="metadata"></nn-pdf-metadata>
+          }
+          @case ('redact') {
+            <h2 id="pdf-export">{{ t.export }}</h2>
+            <div>
+              <p role="status">{{ t.redact.count(boxes()) }}</p>
+              <p class="note">{{ t.redact.note }}</p>
+            </div>
+          }
+          @default {
+            <h2 id="pdf-export">{{ t.export }}</h2>
+          }
+        }
+
+        @if (task === 'forms' && store.hasFields()) {
+          <div>
+            <label class="check"><input type="checkbox" [checked]="flatten()" (change)="flatten.set(!flatten())">{{ t.flatten }}</label>
+            <p class="note">{{ t.flattenNote }}</p>
+          </div>
+        }
+
+        <div class="s-actions">
+          @switch (task) {
+            @case ('split') {
+              <button type="button" class="s-btn" [disabled]="!!busy() || !groups()" (click)="downloadSplit()"
+                      data-analytics-event="file_download" data-analytics-file-name="editor.zip" data-analytics-file-extension="zip">{{ t.splitDownload }}</button>
+            }
+            @case ('export') {
+              <button type="button" class="s-btn" [disabled]="!!busy()" (click)="downloadImages()"
+                      data-analytics-event="file_download" [attr.data-analytics-file-name]="'editor.' + imageFormat()" [attr.data-analytics-file-extension]="imageFormat()">{{ t.downloadImages }}</button>
+            }
+            @case ('text') {
+              <button type="button" class="s-btn" [disabled]="!!busy()" (click)="downloadText()"
+                      data-analytics-event="file_download" data-analytics-file-name="editor.txt" data-analytics-file-extension="txt">{{ t.downloadText }}</button>
+            }
+            @default {
+              <button type="button" class="s-btn" [disabled]="!!busy() || (task === 'redact' && !boxes())" (click)="download()"
+                      data-analytics-event="file_download" data-analytics-file-name="editor.pdf" data-analytics-file-extension="pdf">{{ task === 'redact' ? t.redact.download : t.download }}</button>
+            }
+          }
+          @if (setup.manage) {
+            <button type="button" class="s-btn s-btn--outline" [disabled]="!!busy() || !selection().size" (click)="download(true)"
+                    data-analytics-event="file_download" data-analytics-file-name="editor.pdf" data-analytics-file-extension="pdf">{{ t.downloadSelected }}</button>
+          }
+          @if (result()) {
+            <button type="button" class="s-btn s-btn--outline" [disabled]="!!busy()" (click)="carryOn()">{{ t.carryOn }}</button>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</nn-tool-shell>

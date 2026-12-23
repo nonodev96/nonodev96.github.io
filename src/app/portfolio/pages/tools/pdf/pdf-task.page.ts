@@ -2,47 +2,75 @@ import { CdkDrag, type CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
+  effect,
   inject,
   signal,
   viewChild
 } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import type { PdfTask_t } from '@app/portfolio/i18n/lang';
 import { downloadBlob } from '../shared/download';
 import { ToolShellComponent } from '../shared/tool-shell.component';
-import { PdfEditorStore } from './pdf-editor.store';
+import { PdfDecorComponent, initialDecor } from './pdf-decor.component';
+import { PdfEditorStore, zipFiles } from './pdf-editor.store';
 import { PdfFieldsComponent } from './pdf-fields.component';
-import { type PagePoint_t, PdfPageComponent } from './pdf-page.component';
+import { NO_METADATA, PdfMetadataComponent } from './pdf-metadata.component';
+import {
+  type DrawnArea_t,
+  type PagePoint_t,
+  PdfPageComponent
+} from './pdf-page.component';
+import { PdfSignatureComponent } from './pdf-signature.component';
 import { PDF_UI } from './pdf.i18n';
 import { type ImageStamp_t, PdfToolError } from './pdf.types';
 import { chunkPages, parseRanges } from './ranges';
+import { PDF_TASK_SETUP } from './tasks';
 
 const TEXT_SIZE = 16;
 /** Ancho inicial de una imagen añadida, en puntos (unos 6 cm). */
 const IMAGE_WIDTH = 170;
+/** Zona censurada que se añade sin dibujar, en puntos. */
+const BOX_SIZE = [150, 20];
 
+/** Una tarea del editor de PDF. Todas trabajan sobre el mismo documento abierto. */
 @Component({
-  selector: 'nn-tool-pdf',
+  selector: 'nn-tool-pdf-task',
   imports: [
     CdkDrag,
     CdkDropList,
     ToolShellComponent,
     PdfPageComponent,
-    PdfFieldsComponent
+    PdfFieldsComponent,
+    PdfDecorComponent,
+    PdfMetadataComponent,
+    PdfSignatureComponent
   ],
-  templateUrl: './pdf.page.html',
-  styleUrls: ['../shared/tools.scss', './pdf.page.scss'],
+  templateUrl: './pdf-task.page.html',
+  styleUrls: ['../shared/tools.scss', './pdf-task.page.scss'],
   host: { '(window:beforeunload)': 'onUnload($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PdfPage {
+export class PdfTaskPage {
   private readonly i18n = inject(I18nService);
   readonly store = inject(PdfEditorStore);
+  private readonly router = inject(Router);
   private readonly view = viewChild<PdfPageComponent>('view');
 
   readonly ui = computed(() => PDF_UI[this.i18n.lang()]);
-  readonly accept = '.pdf,application/pdf,image/*';
+  readonly task: PdfTask_t = inject(ActivatedRoute).snapshot.data['task'];
+  readonly setup = PDF_TASK_SETUP[this.task];
+  readonly section = computed(() => ({
+    ...this.ui().tasks[this.task],
+    path: this.i18n.pdfTaskPath(this.task),
+    back: this.ui().allTasks
+  }));
+  readonly accept = this.setup.images
+    ? 'image/*'
+    : '.pdf,application/pdf,image/*';
   readonly pages = this.store.pages;
 
   readonly busy = signal<'loading' | 'working' | null>(null);
@@ -86,9 +114,18 @@ export class PdfPage {
   );
 
   readonly flatten = signal(false);
-  readonly hasForms = computed(
-    () => Object.keys(this.store.forms()).length > 0
+  /** Zonas censuradas en todo el documento. */
+  readonly boxes = computed(
+    () => this.store.stamps().filter(({ type }) => type === 'box').length
   );
+  readonly originalMetadata = signal(NO_METADATA);
+  readonly metadata = signal(NO_METADATA);
+  readonly imageFormats = ['jpeg', 'png'] as const;
+  readonly imageFormat = signal<'jpeg' | 'png'>('jpeg');
+  readonly imageDpis = [96, 150, 300] as const;
+  readonly imageDpi = signal(150);
+  /** Último PDF descargado, para poder seguir trabajando con él. */
+  readonly result = signal<{ name: string; bytes: Uint8Array } | null>(null);
   readonly splitModes = ['every', 'ranges'] as const;
   readonly splitMode = signal<'every' | 'ranges'>('every');
   readonly splitEvery = signal(1);
@@ -101,6 +138,30 @@ export class PdfPage {
     const size = this.splitEvery();
     return Number.isInteger(size) && size > 0 ? chunkPages(count, size) : null;
   });
+
+  constructor() {
+    this.store.decor.set(initialDecor(this.task, this.ui().watermark.sample));
+    inject(DestroyRef).onDestroy(() => this.store.decor.set({}));
+    if (this.task === 'metadata' && this.pages().length) {
+      void this.readMetadata();
+    }
+    // Un resultado anterior deja de valer en cuanto se cambia algo.
+    effect(() => {
+      this.pages();
+      this.store.stamps();
+      this.store.forms();
+      this.store.decor();
+      this.metadata();
+      this.flatten();
+      this.result.set(null);
+    });
+  }
+
+  private async readMetadata(): Promise<void> {
+    const data = (await this.store.metadata().catch(() => null)) ?? NO_METADATA;
+    this.originalMetadata.set(data);
+    this.metadata.set(data);
+  }
 
   /* ----------------------------------------------------------- archivos */
 
@@ -133,6 +194,7 @@ export class PdfPage {
         this.fail(error, 'unreadable', file.name);
       }
     }
+    if (this.task === 'metadata') await this.readMetadata();
     this.busy.set(null);
   }
 
@@ -190,8 +252,8 @@ export class PdfPage {
     );
   }
 
-  rotate(id: string, by: 90 | 270): void {
-    this.store.rotatePages(new Set([id]), by);
+  rotateAll(by: 90 | 270): void {
+    this.store.rotatePages(new Set(this.pages().map(({ id }) => id)), by);
   }
 
   rotateSelected(by: 90 | 270): void {
@@ -208,10 +270,13 @@ export class PdfPage {
     this.pending.update((p) => (p?.type === 'text' ? null : { type: 'text' }));
   }
 
-  async onPicture(input: HTMLInputElement): Promise<void> {
+  onPicture(input: HTMLInputElement): void {
     const file = input.files?.[0];
     input.value = '';
-    if (!file) return;
+    if (file) void this.addPicture(file);
+  }
+
+  async addPicture(file: Blob): Promise<void> {
     this.errors.set([]);
     try {
       this.pending.set({
@@ -219,8 +284,51 @@ export class PdfPage {
         imageId: await this.store.addImage(file)
       });
     } catch (error) {
-      this.fail(error, 'image', file.name);
+      this.fail(error, 'image', file instanceof File ? file.name : '');
     }
+  }
+
+  onDrawn(area: DrawnArea_t): void {
+    const { anchor, width, height, page } = area;
+    if (this.task === 'redact') {
+      this.addBox(anchor, width, height);
+      return;
+    }
+    // Lo dibujado es sobre la página entera, así que sustituye al recorte anterior.
+    this.store.decor.update(({ crop }) => ({
+      crop: {
+        pageId: crop?.pageId ? this.current()?.id ?? null : null,
+        margins: {
+          top: area.y,
+          left: area.x,
+          right: page.width - area.x - width,
+          bottom: page.height - area.y - height
+        }
+      }
+    }));
+  }
+
+  addCenterBox(): void {
+    const center = this.view()?.center();
+    if (!center) return;
+    const [width, height] = BOX_SIZE;
+    const { x, y } = shift(center, -width / 2, -height / 2);
+    this.addBox({ x, y, angle: center.angle }, width, height);
+  }
+
+  private addBox(at: PagePoint_t, width: number, height: number): void {
+    const page = this.current();
+    if (!page) return;
+    const id = crypto.randomUUID();
+    this.store.addStamp({
+      ...at,
+      id,
+      pageId: page.id,
+      type: 'box',
+      width,
+      height
+    });
+    this.selectedStamp.set(id);
   }
 
   placeAtCenter(): void {
@@ -281,31 +389,71 @@ export class PdfPage {
       const pages = this.pages().filter(
         ({ id }) => !onlySelected || this.selection().has(id)
       );
-      const bytes = await this.store.build(pages, this.flatten());
-      save(bytes, `${this.baseName()}-${this.ui().suffix}.pdf`, 'pdf');
+      const bytes = await this.store.build(pages, {
+        flatten: this.flatten(),
+        metadata: this.task === 'metadata' ? this.metadata() : undefined
+      });
+      const name = `${this.baseName()}-${this.ui().suffix}.pdf`;
+      save(bytes, name, 'application/pdf');
+      this.result.set({ name, bytes });
     });
   }
 
   downloadSplit(): Promise<void> {
     return this.run(async () => {
-      const groups = this.groups();
-      if (!groups) return;
       const name = this.baseName();
-      const zip = await this.store.buildZip(groups, this.flatten(), (group) => {
+      const files: { name: string; bytes: Uint8Array }[] = [];
+      for (const group of this.groups() ?? []) {
         const [first, last] = [group[0] + 1, group[group.length - 1] + 1];
-        return `${name}-p${first === last ? first : `${first}-${last}`}.pdf`;
-      });
-      save(zip, `${name}.zip`, 'zip');
+        files.push({
+          name: `${name}-p${first === last ? first : `${first}-${last}`}.pdf`,
+          bytes: await this.store.build(group.map((i) => this.pages()[i]))
+        });
+      }
+      save(await zipFiles(files), `${name}.zip`, 'application/zip');
+    });
+  }
+
+  downloadImages(): Promise<void> {
+    return this.run(async () => {
+      const name = this.baseName();
+      const format = this.imageFormat();
+      const extension = format === 'jpeg' ? 'jpg' : 'png';
+      const images = await this.store.exportImages(format, this.imageDpi());
+      if (images.length === 1) {
+        save(images[0], `${name}.${extension}`, `image/${format}`);
+        return;
+      }
+      const files = images.map((bytes) => ({
+        name: `${name}.${extension}`,
+        bytes
+      }));
+      save(await zipFiles(files), `${name}.zip`, 'application/zip');
     });
   }
 
   downloadText(): Promise<void> {
     return this.run(async () => {
-      const text = await this.store.text();
+      const text = await this.store.exportText();
       if (!text.trim()) return this.ui().noText;
-      save(new TextEncoder().encode(text), `${this.baseName()}.txt`, 'plain');
+      const bytes = new TextEncoder().encode(text);
+      save(bytes, `${this.baseName()}.txt`, 'text/plain');
       return undefined;
     });
+  }
+
+  /** Abre el resultado como documento y vuelve a la lista de tareas. */
+  async carryOn(): Promise<void> {
+    const result = this.result();
+    if (!result) return;
+    this.start('loading');
+    try {
+      await this.store.replaceWith(result.name, result.bytes);
+      await this.router.navigateByUrl(this.i18n.toolPath('pdf'));
+    } catch (error) {
+      this.fail(error, 'export');
+    }
+    this.busy.set(null);
   }
 
   private async run(task: () => Promise<string | void>): Promise<void> {
@@ -336,14 +484,8 @@ export class PdfPage {
     this.errors.update((list) => [...list, parts.filter(Boolean).join(' ')]);
   }
 
-  /** Nombre del primer archivo, sin extensión. */
   private baseName(): string {
-    const { sources } = this.store;
-    for (const { sourceId } of this.pages()) {
-      const name = sources().get(sourceId)?.name;
-      if (name) return name.replace(/\.[^.]+$/, '');
-    }
-    return this.ui().document;
+    return this.store.name() || this.ui().document;
   }
 }
 
@@ -357,6 +499,5 @@ function shift({ x, y, angle }: PagePoint_t, dx: number, dy: number) {
 }
 
 function save(bytes: Uint8Array, name: string, type: string): void {
-  const mime = type === 'plain' ? 'text/plain' : `application/${type}`;
-  downloadBlob(new Blob([bytes as BlobPart], { type: mime }), name);
+  downloadBlob(new Blob([bytes as BlobPart], { type }), name);
 }

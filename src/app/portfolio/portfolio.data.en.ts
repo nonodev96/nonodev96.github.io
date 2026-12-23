@@ -74,7 +74,7 @@ export const PROJECTS: ES.Project_t[] = [
       'Master’s thesis in Computer Security on neural networks applied to security: GANs, generative AI and adversarial learning.',
     years: '2024',
     tags: ['PyTorch', 'GANs', 'Adversarial ML'],
-    links: [],
+    links: [{ label: 'GitHub', url: 'https://github.com/nonodev96/RNA_SI' }],
     featured: true
   },
   {

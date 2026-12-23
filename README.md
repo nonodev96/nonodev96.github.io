@@ -16,4 +16,5 @@ La web está en español en la raíz (`/proyectos`) y en inglés bajo `/en` (`/e
 - Textos de la interfaz: `src/app/portfolio/i18n/ui.ts`.
 - Rutas de cada idioma: `src/app/portfolio/i18n/lang.ts`.
 - Herramientas (`/herramientas`, `/en/tools`): una carpeta por herramienta en `src/app/portfolio/pages/tools`, con sus textos en `tools.i18n.ts`. Para añadir otra: su clave y sus rutas en `lang.ts`, la ruta en `app.routes.ts` y su imagen de vista previa en `scripts/postbuild.mjs`.
+- El editor de PDF usa `pdf-lib` para modificar y `pdfjs-dist` para pintar. `angular.json` copia a `/assets/pdfjs` el worker, las fuentes y los decodificadores de `pdfjs-dist`; solo se descargan al abrir un archivo.
 - Entradas del blog en inglés: crea `NNN_nombre.en.md` junto a la española y añade `"filename_en": "NNN_nombre.en.md"` a su entrada en `src/assets/blog/list-articles.json`. Sin ella, la web en inglés muestra la versión en español.

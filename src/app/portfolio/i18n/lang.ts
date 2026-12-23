@@ -21,7 +21,8 @@ export const TOOL_KEYS = [
   'qr',
   'password',
   'contrast',
-  'encoder'
+  'encoder',
+  'pdf'
 ] as const;
 
 export type ToolKey_t = (typeof TOOL_KEYS)[number];
@@ -58,14 +59,16 @@ export const TOOL_PATHS: Record<Lang_t, Record<ToolKey_t, string>> = {
     qr: 'generador-qr',
     password: 'generador-contrasenas',
     contrast: 'contraste-colores',
-    encoder: 'codificador-base64-url'
+    encoder: 'codificador-base64-url',
+    pdf: 'editor-pdf'
   },
   en: {
     pomodoro: 'pomodoro',
     qr: 'qr-generator',
     password: 'password-generator',
     contrast: 'color-contrast',
-    encoder: 'base64-url-encoder'
+    encoder: 'base64-url-encoder',
+    pdf: 'pdf-editor'
   }
 };
 

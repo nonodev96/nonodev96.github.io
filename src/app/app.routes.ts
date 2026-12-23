@@ -120,6 +120,13 @@ function portfolioRoutes(lang: Lang_t): Route {
           )
       },
       {
+        path: `${path.tools}/${tool.pdf}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/pdf/pdf.page').then(
+            (m) => m.PdfPage
+          )
+      },
+      {
         path: '**',
         loadComponent: () =>
           import('@app/portfolio/pages/not-found/not-found.page').then(

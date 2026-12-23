@@ -1,0 +1,130 @@
+@let t = ui().tasks;
+<h2 id="tasks-title">{{ t.title }}</h2>
+
+<ng-template #form let-task>
+  <form class="form" (submit)="save($event, task)" (keydown.escape)="editing.set(null)">
+    <div>
+      <label for="task-title">{{ t.name }}</label>
+      <input #first id="task-title" class="input" name="title" type="text" required maxlength="200" autocomplete="off" [value]="task?.title ?? ''">
+    </div>
+    <div class="pair">
+      @if (task) {
+        <div>
+          <label for="task-actual">{{ t.actual }}</label>
+          <input id="task-actual" class="input" name="actual" type="number" inputmode="numeric" required min="0" step="1" [value]="task.actual">
+        </div>
+      }
+      <div>
+        <label for="task-estimate">{{ t.estimate }}</label>
+        <input id="task-estimate" class="input" name="estimate" type="number" inputmode="numeric" required min="1" step="1" [max]="maxEstimate" [value]="task?.estimate ?? 1">
+      </div>
+    </div>
+    <div>
+      <label for="task-project">{{ t.project }}</label>
+      <input id="task-project" class="input" name="project" type="text" maxlength="100" autocomplete="off" list="task-projects" [value]="task?.project ?? ''">
+      <datalist id="task-projects">
+        @for (project of store.projects(); track project) {
+          <option [value]="project"></option>
+        }
+      </datalist>
+    </div>
+    <div>
+      <label for="task-note">{{ t.note }}</label>
+      <textarea id="task-note" class="input" name="note" maxlength="2000" [value]="task?.note ?? ''"></textarea>
+    </div>
+    <div class="s-actions">
+      <button type="submit" class="s-btn">{{ ui().save }}</button>
+      <button type="button" class="s-btn s-btn--outline" (click)="editing.set(null)">{{ ui().cancel }}</button>
+    </div>
+    @if (task) {
+      <div class="links">
+        <button type="button" class="link" (click)="store.move(task.id, -1)">{{ t.up }}</button>
+        <button type="button" class="link" (click)="store.move(task.id, 1)">{{ t.down }}</button>
+        <button type="button" class="link" (click)="remove(task)">{{ ui().delete }}</button>
+      </div>
+    }
+  </form>
+</ng-template>
+
+@if (store.tasks().length) {
+  <ul class="list" aria-labelledby="tasks-title">
+    @for (task of store.tasks(); track task.id) {
+      @let active = store.active()?.id === task.id;
+      <li>
+        @if (editing() === task.id) {
+          <ng-container [ngTemplateOutlet]="form" [ngTemplateOutletContext]="{ $implicit: task }"></ng-container>
+        } @else {
+          <div class="task" [class.task--active]="active" [class.task--done]="task.done">
+            <input type="checkbox" [checked]="task.done" [attr.aria-label]="t.finish + ': ' + task.title" (change)="timer.checkTask(task.id, $any($event.target).checked)">
+            <button type="button" class="task__name" [attr.aria-pressed]="active" (click)="timer.selectTask(task.id)"><span class="s-sr-only">{{ t.select }}: </span>{{ task.title }}</button>
+            <span class="task__side">
+              <span class="s-index">{{ task.actual }}/{{ task.estimate }}<span class="s-sr-only"> {{ t.count }}</span></span>
+              <button type="button" class="link" [attr.aria-label]="t.edit + ': ' + task.title" (click)="editing.set(task.id)">{{ t.edit }}</button>
+            </span>
+            @if (task.project) {
+              <span class="task__extra">{{ task.project }}</span>
+            }
+            @if (task.note) {
+              <span class="task__extra">{{ task.note }}</span>
+            }
+          </div>
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="s-muted">{{ t.empty }}</p>
+}
+
+@if (editing() === 'new') {
+  <div class="new-form">
+    <ng-container [ngTemplateOutlet]="form" [ngTemplateOutletContext]="{ $implicit: null }"></ng-container>
+  </div>
+} @else {
+  <button type="button" class="s-btn s-btn--outline new" (click)="editing.set('new')">{{ t.add }}</button>
+}
+
+@if (store.tasks().length) {
+  <p class="totals">
+    <span>{{ t.totals }}: <strong>{{ totals().actual }}/{{ totals().estimate }}</strong></span>
+    @if (finishAt()) {
+      <span>{{ t.finishAt }}: <strong>{{ finishAt() }}</strong></span>
+    }
+  </p>
+}
+
+@if (store.tasks().length || store.templates().length) {
+  <details class="manage">
+    <summary>{{ t.manage }}</summary>
+    <div class="manage__body">
+      @if (store.templates().length) {
+        <div>
+          <span class="label">{{ t.templates }}</span>
+          @for (template of store.templates(); track template.id) {
+            <div class="template">
+              <span>{{ template.name }} <span class="s-index">({{ template.tasks.length }})</span></span>
+              <span class="links">
+                <button type="button" class="link" [attr.aria-label]="t.useTemplate + ': ' + template.name" (click)="store.add(...template.tasks)">{{ t.useTemplate }}</button>
+                <button type="button" class="link" [attr.aria-label]="ui().delete + ': ' + template.name" (click)="store.removeTemplate(template.id)">{{ ui().delete }}</button>
+              </span>
+            </div>
+          }
+        </div>
+      }
+      @if (store.tasks().length) {
+        <form class="form" (submit)="saveTemplate($event, name)">
+          <div>
+            <label for="template-name">{{ t.templateName }}</label>
+            <input #name id="template-name" class="input" type="text" required maxlength="100" autocomplete="off">
+          </div>
+          <div><button type="submit" class="s-btn s-btn--outline">{{ t.saveTemplate }}</button></div>
+        </form>
+        <div class="links">
+          <button type="button" class="link" (click)="timer.removeTasks(store.clearDone.bind(store))">{{ t.clearDone }}</button>
+          <button type="button" class="link" (click)="store.clearActual()">{{ t.clearActual }}</button>
+          <button type="button" class="link" (click)="clearAll()">{{ t.clearAll }}</button>
+        </div>
+      }
+    </div>
+  </details>
+}

@@ -100,7 +100,8 @@ textarea.input {
   }
 }
 
-.s-btn:disabled {
+.s-btn:disabled,
+.option:disabled {
   opacity: 0.4;
   pointer-events: none;
 }

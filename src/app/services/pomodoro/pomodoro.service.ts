@@ -1,18 +1,19 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 
-export type PomodoroPhase_t = 'focus' | 'short' | 'long';
-export type PomodoroMinutes_t = Record<PomodoroPhase_t, number>;
+import { persisted } from './persisted';
+import { PomodoroAudio } from './pomodoro-audio';
+import { PomodoroLogService } from './pomodoro-log.service';
+import {
+  DEFAULT_SETTINGS,
+  type PomodoroPhase_t,
+  type PomodoroSettings_t,
+  parseSettings
+} from './pomodoro-settings';
+import { PomodoroTasksService } from './pomodoro-tasks.service';
 
-export const POMODORO_PHASES: readonly PomodoroPhase_t[] = [
-  'focus',
-  'short',
-  'long'
-];
-
-/** Pomodoros seguidos antes de un descanso largo. */
-const LONG_BREAK_EVERY = 4;
-const MAX_MINUTES = 180;
-const STORAGE_KEY = 'nn-pomodoro';
+export type PomodoroEvent_t =
+  | { type: 'finished'; phase: PomodoroPhase_t }
+  | { type: 'reminder'; minutesLeft: number };
 
 /**
  * Temporizador Pomodoro. Vive en la raíz para seguir contando al navegar por
@@ -20,17 +21,27 @@ const STORAGE_KEY = 'nn-pomodoro';
  */
 @Injectable({ providedIn: 'root' })
 export class PomodoroService {
-  readonly minutes = signal<PomodoroMinutes_t>({ focus: 25, short: 5, long: 15 });
-  readonly sound = signal(true);
+  private readonly tasks = inject(PomodoroTasksService);
+  private readonly log = inject(PomodoroLogService);
+  private readonly audio = new PomodoroAudio();
+  private readonly saved = persisted<PomodoroSettings_t>(
+    'nn-pomodoro',
+    DEFAULT_SETTINGS,
+    (raw) => parseSettings(raw)
+  );
+
+  readonly settings = this.saved.value;
   readonly phase = signal<PomodoroPhase_t>('focus');
   readonly running = signal(false);
   /** Segundos que quedan de la fase actual. */
-  readonly remaining = signal(25 * 60);
+  readonly remaining = signal(DEFAULT_SETTINGS.minutes.focus * 60);
   /** Duración de la fase actual, fijada al empezarla. */
-  readonly total = signal(25 * 60);
+  readonly total = signal(DEFAULT_SETTINGS.minutes.focus * 60);
   readonly completed = signal(0);
-  /** Última fase que llegó a cero, hasta que empieza la siguiente. */
+  /** Última fase que llegó a cero, hasta que se cambia o empieza otra a mano. */
   readonly finished = signal<PomodoroPhase_t | null>(null);
+  /** Momento en que acaba la fase, si está en marcha. */
+  readonly endsAt = signal(0);
 
   readonly started = computed(() => this.remaining() < this.total());
   readonly progress = computed(() => 1 - this.remaining() / this.total());
@@ -40,36 +51,101 @@ export class PomodoroService {
     return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
   });
 
-  private endsAt = 0;
-  private ticker: Worker | null = null;
-  private audio: AudioContext | null = null;
-  private restored = false;
+  /** Lo pone la página para notificar en su idioma. */
+  onEvent: (event: PomodoroEvent_t) => void = () => undefined;
 
-  /** Recupera los ajustes guardados. Solo en el navegador. */
+  private ticker: Worker | null = null;
+  private restored = false;
+  /** Pomodoro en curso y momento desde el que falta apuntar su tiempo. */
+  private session = '';
+  private loggedUntil = 0;
+
+  /** Recupera lo guardado. Solo en el navegador. */
   restore(): void {
     if (this.restored) return;
     this.restored = true;
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
-      if (!saved) return;
-      if (typeof saved.sound === 'boolean') this.sound.set(saved.sound);
-      for (const phase of POMODORO_PHASES) {
-        if (isMinutes(saved.minutes?.[phase])) {
-          this.setMinutes(phase, saved.minutes[phase]);
-        }
-      }
-    } catch {
-      // Sin almacenamiento o con datos corruptos: se usan los valores por defecto.
-    }
+    this.saved.load();
+    this.tasks.load();
+    this.log.load();
+    this.load(this.phase());
+    // Al cerrar la pestaña se apunta el tiempo que ya se llevaba.
+    addEventListener('pagehide', () => this.logFocus());
   }
 
   start(): void {
     if (this.running()) return;
     this.finished.set(null);
-    this.endsAt = Date.now() + this.remaining() * 1000;
+    this.audio.unlock();
+    this.run();
+  }
+
+  pause(): void {
+    if (!this.running()) return;
+    this.tick();
+    this.halt();
+  }
+
+  reset(): void {
+    this.setPhase(this.phase());
+  }
+
+  /** Cambia de fase y la deja lista para empezar. */
+  setPhase(phase: PomodoroPhase_t): void {
+    this.halt();
+    this.finished.set(null);
+    this.load(phase);
+  }
+
+  /** Pasa a la fase siguiente sin contar la actual como hecha. */
+  skip(): void {
+    this.setPhase(this.phase() === 'focus' ? 'short' : 'focus');
+  }
+
+  update(patch: Partial<PomodoroSettings_t>): void {
+    const before = this.settings().minutes[this.phase()];
+    this.saved.set(parseSettings({ ...this.settings(), ...patch }, this.settings()));
+    // Una fase ya empezada conserva su duración.
+    const changed = this.settings().minutes[this.phase()] !== before;
+    if (changed && !this.running() && !this.started()) this.load(this.phase());
+    this.updateBackground();
+  }
+
+  /** Hace sonar el aviso elegido, para probarlo desde los ajustes. */
+  previewAlarm(): void {
+    this.audio.unlock();
+    const { alarm, alarmVolume } = this.settings();
+    this.audio.alarm(alarm, alarmVolume);
+  }
+
+  /** El tiempo llevado hasta ahora se queda en la tarea anterior. */
+  selectTask(id: string | null): void {
+    this.logFocus();
+    this.tasks.select(id);
+  }
+
+  checkTask(id: string, done: boolean): void {
+    this.logFocus();
+    this.tasks.setDone(id, done, this.settings().checkToBottom);
+  }
+
+  removeTasks(remove: () => void): void {
+    this.logFocus();
+    remove();
+  }
+
+  private load(phase: PomodoroPhase_t): void {
+    const seconds = this.settings().minutes[phase] * 60;
+    this.phase.set(phase);
+    this.total.set(seconds);
+    this.remaining.set(seconds);
+    this.session = crypto.randomUUID();
+  }
+
+  private run(): void {
+    this.loggedUntil = Date.now();
+    this.endsAt.set(this.loggedUntil + this.remaining() * 1000);
     this.running.set(true);
-    // El navegador solo deja sonar un AudioContext creado tras un clic.
-    if (this.sound()) this.unlockAudio();
+    this.updateBackground();
     // Los temporizadores de una pestaña en segundo plano se frenan hasta uno
     // por minuto; los de un worker no, y el aviso suena a su hora.
     const url = URL.createObjectURL(
@@ -82,108 +158,86 @@ export class PomodoroService {
     this.ticker.onmessage = () => this.tick();
   }
 
-  pause(): void {
-    if (!this.running()) return;
-    this.tick();
-    this.stopTicker();
-  }
-
-  reset(): void {
-    this.setPhase(this.phase());
-  }
-
-  /** Cambia de fase y la deja lista para empezar. */
-  setPhase(phase: PomodoroPhase_t): void {
-    this.stopTicker();
-    this.finished.set(null);
-    this.load(phase);
-  }
-
-  setMinutes(phase: PomodoroPhase_t, minutes: number): boolean {
-    if (!isMinutes(minutes)) return false;
-    this.minutes.update((m) => ({ ...m, [phase]: minutes }));
-    // Una fase ya empezada conserva su duración.
-    if (phase === this.phase() && !this.running() && !this.started()) {
-      this.load(phase);
-    }
-    this.save();
-    return true;
-  }
-
-  setSound(sound: boolean): void {
-    this.sound.set(sound);
-    if (sound) this.unlockAudio();
-    this.save();
-  }
-
-  private load(phase: PomodoroPhase_t): void {
-    const seconds = this.minutes()[phase] * 60;
-    this.phase.set(phase);
-    this.total.set(seconds);
-    this.remaining.set(seconds);
+  /** Para el reloj y apunta el tiempo llevado. */
+  private halt(completed = false): void {
+    this.logFocus(completed);
+    this.ticker?.terminate();
+    this.ticker = null;
+    this.running.set(false);
+    this.updateBackground();
   }
 
   private tick(): void {
     if (!this.running()) return;
-    const left = Math.max(0, Math.ceil((this.endsAt - Date.now()) / 1000));
+    const before = this.remaining();
+    const left = Math.max(0, Math.ceil((this.endsAt() - Date.now()) / 1000));
+    if (left === before) return;
     this.remaining.set(left);
     if (left === 0) this.finish();
+    else if (this.phase() === 'focus') this.remind(before, left);
+  }
+
+  private remind(before: number, left: number): void {
+    const { reminder, reminderMinutes } = this.settings();
+    const every = reminderMinutes * 60;
+    if (!every) return;
+    const due =
+      reminder === 'last'
+        ? before > every && left <= every
+        : Math.floor((this.total() - left) / every) >
+          Math.floor((this.total() - before) / every);
+    if (due) {
+      this.onEvent({ type: 'reminder', minutesLeft: Math.ceil(left / 60) });
+    }
   }
 
   private finish(): void {
+    const { longEvery, autoBreaks, autoFocus, ...settings } = this.settings();
     const done = this.phase();
-    this.stopTicker();
-    if (done === 'focus') this.completed.update((n) => n + 1);
+    this.halt(true);
+    if (done === 'focus') {
+      this.completed.update((n) => n + 1);
+      const task = this.tasks.active();
+      if (task) {
+        const actual = task.actual + 1;
+        this.tasks.update(task.id, { actual });
+        if (settings.autoCheck && actual >= task.estimate) {
+          this.tasks.setDone(task.id, true, settings.checkToBottom);
+        }
+      }
+    }
     const next =
       done !== 'focus'
         ? 'focus'
-        : this.completed() % LONG_BREAK_EVERY === 0
+        : this.completed() % longEvery === 0
           ? 'long'
           : 'short';
     this.load(next);
     this.finished.set(done);
-    if (this.sound()) this.beep();
+    this.audio.alarm(settings.alarm, settings.alarmVolume, settings.alarmRepeat);
+    this.onEvent({ type: 'finished', phase: done });
+    if (next === 'focus' ? autoFocus : autoBreaks) this.run();
   }
 
-  private stopTicker(): void {
-    this.ticker?.terminate();
-    this.ticker = null;
-    this.running.set(false);
+  /** Apunta en el historial la concentración desde la última vez. */
+  private logFocus(completed = false): void {
+    if (!this.running() || this.phase() !== 'focus') return;
+    const until = Math.min(Date.now(), this.endsAt());
+    const task = this.tasks.active();
+    this.log.add({
+      session: this.session,
+      start: this.loggedUntil,
+      seconds: Math.max(0, Math.round((until - this.loggedUntil) / 1000)),
+      completed,
+      task: task?.title ?? '',
+      project: task?.project ?? ''
+    });
+    this.loggedUntil = until;
   }
 
-  private unlockAudio(): void {
-    this.audio ??= new AudioContext();
-    void this.audio.resume();
+  private updateBackground(): void {
+    const { background, backgroundVolume } = this.settings();
+    const on = this.running() && this.phase() === 'focus';
+    this.audio.background(on ? background : 'none', backgroundVolume);
   }
-
-  private beep(): void {
-    const audio = this.audio;
-    if (!audio) return;
-    for (const [i, frequency] of [660, 880, 1320].entries()) {
-      const at = audio.currentTime + i * 0.25;
-      const osc = audio.createOscillator();
-      const gain = audio.createGain();
-      osc.frequency.value = frequency;
-      gain.gain.setValueAtTime(0.25, at);
-      gain.gain.exponentialRampToValueAtTime(0.001, at + 0.4);
-      osc.connect(gain).connect(audio.destination);
-      osc.start(at);
-      osc.stop(at + 0.4);
-    }
-  }
-
-  private save(): void {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ minutes: this.minutes(), sound: this.sound() })
-      );
-    } catch {
-      // Sin almacenamiento los ajustes duran lo que la visita.
-    }
-  }
-}
-
-function isMinutes(value: unknown): value is number {
-  return Number.isInteger(value) && Number(value) >= 1 && Number(value) <= MAX_MINUTES;
 }

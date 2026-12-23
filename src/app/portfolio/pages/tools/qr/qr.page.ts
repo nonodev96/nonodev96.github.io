@@ -10,6 +10,7 @@ import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { SITE_URL } from '@app/services/seo/urls';
 import { contrastRatio, luminance } from '../shared/color';
 import { ColorFieldComponent } from '../shared/color-field.component';
+import { downloadBlob } from '../shared/download';
 import { ToolShellComponent } from '../shared/tool-shell.component';
 import { TOOLS_UI } from '../tools.i18n';
 import {
@@ -94,11 +95,6 @@ export class QrPage {
           })
         : await qrPng(matrix, this.dark(), this.light());
     if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `qr.${format}`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlob(blob, `qr.${format}`);
   }
 }

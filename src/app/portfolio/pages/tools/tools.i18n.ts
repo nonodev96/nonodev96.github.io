@@ -25,9 +25,9 @@ const es = {
   items: {
     pomodoro: {
       title: 'Temporizador Pomodoro',
-      lead: 'Bloques de concentración con descansos cortos, y uno largo cada cuatro. Sigue contando aunque cambies de página o de pestaña.',
+      lead: 'Bloques de concentración con descansos, lista de tareas e informes. Sigue contando aunque cambies de página o de pestaña.',
       description:
-        'Temporizador Pomodoro online y gratuito: bloques de concentración, descansos cortos y largos, duración configurable y aviso sonoro al terminar.'
+        'Temporizador Pomodoro online y gratuito, sin registro: tareas con estimación, plantillas, proyectos, sonidos, avisos e informes con descarga en CSV.'
     },
     qr: {
       title: 'Generador de códigos QR',
@@ -54,26 +54,6 @@ const es = {
         'Codifica y decodifica texto en Base64, Base64URL y codificación de URL (percent-encoding) desde el navegador, con soporte completo de UTF-8.'
     }
   } satisfies Record<ToolKey_t, ToolMeta_t>,
-  pomodoro: {
-    phases: {
-      focus: 'Concentración',
-      short: 'Descanso corto',
-      long: 'Descanso largo'
-    },
-    phaseLabel: 'Fase',
-    start: 'Empezar',
-    pause: 'Pausar',
-    resume: 'Continuar',
-    reset: 'Reiniciar',
-    completed: 'Pomodoros completados',
-    settings: 'Duración en minutos',
-    sound: 'Avisar con un sonido al terminar',
-    done: {
-      focus: 'Pomodoro completado. Toca descansar.',
-      short: 'Descanso terminado. Toca concentrarse.',
-      long: 'Descanso largo terminado. Toca concentrarse.'
-    }
-  },
   qr: {
     type: 'Contenido',
     types: { text: 'Enlace o texto', wifi: 'WiFi' },
@@ -168,9 +148,9 @@ const en: ToolsUi_t = {
   items: {
     pomodoro: {
       title: 'Pomodoro timer',
-      lead: 'Focus blocks with short breaks, and a long one every four. It keeps counting if you switch page or tab.',
+      lead: 'Focus blocks with breaks, a task list and reports. It keeps counting if you switch page or tab.',
       description:
-        'Free online Pomodoro timer: focus blocks, short and long breaks, configurable durations and a sound alert when each block ends.'
+        'Free online Pomodoro timer, no sign-up: tasks with estimates, templates, projects, sounds, notifications and reports you can download as CSV.'
     },
     qr: {
       title: 'QR code generator',
@@ -195,22 +175,6 @@ const en: ToolsUi_t = {
       lead: 'Encode and decode text as Base64, Base64URL and URL encoding, with support for accents and emoji.',
       description:
         'Encode and decode text as Base64, Base64URL and URL encoding (percent-encoding) in your browser, with full UTF-8 support.'
-    }
-  },
-  pomodoro: {
-    phases: { focus: 'Focus', short: 'Short break', long: 'Long break' },
-    phaseLabel: 'Phase',
-    start: 'Start',
-    pause: 'Pause',
-    resume: 'Resume',
-    reset: 'Reset',
-    completed: 'Completed pomodoros',
-    settings: 'Length in minutes',
-    sound: 'Play a sound when time is up',
-    done: {
-      focus: 'Pomodoro completed. Time for a break.',
-      short: 'Break over. Time to focus.',
-      long: 'Long break over. Time to focus.'
     }
   },
   qr: {

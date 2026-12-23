@@ -1,0 +1,101 @@
+@let t = ui().report;
+<div class="bar-row">
+  <div class="options" role="group" [attr.aria-label]="t.range">
+    @for (r of ranges; track r) {
+      <button type="button" class="option" [class.is-active]="range() === r" [attr.aria-pressed]="range() === r" (click)="setRange(r)">{{ t.ranges[r] }}</button>
+    }
+  </div>
+  <div class="nav">
+    <button type="button" class="option" [attr.aria-label]="t.previous" (click)="move(-1)">←</button>
+    <strong aria-live="polite">{{ period() }}</strong>
+    <button type="button" class="option" [attr.aria-label]="t.next" [disabled]="offset() === 0" (click)="move(1)">→</button>
+  </div>
+</div>
+
+<dl class="stats">
+  <div><dt class="label">{{ t.focused }}</dt><dd>{{ focused() }}</dd></div>
+  <div><dt class="label">{{ t.days }}</dt><dd>{{ days() }}</dd></div>
+  <div><dt class="label">{{ t.streak }}</dt><dd>{{ streak() }}</dd></div>
+</dl>
+
+@if (entries().length) {
+  <h3 class="label">{{ t.chart }}</h3>
+  <div class="chart" role="img" [attr.aria-label]="t.chart + ', ' + period() + ': ' + focused()">
+    <div class="plot" (pointerleave)="hovered.set(null)">
+      <div class="line" style="top: 0"><span>{{ hours(bars().top) }}</span></div>
+      <div class="line" style="top: 50%"><span>{{ hours(bars().top / 2) }}</span></div>
+      @for (bar of bars().list; track $index) {
+        <div class="column" [class.is-active]="hovered() === $index" (pointerenter)="hovered.set($index)" (pointerdown)="hovered.set($index)">
+          <div class="bar" [style.height.%]="bar.height"></div>
+          <span class="tick">{{ bar.tick }}</span>
+        </div>
+      }
+      @if (hovered() !== null) {
+        @let i = hovered()!;
+        @let n = bars().list.length;
+        <div class="tip" [class.tip--start]="i < n / 4" [class.tip--end]="i >= n * 3 / 4" [style.left.%]="(i + 0.5) / n * 100">{{ bars().list[i].name }}: <strong>{{ duration(bars().list[i].seconds) }}</strong></div>
+      }
+    </div>
+  </div>
+  <details>
+    <summary>{{ t.table }}</summary>
+    <table>
+      <thead><tr><th scope="col">{{ t.date }}</th><th scope="col" class="num">{{ t.duration }}</th></tr></thead>
+      <tbody>
+        @for (bar of bars().list; track $index) {
+          <tr><td>{{ bar.name }}</td><td class="num">{{ duration(bar.seconds) }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </details>
+
+  <div class="split">
+    <table>
+      <thead><tr><th scope="col">{{ t.projects }}</th><th scope="col" class="num">{{ t.duration }}</th></tr></thead>
+      <tbody>
+        @for (row of projects(); track row.name) {
+          <tr><td class="name">{{ row.name || t.noProject }}</td><td class="num">{{ duration(row.seconds) }}</td></tr>
+        }
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th scope="col">{{ t.byTask }}</th><th scope="col" class="num">{{ t.duration }}</th></tr></thead>
+      <tbody>
+        @for (row of tasks(); track row.name) {
+          <tr><td class="name">{{ row.name || t.noTask }}</td><td class="num">{{ duration(row.seconds) }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <details>
+    <summary>{{ t.detail }}</summary>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">{{ t.date }}</th><th scope="col">{{ t.task }}</th><th scope="col">{{ t.duration }}</th><th scope="col" class="num"><span class="s-sr-only">{{ ui().delete }}</span></th></tr>
+        </thead>
+        <tbody>
+          @for (e of detail(); track e.id) {
+            <tr>
+              <td>{{ when(e.start) }}</td>
+              <td class="name">{{ e.task || t.noTask }}@if (e.project) {<br><span class="s-muted">{{ e.project }}</span>}</td>
+              <td>{{ duration(e.seconds) }}</td>
+              <td class="num"><button type="button" class="link" [attr.aria-label]="ui().delete + ': ' + (e.task || t.noTask) + ', ' + when(e.start)" (click)="log.remove(e.id)">{{ ui().delete }}</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+} @else {
+  <p class="s-muted hint">{{ t.empty }}</p>
+}
+
+<p class="note hint">{{ t.hint }}</p>
+@if (log.entries().length) {
+  <div class="s-actions">
+    <button type="button" class="s-btn" (click)="download()" data-analytics-event="file_download" data-analytics-file-name="pomodoro.csv" data-analytics-file-extension="csv">{{ t.csv }}</button>
+    <button type="button" class="s-btn s-btn--outline" (click)="clear()">{{ t.clear }}</button>
+  </div>
+}

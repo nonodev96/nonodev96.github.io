@@ -1,0 +1,61 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type OnInit,
+  computed,
+  inject,
+  input
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import type { ToolKey_t } from '@app/portfolio/i18n/lang';
+import { SeoService } from '@app/services/seo/seo.service';
+import { TOOLS_UI } from '../tools.i18n';
+
+/** Marco común de una herramienta: título, metadatos y enlace al listado. */
+@Component({
+  selector: 'nn-tool-shell',
+  imports: [RouterLink],
+  template: `
+    @let meta = ui().items[tool()];
+    <section class="s-section s-section--first head">
+      <div class="s-container s-grid">
+        <div class="s-col-7">
+          <span class="s-eyebrow">{{ ui().eyebrow }}</span>
+          <h1>{{ meta.title }}</h1>
+        </div>
+        <div class="s-col-5 intro">
+          <p class="s-lead">{{ meta.lead }}</p>
+        </div>
+      </div>
+    </section>
+    <section class="s-section body" [attr.aria-label]="meta.title">
+      <div class="s-container">
+        <ng-content></ng-content>
+        <div class="s-links back">
+          <a class="s-link s-link--internal" [routerLink]="i18n.path('tools')">{{ ui().back }}</a>
+        </div>
+      </div>
+    </section>
+  `,
+  styles: `
+    .head { padding-bottom: 3rem; }
+    .head h1 { font-size: clamp(2.5rem, 5vw, 4rem); hyphens: manual; }
+    .body { padding-top: 3rem; }
+    .intro { align-self: end; }
+    .back { margin-top: 4rem; }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class ToolShellComponent implements OnInit {
+  private readonly seo = inject(SeoService);
+  readonly i18n = inject(I18nService);
+  readonly tool = input.required<ToolKey_t>();
+  readonly ui = computed(() => TOOLS_UI[this.i18n.lang()]);
+
+  ngOnInit(): void {
+    const { title, description } = this.ui().items[this.tool()];
+    this.seo.set({ title, description, path: this.i18n.toolPath(this.tool()) });
+  }
+}

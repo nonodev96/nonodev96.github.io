@@ -28,7 +28,8 @@ const NAV: Exclude<PageKey_t, 'home'>[] = [
   'workshops',
   'blog',
   'awards',
-  'cv'
+  'cv',
+  'tools'
 ];
 
 @Component({

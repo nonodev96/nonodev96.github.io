@@ -1,6 +1,12 @@
 import { RenderMode, type ServerRoute } from '@angular/ssr';
 
-import { LANGS, type PageKey_t, pagePath } from '@app/portfolio/i18n/lang';
+import {
+  LANGS,
+  type PageKey_t,
+  TOOL_KEYS,
+  pagePath,
+  toolPath
+} from '@app/portfolio/i18n/lang';
 import listArticles from '../assets/blog/list-articles.json';
 
 const PAGES: PageKey_t[] = [
@@ -9,7 +15,8 @@ const PAGES: PageKey_t[] = [
   'workshops',
   'blog',
   'awards',
-  'cv'
+  'cv',
+  'tools'
 ];
 
 /**
@@ -25,6 +32,12 @@ export const serverRoutes: ServerRoute[] = [
     ...PAGES.map(
       (key): ServerRoute => ({
         path: pagePath(lang, key).slice(1),
+        renderMode: RenderMode.Prerender
+      })
+    ),
+    ...TOOL_KEYS.map(
+      (tool): ServerRoute => ({
+        path: toolPath(lang, tool).slice(1),
         renderMode: RenderMode.Prerender
       })
     ),

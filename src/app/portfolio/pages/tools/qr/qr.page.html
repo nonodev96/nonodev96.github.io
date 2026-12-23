@@ -1,0 +1,81 @@
+@let t = ui();
+<nn-tool-shell tool="qr">
+  <div class="s-grid">
+    <div class="s-col-7 stack">
+      <div>
+        <span class="label" id="qr-type">{{ t.type }}</span>
+        <div class="options" role="group" aria-labelledby="qr-type">
+          @for (item of types; track item) {
+            <button type="button" class="option" [class.is-active]="type() === item" [attr.aria-pressed]="type() === item" (click)="type.set(item)">{{ t.types[item] }}</button>
+          }
+        </div>
+      </div>
+
+      @if (type() === 'text') {
+        <div>
+          <label class="label" for="qr-text">{{ t.text }}</label>
+          <textarea id="qr-text" class="input" spellcheck="false" [value]="text()" (input)="text.set($any($event.target).value)"></textarea>
+        </div>
+      } @else {
+        <div>
+          <label class="label" for="qr-ssid">{{ t.ssid }}</label>
+          <input id="qr-ssid" class="input" type="text" autocomplete="off" spellcheck="false" [value]="ssid()" (input)="ssid.set($any($event.target).value)">
+        </div>
+        <div>
+          <label class="label" for="qr-security">{{ t.security }}</label>
+          <select id="qr-security" class="input" (change)="security.set($any($event.target).value)">
+            @for (item of securities; track item) {
+              <option [value]="item" [selected]="security() === item">{{ t.securities[item] }}</option>
+            }
+          </select>
+        </div>
+        @if (security() !== 'nopass') {
+          <div>
+            <label class="label" for="qr-password">{{ t.password }}</label>
+            <input id="qr-password" class="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" [value]="password()" (input)="password.set($any($event.target).value)">
+          </div>
+        }
+        <label class="check"><input type="checkbox" [checked]="hidden()" (change)="hidden.set($any($event.target).checked)">{{ t.hidden }}</label>
+      }
+
+      <div>
+        <label class="label" for="qr-ecc">{{ t.ecc }}</label>
+        <select id="qr-ecc" class="input" aria-describedby="qr-ecc-help" (change)="ecc.set($any($event.target).value)">
+          @for (level of eccLevels; track level) {
+            <option [value]="level" [selected]="ecc() === level">{{ t.eccLevels[level] }}</option>
+          }
+        </select>
+        <p class="note" id="qr-ecc-help">{{ t.eccHelp }}</p>
+      </div>
+
+      <div class="colors">
+        <nn-color-field fieldId="qr-dark" [label]="t.dark" [(color)]="dark"></nn-color-field>
+        <nn-color-field fieldId="qr-light" [label]="t.light" [(color)]="light"></nn-color-field>
+      </div>
+    </div>
+
+    <div class="s-col-5">
+      <div class="preview">
+        @if (matrix(); as m) {
+          <svg class="code" role="img" shape-rendering="crispEdges" [attr.aria-label]="t.alt" [attr.viewBox]="'0 0 ' + m.length + ' ' + m.length">
+            <rect width="100%" height="100%" [attr.fill]="light()"></rect>
+            <path [attr.d]="path()" [attr.fill]="dark()"></path>
+          </svg>
+        }
+        <div role="status">
+          @if (message()) {
+            <p class="empty">{{ message() }}</p>
+          } @else if (warning()) {
+            <p class="note note--error">{{ warning() }}</p>
+          }
+        </div>
+        <div class="s-actions">
+          <button type="button" class="s-btn" [disabled]="!matrix()" (click)="download('svg')"
+                  data-analytics-event="file_download" data-analytics-file-name="qr.svg" data-analytics-file-extension="svg">{{ t.download }} SVG</button>
+          <button type="button" class="s-btn s-btn--outline" [disabled]="!matrix()" (click)="download('png')"
+                  data-analytics-event="file_download" data-analytics-file-name="qr.png" data-analytics-file-extension="png">{{ t.download }} PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nn-tool-shell>

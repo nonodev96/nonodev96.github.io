@@ -1,0 +1,108 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  afterNextRender,
+  computed,
+  inject,
+  signal
+} from '@angular/core';
+
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { CopyButtonComponent } from '../shared/copy-button.component';
+import { ToolShellComponent } from '../shared/tool-shell.component';
+import { TOOLS_UI } from '../tools.i18n';
+import {
+  CHAR_SETS,
+  type CharSet_t,
+  charPools,
+  entropyBits,
+  generatePassword
+} from './password';
+
+@Component({
+  selector: 'nn-tool-password',
+  imports: [ToolShellComponent, CopyButtonComponent],
+  template: `
+    @let t = ui();
+    <nn-tool-shell tool="password">
+      <div class="s-grid">
+        <div class="s-col-7">
+          <span class="label" id="password-label">{{ t.result }}</span>
+          <output class="password" aria-labelledby="password-label" for="password-length">{{ password() }}</output>
+          <p class="strength"><strong>{{ t.strength[strength()] }}</strong>, {{ entropy() }} {{ t.entropy }}</p>
+          <div class="s-actions">
+            <button type="button" class="s-btn" (click)="generate()">{{ t.generate }}</button>
+            <nn-copy-button [text]="password()"></nn-copy-button>
+          </div>
+        </div>
+
+        <div class="s-col-5 stack options-col">
+          <div>
+            <label class="label" for="password-length">{{ t.length }}: {{ length() }}</label>
+            <input id="password-length" class="range" type="range" min="8" max="64" [value]="length()" (input)="setLength($any($event.target).valueAsNumber)">
+          </div>
+          <fieldset class="fieldset">
+            <legend class="label">{{ t.sets }}</legend>
+            @for (set of allSets; track set) {
+              <label class="check"><input type="checkbox" [checked]="sets().includes(set)" [disabled]="sets().length === 1 && sets()[0] === set" (change)="toggle(set)">{{ t[set] }}</label>
+            }
+            <label class="check extra"><input type="checkbox" [checked]="avoidAmbiguous()" (change)="setAvoid($any($event.target).checked)">{{ t.ambiguous }}</label>
+          </fieldset>
+        </div>
+      </div>
+    </nn-tool-shell>
+  `,
+  styleUrl: '../shared/tools.scss',
+  styles: `
+    .password { display: block; min-height: 5.5rem; padding: 1.25rem 0; border-top: 2px solid #000; border-bottom: 1px solid #e5e7eb; font-family: var(--swiss-mono); font-size: clamp(1.25rem, 3vw, 1.75rem); line-height: 1.6; overflow-wrap: anywhere; }
+    .strength { margin: 1rem 0 2rem; }
+    .range { width: 100%; accent-color: #000; }
+    .extra { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid #e5e7eb; }
+    @media (max-width: 767.98px) { .options-col { margin-top: 2rem; } }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class PasswordPage {
+  private readonly i18n = inject(I18nService);
+  readonly ui = computed(() => TOOLS_UI[this.i18n.lang()].password);
+  readonly allSets = Object.keys(CHAR_SETS) as CharSet_t[];
+
+  readonly length = signal(20);
+  readonly sets = signal<CharSet_t[]>(this.allSets);
+  readonly avoidAmbiguous = signal(false);
+  readonly password = signal('');
+
+  private readonly pools = computed(() =>
+    charPools(this.sets(), this.avoidAmbiguous())
+  );
+  readonly entropy = computed(() => entropyBits(this.length(), this.pools()));
+  readonly strength = computed(() =>
+    this.entropy() < 60 ? 'weak' : this.entropy() < 90 ? 'good' : 'strong'
+  );
+
+  constructor() {
+    // Nunca al pre-renderizar: quedaría la misma contraseña escrita en el HTML.
+    afterNextRender(() => this.generate());
+  }
+
+  generate(): void {
+    this.password.set(generatePassword(this.length(), this.pools()));
+  }
+
+  setLength(length: number): void {
+    this.length.set(length);
+    this.generate();
+  }
+
+  toggle(set: CharSet_t): void {
+    this.sets.update((sets) =>
+      this.allSets.filter((s) => (s === set ? !sets.includes(s) : sets.includes(s)))
+    );
+    this.generate();
+  }
+
+  setAvoid(avoid: boolean): void {
+    this.avoidAmbiguous.set(avoid);
+    this.generate();
+  }
+}

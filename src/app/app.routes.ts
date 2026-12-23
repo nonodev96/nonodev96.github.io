@@ -1,6 +1,11 @@
 import type { Route, Routes } from '@angular/router';
 
-import { LANG_PREFIX, type Lang_t, PAGE_PATHS } from '@app/portfolio/i18n/lang';
+import {
+  LANG_PREFIX,
+  type Lang_t,
+  PAGE_PATHS,
+  TOOL_PATHS
+} from '@app/portfolio/i18n/lang';
 import { PortfolioLayoutComponent } from '@app/portfolio/layout/portfolio-layout.component';
 
 /**
@@ -10,6 +15,7 @@ import { PortfolioLayoutComponent } from '@app/portfolio/layout/portfolio-layout
  */
 function portfolioRoutes(lang: Lang_t): Route {
   const path = PAGE_PATHS[lang];
+  const tool = TOOL_PATHS[lang];
   return {
     path: LANG_PREFIX[lang].slice(1),
     component: PortfolioLayoutComponent,
@@ -72,6 +78,48 @@ function portfolioRoutes(lang: Lang_t): Route {
           )
       },
       {
+        path: path.tools,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/tools.page').then(
+            (m) => m.PortfolioToolsPage
+          )
+      },
+      {
+        path: `${path.tools}/${tool.pomodoro}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/pomodoro/pomodoro.page').then(
+            (m) => m.PomodoroPage
+          )
+      },
+      {
+        path: `${path.tools}/${tool.qr}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/qr/qr.page').then(
+            (m) => m.QrPage
+          )
+      },
+      {
+        path: `${path.tools}/${tool.password}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/password/password.page').then(
+            (m) => m.PasswordPage
+          )
+      },
+      {
+        path: `${path.tools}/${tool.contrast}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/contrast/contrast.page').then(
+            (m) => m.ContrastPage
+          )
+      },
+      {
+        path: `${path.tools}/${tool.encoder}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/encoder/encoder.page').then(
+            (m) => m.EncoderPage
+          )
+      },
+      {
         path: '**',
         loadComponent: () =>
           import('@app/portfolio/pages/not-found/not-found.page').then(
@@ -86,23 +134,8 @@ export const routes: Routes = [
   // Enlaces antiguos del blog
   { path: 'article', pathMatch: 'full', redirectTo: 'blog' },
   { path: 'article/:slug', redirectTo: 'blog/:slug' },
-  {
-    path: 'pomodoro',
-    loadComponent: () =>
-      import('@app/layouts/main/layout-main.component').then(
-        (m) => m.LayoutMainComponent
-      ),
-    children: [
-      {
-        path: '',
-        data: { breadcrumb: 'Pomodoro' },
-        loadComponent: () =>
-          import('@app/pages/pomodoro/pomodoro.page').then(
-            (m) => m.PomodoroPage
-          )
-      }
-    ]
-  },
+  // El Pomodoro estaba suelto antes de existir la sección de herramientas
+  { path: 'pomodoro', pathMatch: 'full', redirectTo: 'herramientas/pomodoro' },
   {
     path: 'article',
     loadChildren: () =>

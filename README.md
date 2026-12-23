@@ -15,4 +15,5 @@ La web está en español en la raíz (`/proyectos`) y en inglés bajo `/en` (`/e
 - Contenido del portfolio: `src/app/portfolio/portfolio.data.ts` (español) y `portfolio.data.en.ts` (inglés). Si añades algo a uno, añádelo al otro: la compilación falla si falta.
 - Textos de la interfaz: `src/app/portfolio/i18n/ui.ts`.
 - Rutas de cada idioma: `src/app/portfolio/i18n/lang.ts`.
+- Herramientas (`/herramientas`, `/en/tools`): una carpeta por herramienta en `src/app/portfolio/pages/tools`, con sus textos en `tools.i18n.ts`. Para añadir otra: su clave y sus rutas en `lang.ts`, la ruta en `app.routes.ts` y su imagen de vista previa en `scripts/postbuild.mjs`.
 - Entradas del blog en inglés: crea `NNN_nombre.en.md` junto a la española y añade `"filename_en": "NNN_nombre.en.md"` a su entrada en `src/assets/blog/list-articles.json`. Sin ella, la web en inglés muestra la versión en español.

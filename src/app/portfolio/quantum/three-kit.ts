@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+import { type Drawable, renderLoop } from './render-loop';
+
 /** Colores de la web (ver blog-post.page.scss). */
 export const COLORS = {
   ink: 0x111827,
@@ -43,34 +45,42 @@ export interface StageOptions {
   camera: 'perspective' | 'orthographic';
   /** Descripción accesible del lienzo. */
   label: string;
-  /** Permite girar la escena arrastrando (solo 3D). */
+  /** Permite girar la escena arrastrando o con las flechas (solo 3D). */
   draggable?: boolean;
+  /** La perspectiva acompaña con suavidad al ratón y al scroll (solo 3D). */
+  sway?: boolean;
+}
+
+interface Tag {
+  element: HTMLElement;
+  anchor: THREE.Object3D;
 }
 
 /**
- * Un lienzo de Three.js dentro de un post. El WebGLRenderer se crea solo
- * mientras el lienzo está cerca de la pantalla y se libera al alejarse, para
- * no agotar los contextos WebGL del navegador cuando hay muchas animaciones.
+ * Una escena de Three.js dentro de un post. La pinta el bucle común
+ * (render-loop.ts) solo mientras está cerca de la pantalla y algo cambia.
  */
-export class Stage {
+export class Stage implements Drawable {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera | THREE.OrthographicCamera;
   /** Grupo que gira al arrastrar. */
   readonly world = new THREE.Group();
   readonly host: HTMLDivElement;
+  readonly output: CanvasRenderingContext2D | null;
   width = 1;
   height = 1;
+  /** Dibuja una alternativa en 2D cuando no hay WebGL. */
+  fallback: ((ctx: CanvasRenderingContext2D) => void) | null = null;
 
-  private renderer: THREE.WebGLRenderer | null = null;
-  private frames: FrameFn[] = [];
-  private resizers: ((w: number, h: number) => void)[] = [];
+  /** Grupo que se inclina con el ratón y el scroll, sin tocar lo que gira el usuario. */
+  private readonly pivot = new THREE.Group();
+  private readonly tags: Tag[] = [];
+  private readonly frames: FrameFn[] = [];
+  private readonly resizers: ((w: number, h: number) => void)[] = [];
   private dirty = true;
-  private raf = 0;
-  private last = 0;
-  private visible = false;
   private readonly io: IntersectionObserver;
   private readonly ro: ResizeObserver;
-  private readonly cleanup: (() => void)[] = [];
+  private readonly events = new AbortController();
 
   constructor(
     parent: HTMLElement,
@@ -78,27 +88,42 @@ export class Stage {
   ) {
     this.host = document.createElement('div');
     this.host.className = 'q-canvas';
-    this.host.setAttribute('role', 'img');
+    this.host.setAttribute('role', options.draggable ? 'group' : 'img');
     this.host.setAttribute('aria-label', options.label);
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    this.output = canvas.getContext('2d');
+    this.host.appendChild(canvas);
     parent.appendChild(this.host);
 
     this.camera =
       options.camera === 'perspective'
         ? new THREE.PerspectiveCamera(35, 1, 0.1, 100)
         : new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10);
-    this.scene.add(this.world);
+    this.pivot.add(this.world);
+    this.scene.add(this.pivot);
     this.scene.add(new THREE.AmbientLight(0xffffff, 1.6));
     const sun = new THREE.DirectionalLight(0xffffff, 1.8);
     sun.position.set(3, 4, 5);
     this.scene.add(sun);
 
-    if (options.draggable) this.enableDrag();
+    const { signal } = this.events;
+    // El bucle duerme cuando nada cambia: cualquier acción en la figura lo despierta.
+    for (const type of ['click', 'keydown'] as const) {
+      parent.addEventListener(type, () => this.invalidate(), { signal });
+    }
+    if (options.draggable) this.enableDrag(signal);
+    if (options.sway && !reduceMotion()) this.enableSway(signal);
 
+    renderLoop.add(this);
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(this.host);
     this.io = new IntersectionObserver(
-      ([entry]) => this.setVisible(entry.isIntersecting),
-      { rootMargin: '200px 0px' }
+      ([entry]) => {
+        this.dirty = true;
+        renderLoop.setVisible(this, entry.isIntersecting);
+      },
+      { rootMargin: '100px 0px' }
     );
     this.io.observe(this.host);
     this.resize();
@@ -117,17 +142,59 @@ export class Stage {
   /** Pide volver a pintar aunque no haya animaciones en marcha. */
   invalidate(): void {
     this.dirty = true;
+    renderLoop.wake();
+  }
+
+  /**
+   * Rótulo HTML anclado a un punto de la escena: se lee nítido a cualquier
+   * tamaño y nunca queda tapado por la geometría.
+   */
+  tag(text: string, parent: THREE.Object3D, position: THREE.Vector3): Tag {
+    const element = el('span', 'q-tag', text);
+    element.setAttribute('aria-hidden', 'true');
+    this.host.appendChild(element);
+    const anchor = new THREE.Object3D();
+    anchor.position.copy(position);
+    parent.add(anchor);
+    const tag = { element, anchor };
+    this.tags.push(tag);
+    return tag;
+  }
+
+  advance(dt: number, time: number): boolean {
+    let animating = false;
+    for (const fn of this.frames) animating = fn(dt, time) || animating;
+    const paint = animating || this.dirty;
+    this.dirty = false;
+    return paint;
+  }
+
+  painted(webgl: boolean): void {
+    if (!webgl) {
+      this.host.classList.toggle('q-canvas--nowebgl', !this.fallback);
+      this.host.classList.add('q-canvas--flat');
+      if (this.output) this.fallback?.(this.output);
+      return;
+    }
+    const v = new THREE.Vector3();
+    for (const { element, anchor } of this.tags) {
+      element.hidden = !anchor.visible;
+      if (!anchor.visible) continue;
+      anchor.getWorldPosition(v).project(this.camera);
+      const x = ((v.x + 1) / 2) * this.width;
+      const y = ((1 - v.y) / 2) * this.height;
+      element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+    }
   }
 
   dispose(): void {
-    cancelAnimationFrame(this.raf);
+    this.events.abort();
     this.io.disconnect();
     this.ro.disconnect();
-    for (const fn of this.cleanup) fn();
-    this.dropRenderer();
     this.scene.traverse((obj) => {
       const mesh = obj as THREE.Mesh;
       mesh.geometry?.dispose();
+      if (obj instanceof THREE.InstancedMesh) obj.dispose();
       const materials = Array.isArray(mesh.material)
         ? mesh.material
         : mesh.material
@@ -138,41 +205,7 @@ export class Stage {
         m.dispose();
       }
     });
-  }
-
-  private setVisible(visible: boolean): void {
-    this.visible = visible;
-    if (visible) {
-      if (!this.renderer) this.createRenderer();
-      this.dirty = true;
-      this.last = performance.now();
-      cancelAnimationFrame(this.raf);
-      this.raf = requestAnimationFrame((t) => this.tick(t));
-    } else {
-      cancelAnimationFrame(this.raf);
-      this.dropRenderer();
-    }
-  }
-
-  private createRenderer(): void {
-    try {
-      this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    } catch {
-      this.host.classList.add('q-canvas--nowebgl');
-      return;
-    }
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.setSize(this.width, this.height);
-    this.renderer.domElement.setAttribute('aria-hidden', 'true');
-    this.host.appendChild(this.renderer.domElement);
-  }
-
-  private dropRenderer(): void {
-    if (!this.renderer) return;
-    this.renderer.domElement.remove();
-    this.renderer.dispose();
-    this.renderer.forceContextLoss();
-    this.renderer = null;
+    renderLoop.remove(this);
   }
 
   private resize(): void {
@@ -187,69 +220,141 @@ export class Stage {
       this.camera.updateProjectionMatrix();
     }
     for (const fn of this.resizers) fn(w, h);
-    this.renderer?.setSize(w, h);
-    this.dirty = true;
-  }
-
-  private tick(now: number): void {
-    if (!this.visible) return;
-    const dt = Math.min(0.1, (now - this.last) / 1000);
-    this.last = now;
-    let animating = false;
-    for (const fn of this.frames) animating = fn(dt, now / 1000) || animating;
-    if ((animating || this.dirty) && this.renderer) {
-      this.renderer.render(this.scene, this.camera);
-      this.dirty = false;
-    }
-    this.raf = requestAnimationFrame((t) => this.tick(t));
+    this.invalidate();
   }
 
   /**
-   * Arrastrar en horizontal gira la escena; en vertical, con ratón, la
-   * inclina. Con el dedo el gesto vertical sigue desplazando la página.
+   * Arrastrar en horizontal gira la escena, con algo de inercia; en vertical,
+   * con ratón, la inclina. Con el dedo el gesto vertical sigue desplazando la
+   * página. Con el teclado, las flechas hacen lo mismo.
    */
-  private enableDrag(): void {
-    const el = this.host;
-    el.style.touchAction = 'pan-y';
-    el.style.cursor = 'grab';
+  private enableDrag(signal: AbortSignal): void {
+    const host = this.host;
+    host.tabIndex = 0;
+    host.style.touchAction = 'pan-y';
+    host.style.cursor = 'grab';
     let drag: { x: number; y: number; id: number; mouse: boolean } | null =
       null;
-    const down = (e: PointerEvent) => {
-      drag = {
-        x: e.clientX,
-        y: e.clientY,
-        id: e.pointerId,
-        mouse: e.pointerType === 'mouse'
-      };
-      el.style.cursor = 'grabbing';
+    let spin = 0;
+    let moved = 0;
+    const turn = (dx: number, dy: number) => {
+      this.world.rotation.y += dx;
+      this.world.rotation.x = THREE.MathUtils.clamp(
+        this.world.rotation.x + dy,
+        -1.2,
+        1.2
+      );
+      this.invalidate();
     };
-    const move = (e: PointerEvent) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      this.world.rotation.y += (e.clientX - drag.x) * 0.01;
-      if (drag.mouse) {
-        this.world.rotation.x = THREE.MathUtils.clamp(
-          this.world.rotation.x + (e.clientY - drag.y) * 0.01,
-          -1.2,
-          1.2
-        );
-      }
-      drag.x = e.clientX;
-      drag.y = e.clientY;
-      this.dirty = true;
+    host.addEventListener(
+      'pointerdown',
+      (e) => {
+        spin = 0;
+        drag = {
+          x: e.clientX,
+          y: e.clientY,
+          id: e.pointerId,
+          mouse: e.pointerType === 'mouse'
+        };
+        host.style.cursor = 'grabbing';
+      },
+      { signal }
+    );
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = (e.clientX - drag.x) * 0.01;
+        turn(dx, drag.mouse ? (e.clientY - drag.y) * 0.01 : 0);
+        spin = dx * 60;
+        moved = e.timeStamp;
+        drag.x = e.clientX;
+        drag.y = e.clientY;
+      },
+      { signal }
+    );
+    for (const type of ['pointerup', 'pointercancel'] as const) {
+      window.addEventListener(
+        type,
+        (e) => {
+          if (!drag) return;
+          drag = null;
+          host.style.cursor = 'grab';
+          // Si se suelta en parado, no hay inercia.
+          if (reduceMotion() || e.timeStamp - moved > 60) spin = 0;
+          this.invalidate();
+        },
+        { signal }
+      );
+    }
+    host.addEventListener(
+      'keydown',
+      (e) => {
+        const step = {
+          ArrowLeft: [-0.15, 0],
+          ArrowRight: [0.15, 0],
+          ArrowUp: [0, -0.1],
+          ArrowDown: [0, 0.1]
+        }[e.key];
+        if (!step || e.target !== host) return;
+        e.preventDefault();
+        turn(step[0], step[1]);
+      },
+      { signal }
+    );
+    this.onFrame((dt) => {
+      spin *= Math.exp(-5 * dt);
+      if (drag || Math.abs(spin) < 0.02) return false;
+      this.world.rotation.y += spin * dt;
+      return true;
+    });
+  }
+
+  private enableSway(signal: AbortSignal): void {
+    const target = { x: 0, y: 0 };
+    let pointer = { x: 0, y: 0 };
+    const aim = () => {
+      const box = this.host.getBoundingClientRect();
+      // De -1 (entra por abajo) a 1 (sale por arriba).
+      const scroll = THREE.MathUtils.clamp(
+        1 - (2 * (box.top + box.height / 2)) / window.innerHeight,
+        -1,
+        1
+      );
+      target.y = 0.16 * scroll + 0.07 * pointer.x;
+      target.x = 0.05 * pointer.y;
+      renderLoop.wake();
     };
-    const up = () => {
-      drag = null;
-      el.style.cursor = 'grab';
-    };
-    el.addEventListener('pointerdown', down);
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', up);
-    this.cleanup.push(() => {
-      el.removeEventListener('pointerdown', down);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', up);
+    this.host.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const box = this.host.getBoundingClientRect();
+        pointer = {
+          x: ((e.clientX - box.left) / box.width) * 2 - 1,
+          y: ((e.clientY - box.top) / box.height) * 2 - 1
+        };
+        aim();
+      },
+      { signal }
+    );
+    this.host.addEventListener(
+      'pointerleave',
+      () => {
+        pointer = { x: 0, y: 0 };
+        aim();
+      },
+      { signal }
+    );
+    window.addEventListener('scroll', aim, { signal, passive: true });
+    this.onFrame((dt) => {
+      const k = 1 - Math.exp(-6 * dt);
+      const dx = target.x - this.pivot.rotation.x;
+      const dy = target.y - this.pivot.rotation.y;
+      if (Math.abs(dx) + Math.abs(dy) < 1e-3) return false;
+      this.pivot.rotation.x += dx * k;
+      this.pivot.rotation.y += dy * k;
+      return true;
     });
   }
 }

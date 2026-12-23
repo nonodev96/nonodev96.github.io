@@ -11,7 +11,25 @@ const STYLES = `
 .q-canvas canvas { display: block; width: 100% !important; height: 100% !important; }
 .q-canvas:focus-visible { outline: 2px solid #b38b6d; outline-offset: 2px; }
 .q-canvas--nowebgl::after { content: attr(data-nowebgl); position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; color: #6b7280; font-size: 0.9rem; }
-.q-controls, .q-variants { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.6rem; }
+.q-tag { position: absolute; left: 0; top: 0; padding: 0.1rem 0.45rem; margin-top: -0.9rem; background: rgb(255 255 255 / 0.92); border: 1px solid #111827; color: #111827; font-size: 0.75rem; line-height: 1.35; white-space: nowrap; pointer-events: none; will-change: transform; }
+.q-tag::after { content: ""; position: absolute; left: 50%; top: 100%; height: 0.8rem; border-left: 1px solid #111827; }
+.q-tag--probe { border-color: transparent; background: #111827; color: #fff; }
+.q-canvas--flat .q-tag { display: none; }
+.q-controls, .q-variants { display: flex; gap: 0.4rem; margin: 0 0 0.6rem; }
+/* Los botones van siempre en una línea; si no caben, se desplazan de lado. */
+.q-controls, .q-variants, .q-toolbar { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding: 3px; margin-inline: -3px; }
+.q-controls::-webkit-scrollbar, .q-variants::-webkit-scrollbar, .q-toolbar::-webkit-scrollbar { display: none; }
+.q-controls > *, .q-variants > *, .q-toolbar > * { flex: none; }
+.q-overflow { --before: 0rem; --after: 0rem; mask-image: linear-gradient(to right, transparent, #000 var(--before), #000 calc(100% - var(--after)), transparent); }
+.q-overflow--before { --before: 2rem; }
+.q-overflow--after { --after: 2rem; }
+.q-toolbar { display: flex; align-items: stretch; gap: 0.4rem; margin-bottom: 0.6rem; }
+.q-toolbar .q-variants { overflow: visible; gap: 0; margin: 0; padding: 0; }
+.q-toolbar .q-variants .q-btn + .q-btn { margin-left: -1px; }
+.q-toolbar .q-btn { padding-inline: 0.6rem; min-height: 2.4rem; font-size: 0.8125rem; white-space: nowrap; }
+.q-btn--icon { display: inline-grid; place-items: center; width: 2.4rem; }
+.q-toolbar .q-btn--icon { padding: 0; }
+.q-btn--icon svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; }
 .q-btn { font: inherit; font-size: 0.875rem; line-height: 1.2; padding: 0.4rem 0.75rem; border: 1px solid #111827; background: #fff; color: #111827; cursor: pointer; border-radius: 0; }
 .q-btn:hover { background: #f5f1e8; }
 .q-btn:focus-visible { outline: 2px solid #b38b6d; outline-offset: 2px; }
@@ -19,7 +37,7 @@ const STYLES = `
 .q-btn--action { background: #111827; color: #fff; }
 .q-btn--action:hover { background: #374151; }
 .q-btn--ghost { border-color: #d1d5db; color: #4b5563; }
-.q-btn--choice[aria-checked="true"] { background: #b38b6d; border-color: #8a6446; color: #fff; }
+.q-btn--choice[aria-checked="true"] { background: #8a6446; border-color: #8a6446; color: #fff; position: relative; }
 .q-readout { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0.6rem 0 0; font-family: "DMMono-Regular", ui-monospace, monospace; font-size: 0.85rem; }
 .q-status { margin: 0.6rem 0 0.4rem !important; font-size: 0.9rem; color: #374151; }
 .q-bars, .q-hist { display: grid; gap: 0.25rem; margin-top: 0.4rem; }
@@ -39,6 +57,33 @@ function injectStyles(): void {
   style.id = STYLE_ID;
   style.textContent = STYLES;
   document.head.appendChild(style);
+}
+
+/**
+ * Difumina el borde por el que siguen los botones de una fila que no cabe
+ * entera, para que se vea que hay más.
+ */
+function watchOverflow(figure: HTMLElement): () => void {
+  const rows = Array.from(
+    figure.querySelectorAll<HTMLElement>('.q-controls, .q-variants, .q-toolbar')
+  );
+  const update = () => {
+    for (const row of rows) {
+      const rest = row.scrollWidth - row.clientWidth;
+      const overflows = rest > 4 && getComputedStyle(row).overflowX === 'auto';
+      // Se difumina el lado hacia el que quedan botones por ver.
+      row.classList.toggle('q-overflow', overflows);
+      row.classList.toggle('q-overflow--before', row.scrollLeft > 4);
+      row.classList.toggle('q-overflow--after', row.scrollLeft < rest - 4);
+    }
+  };
+  const observer = new ResizeObserver(update);
+  for (const row of rows) {
+    observer.observe(row);
+    row.addEventListener('scroll', update, { passive: true });
+  }
+  update();
+  return () => observer.disconnect();
 }
 
 /** Opciones que admite cualquier animación. */
@@ -92,6 +137,7 @@ export function renderWidgets<T extends WidgetConfig>(
     try {
       const dispose = mount(figure, config);
       if (dispose) disposers.push(dispose);
+      disposers.push(watchOverflow(figure));
     } catch (error) {
       console.error(`[${language}]`, error);
     }

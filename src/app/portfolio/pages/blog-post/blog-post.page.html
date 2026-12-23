@@ -21,7 +21,7 @@
 
       <div class="s-grid">
         <div class="s-col-12 prose" [attr.lang]="postLang">
-          <markdown clipboard katex [emoji]="useEmoji()" [mermaid]="useMermaid()" [katexOptions]="katexOptions" [data]="p.content" (ready)="onMarkdownReady()"></markdown>
+          <markdown clipboard katex [emoji]="useEmoji()" [mermaid]="useMermaid()" [katexOptions]="katexOptions" [data]="markdown()" (ready)="onMarkdownReady()"></markdown>
         </div>
       </div>
     } @else if (notFound()) {

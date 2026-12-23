@@ -14,14 +14,21 @@ import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MarkdownComponent } from 'ngx-markdown';
 
-import type { Post_t } from '@app/models/Posts';
-import { BlogService } from '@app/services/blog/blog.service';
 import { SeoService } from '@app/services/seo/seo.service';
 import { AnalyticsService } from '@app/services/analytics/analytics.service';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
-import type { Lang_t } from '@app/portfolio/i18n/lang';
-import { renderEcharts } from '@app/portfolio/markdown-echarts';
+import {
+  type ChartBlock,
+  extractCharts
+} from '@app/portfolio/charts/chart-blocks';
+import {
+  keepStaticCharts,
+  loadEcharts,
+  renderCharts,
+  staticDrawing
+} from '@app/portfolio/charts/render-charts';
 import { postDate, readingMinutes } from '@app/portfolio/blog-posts';
+import type { LoadedPost_t } from './blog-post.resolver';
 
 /** Bloques ```mermaid. */
 const MERMAID_RE = /^\s*(```|~~~)\s*mermaid\b/m;
@@ -39,7 +46,6 @@ const MATH_RE = /\$\$[\s\S]+?\$\$|\$[^$\n]+\$/;
 })
 export class PortfolioBlogPostPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
-  private readonly blog = inject(BlogService);
   private readonly seo = inject(SeoService);
   private readonly analytics = inject(AnalyticsService);
   private readonly document = inject(DOCUMENT);
@@ -47,9 +53,12 @@ export class PortfolioBlogPostPage implements OnInit {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly i18n = inject(I18nService);
-  private disposeCharts: () => void = () => {};
+  private disposeWidgets: () => void = () => {};
+  private charts: ChartBlock[] = [];
 
-  readonly post = signal<(Post_t & { lang: Lang_t }) | null>(null);
+  readonly post = signal<LoadedPost_t | null>(null);
+  /** El Markdown del post, con un hueco en lugar de cada bloque ```echarts. */
+  readonly markdown = signal('');
   readonly notFound = signal(false);
   /** Solo se activan si el post los usa y su librería ya está cargada. */
   readonly useMermaid = signal(false);
@@ -66,22 +75,28 @@ export class PortfolioBlogPostPage implements OnInit {
   readonly readingMinutes = readingMinutes;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.disposeCharts());
+    inject(DestroyRef).onDestroy(() => this.disposeWidgets());
+    if (this.isBrowser) keepStaticCharts(this.document);
   }
 
   /**
-   * Convierte los bloques ```echarts del post en gráficos interactivos y los
-   * bloques ```quantum y ```adversarial en animaciones de Three.js.
+   * Convierte los huecos de los gráficos en gráficos interactivos y los bloques
+   * ```quantum y ```adversarial en animaciones de Three.js.
    */
   async onMarkdownReady(): Promise<void> {
     if (!this.isBrowser) return;
-    this.disposeCharts();
+    this.disposeWidgets();
     const root = this.host.nativeElement.querySelector<HTMLElement>('markdown');
     if (!root) return;
     const disposeScroll = this.makeScrollablesFocusable(root);
     const lang = this.i18n.lang();
-    const [disposeCharts, disposeQuantum, disposeAdversarial] = await Promise.all([
-      renderEcharts(root, lang),
+    // Antes del primer await: los dibujos ya están puestos y no debe verse el cambio.
+    const disposeCharts = renderCharts(root, this.charts, lang);
+    this.disposeWidgets = () => {
+      disposeScroll();
+      disposeCharts();
+    };
+    const [disposeQuantum, disposeAdversarial] = await Promise.all([
       // Three.js (unos 600 kB) solo se descarga si el post tiene animaciones.
       root.querySelector('code.language-quantum')
         ? import('@app/portfolio/quantum').then((m) => m.renderQuantum(root, lang))
@@ -92,7 +107,7 @@ export class PortfolioBlogPostPage implements OnInit {
           )
         : () => {}
     ]);
-    this.disposeCharts = () => {
+    this.disposeWidgets = () => {
       disposeScroll();
       disposeCharts();
       disposeQuantum();
@@ -148,30 +163,26 @@ export class PortfolioBlogPostPage implements OnInit {
   }
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe(async (params) => {
-      const slug = params.get('slug') ?? '';
+    this.route.data.subscribe(async (data) => {
       // El pre-renderizado espera a que termine esta tarea antes de escribir el HTML.
       const done = this.pendingTasks.add();
       try {
-        await this.load(slug);
+        await this.show(data['post']);
       } finally {
         done();
       }
     });
   }
 
-  private async load(slug: string): Promise<void> {
-    this.notFound.set(false);
-    let post: Post_t & { lang: Lang_t };
-    try {
-      post = await this.blog.getPostMatterBySlug(slug, this.i18n.lang());
-    } catch {
+  private async show(post: LoadedPost_t | null): Promise<void> {
+    this.notFound.set(!post);
+    if (!post) {
       this.post.set(null);
-      this.notFound.set(true);
       this.analytics.notFound();
       return;
     }
 
+    const slug = this.route.snapshot.paramMap.get('slug') ?? '';
     const title = post.title.trim();
     const published = this.date(post);
     this.seo.set({
@@ -191,16 +202,46 @@ export class PortfolioBlogPostPage implements OnInit {
     });
 
     if (MATH_RE.test(post.content)) this.loadKatexStyles();
-    await this.loadPlugins(post.content);
-    this.post.set(post);
+    // Sin await si no hace falta: el post se pinta a la primera y Angular
+    // aprovecha el HTML pre-renderizado en lugar de vaciar la página.
+    if (this.isBrowser) {
+      const plugins = this.loadPlugins(post.content);
+      if (plugins) {
+        this.post.set(null);
+        await plugins;
+      }
+    }
+    await this.setContent(post);
+  }
+
+  private setContent(post: LoadedPost_t): Promise<void> | void {
+    const lang = this.i18n.lang();
+    const set = (svg: (chart: ChartBlock) => string) => {
+      const { markdown, charts } = extractCharts(post.content, lang, svg);
+      this.charts = charts;
+      this.markdown.set(markdown);
+      this.post.set(post);
+    };
+    if (this.isBrowser) {
+      set(staticDrawing);
+      // Al llegar desde otra página no hay dibujos: ECharts hace falta ya.
+      if (this.charts.some((chart) => !staticDrawing(chart))) {
+        loadEcharts().catch(() => {});
+      }
+      return;
+    }
+    // Al pre-renderizar, los gráficos se dibujan y viajan en el HTML.
+    return import('@app/portfolio/charts/static-charts').then((m) =>
+      set((chart) => m.staticChart(chart, lang))
+    );
   }
 
   /**
    * mermaid (unos 3 MB) y JoyPixels solo se descargan si el post los usa.
    * En el servidor no hacen falta: los diagramas y emojis se pintan en el navegador.
+   * Devuelve null si no usa ninguno.
    */
-  private async loadPlugins(content: string): Promise<void> {
-    if (!this.isBrowser) return;
+  private loadPlugins(content: string): Promise<unknown> | null {
     const g = globalThis as Record<string, unknown>;
     const jobs: Promise<void>[] = [];
 
@@ -220,7 +261,7 @@ export class PortfolioBlogPostPage implements OnInit {
         })
       );
     }
-    await Promise.allSettled(jobs);
+    return jobs.length ? Promise.allSettled(jobs) : null;
   }
 
   /** La hoja de estilos de KaTeX es un bundle aparte (`katex.css`, ver angular.json). */

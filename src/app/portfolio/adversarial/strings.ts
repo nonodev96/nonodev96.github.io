@@ -17,6 +17,7 @@ const es = {
     start: 'La bola es una foto de un perro, y el modelo acierta.',
     success: (c: string) =>
       `El modelo ahora dice «${c}». La foto sigue siendo de un perro.`,
+    still: 'La foto ha cambiado, pero el modelo sigue viendo un perro.',
     failure:
       'El ataque agota el límite antes de cruzar la frontera: el modelo sigue acertando.'
   },
@@ -83,8 +84,8 @@ const es = {
       postprocessor: 'Posprocesador'
     },
     notes: {
-      none: 'Cada entrada atacada (roja y con puntas) provoca una respuesta equivocada.',
-      detector: 'Las entradas sospechosas se apartan antes de llegar al modelo.',
+      none: 'Cada entrada atacada (roja y deformada) provoca una respuesta equivocada.',
+      detector: 'Las entradas sospechosas se disuelven antes de llegar al modelo.',
       preprocessor:
         'La limpieza deshace la mayoría de los ataques antes de que el modelo los vea.',
       trainer:
@@ -117,6 +118,7 @@ const en: Strings = {
     start: 'The ball is a photo of a dog, and the model gets it right.',
     success: (c: string) =>
       `The model now says “${c}”. The photo is still of a dog.`,
+    still: 'The photo has changed, but the model still sees a dog.',
     failure:
       'The attack uses up the limit before crossing the boundary: the model is still right.'
   },
@@ -183,8 +185,8 @@ const en: Strings = {
       postprocessor: 'Postprocessor'
     },
     notes: {
-      none: 'Every attacked input (red and spiky) causes a wrong answer.',
-      detector: 'Suspicious inputs are set aside before they reach the model.',
+      none: 'Every attacked input (red and distorted) causes a wrong answer.',
+      detector: 'Suspicious inputs dissolve before they reach the model.',
       preprocessor:
         'Cleaning undoes most of the attacks before the model sees them.',
       trainer:

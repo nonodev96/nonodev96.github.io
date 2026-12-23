@@ -1,17 +1,19 @@
 import * as THREE from 'three';
 
-import { COLORS, button, el, labelSprite } from '../quantum/three-kit';
+import { COLORS, button } from '../quantum/three-kit';
 import {
   ball,
   choices,
   duration,
+  exploreTerrain,
+  iconButton,
   percent,
-  place,
   readout,
   terrainStage,
-  Terrain
+  toolbar
 } from './scene-kit';
 import type { Strings } from './strings';
+import { Terrain, place } from './terrain';
 
 /** Centro de cada clase en el espacio de entradas. */
 const CENTRES = [
@@ -19,15 +21,12 @@ const CENTRES = [
   [0.55, -0.4],
   [0.0, 0.65]
 ];
-const CLASS_COLORS = [COLORS.blue, COLORS.accent, COLORS.green].map(
-  (c) => new THREE.Color(c)
-);
 const START: [number, number] = [-0.24, -0.3];
 const BUDGETS = { small: 0.15, large: 0.8 };
 const STEP = 0.01;
 /** Seguridad con la que el ataque se da por satisfecho. */
 const ENOUGH = 0.6;
-const RADIUS = 0.075;
+const RADIUS = 0.07;
 
 const confidences = (x: number, y: number): number[] => {
   const scores = CENTRES.map(([cx, cy]) =>
@@ -37,8 +36,6 @@ const confidences = (x: number, y: number): number[] => {
   return scores.map((s) => s / total);
 };
 const best = (p: number[]) => p.indexOf(Math.max(...p));
-const height = (x: number, y: number) =>
-  1.05 * (Math.max(...confidences(x, y)) - 1 / 3);
 
 /** Camino del ataque: pasos pequeños hacia donde más cambia la respuesta. */
 function attackPath(target: number | null, budget: number): [number, number][] {
@@ -74,9 +71,10 @@ export function evasionWidget(
   strings: Strings
 ): () => void {
   const t = strings.evasion;
+  const bar = toolbar(root);
   let budget: keyof typeof BUDGETS = 'large';
   choices(
-    root,
+    bar,
     t.budget,
     [
       ['small', t.small],
@@ -88,102 +86,155 @@ export function evasionWidget(
       reset();
     }
   );
-  const controls = el('div', 'q-controls');
-  root.append(controls);
 
   const stage = terrainStage(root, label);
-  const terrain = new Terrain((x, y) => {
-    const p = confidences(x, y);
-    const color = new THREE.Color(0, 0, 0);
-    p.forEach((v, i) => color.add(CLASS_COLORS[i].clone().multiplyScalar(v)));
-    return { height: height(x, y), color };
-  });
-  stage.world.add(terrain.mesh);
-  CENTRES.forEach(([x, y], i) => {
-    const name = labelSprite(t.classes[i], 0.3);
-    name.position.copy(place(x, y, height(x, y) + 0.42));
-    stage.world.add(name);
-  });
+  const terrain = new Terrain(
+    { colors: [COLORS.blue, COLORS.accent, COLORS.green], boundary: true },
+    (x, y) => {
+      const p = confidences(x, y);
+      const top = Math.max(...p);
+      const second = 1 - top - Math.min(...p);
+      return {
+        height: 1.05 * (top - 1 / 3),
+        a: p[0],
+        b: p[1],
+        ink: 0.4 + 0.6 * (top - second)
+      };
+    }
+  );
+  for (const [i, [x, y]] of CENTRES.entries()) {
+    stage.tag(t.classes[i], stage.world, place(x, y, terrain.heightAt(x, y)));
+  }
 
   const input = ball(RADIUS, COLORS.ink);
-  const trail = new THREE.Line(
+  const trail = new THREE.Mesh(
     new THREE.BufferGeometry(),
-    new THREE.LineBasicMaterial({ color: COLORS.red })
+    new THREE.MeshBasicMaterial({ color: COLORS.red })
   );
-  const ring = new THREE.LineLoop(
-    new THREE.BufferGeometry(),
-    new THREE.LineBasicMaterial({ color: COLORS.ink })
-  );
-  stage.world.add(input, trail, ring);
+  stage.world.add(input, trail);
 
   const out = readout(root);
   let path: [number, number][] = [START];
-  let progress = 0;
+  let progress = 1;
   let seconds = 0;
-  let running = false;
+  let manual = false;
+
+  const lift = (x: number, y: number, by: number) =>
+    place(x, y, terrain.heightAt(x, y) + by);
 
   const show = () => {
-    const at = Math.min(
-      path.length - 1,
-      Math.round(progress * (path.length - 1))
-    );
-    const [x, y] = path[at];
-    input.position.copy(place(x, y, height(x, y) + RADIUS));
-    trail.geometry.dispose();
-    trail.geometry = new THREE.BufferGeometry().setFromPoints(
-      path.slice(0, at + 1).map(([a, b]) => place(a, b, height(a, b) + 0.03))
+    const along = progress * (path.length - 1);
+    const i = Math.min(path.length - 1, Math.floor(along));
+    const [ax, ay] = path[i];
+    const [bx, by] = path[Math.min(path.length - 1, i + 1)];
+    const x = ax + (bx - ax) * (along - i);
+    const y = ay + (by - ay) * (along - i);
+    input.position.copy(lift(x, y, RADIUS));
+    terrain.shadow(x, y, 0);
+    trail.geometry.setDrawRange(
+      0,
+      Math.floor(progress * TRAIL) * SIDES * 6
     );
     const p = confidences(x, y);
     const winner = best(p);
     out.values(
       `${t.prediction}: ${t.classes[winner]} (${percent(p[winner])})`,
-      `${t.change}: ${Math.hypot(x - START[0], y - START[1]).toFixed(2)} / ${BUDGETS[budget]}`
+      `${t.change}: ${Math.hypot(x - START[0], y - START[1]).toFixed(2)} / ${BUDGETS[budget].toFixed(2)}`
     );
+  };
+
+  /** Recorre un camino, dejando un rastro rojo. */
+  const TRAIL = 80;
+  const SIDES = 6;
+  const travel = (points: [number, number][], byHand: boolean) => {
+    path = points;
+    manual = byHand;
+    progress = 0;
+    seconds = duration(byHand ? 0.8 : 2);
+    trail.geometry.dispose();
+    trail.geometry =
+      points.length > 1
+        ? new THREE.TubeGeometry(
+            new THREE.CatmullRomCurve3(
+              points.map(([x, y]) => lift(x, y, 0.012))
+            ),
+            TRAIL,
+            0.011,
+            SIDES
+          )
+        : new THREE.BufferGeometry();
+    show();
     stage.invalidate();
   };
 
   const reset = () => {
-    running = false;
-    path = [START];
-    progress = 0;
-    ring.geometry.dispose();
-    ring.geometry = new THREE.BufferGeometry().setFromPoints(
-      Array.from({ length: 96 }, (_, i) => {
-        const a = (i / 96) * 2 * Math.PI;
-        const clamp = (v: number) => Math.max(-1, Math.min(1, v));
-        const x = clamp(START[0] + BUDGETS[budget] * Math.cos(a));
-        const y = clamp(START[1] + BUDGETS[budget] * Math.sin(a));
-        return place(x, y, height(x, y) + 0.02);
-      })
-    );
+    terrain.reach(START[0], START[1], BUDGETS[budget]);
+    travel([START], false);
+    progress = 1;
     show();
     out.note(t.start);
   };
 
-  const attack = (target: number | null) => {
-    path = attackPath(target, BUDGETS[budget]);
-    progress = 0;
-    seconds = duration(2.2);
-    running = true;
+  const finish = () => {
+    const [x, y] = path[path.length - 1];
+    const winner = best(confidences(x, y));
+    terrain.ripple(x, y, winner === 0 ? 0.03 : 0.08);
+    out.note(
+      winner !== 0 ? t.success(t.classes[winner]) : manual ? t.still : t.failure
+    );
   };
 
-  controls.append(
-    button(t.untargeted, () => attack(null), 'q-btn q-btn--action'),
-    button(t.targeted, () => attack(2), 'q-btn q-btn--action'),
-    button(strings.reset, () => reset(), 'q-btn q-btn--ghost')
+  bar.append(
+    button(
+      t.untargeted,
+      () => travel(attackPath(null, BUDGETS[budget]), false),
+      'q-btn q-btn--action'
+    ),
+    button(
+      t.targeted,
+      () => travel(attackPath(2, BUDGETS[budget]), false),
+      'q-btn q-btn--action'
+    ),
+    iconButton('reset', strings.reset, () => reset())
   );
+
+  exploreTerrain(stage, terrain, {
+    describe: (x, y) => {
+      const p = confidences(x, y);
+      const winner = best(p);
+      return `${t.classes[winner]} ${percent(p[winner])}`;
+    },
+    // Mover la foto a mano, sin salirse del límite.
+    onPick: (x, y) => {
+      const d = Math.hypot(x - START[0], y - START[1]);
+      const k = Math.min(1, BUDGETS[budget] / Math.max(d, 1e-6));
+      travel(
+        Array.from({ length: 24 }, (_, i) => {
+          const s = (k * i) / 23;
+          return [
+            START[0] + (x - START[0]) * s,
+            START[1] + (y - START[1]) * s
+          ];
+        }),
+        true
+      );
+    },
+    dots: () => {
+      const i = Math.round(progress * (path.length - 1));
+      return [{ x: path[i][0], y: path[i][1], color: COLORS.ink }];
+    }
+  });
   reset();
 
   stage.onFrame((dt) => {
-    if (!running) return false;
+    if (progress >= 1) {
+      // La bola acompaña al relieve mientras se levanta.
+      if (!terrain.settled) show();
+      return false;
+    }
     progress = seconds ? Math.min(1, progress + dt / seconds) : 1;
     show();
-    if (progress >= 1) {
-      running = false;
-      const [x, y] = path[path.length - 1];
-      const winner = best(confidences(x, y));
-      out.note(winner === 0 ? t.failure : t.success(t.classes[winner]));
-    }
+    if (progress >= 1) finish();
     return true;
   });
   return () => stage.dispose();

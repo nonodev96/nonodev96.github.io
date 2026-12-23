@@ -117,7 +117,7 @@ El error puede ser cualquiera (ataque **no dirigido**) o uno elegido de antemano
 {
   "type": "evasion",
   "title": "Cruzar la frontera",
-  "caption": "Cada punto del terreno es una entrada posible. El color es la respuesta del modelo y la altura, lo seguro que está. El anillo marca cuánto puede cambiar la entrada el atacante: con un límite pequeño no llega a la frontera."
+  "caption": "Cada punto del terreno es una entrada posible. El color es la respuesta del modelo y la altura, lo seguro que está. El anillo marca cuánto puede cambiar la entrada el atacante: con un límite pequeño no llega a la frontera. Toca otro punto del terreno para mover tú la foto."
 }
 ```
 

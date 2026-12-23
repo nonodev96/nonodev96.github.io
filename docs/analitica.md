@@ -71,7 +71,7 @@ Todos van al `dataLayer`. GTM los reenvía a GA4 con el mismo nombre, salvo
 | `scroll_depth` | Una vez por página al pasar del 25, 50, 75, 90 y 100 %. | `percent_scrolled`, `page_path`, `page_type` |
 | `article_read` | Post del blog leído: 90 % de scroll y ≥ 30 s visible. | `article_slug`, `read_time_sec` |
 | `outbound_click` | Enlace a otro dominio (también con la rueda del ratón). | `link_url`, `link_domain`, `link_text`, `link_location`, `item_name`, `social_network` |
-| `file_download` | Enlace a un PDF, ZIP, imagen… (CV y cartas de presentación) y descarga de un QR, del CSV del Pomodoro o de un archivo del editor de PDF (solo el formato, ni el nombre ni el contenido). | `file_name`, `file_extension`, `link_url`, `link_text`, `link_location`, `item_name` |
+| `file_download` | Enlace a un PDF, ZIP, imagen… (CV y cartas de presentación) y descarga de un QR, del CSV del Pomodoro o de un archivo del editor de PDF o del de imágenes (solo el formato, ni el nombre ni el contenido). | `file_name`, `file_extension`, `link_url`, `link_text`, `link_location`, `item_name` |
 | `contact_click` | Enlace `mailto:` o `tel:`. | `contact_method`, `link_location` |
 | `language_switch` | Cambio ES ↔ EN. | `language_from`, `language_to`, `page_path` |
 | `navigation_click` | Menú principal y logo. | `link_text`, `link_url`, `link_location` |

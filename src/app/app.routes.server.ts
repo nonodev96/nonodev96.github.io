@@ -1,10 +1,12 @@
 import { RenderMode, type ServerRoute } from '@angular/ssr';
 
 import {
+  IMAGE_TASKS,
   LANGS,
   PDF_TASKS,
   type PageKey_t,
   TOOL_KEYS,
+  imageTaskPath,
   pagePath,
   pdfTaskPath,
   toolPath
@@ -46,6 +48,12 @@ export const serverRoutes: ServerRoute[] = [
     ...PDF_TASKS.map(
       (task): ServerRoute => ({
         path: pdfTaskPath(lang, task).slice(1),
+        renderMode: RenderMode.Prerender
+      })
+    ),
+    ...IMAGE_TASKS.map(
+      (task): ServerRoute => ({
+        path: imageTaskPath(lang, task).slice(1),
         renderMode: RenderMode.Prerender
       })
     ),

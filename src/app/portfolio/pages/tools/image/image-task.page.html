@@ -1,0 +1,376 @@
+@let t = ui();
+@let count = items().length;
+@let s = settings();
+
+<ng-template #formats>
+  <div class="save">
+    <div>
+      <span class="label" id="image-format">{{ t.format }}</span>
+      <div class="options" role="group" aria-labelledby="image-format">
+        <button type="button" class="option" [class.is-active]="output().type === 'same'" [attr.aria-pressed]="output().type === 'same'" (click)="setOutput({ type: 'same' })">{{ t.same }}</button>
+        @for (type of outputTypes; track type) {
+          <button type="button" class="option" [class.is-active]="output().type === type" [attr.aria-pressed]="output().type === type" (click)="setOutput({ type: type })">{{ typeLabel(type) }}</button>
+        }
+      </div>
+    </div>
+    @if (currentType() !== 'image/png') {
+      <div class="slider">
+        <div class="slider__head"><label class="label" for="image-quality">{{ t.quality }}</label><span>{{ output().quality }}</span></div>
+        <input #qualityInput id="image-quality" class="range" type="range" min="10" max="100" [value]="output().quality" (input)="setOutput({ quality: qualityInput.valueAsNumber })">
+      </div>
+    } @else {
+      <div>
+        <label class="label" for="image-colors">{{ t.colors }}</label>
+        <select #colorCount id="image-colors" class="input" (change)="setOutput({ colors: +colorCount.value || null })">
+          <option value="" [selected]="!output().colors">{{ t.allColors }}</option>
+          @for (value of colorCounts; track value) {
+            <option [value]="value" [selected]="output().colors === value">{{ value }}</option>
+          }
+        </select>
+      </div>
+    }
+  </div>
+  @if (currentType() === 'image/png') {
+    <p class="note">{{ t.colorsNote }}</p>
+  }
+  @if (currentType() === 'image/avif') {
+    <p class="note">{{ t.avifNote }}</p>
+  }
+  @if (whitened()) {
+    <p class="note">{{ t.whiteNote }}</p>
+  }
+</ng-template>
+
+<nn-tool-shell tool="image" [section]="section()">
+  <div class="tool" [class.is-over]="dragOver()" (dragover)="onDragOver($event)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
+    <input #files id="image-files" class="s-sr-only" type="file" multiple tabindex="-1" aria-hidden="true" accept="image/*,.heic,.heif" (change)="onFiles(files)">
+    <input #logo id="image-logo" class="s-sr-only" type="file" tabindex="-1" aria-hidden="true" accept="image/*" (change)="onLogo(logo)">
+
+    @if (!count) {
+      <div class="drop">
+        <p class="drop__title">{{ t.drop }}</p>
+        <p class="s-muted">{{ task === 'metadata' ? t.dropMetadata : t.dropHelp }}</p>
+        <button type="button" class="s-btn" [disabled]="busy()" (click)="files.click()">{{ t.choose }}</button>
+      </div>
+    } @else {
+      <div class="options">
+        <button type="button" class="option" [disabled]="busy()" (click)="files.click()">{{ t.add }}</button>
+        @if (task !== 'metadata' && task !== 'convert') {
+          <button type="button" class="option" [disabled]="busy() || !canUndo()" (click)="undo()">{{ t.undo }}</button>
+        }
+        <button type="button" class="option" [disabled]="busy()" (click)="clear()">{{ t.clear }}</button>
+      </div>
+    }
+
+    <div class="messages">
+      <p class="note" role="status">{{ status() }}</p>
+      <div role="alert">
+        @for (error of errors(); track $index) {
+          <p class="note note--error">{{ error }}</p>
+        }
+      </div>
+    </div>
+
+    @if (current(); as item) {
+      @if (count > 1) {
+        <h2 class="label">{{ t.images }} ({{ count }})</h2>
+        <ul class="strip">
+          @for (each of items(); track each.id) {
+            <li>
+              <button type="button" class="strip__open" [class.is-current]="each.id === item.id" [attr.aria-current]="each.id === item.id || null" [attr.aria-label]="each.name" [title]="each.name" (click)="open(each.id)"><img [src]="each.thumb" alt=""></button>
+              <button type="button" class="strip__remove" [disabled]="busy()" [attr.aria-label]="t.remove + ' ' + each.name" (click)="store.remove(each.id)"><i class="bi bi-x" aria-hidden="true"></i></button>
+            </li>
+          }
+        </ul>
+        @if (task !== 'metadata' && task !== 'convert') {
+          <label class="check linked"><input type="checkbox" [checked]="linked()" (change)="toggleLinked()">{{ t.linked }}</label>
+        }
+      }
+
+      <div class="work--image">
+        <section [attr.aria-label]="t.preview">
+          @if (shown(); as image) {
+            <nn-image-frame [image]="image" [label]="item.name" [boxes]="comparing() ? [] : boxes()" [selected]="selected()" [help]="boxes().length ? 'image-box-help' : ''"
+                            [resizable]="task === 'crop' || task === 'hide'" [drawing]="task === 'hide' && !comparing()" [shade]="task === 'crop'" [ratio]="task === 'crop' ? s.crop.ratio : null" [before]="comparing() ? preview()!.small : null" [beforeLabel]="t.before" [afterLabel]="t.after"
+                            (changed)="onBox($event)" (drawn)="addArea($event)" (selectBox)="selected.set($event)"></nn-image-frame>
+          } @else {
+            <div class="loading"></div>
+          }
+          @if (boxes().length && !comparing()) {
+            <p class="note" id="image-box-help">{{ task === 'text' ? t.markHelp : t.boxHelp }}</p>
+          }
+          @if (canCompare) {
+            <label class="check"><input type="checkbox" [checked]="comparing()" (change)="comparing.set(!comparing())">{{ t.compare }}</label>
+          }
+        </section>
+
+        <section class="controls" [attr.aria-label]="t.options">
+          @switch (task) {
+            @case ('crop') {
+              <div>
+                <span class="label" id="image-ratio">{{ t.crop.ratio }}</span>
+                <div class="options" role="group" aria-labelledby="image-ratio">
+                  <button type="button" class="option" [class.is-active]="!s.crop.ratio && !s.crop.trim" [attr.aria-pressed]="!s.crop.ratio && !s.crop.trim" (click)="setRatio(null)">{{ t.crop.free }}</button>
+                  @for (ratio of ratios; track ratio.label) {
+                    @let active = !s.crop.output && s.crop.ratio === ratio.value;
+                    <button type="button" class="option" [class.is-active]="active" [attr.aria-pressed]="active" (click)="setRatio(ratio.value)">{{ ratio.label }}</button>
+                  }
+                </div>
+              </div>
+              <div>
+                <span class="label" id="image-trim">{{ t.crop.margins }}</span>
+                <button type="button" class="option" aria-describedby="image-trim-help" [class.is-active]="s.crop.trim" [attr.aria-pressed]="s.crop.trim" (click)="s.crop.trim ? setRatio(null) : trim()">{{ t.crop.trim }}</button>
+                <p class="note trim-help" id="image-trim-help" role="status">{{ nothingToTrim() ? t.crop.nothingToTrim : t.crop.trimHelp }}</p>
+              </div>
+              <div>
+                <label class="label" for="image-network">{{ t.crop.networks }}</label>
+                <select #networkSelect id="image-network" class="input" (change)="setNetwork(networkSelect.value)">
+                  <option value="" [selected]="!network()">{{ t.crop.none }}</option>
+                  @for (key of networks; track key) {
+                    <option [value]="key" [selected]="network() === key">{{ t.crop.presets[key] }} ({{ networkSizes[key].join(' × ') }})</option>
+                  }
+                </select>
+              </div>
+              @if (s.crop.output; as output) {
+                <p class="note">{{ t.crop.output(output[0], output[1]) }}</p>
+              } @else if (cropSize(); as size) {
+                <div class="pair">
+                  <div>
+                    <label class="label" for="image-crop-width">{{ t.width }}</label>
+                    <input #cropWidth id="image-crop-width" class="input" type="number" min="1" [max]="item.width" [value]="size.width" (change)="setCropSide('width', cropWidth.valueAsNumber)">
+                  </div>
+                  <div>
+                    <label class="label" for="image-crop-height">{{ t.height }}</label>
+                    <input #cropHeight id="image-crop-height" class="input" type="number" min="1" [max]="item.height" [value]="size.height" (change)="setCropSide('height', cropHeight.valueAsNumber)">
+                  </div>
+                </div>
+              }
+            }
+            @case ('rotate') {
+              <div class="options">
+                <button type="button" class="option" (click)="turn(3)"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> {{ t.rotate.left }}</button>
+                <button type="button" class="option" (click)="turn(1)"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ t.rotate.right }}</button>
+                <button type="button" class="option" [class.is-active]="s.rotate.flipX" [attr.aria-pressed]="s.rotate.flipX" (click)="setRotate({ flipX: !s.rotate.flipX })"><i class="bi bi-symmetry-vertical" aria-hidden="true"></i> {{ t.rotate.flipX }}</button>
+                <button type="button" class="option" [class.is-active]="s.rotate.flipY" [attr.aria-pressed]="s.rotate.flipY" (click)="setRotate({ flipY: !s.rotate.flipY })"><i class="bi bi-symmetry-horizontal" aria-hidden="true"></i> {{ t.rotate.flipY }}</button>
+              </div>
+              <div class="slider">
+                <div class="slider__head"><label class="label" for="image-straighten">{{ t.rotate.angle }}</label><span>{{ s.rotate.angle }}°</span></div>
+                <input #straighten id="image-straighten" class="range" type="range" min="-45" max="45" step="0.5" [value]="s.rotate.angle" aria-describedby="image-straighten-help"
+                       (input)="setRotate({ angle: straighten.valueAsNumber }, 'angle')">
+                <p class="note" id="image-straighten-help">{{ t.rotate.angleHelp }}</p>
+              </div>
+            }
+            @case ('resize') {
+              <div class="options" role="group" [attr.aria-label]="t.resize.mode">
+                @for (mode of resizeModes; track mode) {
+                  <button type="button" class="option" [class.is-active]="s.resize.mode === mode" [attr.aria-pressed]="s.resize.mode === mode" (click)="setResize({ mode: mode })">{{ t.resize.modes[mode] }}</button>
+                }
+              </div>
+              @let size = resized()!;
+              @if (s.resize.mode === 'percent') {
+                <div class="slider">
+                  <div class="slider__head"><label class="label" for="image-percent">{{ t.resize.percent }}</label><span>{{ s.resize.percent }} %</span></div>
+                  <input #percent id="image-percent" class="range" type="range" min="5" max="200" step="5" [value]="s.resize.percent" (input)="setResize({ percent: percent.valueAsNumber }, 'percent')">
+                </div>
+              } @else {
+                <div class="pair">
+                  <div>
+                    <label class="label" for="image-width">{{ t.width }}</label>
+                    <input #width id="image-width" class="input" type="number" min="1" max="16384" [value]="size[0]" (change)="setResizeSide('width', width.valueAsNumber)">
+                  </div>
+                  <div>
+                    <label class="label" for="image-height">{{ t.height }}</label>
+                    <input #height id="image-height" class="input" type="number" min="1" max="16384" [value]="size[1]" (change)="setResizeSide('height', height.valueAsNumber)">
+                  </div>
+                </div>
+                <label class="check"><input type="checkbox" [checked]="s.resize.locked" (change)="toggleLocked()">{{ t.resize.locked }}</label>
+              }
+              <p role="status">{{ t.resize.result(item.width + ' × ' + item.height, size[0] + ' × ' + size[1]) }}</p>
+              @if (size[0] > item.width || size[1] > item.height) {
+                <p class="note">{{ t.resize.enlarged }}</p>
+              }
+            }
+            @case ('convert') {
+              <ng-container [ngTemplateOutlet]="formats"></ng-container>
+              <p class="total" role="status">{{ encoded() && !measuring() ? compareSizes(item.original.size, encoded()!.size) : t.measuring }}</p>
+            }
+            @case ('adjust') {
+              @for (key of sliders; track key) {
+                @if (key !== 'saturation' || !s.adjust.gray) {
+                  <div class="slider">
+                    <div class="slider__head"><label class="label" [attr.for]="'image-' + key">{{ t.adjust[key] }}</label><span>{{ s.adjust[key] }}</span></div>
+                    <input #slider class="range" type="range" min="-100" max="100" [id]="'image-' + key" [value]="s.adjust[key]" (input)="slide(key, slider.valueAsNumber)">
+                  </div>
+                }
+              }
+              <label class="check"><input type="checkbox" [checked]="s.adjust.gray" (change)="toggleGray()">{{ t.adjust.gray }}</label>
+              <div class="options"><button type="button" class="mini" (click)="resetAdjust()">{{ t.adjust.reset }}</button></div>
+            }
+            @case ('background') {
+              @if (mask()) {
+                <div>
+                  <span class="label" id="image-fill">{{ t.background.fill }}</span>
+                  <div class="options" role="group" aria-labelledby="image-fill">
+                    @for (fill of fills; track fill) {
+                      <button type="button" class="option" [class.is-active]="s.background.fill === fill" [attr.aria-pressed]="s.background.fill === fill" (click)="patch({ background: { fill: fill, color: s.background.color } })">{{ t.background.fills[fill] }}</button>
+                    }
+                  </div>
+                </div>
+                @if (s.background.fill === 'color') {
+                  <nn-color-field fieldId="image-background" [label]="t.color" [color]="s.background.color" (colorChange)="patch({ background: { fill: 'color', color: $event } }, 'color')"></nn-color-field>
+                }
+                <p class="note">{{ t.background.note }}</p>
+              } @else {
+                <p>{{ t.background.help }}</p>
+                <div><button type="button" class="s-btn" [disabled]="busy() || !preview()" (click)="cut()">{{ t.background.start }}</button></div>
+              }
+            }
+            @case ('text') {
+              <div class="options">
+                <button type="button" class="option" (click)="addMark()">{{ t.text.add }}</button>
+                <button type="button" class="option" (click)="logo.click()">{{ t.text.logo }}</button>
+              </div>
+              @if (s.marks.length) {
+                <div class="options" role="group" [attr.aria-label]="t.text.list">
+                  @for (each of s.marks; track each.id) {
+                    <button type="button" class="mini" [attr.aria-pressed]="each.id === selected()" [class.is-active]="each.id === selected()" (click)="selected.set(each.id)">{{ each.logo ? t.text.logoLabel : each.text.slice(0, 20) || '…' }}</button>
+                  }
+                </div>
+              } @else {
+                <p class="note">{{ t.text.empty }}</p>
+              }
+              @if (mark(); as m) {
+                <div class="item">
+                  @if (!m.logo) {
+                    <div>
+                      <label class="label" for="image-text">{{ t.text.text }}</label>
+                      <textarea #markText id="image-text" class="input short" rows="2" [value]="m.text" (input)="patchMark(m.id, { text: markText.value }, 'text')"></textarea>
+                    </div>
+                    <div>
+                      <label class="label" for="image-font">{{ t.text.font }}</label>
+                      <select #font id="image-font" class="input" (change)="patchMark(m.id, { font: $any(font.value) })">
+                        @for (key of fonts; track key) {
+                          <option [value]="key" [selected]="m.font === key">{{ t.text.fonts[key] }}</option>
+                        }
+                      </select>
+                    </div>
+                    <label class="check"><input type="checkbox" [checked]="m.bold" (change)="patchMark(m.id, { bold: !m.bold })">{{ t.text.bold }}</label>
+                    <nn-color-field fieldId="image-text-color" [label]="t.color" [color]="m.color" (colorChange)="patchMark(m.id, { color: $event }, 'color')"></nn-color-field>
+                  }
+                  <div class="slider">
+                    <label class="label" for="image-mark-size">{{ t.size }}</label>
+                    <input #markSize id="image-mark-size" class="range" type="range" min="1" [max]="m.logo ? 150 : 50" step="0.5" [value]="m.size * 100" (input)="patchMark(m.id, { size: markSize.valueAsNumber / 100 }, 'size')">
+                  </div>
+                  <div class="slider">
+                    <div class="slider__head"><label class="label" for="image-opacity">{{ t.text.opacity }}</label><span>{{ (m.opacity * 100).toFixed() }} %</span></div>
+                    <input #opacity id="image-opacity" class="range" type="range" min="5" max="100" step="5" [value]="m.opacity * 100" (input)="patchMark(m.id, { opacity: opacity.valueAsNumber / 100 }, 'opacity')">
+                  </div>
+                  <div class="slider">
+                    <div class="slider__head"><label class="label" for="image-angle">{{ t.text.angle }}</label><span>{{ m.angle }}°</span></div>
+                    <input #angle id="image-angle" class="range" type="range" min="-90" max="90" [value]="m.angle" (input)="patchMark(m.id, { angle: angle.valueAsNumber }, 'angle')">
+                  </div>
+                  <label class="check"><input type="checkbox" [checked]="m.tile" (change)="patchMark(m.id, { tile: !m.tile })">{{ t.text.tile }}</label>
+                  <div class="options"><button type="button" class="mini" (click)="deleteMark(m.id)">{{ t.text.delete }}</button></div>
+                </div>
+              }
+            }
+            @case ('hide') {
+              <p>{{ t.hide.help }}</p>
+              <div class="options"><button type="button" class="option" (click)="addCenterArea()">{{ t.hide.center }}</button></div>
+              <p role="status">{{ t.hide.count(s.areas.length) }}</p>
+              @if (area(); as a) {
+                <div class="item">
+                  <div class="options" role="group" [attr.aria-label]="t.hide.style">
+                    @for (style of hideStyles; track style) {
+                      <button type="button" class="option" [class.is-active]="a.style === style" [attr.aria-pressed]="a.style === style" (click)="patchArea(a.id, { style: style })">{{ t.hide.styles[style] }}</button>
+                    }
+                  </div>
+                  @if (a.style === 'solid') {
+                    <nn-color-field fieldId="image-area-color" [label]="t.color" [color]="a.color" (colorChange)="patchArea(a.id, { color: $event }, 'color')"></nn-color-field>
+                  } @else {
+                    <div class="slider">
+                      <label class="label" for="image-blocks">{{ t.hide.detail }}</label>
+                      <input #blocks id="image-blocks" class="range" type="range" min="-16" max="-3" [value]="-s.blocks" (input)="patch({ blocks: -blocks.valueAsNumber }, 'blocks')">
+                    </div>
+                  }
+                  <div class="options"><button type="button" class="mini" (click)="deleteArea(a.id)">{{ t.hide.delete }}</button></div>
+                </div>
+              }
+              <p class="note">{{ t.hide.note }}</p>
+            }
+            @case ('metadata') {
+              <h2 class="label">{{ t.metadata.found }}</h2>
+              @if (hiddenData(); as data) {
+                <dl class="data">
+                  @if (data.gps; as gps) {
+                    <dt>{{ t.metadata.gps }}</dt>
+                    <dd>{{ gps.latitude.toFixed(5) }}, {{ gps.longitude.toFixed(5) }}<br><a class="s-link" target="_blank" rel="noopener noreferrer" [href]="'https://www.openstreetmap.org/?mlat=' + gps.latitude + '&mlon=' + gps.longitude + '#map=16/' + gps.latitude + '/' + gps.longitude">{{ t.metadata.map }}</a></dd>
+                  }
+                  @for (row of hiddenRows(); track row.label) {
+                    <dt>{{ row.label }}</dt>
+                    <dd>{{ row.value }}</dd>
+                  }
+                </dl>
+              } @else {
+                <p role="status">{{ hiddenNotice() }}</p>
+              }
+              <p class="note">{{ t.metadata.note }}</p>
+            }
+          }
+          @if (presetKeys) {
+            <details class="presets" [open]="!!presets().length">
+              <summary class="label">{{ t.presets.title }}</summary>
+              @if (presets().length) {
+                <ul class="presets__list">
+                  @for (preset of presets(); track preset.name) {
+                    <li>
+                      <button type="button" class="mini" (click)="applyPreset(preset)">{{ preset.name }}</button>
+                      <button type="button" class="mini presets__delete" [attr.aria-label]="t.presets.delete + ' ' + preset.name" [title]="t.presets.delete" (click)="deletePreset(preset.name)"><i class="bi bi-x" aria-hidden="true"></i></button>
+                    </li>
+                  }
+                </ul>
+              }
+              <form class="presets__form" (submit)="$event.preventDefault(); savePreset(presetName)">
+                <input #presetName class="input" type="text" maxlength="40" autocomplete="off" [placeholder]="t.presets.placeholder" [attr.aria-label]="t.presets.name" aria-describedby="image-preset-help">
+                <button type="submit" class="option">{{ t.presets.save }}</button>
+              </form>
+              <p class="note" id="image-preset-help">{{ t.presets.help }}</p>
+            </details>
+          }
+        </section>
+      </div>
+
+      <section class="export stack" aria-labelledby="image-export">
+        <h2 id="image-export">{{ t.download }}</h2>
+        @if (task !== 'convert' && task !== 'metadata') {
+          <ng-container [ngTemplateOutlet]="formats"></ng-container>
+        }
+        <div class="save">
+          <div>
+            <label class="label" for="image-name">{{ t.names.label }}</label>
+            <input #name id="image-name" class="input" type="text" maxlength="100" autocomplete="off" [placeholder]="t.names.placeholder" [value]="newName()" aria-describedby="image-name-help" (input)="newName.set(name.value)">
+            <p class="note" id="image-name-help">{{ t.names.result }} {{ nameSample() }}</p>
+          </div>
+          @if (count > 1 && newName().trim()) {
+            <div>
+              <label class="label" for="image-number">{{ t.names.first }}</label>
+              <input #number id="image-number" class="input" type="number" min="0" [value]="firstNumber()" (input)="firstNumber.set(number.valueAsNumber >= 0 ? number.valueAsNumber : 1)">
+            </div>
+          }
+        </div>
+        @if (task !== 'metadata') {
+          <p class="note">{{ t.privacyNote }}</p>
+        }
+        <div class="s-actions">
+          @if (count > 1) {
+            <button type="button" class="s-btn" [disabled]="busy() || pending()" (click)="download(items())"
+                    data-analytics-event="file_download" data-analytics-file-name="editor.zip" data-analytics-file-extension="zip">{{ t.downloadAll(count) }}</button>
+          }
+          <button type="button" class="s-btn" [class.s-btn--outline]="count > 1" [disabled]="busy() || pending()" (click)="download([item])"
+                  data-analytics-event="file_download" [attr.data-analytics-file-name]="'editor.' + extension(currentType())" [attr.data-analytics-file-extension]="extension(currentType())">{{ count > 1 ? t.downloadOne : task === 'metadata' ? t.metadata.download : t.download }}</button>
+          <button type="button" class="s-btn s-btn--outline" [disabled]="busy() || pending()" (click)="carryOn()">{{ t.carryOn }}</button>
+        </div>
+      </section>
+    }
+  </div>
+</nn-tool-shell>

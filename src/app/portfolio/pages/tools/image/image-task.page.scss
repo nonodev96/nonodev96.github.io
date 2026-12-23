@@ -1,0 +1,184 @@
+.strip {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 3px;
+  overflow-x: auto;
+  list-style: none;
+
+  li {
+    position: relative;
+    flex: none;
+  }
+
+  &__open {
+    display: block;
+    width: 5.5rem;
+    height: 5.5rem;
+    padding: 0;
+    border: 1px solid #d1d5db;
+    border-radius: 0;
+    background: #fff;
+    cursor: pointer;
+
+    &.is-current {
+      border-color: #000;
+      box-shadow: 0 0 0 2px #000;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  &__remove {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    background: #000;
+    color: #fff;
+    cursor: pointer;
+  }
+}
+
+.linked {
+  margin-bottom: 1.5rem;
+}
+
+.work--image {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 3rem;
+  align-items: start;
+}
+
+.loading {
+  min-height: 20rem;
+  background: #e5e7eb;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  .note {
+    margin: 0;
+  }
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.slider {
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875rem;
+  }
+}
+
+.data {
+  margin: 0;
+
+  dt {
+    font-size: 0.875rem;
+    color: #4b5563;
+  }
+
+  dd {
+    margin: 0 0 1rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #000;
+  background: #f5f1e8;
+}
+
+.total {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+
+  > * {
+    flex: 1 1 16rem;
+    max-width: 28rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .work--image {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+.short {
+  min-height: 5rem;
+}
+
+.mini.is-active {
+  background: #000;
+  color: #fff;
+}
+
+.controls .trim-help {
+  margin-top: 0.5rem;
+}
+
+.presets {
+  padding-top: 1.5rem;
+  border-top: 1px solid #d1d5db;
+
+  summary {
+    display: list-item;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+    }
+  }
+
+  &__delete {
+    min-width: 2.25rem;
+    padding: 0;
+    border-left: 0;
+  }
+
+  &__form {
+    display: flex;
+    gap: 0.5rem;
+    margin: 1rem 0 0.5rem;
+  }
+}

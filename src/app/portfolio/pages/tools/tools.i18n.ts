@@ -14,7 +14,7 @@ const es = {
   title: 'Herramientas',
   lead: 'Utilidades pequeñas para el día a día. Funcionan en tu navegador: lo que escribes no se envía a ningún servidor.',
   description:
-    'Herramientas gratuitas de Antonio Mudarra que funcionan en el navegador: Pomodoro, códigos QR, contraseñas, contraste de colores, Base64 y editor de PDF.',
+    'Herramientas gratuitas de Antonio Mudarra que funcionan en el navegador: Pomodoro, códigos QR, contraseñas, contraste de colores, Base64 y editores de PDF e imágenes.',
   listTitle: 'Listado de herramientas',
   back: 'Todas las herramientas',
   copy: 'Copiar',
@@ -58,6 +58,12 @@ const es = {
       lead: 'Une, divide, convierte, edita, firma o censura archivos PDF. Elige una tarea: tus archivos no salen del navegador.',
       description:
         'Herramientas PDF gratuitas y sin registro: une, divide, convierte a JPG, numera, firma, recorta y censura documentos sin subir tus archivos.'
+    },
+    image: {
+      title: 'Editor de imágenes',
+      lead: 'Recorta, gira, comprime, quita el fondo o tapa datos de una foto o de muchas a la vez. No salen del navegador.',
+      description:
+        'Editor de imágenes gratuito y sin registro: recorta, redimensiona, comprime, convierte, quita el fondo y pixela fotos sin subirlas a ningún servidor.'
     }
   } satisfies Record<ToolKey_t, ToolMeta_t>,
   qr: {
@@ -143,7 +149,7 @@ const en: ToolsUi_t = {
   title: 'Tools',
   lead: 'Small everyday utilities. They run in your browser: nothing you type is sent to a server.',
   description:
-    'Free tools by Antonio Mudarra that run in your browser: Pomodoro timer, QR codes, passwords, color contrast, Base64 encoding and a PDF editor.',
+    'Free tools by Antonio Mudarra that run in your browser: Pomodoro timer, QR codes, passwords, color contrast, Base64 encoding, and PDF and image editors.',
   listTitle: 'Tool list',
   back: 'All tools',
   copy: 'Copy',
@@ -187,6 +193,12 @@ const en: ToolsUi_t = {
       lead: 'Merge, split, convert, edit, sign or redact PDF files. Pick a task: your files never leave the browser.',
       description:
         'Free PDF tools, no sign-up: merge, split, convert to JPG, number, sign, crop and redact documents without uploading your files.'
+    },
+    image: {
+      title: 'Image editor',
+      lead: 'Crop, rotate, compress, remove the background or cover data in one photo or many at once. They never leave the browser.',
+      description:
+        'Free image editor, no sign-up: crop, resize, compress, convert, remove backgrounds and pixelate photos without uploading them to any server.'
     }
   },
   qr: {

@@ -1,6 +1,8 @@
 import type { Route, Routes } from '@angular/router';
 
 import {
+  IMAGE_TASKS,
+  IMAGE_TASK_PATHS,
   LANG_PREFIX,
   type Lang_t,
   PAGE_PATHS,
@@ -134,6 +136,21 @@ function portfolioRoutes(lang: Lang_t): Route {
         loadComponent: () =>
           import('@app/portfolio/pages/tools/pdf/pdf-task.page').then(
             (m) => m.PdfTaskPage
+          )
+      })),
+      {
+        path: `${path.tools}/${tool.image}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/image/image-home.page').then(
+            (m) => m.ImageHomePage
+          )
+      },
+      ...IMAGE_TASKS.map((task) => ({
+        path: `${path.tools}/${tool.image}/${IMAGE_TASK_PATHS[lang][task]}`,
+        data: { task },
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/image/image-task.page').then(
+            (m) => m.ImageTaskPage
           )
       })),
       {

@@ -46,7 +46,7 @@ const PAGES = {
   '/herramientas/generador-qr': { eyebrow: 'Herramientas', title: 'Generador de códigos QR' },
   '/herramientas/generador-contrasenas': { eyebrow: 'Herramientas', title: 'Generador de contraseñas' },
   '/herramientas/contraste-colores': { eyebrow: 'Herramientas', title: 'Contraste de colores' },
-  '/herramientas/codificador-base64-url': { eyebrow: 'Herramientas', title: 'Codificador Base64 y URL' },
+  '/herramientas/codificador-base64-url': { eyebrow: 'Herramientas', title: 'Codificador, cifrados y hashes' },
   '/herramientas/editor-pdf': { eyebrow: 'Herramientas', title: 'Editor de PDF' },
   '/herramientas/editor-imagenes': { eyebrow: 'Herramientas', title: 'Editor de imágenes' },
   '/en': { eyebrow: 'Portfolio', title: 'Full-Stack, Cloud & AI Software Engineer' },
@@ -60,7 +60,7 @@ const PAGES = {
   '/en/tools/qr-generator': { eyebrow: 'Tools', title: 'QR code generator' },
   '/en/tools/password-generator': { eyebrow: 'Tools', title: 'Password generator' },
   '/en/tools/color-contrast': { eyebrow: 'Tools', title: 'Color contrast' },
-  '/en/tools/base64-url-encoder': { eyebrow: 'Tools', title: 'Base64 and URL encoder' },
+  '/en/tools/base64-url-encoder': { eyebrow: 'Tools', title: 'Encoder, ciphers and hashes' },
   '/en/tools/pdf-editor': { eyebrow: 'Tools', title: 'PDF editor' },
   '/en/tools/image-editor': { eyebrow: 'Tools', title: 'Image editor' }
 };

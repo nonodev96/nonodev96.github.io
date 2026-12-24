@@ -104,6 +104,15 @@ export const PROJECTS: Project_t[] = [
     ]
   },
   {
+    name: 'GDG Jaén',
+    tagline: 'Comunidad, creador y organizador',
+    description:
+      'Web del DevFest Jaén, la conferencia anual de Google Developer Groups Jaén: programa, ponentes, patrocinadores y archivo de ediciones anteriores. Creé la web y fui organizador del grupo durante 4 años.',
+    years: '',
+    tags: ['Vue', 'Vuetify', 'Vite'],
+    links: [{ label: 'Web', url: 'https://gdg-jaen.netlify.app' }]
+  },
+  {
     name: 'Seiky',
     tagline: 'Proyecto personal',
     description: 'Proyecto personal de código abierto.',

@@ -106,9 +106,10 @@ export const PROJECTS: ES.Project_t[] = [
   {
     name: 'Seiky',
     tagline: 'Personal project',
-    description: 'Open-source personal project.',
+    description:
+      'Social network for fans of Japanese culture and a manga and anime database: rate chapters and episodes, share fan art, and check dates and times for currently airing anime and the platforms to watch them on.',
     years: '',
-    tags: [],
+    tags: ['CodeIgniter', 'PHP'],
     links: [{ label: 'GitHub', url: 'https://github.com/nonodev96/Seiky' }]
   },
   {

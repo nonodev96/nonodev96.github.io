@@ -115,9 +115,10 @@ export const PROJECTS: Project_t[] = [
   {
     name: 'Seiky',
     tagline: 'Proyecto personal',
-    description: 'Proyecto personal de código abierto.',
+    description:
+      'Red social para amantes de la cultura japonesa y base de datos de manga y anime: puntuar capítulos, compartir fanarts y consultar fechas y horarios de los animes en emisión y las plataformas donde verlos.',
     years: '',
-    tags: [],
+    tags: ['CodeIgniter', 'PHP'],
     links: [{ label: 'GitHub', url: 'https://github.com/nonodev96/Seiky' }]
   },
   {

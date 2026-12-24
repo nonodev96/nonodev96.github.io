@@ -82,8 +82,26 @@ export const PROJECTS: Project_t[] = [
       'Trabajo fin del Máster en Seguridad Informática sobre redes neuronales aplicadas a la seguridad: GANs, IA generativa y aprendizaje adversario.',
     years: '2024',
     tags: ['PyTorch', 'GANs', 'ML adversario'],
-    links: [],
+    links: [{ label: 'GitHub', url: 'https://github.com/nonodev96/RNA_SI' }],
     featured: true
+  },
+  {
+    name: 'Árbol Genealógico',
+    tagline: 'Proyecto personal',
+    description:
+      'Editor visual de árboles genealógicos que funciona en el navegador, sin registro: los datos se guardan en el propio dispositivo. Permite deshacer y rehacer cambios y exportar el árbol a SVG o JSON.',
+    years: '2026',
+    tags: ['Angular', 'D3.js', 'IndexedDB'],
+    links: [
+      {
+        label: 'Web',
+        url: 'https://nonodev96.github.io/arbol-genealogico/'
+      },
+      {
+        label: 'GitHub',
+        url: 'https://github.com/nonodev96/arbol-genealogico'
+      }
+    ]
   },
   {
     name: 'handsign-multilingual',

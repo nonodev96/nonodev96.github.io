@@ -96,9 +96,9 @@ export const PROJECTS: ES.Project_t[] = [
   },
   {
     name: 'GDG Jaén',
-    tagline: 'Community, creator and organizer',
+    tagline: 'Community, contributor',
     description:
-      'Website for DevFest Jaén, the yearly conference by Google Developer Groups Jaén: schedule, speakers, sponsors and an archive of past editions. I created the website and was an organizer of the group for 4 years.',
+      'Website for the Google Developer Groups Jaén association and its events, such as DevFest and IngeniaTech. I maintain the website and help out with the association.',
     years: '',
     tags: ['Vue', 'Vuetify', 'Vite'],
     links: [{ label: 'Website', url: 'https://gdg-jaen.netlify.app' }]

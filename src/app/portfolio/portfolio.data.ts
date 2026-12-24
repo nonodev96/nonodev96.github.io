@@ -179,6 +179,21 @@ export const GDG_JAEN_URL = 'https://gdg.community.dev/gdg-jaen/';
  */
 export const WORKSHOPS: Workshop_t[] = [
   {
+    title: 'Introducción a Docker',
+    kind: 'Charla',
+    event: 'Diapositivas',
+    description:
+      'De «en mi máquina funciona» a levantar una aplicación con su base de datos con Docker Compose. Contenedores, imágenes, puertos y volúmenes, según la guía oficial de Docker Docs.',
+    topics: ['Docker', 'Docker Compose', 'Volúmenes'],
+    slides: '/charlas/introduccion-docker',
+    links: [
+      {
+        label: 'Fuente: Docker Docs',
+        url: 'https://docs.docker.com/learn/paths/get-started-with-docker-containers/'
+      }
+    ]
+  },
+  {
     title: 'Introducción a la IA con contenedores de alta eficiencia (parte 1)',
     kind: 'Taller',
     event: 'GDG Jaén',

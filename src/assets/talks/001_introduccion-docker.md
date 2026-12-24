@@ -1,6 +1,6 @@
 ---
 title: "Introducción a Docker"
-summary: "De «en mi máquina funciona» a levantar una aplicación entera con un solo comando, paso a paso y con ejemplos que puedes repetir en casa."
+summary: "De «en mi máquina funciona» a levantar una aplicación con su base de datos con un solo comando, siguiendo la guía oficial de Docker."
 ---
 
 <!-- .slide: class="cover" -->
@@ -9,9 +9,9 @@ summary: "De «en mi máquina funciona» a levantar una aplicación entera con u
 
 # Introducción a Docker
 
-<p class="lead">De «en mi máquina funciona» a levantar una aplicación entera con un comando.</p>
+<p class="lead">De «en mi máquina funciona» a levantar una aplicación con su base de datos con un comando.</p>
 
-Nota: Preguntar quién ha usado Docker y quién ha perdido una tarde instalando algo. Dejar descargadas nginx:alpine, python:3.14-slim y redis:8-alpine antes de empezar, por si falla la wifi.
+Nota: Preparar antes de la charla: construir la imagen todo-app (tarda un par de minutos) y descargar nginx:alpine y mysql:9.3, por si falla la wifi. La charla sigue el recorrido oficial «Get started with Docker containers».
 
 ---
 
@@ -19,7 +19,7 @@ Nota: Preguntar quién ha usado Docker y quién ha perdido una tarde instalando 
 
 ## «Pues en mi máquina funciona»
 
-Nota: Pausa. Preguntar a quién se lo han dicho y quién lo ha dicho. Es el problema que resuelve toda la charla.
+Nota: Pausa. Preguntar a quién se lo han dicho y quién lo ha dicho.
 
 ---
 
@@ -30,31 +30,23 @@ Nota: Pausa. Preguntar a quién se lo han dicho y quién lo ha dicho. Es el prob
 
 ### Tu portátil
 
-- Python 3.14
+- Node.js 22
 - La librería que instalaste en marzo
-- Una variable que ya no recuerdas
+- Una base de datos ya creada
 
 </div>
 <div>
 
 ### El servidor
 
-- Python 3.9
+- Node.js 18
 - Otra versión de la librería
-- Ni rastro de la variable
+- Ninguna base de datos
 
 </div>
 </div>
 
-Nota: El código es idéntico. Lo que cambia es todo lo que hay alrededor.
-
----
-
-## ¿Y si envías también lo de alrededor?
-
-<p class="lead">Un contenedor lleva tu aplicación con todo lo que necesita para funcionar.</p>
-
-Nota: El símil del contenedor de barco: al puerto le da igual lo que hay dentro, porque por fuera todos son iguales.
+Nota: El código es idéntico. Lo que cambia es todo lo que hay alrededor. Un contenedor lleva la aplicación junto con lo que necesita.
 
 ---
 
@@ -62,32 +54,31 @@ Nota: El símil del contenedor de barco: al puerto le da igual lo que hay dentro
 
 <p class="eyebrow">Parte 1</p>
 
-## Usar lo que ya existe
+## Qué es un contenedor
 
 ---
 
-## Un servidor web sin instalarlo
+## Un proceso, pero aislado
 
-```bash
-docker run --rm -p 8080:80 nginx:alpine
-```
+- Ve **sus propios archivos**, no los de tu equipo
+- Tiene **su propia red** y su propio nombre de máquina
+- Puedes ponerle **un límite** de memoria y CPU
 
-Abre `localhost:8080`.
+Si lo borras, tu equipo se queda como estaba.
 
-Nota: DEMO 1. Enseñar la página de nginx. Pararlo con Ctrl+C y recargar: ya no está. No se ha instalado nada en el portátil.
+Nota: No es magia ni una caja misteriosa. Es un proceso normal al que el sistema le enseña solo una parte del mundo.
 
 ---
 
-## ¿Qué acaba de pasar?
+## No es una máquina virtual
 
-<ol class="flow">
-<li><strong>Buscar</strong> ¿Tengo la imagen de nginx?</li>
-<li><strong>Descargar</strong> Si no, la trae de Docker Hub</li>
-<li><strong>Crear</strong> Un contenedor a partir de ella</li>
-<li><strong>Conectar</strong> Tu puerto 8080 con su puerto 80</li>
-</ol>
+| | Máquina virtual | Contenedor |
+| --- | --- | --- |
+| **Kernel** | El suyo | El del anfitrión |
+| **Al arrancar** | Carga un sistema entero | Lanza un proceso |
+| **Aislamiento** | Más fuerte | Más ligero |
 
-Nota: El orden de los puertos se confunde siempre: primero el tuyo, después el del contenedor.
+Nota: Se usan juntos: muchos servidores en la nube son máquinas virtuales llenas de contenedores. En Windows y Mac, Docker Desktop los ejecuta dentro de una máquina virtual con Linux.
 
 ---
 
@@ -98,31 +89,33 @@ Nota: El orden de los puertos se confunde siempre: primero el tuyo, después el 
 
 ### Imagen
 
-La receta. No cambia y se comparte.
+El molde. Lleva el código, las librerías y el comando de arranque. **No cambia nunca.**
 
 </div>
 <div>
 
 ### Contenedor
 
-El plato. Puedes hacer muchos con la misma receta, y tirarlos.
+Una copia en marcha. Lo que escribe va a **su propia capa**, que desaparece con él.
 
 </div>
 </div>
 
-Nota: Para quien programa: clase y objeto. Insistir en que un contenedor se puede tirar sin pena, porque luego lo pagaremos.
+Nota: Para quien programa: clase y objeto. De una imagen salen muchos contenedores. Insistir en que la capa desaparece, porque lo vamos a sufrir en la parte 3.
 
 ---
 
-## No es una máquina virtual
+## Cómo se llama una imagen
 
-| | Máquina virtual | Contenedor |
-| --- | --- | --- |
-| **Lleva dentro** | Un sistema operativo completo | Tu aplicación y sus librerías |
-| **Kernel** | El suyo | El del anfitrión |
-| **Arranca en** | Decenas de segundos | Un segundo o menos |
+<ol class="flow">
+<li><strong>docker.io</strong> El registro. Por defecto, Docker Hub</li>
+<li><strong>library/node</strong> El repositorio</li>
+<li><strong>22-slim</strong> La etiqueta. Por defecto, latest</li>
+</ol>
 
-Nota: En Windows y Mac, Docker Desktop usa una pequeña máquina virtual con Linux, y los contenedores comparten el kernel de esa máquina.
+`node:22-slim` es lo mismo, pero en corto.
+
+Nota: En Docker Hub publica cualquiera. Para empezar, usar las que llevan el distintivo Docker Official Image, y mirar siempre quién publica y cuándo se actualizó.
 
 ---
 
@@ -130,95 +123,74 @@ Nota: En Windows y Mac, Docker Desktop usa una pequeña máquina virtual con Lin
 
 <p class="eyebrow">Parte 2</p>
 
-## Meter lo tuyo
+## Tu primer contenedor
 
 ---
 
-## Una aplicación que cuenta visitas
+## Una lista de tareas
 
-```python [4|8-10]
-from flask import Flask
+![Aplicación de lista de tareas con tres tareas añadidas](/assets/talks/img/todo-app.png)
 
-app = Flask(__name__)
-visitas = 0
-
-@app.get("/")
-def inicio():
-    global visitas
-    visitas += 1
-    return f"Visita número {visitas}\n"
-```
-
-Nota: Pocas líneas a propósito. Avisar de que la línea 4 nos va a dar un disgusto dentro de un rato.
-
----
-
-## La receta: el Dockerfile
-
-```dockerfile [1|2|3-4|5|6]
-FROM python:3.14-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-COPY . .
-CMD ["flask", "run", "--host=0.0.0.0"]
-```
-
-Nota: 1: partimos de una imagen con Python. 2: carpeta de trabajo. 3 y 4: dependencias. 5: nuestro código. 6: qué se ejecuta al arrancar. Sin --host=0.0.0.0, Flask solo escucha dentro del contenedor. En requirements.txt solo está flask==3.1.3.
+Nota: Es la aplicación de ejemplo de Docker: Node.js por detrás y React por delante. Nadie en la sala necesita tener Node.js instalado.
 
 ---
 
 ## Construir y arrancar
 
-```bash [1|2|3]
-docker build -t contador .
-docker run -d --name contador -p 8000:5000 contador
-curl localhost:8000
+```bash [1|2|3|4-5]
+docker build -t todo-app https://github.com/docker/getting-started-todo-app.git
+docker run -d --name todo todo-app
+docker ps
+curl localhost:3000
+# No responde
 ```
 
-Ya funciona igual en tu máquina y en la mía.
+Está en marcha. ¿Por qué no responde? <!-- .element: class="fragment" -->
 
-Nota: DEMO 2. Recargar varias veces para que suba el contador.
+Nota: DEMO 1. La imagen ya está construida; enseñar solo el comando. Dejar que respondan: escucha en el puerto 3000, pero en el de su propia red.
 
 ---
 
-## ¿Por qué copiar en dos veces?
+## Abrirle una puerta
 
-<div class="cols">
-<div>
+```bash [1|2]
+docker rm -f todo
+docker run -d --name todo -p 3000:3000 todo-app
+```
 
-### Primero las dependencias
+`-p` conecta **tu puerto** con **el suyo**, en ese orden.
 
-Cambias una línea y reconstruyes en **0,5&nbsp;s**
-
-</div>
-<div>
-
-### Todo de golpe
-
-Cambias una línea y reconstruyes en **7&nbsp;s**
-
-</div>
-</div>
-
-Docker guarda cada paso y repite solo desde el primero que cambia.
-
-Nota: Tiempos medidos con este mismo ejemplo, que solo tiene una dependencia. En un proyecto real la diferencia son minutos.
+Nota: Abrir localhost:3000 y añadir una tarea. Los puertos se deciden al crear el contenedor, por eso hay que borrarlo y crear otro.
 
 ---
 
-## Ahora lo rompemos
+## Dos copias, dos vidas
 
-```bash [1|2|3-4]
-docker rm -f contador
-docker run -d --name contador -p 8000:5000 contador
-curl localhost:8000
-# Visita número 1
+```bash [1|2-3|4-5]
+docker run -d --name todo-2 -p 8080:3000 todo-app
+curl localhost:3000/api/items
+# [{"name":"Preparar la charla", ...}]
+curl localhost:8080/api/items
+# []
 ```
 
-¿Dónde están mis visitas? <!-- .element: class="fragment" -->
+La misma imagen, pero cada contenedor guarda lo suyo.
 
-Nota: DEMO 3. Dejar que responda el público. Estaban en la memoria del contenedor y el contenedor se ha tirado. Los datos tienen que vivir fuera.
+Nota: DEMO 2. Mejor con dos ventanas del navegador. Solo tiene que cambiar el puerto de nuestro lado.
+
+---
+
+## Mirar dentro
+
+```bash [1|2-3|4-5]
+docker logs todo
+docker exec todo cat /etc/os-release
+# Debian GNU/Linux 12 (bookworm)
+docker exec todo ps aux
+# PID 1: node src/index.js
+```
+
+Nota: El proceso número 1 es nuestra aplicación, no un sistema operativo. Es la prueba de lo que contamos en la parte 1. Para entrar a explorar: docker exec -it todo bash.
 
 ---
 
@@ -226,95 +198,167 @@ Nota: DEMO 3. Dejar que responda el público. Estaban en la memoria del contened
 
 <p class="eyebrow">Parte 3</p>
 
+## Que no se pierdan los datos
+
+---
+
+## Parar no es borrar
+
+| Comando | ¿Siguen las tareas? |
+| --- | --- |
+| `docker stop` y `docker start` | Sí |
+| `docker rm` y `docker run` | No |
+
+Actualizar una aplicación es borrar su contenedor y crear otro. <!-- .element: class="fragment" -->
+
+Nota: DEMO 3. Hacerlo en directo y dejar que se vea la lista vacía. La última frase es la que preocupa: cada actualización borraría los datos.
+
+---
+
+## Un volumen
+
+```bash [1-3|4-7]
+docker run -d --name todo -p 3000:3000 \
+  -v todo-data:/etc/todos \
+  todo-app
+docker rm -f todo
+docker run -d --name todo -p 3000:3000 \
+  -v todo-data:/etc/todos \
+  todo-app
+```
+
+El contenedor es nuevo y las tareas siguen ahí.
+
+Nota: DEMO 4. Borrar antes el contenedor anterior. Añadir una tarea entre los dos pasos. La aplicación guarda su base de datos en /etc/todos: esa es la carpeta que hay que sacar fuera.
+
+---
+
+## Una carpeta de tu equipo
+
+```bash
+docker run -d --name web -p 8080:80 \
+  -v "$(pwd):/usr/share/nginx/html:ro" \
+  nginx:alpine
+```
+
+Editas `index.html`, recargas y ya está. Con `:ro`, el contenedor solo puede leer.
+
+Nota: DEMO 5. Borrar antes todo-2, que usa el puerto 8080. Tener un index.html preparado, cambiar una palabra y recargar el navegador.
+
+---
+
+## ¿Cuál uso?
+
+| Si los datos son de | Usa | Por ejemplo |
+| --- | --- | --- |
+| **La aplicación** | Un volumen | Una base de datos |
+| **Tuyos, y los editas** | Una carpeta | Tu código |
+| **Tuyos, solo para leer** | Una carpeta con `:ro` | Una configuración |
+| **Nadie** | Nada | Archivos temporales |
+
+Nota: Preguntar cada caso al público antes de enseñar la respuesta.
+
+---
+
+<!-- .slide: class="divider" -->
+
+<p class="eyebrow">Parte 4</p>
+
 ## Varios contenedores a la vez
 
 ---
 
-## Las visitas, a una base de datos
+## Una base de datos, a mano
 
-```python [5|9]
-from flask import Flask
-from redis import Redis
-
-app = Flask(__name__)
-redis = Redis(host="redis", decode_responses=True)
-
-@app.get("/")
-def inicio():
-    return f"Visita número {redis.incr('visitas')}\n"
+```bash [1|2-5|6-9]
+docker network create todo-net
+docker run -d --name mysql --network todo-net \
+  -e MYSQL_ROOT_PASSWORD=secret -e MYSQL_DATABASE=todos \
+  -v todo-mysql-data:/var/lib/mysql \
+  mysql:9.3
+docker run -d --name todo --network todo-net -p 3000:3000 \
+  -e MYSQL_HOST=mysql -e MYSQL_USER=root \
+  -e MYSQL_PASSWORD=secret -e MYSQL_DB=todos \
+  todo-app
 ```
 
-Nota: Pregunta: ¿qué dirección es "redis"? No es una IP ni un dominio. La respuesta está en la siguiente diapositiva. Añadir redis==8.2.1 a requirements.txt.
+¿Quién se acuerda de esto el lunes? <!-- .element: class="fragment" -->
+
+Nota: No escribirlo en directo, solo leerlo. Dos ideas: en una misma red, un contenedor encuentra a otro por su nombre (MYSQL_HOST=mysql), y cada contenedor hace una sola cosa. MySQL no publica puertos.
 
 ---
 
-## Todo en un compose.yaml
+## Lo mismo, por escrito: la aplicación
 
-```yaml [2-5|7-8|9-13]
+```yaml [3-5|6-10|11-13]
 services:
-  web:
-    build: .
+  app:
+    image: todo-app
     ports:
-      - "8000:5000"
-
-  redis:
-    image: redis:8-alpine
-    volumes:
-      - datos:/data
-
-volumes:
-  datos:
+      - "3000:3000"
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_USER: root
+      MYSQL_PASSWORD: secret
+      MYSQL_DB: todos
+    depends_on:
+      mysql:
+        condition: service_healthy
 ```
 
-Nota: El nombre del servicio es su dirección dentro de la red: por eso el código usa host="redis". Redis no publica puertos: solo la web llega a él. El volumen es la carpeta que sobrevive al contenedor.
+Nota: Es el archivo compose.yaml. Cada opción del comando anterior tiene aquí su línea. La red no aparece porque Compose la crea sola. El final dice: espera a que MySQL esté listo, no solo arrancado. La contraseña es de ejemplo.
+
+---
+
+## Lo mismo, por escrito: la base de datos
+
+```yaml [2-5|6-7,11-12|8-10]
+  mysql:
+    image: mysql:9.3
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: todos
+    volumes:
+      - todo-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+volumes:
+  todo-mysql-data:
+```
+
+Nota: La guía oficial usa localhost en el healthcheck. Con 127.0.0.1 se evita un fallo intermitente: la primera vez, MySQL arranca un servidor temporal que ya responde por localhost y luego se reinicia.
 
 ---
 
 ## Un comando para todo
 
-```bash [1|2-3|4-5|6-7]
+```bash [1|2|3|4]
 docker compose up -d
-curl localhost:8000
-# Visita número 3
+docker compose ps
 docker compose down
 docker compose up -d
-curl localhost:8000
-# Visita número 4
 ```
 
-Hemos tirado los contenedores y las visitas siguen ahí.
+Lo tiras, lo levantas y las tareas siguen ahí.
 
-Nota: DEMO 4. Hacer antes dos visitas para llegar a la tercera. Es el momento de la charla: comparar con el contador que volvía a 1.
-
----
-
-## Los comandos del día a día
-
-| Quiero | Comando |
-| --- | --- |
-| Ver qué está en marcha | `docker compose ps` |
-| Saber por qué falla | `docker compose logs -f web` |
-| Entrar a mirar | `docker compose exec web bash` |
-| Aplicar mis cambios | `docker compose up -d --build` |
+Nota: DEMO 6. Borrar antes el contenedor todo, que usa el puerto 3000. Añadir una tarea antes del down. Avisar: con down -v también se borran los volúmenes, y no hay vuelta atrás.
 
 ---
 
-## Tropiezos del primer día
+## Lo que te llevas
 
-- **«Port is already allocated»**: otro contenedor usa ese puerto
-- **Cambio el código y no pasa nada**: falta `--build`
-- **`down -v` borra los volúmenes**, y con ellos tus datos
-- **No copies tus contraseñas en la imagen**: usa `.dockerignore`
-
-Nota: Contar aquí una anécdota propia. La de borrar los datos con -v suele funcionar.
+1. Una **imagen** es el molde y un **contenedor**, una copia en marcha
+2. Los contenedores se tiran, así que **los datos van fuera**
+3. En la misma red, se encuentran **por su nombre**
+4. Si son varios, **escríbelo en un `compose.yaml`**
 
 ---
 
-## Tu turno
+## Sigue por aquí
 
-<p class="lead">Elige un proyecto que ya tengas y escríbele un Dockerfile de seis líneas.</p>
-
-- [Guía oficial de Docker](https://docs.docker.com/get-started/)
+- [Primeros pasos con contenedores](https://docs.docker.com/learn/paths/get-started-with-docker-containers/), la guía oficial que sigue esta charla
+- [Crea y comparte tus imágenes](https://docs.docker.com/learn/paths/build-and-share-your-own-images/), el siguiente paso
 - [Contenedores con GPU para IA](https://github.com/nonodev96/taller-gdg), mi taller en GDG Jaén
 - [De Docker Compose a producción con Traefik](https://nonodev96.github.io/blog/docker-compose-produccion-traefik/), en mi blog
 

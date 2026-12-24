@@ -104,11 +104,21 @@ export const PROJECTS: Project_t[] = [
     ]
   },
   {
+    name: 'GDG Jaén',
+    tagline: 'Comunidad, colaborador',
+    description:
+      'Web de la asociación Google Developer Groups Jaén y de sus eventos, como DevFest e IngeniaTech. Mantengo la web y colaboro con la asociación.',
+    years: '',
+    tags: ['Vue', 'Vuetify', 'Vite'],
+    links: [{ label: 'Web', url: 'https://gdg-jaen.netlify.app' }]
+  },
+  {
     name: 'Seiky',
     tagline: 'Proyecto personal',
-    description: 'Proyecto personal de código abierto.',
+    description:
+      'Red social para amantes de la cultura japonesa y base de datos de manga y anime: puntuar capítulos, compartir fanarts y consultar fechas y horarios de los animes en emisión y las plataformas donde verlos.',
     years: '',
-    tags: [],
+    tags: ['CodeIgniter', 'PHP'],
     links: [{ label: 'GitHub', url: 'https://github.com/nonodev96/Seiky' }]
   },
   {

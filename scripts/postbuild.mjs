@@ -20,6 +20,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist/nonodev96');
 const BROWSER = join(DIST, 'browser');
 const BLOG_DIR = join(ROOT, 'src/assets/blog');
+const TALKS_DIR = join(ROOT, 'src/assets/talks');
 const FONTS = join(ROOT, 'src/assets/fonts/DM_Mono');
 
 const SITE_URL = 'https://nonodev96.github.io';
@@ -112,6 +113,24 @@ async function readPosts() {
     }
   }
   return posts.sort((x, y) => y.date.localeCompare(x.date));
+}
+
+/** Presentaciones propias (/charlas/slug y /en/talks/slug). */
+async function readTalks() {
+  const list = JSON.parse(await readFile(join(TALKS_DIR, 'list-talks.json'), 'utf8'));
+  const talks = [];
+  for (const item of list.data) {
+    for (const lang of ['es', 'en']) {
+      const file = (lang === 'en' && item.filename_en) || item.filename;
+      const { attributes } = fm(await readFile(join(TALKS_DIR, file), 'utf8'));
+      talks.push({
+        path: lang === 'en' ? `/en/talks/${item.slug}` : `/charlas/${item.slug}`,
+        eyebrow: lang === 'en' ? 'Talks' : 'Charlas',
+        title: attributes.title
+      });
+    }
+  }
+  return talks;
 }
 
 /* --------------------------------------------------------- sitemap, robots */
@@ -228,9 +247,10 @@ function ogSvg({ eyebrow, title }) {
 </svg>`;
 }
 
-async function writeOgImages(posts) {
+async function writeOgImages(posts, talks) {
   const fontFiles = ['DMMono-Regular.ttf', 'DMMono-Medium.ttf'].map((f) => join(FONTS, f));
   const cards = Object.entries(PAGES).map(([path, card]) => ({ path, ...card }));
+  cards.push(...talks);
   for (const p of posts) {
     const meta = ['Blog', p.date, `${p.readingMinutes} min`].filter(Boolean).join(' · ');
     cards.push({ path: p.path, eyebrow: meta, title: p.title });
@@ -258,7 +278,7 @@ const posts = await readPosts();
 await writeSitemap(prerendered, posts);
 // El feed es el del blog en español.
 await writeRss(posts.filter((p) => p.lang === 'es'));
-const images = await writeOgImages(posts);
+const images = await writeOgImages(posts, await readTalks());
 // Rutas sin pre-renderizar: GitHub Pages sirve 404.html y la SPA arranca en el navegador.
 await copyFile(join(BROWSER, 'index.csr.html'), join(BROWSER, '404.html'));
 

@@ -57,6 +57,7 @@
     "pdfjs-dist": "6.5.438",
     "primeflex": "^3.3.1",
     "prismjs": "^1.29.0",
+    "reveal.js": "6.0.2",
     "rxjs": "~7.8.0",
     "three": "^0.187.0",
     "tslib": "^2.3.0",

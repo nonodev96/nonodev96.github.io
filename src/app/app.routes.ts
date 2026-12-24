@@ -1,4 +1,4 @@
-import type { Route, Routes } from '@angular/router';
+import type { Route, Routes, UrlSegment } from '@angular/router';
 
 import {
   IMAGE_TASKS,
@@ -10,6 +10,7 @@ import {
   PDF_TASK_PATHS,
   TOOL_PATHS
 } from '@app/portfolio/i18n/lang';
+import { findTalkDeck } from '@app/portfolio/slides/talks';
 import { PortfolioLayoutComponent } from '@app/portfolio/layout/portfolio-layout.component';
 
 /**
@@ -165,6 +166,23 @@ function portfolioRoutes(lang: Lang_t): Route {
   };
 }
 
+/**
+ * Presentación de una charla (/charlas/slug): ocupa toda la pantalla, así que va
+ * fuera del layout. Si no existe, la ruta no coincide y sale la página 404.
+ */
+function talkRoute(lang: Lang_t): Route {
+  return {
+    path: `${LANG_PREFIX[lang]}/${PAGE_PATHS[lang].workshops}/:slug`.slice(1),
+    canMatch: [
+      (_: Route, segments: UrlSegment[]) =>
+        !!findTalkDeck(segments.at(-1)?.path)
+    ],
+    data: { lang },
+    loadChildren: () =>
+      import('@app/portfolio/pages/talk/talk.routes').then((m) => m.TALK_ROUTES)
+  };
+}
+
 export const routes: Routes = [
   // Enlaces antiguos del blog
   { path: 'article', pathMatch: 'full', redirectTo: 'blog' },
@@ -178,6 +196,8 @@ export const routes: Routes = [
         (m) => m.ARTICLE_ROUTES
       )
   },
+  talkRoute('en'),
+  talkRoute('es'),
   // Portfolio (Minimalism & Swiss Style): inglés bajo /en, español en la raíz.
   // Van al final: sus rutas '**' muestran la página 404 para todo lo demás, así
   // que cualquier ruta nueva fuera del portfolio tiene que ir antes, y con una

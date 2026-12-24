@@ -11,6 +11,7 @@ import {
   pdfTaskPath,
   toolPath
 } from '@app/portfolio/i18n/lang';
+import { TALK_DECKS } from '@app/portfolio/slides/talks';
 import listArticles from '../assets/blog/list-articles.json';
 
 const PAGES: PageKey_t[] = [
@@ -62,6 +63,13 @@ export const serverRoutes: ServerRoute[] = [
       renderMode: RenderMode.Prerender,
       async getPrerenderParams() {
         return listArticles.data.map(({ slug }) => ({ slug }));
+      }
+    },
+    {
+      path: `${pagePath(lang, 'workshops').slice(1)}/:slug`,
+      renderMode: RenderMode.Prerender,
+      async getPrerenderParams() {
+        return TALK_DECKS.map(({ slug }) => ({ slug }));
       }
     }
   ]),

@@ -1,4 +1,5 @@
 import type { Lang_t, ToolKey_t } from '@app/portfolio/i18n/lang';
+import type { AlgorithmKey_t } from './encoder/encoder';
 
 interface ToolMeta_t {
   title: string;
@@ -14,7 +15,7 @@ const es = {
   title: 'Herramientas',
   lead: 'Utilidades pequeñas para el día a día. Funcionan en tu navegador: lo que escribes no se envía a ningún servidor.',
   description:
-    'Herramientas gratuitas de Antonio Mudarra que funcionan en el navegador: Pomodoro, códigos QR, contraseñas, contraste de colores, Base64 y editores de PDF e imágenes.',
+    'Herramientas gratuitas de Antonio Mudarra que funcionan en el navegador: Pomodoro, códigos QR, contraseñas, contraste de colores, codificador y editores de PDF e imágenes.',
   listTitle: 'Listado de herramientas',
   back: 'Todas las herramientas',
   copy: 'Copiar',
@@ -48,10 +49,10 @@ const es = {
         'Comprobador de contraste de colores según WCAG 2.2: calcula la relación entre texto y fondo y si cumple los niveles AA y AAA de accesibilidad.'
     },
     encoder: {
-      title: 'Codificador Base64 y URL',
-      lead: 'Codifica y decodifica texto en Base64, Base64URL y codificación de URL, con soporte para acentos y emojis.',
+      title: 'Codificador, cifrados y hashes',
+      lead: 'Convierte texto a Base64, hexadecimal, URL, Morse y otros formatos, aplica cifrados clásicos y calcula hashes como SHA-256.',
       description:
-        'Codifica y decodifica texto en Base64, Base64URL y codificación de URL (percent-encoding) desde el navegador, con soporte completo de UTF-8.'
+        'Codifica y decodifica Base64, Base32, hexadecimal, URL, HTML, JWT o Morse, usa cifrados clásicos y calcula MD5, SHA-256 y HMAC en el navegador.'
     },
     pdf: {
       title: 'Editor de PDF',
@@ -126,18 +127,61 @@ const es = {
     large: 'Texto grande es el de 24 px o más, o 18,66 px o más en negrita.'
   },
   encoder: {
-    format: 'Formato',
+    algorithm: 'Algoritmo',
+    groups: {
+      bases: 'Bases numéricas',
+      text: 'Web y texto',
+      ciphers: 'Cifrados clásicos',
+      hashes: 'Hashes y sumas de comprobación'
+    },
+    algorithms: {
+      base64: 'Base64',
+      base64url: 'Base64URL',
+      base32: 'Base32',
+      base58: 'Base58 (Bitcoin)',
+      ascii85: 'Base85 (Ascii85)',
+      hex: 'Hexadecimal',
+      binary: 'Binario',
+      octal: 'Octal',
+      decimal: 'Decimal',
+      url: 'URL',
+      html: 'Entidades HTML',
+      unicode: 'Escapes Unicode (\\u00f1)',
+      jwt: 'JWT',
+      morse: 'Código Morse',
+      caesar: 'César',
+      rot13: 'ROT13',
+      rot47: 'ROT47',
+      atbash: 'Atbash',
+      vigenere: 'Vigenère',
+      xor: 'XOR (en hexadecimal)',
+      md5: 'MD5',
+      sha1: 'SHA-1',
+      sha256: 'SHA-256',
+      sha384: 'SHA-384',
+      sha512: 'SHA-512',
+      hmac: 'HMAC-SHA-256',
+      crc32: 'CRC-32'
+    } satisfies Record<AlgorithmKey_t, string>,
     direction: 'Operación',
     encode: 'Codificar',
     decode: 'Decodificar',
     input: 'Entrada',
     output: 'Resultado',
     swap: 'Usar el resultado como entrada',
-    sample: '¡Hola, mundo! 👋',
+    key: 'Clave',
+    sampleKey: 'clave',
+    shift: 'Desplazamiento',
+    weak: 'Este algoritmo no sirve para proteger información.',
+    jwtNote: 'Solo se lee el contenido del token: la firma no se comprueba.',
+    more: '¿Necesitas más algoritmos o encadenar varias operaciones?',
+    moreLink: 'Abrir CyberChef',
+    sample: '¡Hola, mundo!',
     error: {
-      encode: 'El texto contiene caracteres que no se pueden codificar.',
-      base64: 'La entrada no es Base64 válido o no contiene texto UTF-8.',
-      url: 'La entrada no es una codificación de URL válida.'
+      encode: 'El texto contiene caracteres que no se pueden representar con este algoritmo.',
+      decode: 'La entrada no es válida para este algoritmo o no contiene texto UTF-8.',
+      key: 'Escribe una clave. En Vigenère debe tener alguna letra de la A a la Z.',
+      tooLong: 'El texto es demasiado largo para Base58: el máximo es de unos 5000 caracteres.'
     }
   }
 };
@@ -149,7 +193,7 @@ const en: ToolsUi_t = {
   title: 'Tools',
   lead: 'Small everyday utilities. They run in your browser: nothing you type is sent to a server.',
   description:
-    'Free tools by Antonio Mudarra that run in your browser: Pomodoro timer, QR codes, passwords, color contrast, Base64 encoding, and PDF and image editors.',
+    'Free tools by Antonio Mudarra that run in your browser: Pomodoro timer, QR codes, passwords, color contrast, text encoder, and PDF and image editors.',
   listTitle: 'Tool list',
   back: 'All tools',
   copy: 'Copy',
@@ -183,10 +227,10 @@ const en: ToolsUi_t = {
         'WCAG 2.2 color contrast checker: get the ratio between text and background and see whether it meets the AA and AAA accessibility levels.'
     },
     encoder: {
-      title: 'Base64 and URL encoder',
-      lead: 'Encode and decode text as Base64, Base64URL and URL encoding, with support for accents and emoji.',
+      title: 'Encoder, ciphers and hashes',
+      lead: 'Convert text to Base64, hexadecimal, URL, Morse and other formats, apply classic ciphers and compute hashes such as SHA-256.',
       description:
-        'Encode and decode text as Base64, Base64URL and URL encoding (percent-encoding) in your browser, with full UTF-8 support.'
+        'Encode and decode Base64, Base32, hexadecimal, URL, HTML, JWT or Morse, use classic ciphers and compute MD5, SHA-256 and HMAC in your browser.'
     },
     pdf: {
       title: 'PDF editor',
@@ -261,18 +305,61 @@ const en: ToolsUi_t = {
     large: 'Large text is 24 px or more, or 18.66 px or more in bold.'
   },
   encoder: {
-    format: 'Format',
+    algorithm: 'Algorithm',
+    groups: {
+      bases: 'Number bases',
+      text: 'Web and text',
+      ciphers: 'Classic ciphers',
+      hashes: 'Hashes and checksums'
+    },
+    algorithms: {
+      base64: 'Base64',
+      base64url: 'Base64URL',
+      base32: 'Base32',
+      base58: 'Base58 (Bitcoin)',
+      ascii85: 'Base85 (Ascii85)',
+      hex: 'Hexadecimal',
+      binary: 'Binary',
+      octal: 'Octal',
+      decimal: 'Decimal',
+      url: 'URL',
+      html: 'HTML entities',
+      unicode: 'Unicode escapes (\\u00f1)',
+      jwt: 'JWT',
+      morse: 'Morse code',
+      caesar: 'Caesar',
+      rot13: 'ROT13',
+      rot47: 'ROT47',
+      atbash: 'Atbash',
+      vigenere: 'Vigenère',
+      xor: 'XOR (as hexadecimal)',
+      md5: 'MD5',
+      sha1: 'SHA-1',
+      sha256: 'SHA-256',
+      sha384: 'SHA-384',
+      sha512: 'SHA-512',
+      hmac: 'HMAC-SHA-256',
+      crc32: 'CRC-32'
+    },
     direction: 'Operation',
     encode: 'Encode',
     decode: 'Decode',
     input: 'Input',
     output: 'Result',
     swap: 'Use the result as input',
-    sample: 'Hello, world! 👋',
+    key: 'Key',
+    sampleKey: 'key',
+    shift: 'Shift',
+    weak: 'This algorithm does not protect information.',
+    jwtNote: 'The token is only read: its signature is not verified.',
+    more: 'Need more algorithms, or to chain several operations?',
+    moreLink: 'Open CyberChef',
+    sample: 'Hello, world!',
     error: {
-      encode: 'The text contains characters that cannot be encoded.',
-      base64: 'The input is not valid Base64 or does not contain UTF-8 text.',
-      url: 'The input is not valid URL encoding.'
+      encode: 'The text contains characters that this algorithm cannot represent.',
+      decode: 'The input is not valid for this algorithm or does not contain UTF-8 text.',
+      key: 'Enter a key. For Vigenère it needs at least one letter from A to Z.',
+      tooLong: 'The text is too long for Base58: the maximum is about 5000 characters.'
     }
   }
 };

@@ -13,7 +13,7 @@ summary: "De «en mi máquina funciona» a levantar una aplicación con su base 
 
 [Basada en «Get started with Docker containers», de Docker Docs](https://docs.docker.com/learn/paths/get-started-with-docker-containers/)
 
-Nota: Preparar antes de la charla: construir la imagen todo-app (tarda un par de minutos) y descargar mysql:9.3, por si falla la wifi. La charla sigue el recorrido oficial «Get started with Docker containers».
+Nota: Preparar antes de la charla: construir las imágenes todo-app (tarda un par de minutos) y todo-app:postgres, y descargar postgres:19-alpine, por si falla la wifi. La charla sigue el recorrido oficial «Get started with Docker containers».
 
 ---
 
@@ -305,23 +305,38 @@ Nota: Son los casos del ejercicio de la guía. Preguntar cada uno al público.
 
 ---
 
+## Cambiamos SQLite por PostgreSQL
+
+La aplicación de Docker guarda las tareas en SQLite o en MySQL. Esta versión le añade PostgreSQL:
+
+```bash
+docker build -t todo-app:postgres \
+  https://github.com/nonodev96/nonodev96.github.io.git#main:ejemplos/todo-postgres
+```
+
+Una imagen puede partir de otra: solo añade **sus capas encima**.
+
+Nota: Construirla antes de la charla, después de todo-app. Su Dockerfile tiene tres instrucciones: FROM todo-app, instalar el cliente de PostgreSQL y copiar dos archivos. Es la diferencia con la guía oficial, que usa MySQL.
+
+---
+
 ## Una base de datos, a mano
 
 ```bash [1|2-5|6-9]
 docker network create todo-net
-docker run -d --name mysql --network todo-net \
-  -e MYSQL_ROOT_PASSWORD=secret -e MYSQL_DATABASE=todos \
-  -v todo-mysql-data:/var/lib/mysql \
-  mysql:9.3
+docker run -d --name postgres --network todo-net \
+  -e POSTGRES_PASSWORD=secret -e POSTGRES_DB=todos \
+  -v todo-postgres-data:/var/lib/postgresql \
+  postgres:19-alpine
 docker run -d --name todo --network todo-net -p 3000:3000 \
-  -e MYSQL_HOST=mysql -e MYSQL_USER=root \
-  -e MYSQL_PASSWORD=secret -e MYSQL_DB=todos \
-  todo-app
+  -e POSTGRES_HOST=postgres -e POSTGRES_DB=todos \
+  -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=secret \
+  todo-app:postgres
 ```
 
 ¿Quién se acuerda de esto el lunes? <!-- .element: class="fragment" -->
 
-Nota: No escribirlo en directo, solo leerlo. Dos ideas: en una misma red, un contenedor encuentra a otro por su nombre (MYSQL_HOST=mysql), y cada contenedor hace una sola cosa. MySQL no publica puertos.
+Nota: No escribirlo en directo, solo leerlo. Dos ideas: en una misma red, un contenedor encuentra a otro por su nombre (POSTGRES_HOST=postgres), y cada contenedor hace una sola cosa. PostgreSQL no publica puertos. Desde la versión 18, el volumen va en /var/lib/postgresql y no en /var/lib/postgresql/data.
 
 ---
 
@@ -330,43 +345,43 @@ Nota: No escribirlo en directo, solo leerlo. Dos ideas: en una misma red, un con
 ```yaml [3-5|6-10|11-13]
 services:
   app:
-    image: todo-app
+    image: todo-app:postgres
     ports:
       - "3000:3000"
     environment:
-      MYSQL_HOST: mysql
-      MYSQL_USER: root
-      MYSQL_PASSWORD: secret
-      MYSQL_DB: todos
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: todos
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
 ```
 
-Nota: Es el archivo compose.yaml. Cada opción del comando anterior tiene aquí su línea. La red no aparece porque Compose la crea sola. El final dice: espera a que MySQL esté listo, no solo arrancado. La contraseña es de ejemplo.
+Nota: Es el archivo compose.yaml. Cada opción del comando anterior tiene aquí su línea. La red no aparece porque Compose la crea sola. El final dice: espera a que PostgreSQL esté listo, no solo arrancado. La contraseña es de ejemplo.
 
 ---
 
 ## Lo mismo, por escrito: la base de datos
 
 ```yaml [2-5|6-7,13-14|8-12]
-  mysql:
-    image: mysql:9.3
+  postgres:
+    image: postgres:19-alpine
     environment:
-      MYSQL_ROOT_PASSWORD: secret
-      MYSQL_DATABASE: todos
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: todos
     volumes:
-      - todo-mysql-data:/var/lib/mysql
+      - todo-postgres-data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
       interval: 5s
       timeout: 5s
       retries: 5
 volumes:
-  todo-mysql-data:
+  todo-postgres-data:
 ```
 
-Nota: Si en la demo la aplicación se cae en el primer arranque, repetir docker compose up -d. Al preparar la charla pasó una vez, y no volvió a pasar con 127.0.0.1 en lugar de localhost en el healthcheck.
+Nota: El volumen se usa en el servicio y se declara al final. pg_isready viene con la imagen de PostgreSQL y dice si ya acepta conexiones.
 
 ---
 
@@ -390,7 +405,7 @@ Nota: DEMO 6. Borrar antes el contenedor todo, que usa el puerto 3000. Añadir u
 | A mano | Con Compose |
 | --- | --- |
 | Crear la red | La crea solo |
-| Recordar el orden de arranque | Espera a que MySQL esté listo |
+| Recordar el orden de arranque | Espera a que PostgreSQL esté listo |
 | Comandos largos en tu historial | Un archivo que compartes en Git |
 | Borrar pieza a pieza | `docker compose down` |
 
@@ -410,6 +425,7 @@ Nota: Compose crea lo mismo que los comandos de antes: red, volumen y contenedor
 ## Sigue por aquí
 
 - [Get started with Docker containers](https://docs.docker.com/learn/paths/get-started-with-docker-containers/), de Docker Docs: la **fuente** de esta charla
+- [El ejemplo con PostgreSQL](https://github.com/nonodev96/nonodev96.github.io/tree/main/ejemplos/todo-postgres), listo para probar
 - [Build and share your own images](https://docs.docker.com/learn/paths/build-and-share-your-own-images/), el siguiente paso
 - [Contenedores con GPU para IA](https://github.com/nonodev96/taller-gdg), mi taller en GDG Jaén
 - [De Docker Compose a producción con Traefik](https://nonodev96.github.io/blog/docker-compose-produccion-traefik/), en mi blog

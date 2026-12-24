@@ -1,0 +1,573 @@
+// Tema de Reveal.js de la web (Minimalism & Swiss Style, como swiss.scss).
+// Es un bundle aparte (`reveal.css`, ver angular.json) que solo se descarga al
+// abrir una presentación.
+//
+// Todos los colores salen de los tokens --deck-*. Para cambiar un modo basta con
+// tocar su bloque; ninguna regla de más abajo lleva colores propios.
+@import "reveal.js/reveal.css";
+
+@mixin light {
+  color-scheme: light;
+  --deck-bg: #ffffff;
+  --deck-paper: #f5f1e8;
+  --deck-ink: #000000;
+  --deck-text: #374151;
+  --deck-rule: #d9d9d9;
+  --deck-accent: #b38b6d;
+  --deck-accent-text: #855f41;
+  --deck-code-bg: #f7f5f0;
+  --deck-code-text: #1f2937;
+  --deck-code-comment: #636b75;
+  --deck-code-key: #1d4f7c;
+  --deck-code-string: #8a4b20;
+  --deck-code-keyword: #7a3a78;
+  --deck-code-number: #22684a;
+}
+
+@mixin dark {
+  color-scheme: dark;
+  --deck-bg: #121210;
+  --deck-paper: #211e19;
+  --deck-ink: #faf7f0;
+  --deck-text: #cbc6bb;
+  --deck-rule: #3d3a34;
+  --deck-accent: #c9a185;
+  --deck-accent-text: #d9b59b;
+  --deck-code-bg: #1c1b18;
+  --deck-code-text: #e8e4da;
+  --deck-code-comment: #9b968a;
+  --deck-code-key: #8fc1ec;
+  --deck-code-string: #e5a982;
+  --deck-code-keyword: #d8a3d5;
+  --deck-code-number: #97cfae;
+}
+
+.nn-deck {
+  @include light;
+}
+
+// El modo oscuro de la web (DARK_MODE_CLASS, services/config/theme.ts), salvo que
+// se elija otro en la propia presentación.
+.app-dark .nn-deck:not([data-scheme="light"]),
+.nn-deck[data-scheme="dark"] {
+  @include dark;
+}
+
+// ---- Marco: barra y lienzo ----------------------------------------------------
+.nn-deck {
+  --deck-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --deck-mono: "DMMono-Regular", ui-monospace, monospace;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--deck-bg);
+  color: var(--deck-ink);
+  font-family: var(--deck-font);
+
+  :focus-visible {
+    outline: 2px solid var(--deck-ink);
+    outline-offset: 2px;
+  }
+
+  &--embedded {
+    height: auto;
+    border: 1px solid var(--deck-rule);
+
+    .nn-deck__stage {
+      aspect-ratio: 16 / 9;
+      flex: none;
+
+      @media (max-width: 599.98px) {
+        aspect-ratio: 640 / 1080;
+      }
+    }
+  }
+}
+
+.nn-deck__bar {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0 1.25rem;
+  min-height: 3rem;
+  border-bottom: 1px solid var(--deck-rule);
+  font-size: 0.875rem;
+
+  a,
+  button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  a:hover,
+  button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  [hidden] {
+    display: none;
+  }
+}
+
+.nn-deck__start {
+  margin-right: auto;
+}
+
+.nn-deck__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.nn-deck__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.nn-deck__viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--deck-bg);
+}
+
+.nn-deck__fallback {
+  position: absolute;
+  inset: 0;
+  padding: clamp(1.5rem, 8vw, 6rem);
+  background: var(--deck-bg);
+
+  h1 {
+    margin: 0 0 1.5rem;
+    max-width: 16ch;
+    font-size: clamp(2.5rem, 7vw, 5.25rem);
+    font-weight: 300;
+    line-height: 1.05;
+  }
+
+  p {
+    max-width: 40rem;
+    color: var(--deck-text);
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+}
+
+// ---- Diapositivas ---------------------------------------------------------------
+// Los tamaños son px de una diapositiva de 1280x720; Reveal.js la escala entera.
+.nn-deck .reveal {
+  font-family: var(--deck-font);
+  font-size: 34px;
+  color: var(--deck-text);
+
+  .slides {
+    text-align: left;
+  }
+
+  .slides section {
+    padding: 32px 0 0;
+    line-height: 1.45;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0 0 0.5em;
+    color: var(--deck-ink);
+    font-family: inherit;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: 88px;
+  }
+
+  h2 {
+    font-size: 56px;
+  }
+
+  h3 {
+    margin-bottom: 0.35em;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  p {
+    margin: 0 0 0.8em;
+  }
+
+  strong {
+    color: var(--deck-ink);
+    font-weight: 700;
+  }
+
+  em {
+    font-style: italic;
+  }
+
+  a:not(.r-stretch) {
+    color: var(--deck-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--deck-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 0.8em !important; // styles.scss lo pone a 0 con !important
+    padding-left: 1.2em;
+  }
+
+  ul {
+    list-style: square;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  li {
+    margin-bottom: 0.4em;
+    padding-left: 0.2em;
+  }
+
+  li::marker {
+    color: var(--deck-accent-text);
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    max-height: 480px;
+  }
+
+  blockquote {
+    margin: 0;
+    padding-left: 1em;
+    border-left: 4px solid var(--deck-accent);
+    color: var(--deck-ink);
+    font-size: 44px;
+    font-weight: 300;
+    line-height: 1.3;
+  }
+
+  // ---- Tablas ----
+  table {
+    width: 100%;
+    margin: 0 0 0.8em;
+    border-collapse: collapse;
+    border-top: 2px solid var(--deck-ink);
+    font-size: 30px;
+  }
+
+  th,
+  td {
+    padding: 0.55em 1em 0.55em 0;
+    border-bottom: 1px solid var(--deck-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--deck-ink);
+    font-weight: 700;
+  }
+
+  // ---- Código ----
+  code {
+    font-family: var(--deck-mono);
+    font-size: 0.88em;
+  }
+
+  :not(pre) > code {
+    padding: 0.1em 0.3em;
+    background: var(--deck-code-bg);
+    color: var(--deck-code-text);
+  }
+
+  pre {
+    margin: 0 0 0.8em;
+    padding: 0;
+    border-top: 2px solid var(--deck-ink);
+    background: var(--deck-code-bg);
+  }
+
+  pre code {
+    display: block;
+    max-height: 560px;
+    overflow: auto;
+    padding: 0.9em 0;
+    color: var(--deck-code-text);
+    font-size: 24px;
+    line-height: 1.5;
+    tab-size: 2;
+    // En un proyector nadie puede desplazar el código: las líneas largas se parten.
+    white-space: pre-wrap;
+  }
+
+  .deck-line {
+    display: block;
+    // La continuación de una línea partida va sangrada y no se corta en los guiones.
+    padding: 0 1.1em 0 2.6em;
+    text-indent: -1.5em;
+    line-break: anywhere;
+    border-left: 4px solid transparent;
+    transition: opacity 200ms ease;
+  }
+
+  .has-steps .deck-line {
+    opacity: 0.45;
+
+    &.is-active {
+      opacity: 1;
+      border-left-color: var(--deck-accent);
+    }
+  }
+
+  .deck-step {
+    display: none;
+  }
+
+  .token {
+    &.comment {
+      color: var(--deck-code-comment);
+    }
+
+    &.key,
+    &.atrule,
+    &.property,
+    &.tag,
+    &.attr-name,
+    &.function {
+      color: var(--deck-code-key);
+    }
+
+    &.string,
+    &.char,
+    &.attr-value,
+    &.regex,
+    &.url {
+      color: var(--deck-code-string);
+    }
+
+    &.keyword,
+    &.important,
+    &.selector,
+    &.builtin,
+    &.class-name,
+    &.variable {
+      color: var(--deck-code-keyword);
+    }
+
+    &.number,
+    &.boolean,
+    &.constant,
+    &.symbol {
+      color: var(--deck-code-number);
+    }
+
+    &.punctuation,
+    &.operator {
+      color: inherit;
+    }
+  }
+
+  // ---- Controles ----
+  .controls {
+    color: var(--deck-ink);
+  }
+
+  .progress {
+    height: 4px;
+    background: var(--deck-rule);
+    color: var(--deck-accent);
+  }
+
+  .slide-number {
+    right: auto;
+    left: 16px;
+    bottom: 14px;
+    background: none;
+    color: var(--deck-text);
+    font-family: var(--deck-mono);
+    font-size: 14px;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+  }
+}
+
+// ---- Piezas para componer diapositivas (ver README) -------------------------------
+.nn-deck .reveal {
+  // Antetítulo.
+  .eyebrow {
+    margin: 0 0 0.9em;
+    color: var(--deck-accent-text);
+    font-family: var(--deck-mono);
+    font-size: 22px;
+  }
+
+  .lead {
+    max-width: 24em;
+    font-size: 36px;
+    line-height: 1.4;
+  }
+
+  // Portada: `<!-- .slide: class="cover" -->`
+  .cover {
+    h1 {
+      margin: 60px 0 0.4em;
+      padding-top: 0.45em;
+      border-top: 4px solid var(--deck-ink);
+      font-size: 104px;
+    }
+  }
+
+  // Cambio de bloque, sobre fondo crema.
+  .divider {
+    h2 {
+      margin-top: 130px;
+      font-size: 96px;
+    }
+  }
+
+  // Dos columnas: <div class="cols"><div>…</div><div>…</div></div>
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 56px;
+  }
+
+  // Recorrido de izquierda a derecha: <ol class="flow"><li>…</li></ol>
+  .flow {
+    display: flex;
+    margin: 72px 0 !important;
+    padding: 0;
+    list-style: none;
+
+    li {
+      position: relative;
+      flex: 1;
+      margin: 0;
+      padding: 22px 34px 0 0;
+      border-top: 4px solid var(--deck-ink);
+      font-size: 28px;
+      line-height: 1.4;
+    }
+
+    li:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: -12px;
+      right: 18px;
+      width: 20px;
+      height: 20px;
+      background: var(--deck-bg);
+      border: solid var(--deck-ink);
+      border-width: 4px 4px 0 0;
+      box-sizing: border-box;
+      rotate: 45deg;
+    }
+
+    strong {
+      display: block;
+      font-size: 34px;
+    }
+  }
+
+  // Móvil en vertical: diapositiva de 640x1080.
+  &.is-portrait {
+    h1,
+    .cover h1 {
+      font-size: 68px;
+    }
+
+    h2 {
+      font-size: 50px;
+    }
+
+    .divider h2 {
+      font-size: 68px;
+    }
+
+    .lead {
+      font-size: 34px;
+    }
+
+    .cols {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    pre code {
+      max-height: 760px;
+      font-size: 21px;
+    }
+
+    .flow {
+      flex-direction: column;
+      margin: 32px 0 !important;
+
+      li {
+        padding: 0 0 28px 28px;
+        border-top: 0;
+        border-left: 4px solid var(--deck-ink);
+      }
+
+      li:not(:last-child)::after {
+        top: auto;
+        right: auto;
+        bottom: 4px;
+        left: -12px;
+        rotate: 135deg;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-deck .reveal .deck-line {
+    transition: none;
+  }
+}
+
+// ---- PDF (?print-pdf) y vista del orador ---------------------------------------------
+// La vista del orador enseña la presentación en dos marcos: sin barra.
+.nn-deck--receiver .nn-deck__bar,
+html.print-pdf :is(.nn-deck__bar, nn-cookie-consent, nn-config) {
+  display: none;
+}
+
+html.print-pdf {
+  main,
+  nn-slides,
+  .nn-deck,
+  .nn-deck__stage,
+  .nn-deck__viewport {
+    position: static;
+    display: block;
+    height: auto !important;
+    overflow: visible;
+  }
+}

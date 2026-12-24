@@ -57,6 +57,11 @@
                 "bundleName": "katex",
                 "inject": false
               },
+              {
+                "input": "src/scss/reveal-theme.scss",
+                "bundleName": "reveal",
+                "inject": false
+              },
               "src/scss/prism-theme.scss",
               "src/styles.scss",
               "src/scss/swiss.scss"

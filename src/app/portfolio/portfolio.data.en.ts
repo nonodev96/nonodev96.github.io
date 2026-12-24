@@ -144,6 +144,21 @@ export const PROJECTS: ES.Project_t[] = [
 /** Same list and order as WORKSHOPS in portfolio.data.ts. */
 export const WORKSHOPS: ES.Workshop_t[] = [
   {
+    title: 'Introduction to Docker',
+    kind: 'Charla',
+    event: 'Slides (in Spanish)',
+    description:
+      'From “works on my machine” to running an app and its database with Docker Compose. Containers, images, ports and volumes, based on the official Docker Docs path.',
+    topics: ['Docker', 'Docker Compose', 'Volumes'],
+    slides: '/en/talks/introduccion-docker',
+    links: [
+      {
+        label: 'Source: Docker Docs',
+        url: 'https://docs.docker.com/learn/paths/get-started-with-docker-containers/'
+      }
+    ]
+  },
+  {
     title: 'Introduction to AI with high-efficiency containers (part 1)',
     kind: 'Taller',
     event: 'GDG Jaén',

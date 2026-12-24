@@ -97,6 +97,13 @@ const es = {
     communityEyebrow: 'Comunidad',
     volunteering: 'Voluntariado'
   },
+  slides: {
+    back: 'Charlas',
+    scheme: 'Claro / oscuro',
+    toggleScheme: 'Cambiar entre modo claro y oscuro',
+    fullscreen: 'Pantalla completa',
+    error: 'No se ha podido cargar la presentación. Recarga la página.'
+  },
   blog: {
     pageTitle: 'Blog',
     eyebrow: '03 Blog',
@@ -265,6 +272,13 @@ const en: Ui_t = {
     repo: 'Workshop repository',
     communityEyebrow: 'Community',
     volunteering: 'Volunteering'
+  },
+  slides: {
+    back: 'Talks',
+    scheme: 'Light / dark',
+    toggleScheme: 'Switch between light and dark mode',
+    fullscreen: 'Full screen',
+    error: 'The slides could not be loaded. Reload the page.'
   },
   blog: {
     pageTitle: 'Blog',

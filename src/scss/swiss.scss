@@ -386,6 +386,6 @@ html:has(.swiss) {
 }
 
 // El botón de configuración de temas (Optimus UI) no pertenece al portfolio
-body:has(.swiss) nn-config {
+body:has(.swiss, .nn-deck) nn-config {
   display: none;
 }

@@ -1,13 +1,5 @@
 // Mismo lenguaje visual que el portfolio (src/scss/swiss.scss): negro, blanco,
 // sin sombras ni esquinas redondeadas, Helvetica y mayúsculas espaciadas.
-:host {
-  --cc-black: #000;
-  --cc-white: #fff;
-  --cc-text: #4b5563;
-  --cc-rule: #e5e7eb;
-  --cc-tan: #b38b6d;
-}
-
 .cc {
   position: fixed;
   z-index: 1000;
@@ -19,10 +11,10 @@
   margin-left: auto;
   overflow-y: auto;
   padding: 1.75rem;
-  border: 1px solid var(--cc-black);
-  border-top: 4px solid var(--cc-black);
-  background: var(--cc-white);
-  color: var(--cc-black);
+  border: 1px solid var(--swiss-ink);
+  border-top: 4px solid var(--swiss-ink);
+  background: var(--swiss-bg);
+  color: var(--swiss-ink);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 0.9375rem;
   line-height: 1.55;
@@ -69,26 +61,26 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--cc-black);
+    outline: 2px solid var(--swiss-ink);
     outline-offset: 4px;
   }
 }
 
 .cc__intro {
-  color: var(--cc-text);
+  color: var(--swiss-text);
 }
 
 .cc__categories {
   margin-top: 1.25rem;
-  border-top: 1px solid var(--cc-rule);
+  border-top: 1px solid var(--swiss-rule);
 }
 
 .cc__cat {
   padding: 1rem 0;
-  border-bottom: 1px solid var(--cc-rule);
+  border-bottom: 1px solid var(--swiss-rule);
 
   p {
-    color: var(--cc-text);
+    color: var(--swiss-text);
     font-size: 0.875rem;
   }
 
@@ -112,7 +104,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--cc-tan);
+  color: var(--swiss-tan);
 }
 
 .cc__switch {
@@ -136,8 +128,8 @@
   span {
     position: absolute;
     inset: 0;
-    border: 2px solid var(--cc-black);
-    background: var(--cc-white);
+    border: 2px solid var(--swiss-ink);
+    background: var(--swiss-bg);
     transition: background 0.15s;
 
     &::after {
@@ -147,22 +139,22 @@
       left: 2px;
       width: calc(1.5rem - 8px);
       height: calc(1.5rem - 8px);
-      background: var(--cc-black);
+      background: var(--swiss-ink);
       transition: transform 0.15s;
     }
   }
 
   input:checked + span {
-    background: var(--cc-black);
+    background: var(--swiss-ink);
 
     &::after {
-      background: var(--cc-white);
+      background: var(--swiss-bg);
       transform: translateX(1.25rem);
     }
   }
 
   input:focus-visible + span {
-    outline: 2px solid var(--cc-black);
+    outline: 2px solid var(--swiss-ink);
     outline-offset: 3px;
   }
 }
@@ -185,7 +177,7 @@ table {
   th,
   td {
     padding: 0.35rem 0.5rem 0.35rem 0;
-    border-bottom: 1px solid var(--cc-rule);
+    border-bottom: 1px solid var(--swiss-rule);
     text-align: left;
     vertical-align: top;
   }
@@ -221,10 +213,10 @@ table {
 .cc__btn {
   flex: 1 1 auto;
   padding: 0.85rem 1.25rem;
-  border: 1px solid var(--cc-black);
+  border: 1px solid var(--swiss-ink);
   border-radius: 0;
-  background: var(--cc-black);
-  color: var(--cc-white);
+  background: var(--swiss-ink);
+  color: var(--swiss-bg);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 700;
@@ -233,21 +225,21 @@ table {
   cursor: pointer;
 
   &:hover {
-    background: #1f2937;
+    background: var(--swiss-hover);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--cc-black);
+    outline: 2px solid var(--swiss-ink);
     outline-offset: 3px;
   }
 
   &--outline {
-    background: var(--cc-white);
-    color: var(--cc-black);
+    background: var(--swiss-bg);
+    color: var(--swiss-ink);
 
     &:hover {
-      background: var(--cc-black);
-      color: var(--cc-white);
+      background: var(--swiss-ink);
+      color: var(--swiss-bg);
     }
   }
 
@@ -255,7 +247,7 @@ table {
     flex: 0 0 auto;
     border-color: transparent;
     background: transparent;
-    color: var(--cc-black);
+    color: var(--swiss-ink);
     text-decoration: underline;
     text-underline-offset: 3px;
 

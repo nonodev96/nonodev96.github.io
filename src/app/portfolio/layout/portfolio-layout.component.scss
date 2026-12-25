@@ -3,8 +3,8 @@
   left: -9999px;
   top: 0;
   padding: 1rem;
-  background: #000;
-  color: #fff;
+  background: var(--swiss-ink);
+  color: var(--swiss-bg);
   z-index: 10;
 
   &:focus {
@@ -16,8 +16,8 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  background: #fff;
-  border-bottom: 1px solid #e5e7eb;
+  background: var(--swiss-bg);
+  border-bottom: 1px solid var(--swiss-rule);
 
   &__inner {
     display: flex;
@@ -36,7 +36,7 @@
 
   &__handle {
     font-weight: 400;
-    color: #4b5563;
+    color: var(--swiss-text);
   }
 }
 
@@ -68,24 +68,24 @@
   transition: border-color 200ms ease;
 
   &:hover {
-    border-bottom-color: #b38b6d;
+    border-bottom-color: var(--swiss-tan);
   }
 
   &.is-active {
-    border-bottom-color: #000;
+    border-bottom-color: var(--swiss-ink);
   }
 }
 
 .site-nav__num {
   font-weight: 400;
   font-size: 0.75rem;
-  color: #4b5563;
+  color: var(--swiss-text);
 }
 
 .lang-switch {
   gap: 0.75rem !important;
   padding-left: 2rem !important;
-  border-left: 1px solid #e5e7eb;
+  border-left: 1px solid var(--swiss-rule);
 
   li {
     display: inline-flex;
@@ -101,18 +101,40 @@
   }
 
   &__current {
-    border-bottom: 2px solid #000;
+    border-bottom: 2px solid var(--swiss-ink);
   }
 
   a {
-    color: #4b5563;
+    color: var(--swiss-text);
+  }
+}
+
+.search-link {
+  order: 1;
+  display: inline-flex;
+  padding: 0.5rem;
+  margin: 0 -0.5rem 0 -1rem;
+  border-bottom: 2px solid transparent;
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  &:hover {
+    border-bottom-color: var(--swiss-tan);
+  }
+
+  &.is-active {
+    border-bottom-color: var(--swiss-ink);
   }
 }
 
 .menu-toggle {
   display: none;
   background: transparent;
-  border: 1px solid #000;
+  border: 1px solid var(--swiss-ink);
   border-radius: 0;
   padding: 0.5rem 1rem;
   font: inherit;
@@ -129,14 +151,19 @@
     display: inline-block;
   }
 
+  .search-link {
+    order: 0;
+    margin: 0 -1rem 0 auto;
+  }
+
   .site-nav {
     display: none;
     position: absolute;
     top: 100%;
     left: 0;
     right: 0;
-    background: #fff;
-    border-bottom: 2px solid #000;
+    background: var(--swiss-bg);
+    border-bottom: 2px solid var(--swiss-ink);
 
     &--open {
       display: block;
@@ -146,7 +173,7 @@
       flex-direction: row;
       gap: 1.5rem !important;
       border-left: 0;
-      border-top: 1px solid #e5e7eb;
+      border-top: 1px solid var(--swiss-rule);
       padding: 0 1.25rem !important;
 
       li + li {
@@ -167,7 +194,7 @@
     }
 
     li + li {
-      border-top: 1px solid #e5e7eb;
+      border-top: 1px solid var(--swiss-rule);
     }
 
     a {

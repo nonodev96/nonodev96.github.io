@@ -12,7 +12,12 @@
  *    y de cada entrada. SeoService (src/app/services/seo) apunta a ellas.
  *  - 404.html, la versión de la SPA sin pre-renderizar, que enseña la página de
  *    error en cualquier dirección que no existe.
- *  - llms.txt y el manifiesto para agentes de IA (scripts/agents.mjs).
+ *  - llms.txt, el manifiesto para agentes de IA y una copia en Markdown de cada
+ *    artículo (scripts/agents.mjs).
+ *  - search-es.json y search-en.json, el índice del buscador
+ *    (scripts/search-index.mjs).
+ *  - La clave de IndexNow (scripts/indexnow.mjs) y .well-known/security.txt.
+ *  - sw.js, para usar las herramientas sin conexión (scripts/offline.mjs).
  *  - La política de seguridad de cada página (scripts/csp.mjs).
  *  - Las direcciones antiguas (/talleres, /article/slug…), que llevan a la nueva.
  *
@@ -24,9 +29,12 @@ import { fileURLToPath } from 'node:url';
 import fm from 'front-matter';
 import { Resvg } from '@resvg/resvg-js';
 import ts from 'typescript';
-import { writeAgentFiles } from './agents.mjs';
+import { writeAgentFiles, writeArticleCopies } from './agents.mjs';
 import { writeCsp } from './csp.mjs';
+import { INDEXNOW_KEY } from './indexnow.mjs';
 import { drawImages, feedHtml, markPage } from './lectores.mjs';
+import { writeServiceWorker } from './offline.mjs';
+import { writeSearchIndex } from './search-index.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist/nonodev96');
@@ -63,6 +71,7 @@ const PAGES = {
   '/herramientas/codificador-base64-url': { eyebrow: 'Herramientas', title: 'Codificador, cifrados y hashes' },
   '/herramientas/editor-pdf': { eyebrow: 'Herramientas', title: 'Editor de PDF' },
   '/herramientas/editor-imagenes': { eyebrow: 'Herramientas', title: 'Editor de imágenes' },
+  '/buscar': { eyebrow: 'Buscador', title: 'Buscar en la web' },
   '/en': { eyebrow: 'Portfolio', title: 'Full-Stack, Cloud & AI Software Engineer' },
   '/en/projects': { eyebrow: '01 Projects', title: 'Projects' },
   '/en/talks': { eyebrow: '02 Talks', title: 'Talks and workshops' },
@@ -70,6 +79,7 @@ const PAGES = {
   '/en/awards': { eyebrow: '04 Awards', title: 'Awards and recognition' },
   '/en/cv': { eyebrow: '05 CV', title: 'Curriculum vitae' },
   '/en/tools': { eyebrow: '06 Tools', title: 'Tools' },
+  '/en/search': { eyebrow: 'Site search', title: 'Search this website' },
   '/en/tools/pomodoro': { eyebrow: 'Tools', title: 'Pomodoro timer' },
   '/en/tools/qr-generator': { eyebrow: 'Tools', title: 'QR code generator' },
   '/en/tools/password-generator': { eyebrow: 'Tools', title: 'Password generator' },
@@ -138,6 +148,7 @@ async function readPosts() {
         updated: a.updated ?? date,
         translated: Boolean(item.filename_en),
         readingMinutes: readingMinutes(body),
+        body,
         categories: a.categories ?? []
       });
     }
@@ -460,6 +471,20 @@ async function writeOgImages(posts, talks) {
   return cards.length;
 }
 
+/* ------------------------------------------------------------ security.txt */
+
+/** Dónde avisar de un fallo de seguridad (RFC 9116). Se renueva al publicar. */
+function securityTxt() {
+  const expires = new Date();
+  // Se recomienda que dure menos de un año.
+  expires.setMonth(expires.getMonth() + 11);
+  return `Contact: ${pageUrl('/cv')}
+Expires: ${expires.toISOString()}
+Preferred-Languages: es, en
+Canonical: ${SITE_URL}/.well-known/security.txt
+`;
+}
+
 /* -------------------------------------------------------------------- main */
 
 const { routes } = JSON.parse(await readFile(join(DIST, 'prerendered-routes.json'), 'utf8'));
@@ -496,9 +521,14 @@ await writeFile(
 );
 await rm(shell);
 await writeAgentFiles(BROWSER, urls, pageUrl, SITE_URL);
+await writeArticleCopies(BROWSER, posts, pageUrl);
+await writeSearchIndex(BROWSER, urls);
+await writeFile(join(BROWSER, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
+await writeFile(join(BROWSER, '.well-known/security.txt'), securityTxt());
 // Lo último: los hashes son de los scripts tal como se publican.
 const secured = await writeCsp(BROWSER);
+const offline = await writeServiceWorker(BROWSER, urls);
 
 console.log(
-  `postbuild: sitemap (${urls.length} URL), ${redirects.length} redirecciones, rss (${posts.length / 2} entradas y ${workshops.es.length} charlas por idioma, ${drawings} dibujos), ${images} imágenes de vista previa, 404.html, llms.txt, CSP en ${secured} páginas`
+  `postbuild: sitemap (${urls.length} URL), ${redirects.length} redirecciones, rss (${posts.length / 2} entradas y ${workshops.es.length} charlas por idioma, ${drawings} dibujos), ${images} imágenes de vista previa, 404.html, llms.txt, CSP en ${secured} páginas, ${offline} archivos sin conexión`
 );

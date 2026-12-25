@@ -7,8 +7,8 @@
   gap: 1rem;
   margin-bottom: 2rem;
   padding: 1rem;
-  border: 1px solid #000;
-  background: #f5f1e8;
+  border: 1px solid var(--swiss-ink);
+  background: var(--swiss-paper);
   overflow-wrap: anywhere;
 }
 
@@ -29,13 +29,13 @@
   display: block;
   height: 100%;
   padding: 1.25rem 0 1rem;
-  border-top: 2px solid #000;
+  border-top: 2px solid var(--swiss-ink);
   text-decoration: none;
   transition: border-color 200ms ease;
 }
 
 .card:hover {
-  border-top-color: #b38b6d;
+  border-top-color: var(--swiss-tan);
 }
 
 .card:hover h2 {

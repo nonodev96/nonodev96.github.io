@@ -31,8 +31,8 @@ import {
   styleUrl: '../shared/tools.scss',
   styles: `
     .preview { position: sticky; top: 6rem; }
-    .code { display: block; width: 100%; height: auto; border: 1px solid #e5e7eb; }
-    .empty { display: grid; place-items: center; aspect-ratio: 1; padding: 2rem; border: 1px solid #e5e7eb; text-align: center; color: #4b5563; }
+    .code { display: block; width: 100%; height: auto; border: 1px solid var(--swiss-rule); }
+    .empty { display: grid; place-items: center; aspect-ratio: 1; padding: 2rem; border: 1px solid var(--swiss-rule); text-align: center; color: var(--swiss-text); }
     .colors { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 2rem; }
     .s-actions { margin-top: 1.5rem; }
     @media (max-width: 767.98px) { .preview { position: static; margin-top: 2rem; } }

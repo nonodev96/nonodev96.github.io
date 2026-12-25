@@ -3,6 +3,7 @@
  *
  *  - llms.txt, el índice de la web en Markdown (https://llmstxt.org). También lo
  *    lee la herramienta de búsqueda de WebMCP (src/app/services/webmcp).
+ *  - index.md, una copia en Markdown junto a cada artículo.
  *  - .well-known/agent-skills/nonodev96/SKILL.md, cómo usar esta web.
  *  - .well-known/agent-skills/index.json, la lista de guías con la huella de cada
  *    una (https://github.com/cloudflare/agent-skills-discovery-rfc).
@@ -66,7 +67,7 @@ async function llmsTxt(root, routes, pageUrl, siteUrl) {
 
 > Portfolio y blog de Antonio Mudarra Machuca, ingeniero de software full-stack, cloud e IA: proyectos, charlas, artículos, CV y herramientas gratuitas que funcionan en el navegador.
 
-La web está en español y en inglés (bajo \`/en/\`). Las herramientas procesan los archivos en el propio navegador, sin subirlos a ningún servidor. Los artículos completos también están en el RSS: ${siteUrl}/rss.xml (español) y ${siteUrl}/en/rss.xml (inglés).
+La web está en español y en inglés (bajo \`/en/\`). Las herramientas procesan los archivos en el propio navegador, sin subirlos a ningún servidor. Cada artículo tiene una copia en Markdown: se añade \`index.md\` a su dirección. Los artículos completos también están en el RSS: ${siteUrl}/rss.xml (español) y ${siteUrl}/en/rss.xml (inglés).
 
 ${blocks.join('\n\n')}
 
@@ -91,7 +92,7 @@ Static website in Spanish (root) and English (under \`/en/\`). There is no API a
 ## Find a page
 
 1. Read ${siteUrl}/llms.txt. It lists every page with its title, URL and description. English pages are under "Optional".
-2. Open the page. The full text is in the HTML, so no JavaScript is needed to read it.
+2. Open the page. The full text is in the HTML, so no JavaScript is needed to read it. Blog articles also have a Markdown copy: add \`index.md\` to their URL.
 
 To read many articles at once, use the feeds, which carry the full text:
 
@@ -157,4 +158,48 @@ export async function writeAgentFiles(root, routes, pageUrl, siteUrl) {
   for (const name of ['ai-catalog', 'ard']) {
     await write(`.well-known/${name}.json`, json(ard(siteUrl)));
   }
+}
+
+/* ------------------------------------------------------ artículos en Markdown */
+
+/** Los bloques que en la web son una animación, y que como JSON no dicen nada. */
+const WIDGET_RE = /^```(?:quantum|adversarial)\n([\s\S]*?)^```$/gm;
+
+function articleMarkdown(post, url) {
+  const body = post.body
+    .replace(WIDGET_RE, (_, json) => {
+      const { title, caption } = JSON.parse(json);
+      const label = post.contentLang === 'en' ? 'Interactive animation' : 'Animación interactiva';
+      const text = [title, caption].filter(Boolean).join('. ');
+      return `> ${label}: ${text.replace(/\s+/g, ' ')}`;
+    })
+    // Los enlaces de la web, con la dirección completa.
+    .replace(/\]\(\/(?!\/)/g, `](${new URL('/', url).href}`);
+  // Un texto JSON también es un texto YAML.
+  const meta = {
+    title: post.title,
+    description: post.summary,
+    author: 'Antonio Mudarra Machuca',
+    date: post.date,
+    ...(post.updated !== post.date ? { updated: post.updated } : {}),
+    language: post.contentLang,
+    url
+  };
+  const front = Object.entries(meta).map(([key, value]) => `${key}: ${JSON.stringify(value)}`);
+  return `---\n${front.join('\n')}\n---\n\n# ${post.title}\n\n${body.trim()}\n`;
+}
+
+/** Una copia en Markdown junto a cada artículo, y el enlace a ella en su página. */
+export async function writeArticleCopies(root, posts, pageUrl) {
+  await Promise.all(
+    posts.map(async (post) => {
+      const dir = join(root, post.path);
+      const url = pageUrl(post.path);
+      await writeFile(join(dir, 'index.md'), articleMarkdown(post, url));
+      const page = join(dir, 'index.html');
+      const html = await readFile(page, 'utf8');
+      const link = `<link rel="alternate" type="text/markdown" href="${url}index.md">`;
+      await writeFile(page, html.replace('</head>', () => `${link}\n</head>`));
+    })
+  );
 }

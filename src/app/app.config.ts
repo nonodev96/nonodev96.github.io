@@ -10,9 +10,14 @@ import {
   LocationStrategy,
   TrailingSlashPathLocationStrategy
 } from '@angular/common';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
+import {
+  provideRouter,
+  withInMemoryScrolling,
+  withPreloading
+} from '@angular/router';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 
+import { LinkPreloading } from './services/preload/link-preloading';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -25,7 +30,8 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({
         anchorScrolling: 'enabled',
         scrollPositionRestoration: 'enabled'
-      })
+      }),
+      withPreloading(LinkPreloading)
     ),
     // GitHub Pages sirve cada página como carpeta: sin la barra final, cada
     // enlace interno pasaría por una redirección 301.

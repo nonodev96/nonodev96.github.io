@@ -30,19 +30,19 @@ import { POMODORO_UI } from './pomodoro.i18n';
   styleUrl: '../shared/tools.scss',
   styles: `
     h2 { margin-bottom: 1rem; font-size: 1.75rem; }
-    .list { margin: 0; padding: 0; list-style: none; border-top: 2px solid #000; }
-    .task { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 0.25rem 0.75rem; padding: 0.875rem 0.5rem 0.875rem 0.75rem; border-bottom: 1px solid #e5e7eb; border-left: 4px solid transparent; }
-    .task--active { border-left-color: #b38b6d; background: #f5f1e8; }
-    .task input[type='checkbox'] { width: 1.25rem; height: 1.25rem; margin: 0.15rem 0 0; accent-color: #000; }
+    .list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--swiss-ink); }
+    .task { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 0.25rem 0.75rem; padding: 0.875rem 0.5rem 0.875rem 0.75rem; border-bottom: 1px solid var(--swiss-rule); border-left: 4px solid transparent; }
+    .task--active { border-left-color: var(--swiss-tan); background: var(--swiss-paper); }
+    .task input[type='checkbox'] { width: 1.25rem; height: 1.25rem; margin: 0.15rem 0 0; accent-color: var(--swiss-ink); }
     .task__name { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
     .task__name:hover { text-decoration: underline; text-underline-offset: 4px; }
-    .task--done .task__name { font-weight: 400; text-decoration: line-through; color: #4b5563; }
+    .task--done .task__name { font-weight: 400; text-decoration: line-through; color: var(--swiss-text); }
     .task__side { display: flex; align-items: baseline; gap: 0.75rem; }
-    .task__extra { grid-column: 2 / -1; font-size: 0.875rem; color: #4b5563; white-space: pre-line; overflow-wrap: anywhere; }
+    .task__extra { grid-column: 2 / -1; font-size: 0.875rem; color: var(--swiss-text); white-space: pre-line; overflow-wrap: anywhere; }
     .link { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 0.875rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .link:disabled { opacity: 0.4; cursor: default; }
     .links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
-    .form { display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem; border: 1px solid #000; }
+    .form { display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem; border: 1px solid var(--swiss-ink); }
     .form label { display: block; margin-bottom: 0.375rem; font-size: 0.875rem; }
     .pair { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 1rem; }
     .form textarea.input { min-height: 4.5rem; }
@@ -53,7 +53,7 @@ import { POMODORO_UI } from './pomodoro.i18n';
     .manage { margin-top: 1.5rem; }
     .manage summary { font-size: 0.875rem; font-weight: 700; cursor: pointer; }
     .manage__body { display: flex; flex-direction: column; gap: 1.25rem; padding-top: 1rem; }
-    .template { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.5rem 0; border-bottom: 1px solid #e5e7eb; }
+    .template { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--swiss-rule); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush
 })

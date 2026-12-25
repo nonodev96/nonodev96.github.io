@@ -39,21 +39,21 @@ const DETAIL_ROWS = 50;
     .bar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
     .nav { display: flex; align-items: center; gap: 0.75rem; }
     .chart { position: relative; margin: 0 0 1rem; padding: 2.5rem 0 1.75rem 3rem; }
-    .plot { position: relative; display: flex; height: 14rem; border-bottom: 1px solid #000; }
-    .line { position: absolute; left: 0; right: 0; border-top: 1px solid #e5e7eb; }
-    .line span { position: absolute; right: calc(100% + 0.5rem); transform: translateY(-50%); font-size: 0.75rem; color: #4b5563; white-space: nowrap; }
+    .plot { position: relative; display: flex; height: 14rem; border-bottom: 1px solid var(--swiss-ink); }
+    .line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--swiss-rule); }
+    .line span { position: absolute; right: calc(100% + 0.5rem); transform: translateY(-50%); font-size: 0.75rem; color: var(--swiss-text); white-space: nowrap; }
     .column { position: relative; flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: center; }
-    .bar { width: calc(100% - 2px); max-width: 2.5rem; background: #000; border-radius: 4px 4px 0 0; }
-    .column.is-active .bar { background: #b38b6d; }
-    .tick { position: absolute; top: calc(100% + 0.375rem); font-size: 0.75rem; color: #4b5563; white-space: nowrap; }
-    .tip { position: absolute; bottom: calc(100% + 0.25rem); z-index: 1; padding: 0.375rem 0.625rem; background: #000; color: #fff; font-size: 0.8125rem; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+    .bar { width: calc(100% - 2px); max-width: 2.5rem; background: var(--swiss-ink); border-radius: 4px 4px 0 0; }
+    .column.is-active .bar { background: var(--swiss-tan); }
+    .tick { position: absolute; top: calc(100% + 0.375rem); font-size: 0.75rem; color: var(--swiss-text); white-space: nowrap; }
+    .tip { position: absolute; bottom: calc(100% + 0.25rem); z-index: 1; padding: 0.375rem 0.625rem; background: var(--swiss-ink); color: var(--swiss-bg); font-size: 0.8125rem; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
     .tip--start { transform: none; }
     .tip--end { transform: translateX(-100%); }
     details { margin-bottom: 2.5rem; }
     summary { font-size: 0.875rem; font-weight: 700; cursor: pointer; }
     .scroll { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
-    th, td { padding: 0.625rem 1rem 0.625rem 0; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+    th, td { padding: 0.625rem 1rem 0.625rem 0; border-bottom: 1px solid var(--swiss-rule); text-align: left; vertical-align: top; }
     td.name { min-width: 7rem; overflow-wrap: anywhere; }
     td.num, th.num { padding-right: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: start; gap: 2.5rem 4rem; margin-bottom: 2.5rem; }

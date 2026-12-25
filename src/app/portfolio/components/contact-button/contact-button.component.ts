@@ -36,7 +36,7 @@ const ADDRESS = 'bm9ub2Rldjk2QGdtYWlsLmNvbQ==';
     }
   `,
   styles: `
-    .help { font-size: 0.875rem; color: #4b5563; }
+    .help { font-size: 0.875rem; color: var(--swiss-text); }
     .help:not(:empty) { margin-top: 0.75rem; }
     .copy {
       padding: 0.25rem 0;

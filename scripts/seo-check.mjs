@@ -159,6 +159,7 @@ function checkJsonLd({ path, jsonLd, canonical, title }) {
     WebPage: ['name', 'description', 'url', 'inLanguage'],
     ProfilePage: ['url', 'mainEntity'],
     BlogPosting: ['headline', 'image', 'datePublished', 'dateModified', 'author', 'url'],
+    WebApplication: ['name', 'description', 'url', 'inLanguage', 'applicationCategory', 'operatingSystem', 'offers'],
     BreadcrumbList: ['itemListElement']
   };
   if (jsonLd.length !== 1) return fail(path, `${jsonLd.length} bloques JSON-LD`);
@@ -252,6 +253,15 @@ for (const { url, digest } of JSON.parse(await readFile(join(ROOT, skillIndex), 
   const skill = await readFile(join(ROOT, url)).catch(() => '');
   const hash = createHash('sha256').update(skill).digest('hex');
   if (digest !== `sha256:${hash}`) fail(skillIndex, `la huella no es la de ${url}`);
+}
+
+for (const lang of ['es', 'en']) {
+  const file = `search-${lang}.json`;
+  const found = JSON.parse(await readFile(join(ROOT, file), 'utf8'));
+  for (const { path, text } of found) if (!pages.has(`${path}/`.replace('//', '/')) || !text) fail(`/${file}`, `página vacía: ${path}`);
+}
+for (const path of pages.keys()) {
+  if (/^(\/en)?\/blog\/./.test(path) && !publicFile(`${path}index.md`)) fail(path, 'sin copia en Markdown');
 }
 
 for (const { path, metas } of pages.values()) {

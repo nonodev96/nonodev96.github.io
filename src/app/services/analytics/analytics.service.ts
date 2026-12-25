@@ -48,6 +48,7 @@ type PageType_t =
   | 'cv'
   | 'tools'
   | 'tool'
+  | 'search'
   | 'not_found'
   | 'other';
 
@@ -57,7 +58,8 @@ const PAGE_TYPE: Record<Exclude<PageKey_t, 'home'>, PageType_t> = {
   blog: 'blog',
   awards: 'awards',
   cv: 'cv',
-  tools: 'tools'
+  tools: 'tools',
+  search: 'search'
 };
 
 /** Umbrales de profundidad de scroll (%) que se envían una vez por página. */

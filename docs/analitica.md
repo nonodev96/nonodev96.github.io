@@ -77,7 +77,7 @@ Todos van al `dataLayer`. GTM los reenvía a GA4 con el mismo nombre, salvo
 | `navigation_click` | Menú principal y logo. | `link_text`, `link_url`, `link_location` |
 | `select_content` | Clic en una tarjeta interna o en un post. | `content_type`, `item_id`, `item_name`, `link_location` |
 | `filter_select` | Filtros de charlas y temas del blog. | `filter_type`, `filter_value`, `link_location` |
-| `search` | Búsqueda en el blog (1,2 s después de dejar de escribir). | `search_term`, `search_results`, `blog_topic` |
+| `search` | Búsqueda en el blog o en toda la web (1,2 s después de dejar de escribir). | `search_term`, `search_results`, `blog_topic` |
 | `code_copy` | Botón "Copiar" de un bloque de código o copia seleccionando. | `copy_method`, `code_language` |
 | `page_not_found` | Post que no existe. La página 404 llega como `page_type = not_found`. | `page_path` |
 | `exception` | Error de JavaScript de la propia web. | `description`, `fatal` |

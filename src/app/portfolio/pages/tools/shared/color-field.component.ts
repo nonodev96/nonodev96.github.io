@@ -31,7 +31,7 @@ import { parseHex } from './color';
   styles: `
     :host { display: block; }
     .color-row { display: flex; gap: 1rem; align-items: stretch; }
-    input[type='color'] { flex: none; width: 3.5rem; height: auto; min-height: 3rem; padding: 0.25rem; border: 1px solid #000; border-radius: 0; background: #fff; cursor: pointer; }
+    input[type='color'] { flex: none; width: 3.5rem; height: auto; min-height: 3rem; padding: 0.25rem; border: 1px solid var(--swiss-ink); border-radius: 0; background: var(--swiss-bg); cursor: pointer; }
     .input { font-family: var(--swiss-mono); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush

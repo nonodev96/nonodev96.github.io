@@ -27,14 +27,14 @@
   width: 100%;
   min-width: 0;
   padding: 0.75rem;
-  border: 1px solid #000;
+  border: 1px solid var(--swiss-ink);
   border-radius: 0;
-  background: #fff;
-  color: #000;
+  background: var(--swiss-bg);
+  color: var(--swiss-ink);
   font: inherit;
 
   &[aria-invalid] {
-    border-color: #b91c1c;
+    border-color: var(--swiss-error);
   }
 }
 
@@ -51,7 +51,7 @@ textarea.input {
 
 .option {
   padding: 0.75rem 1rem;
-  border: 1px solid #000;
+  border: 1px solid var(--swiss-ink);
   border-radius: 0;
   background: transparent;
   color: inherit;
@@ -64,12 +64,12 @@ textarea.input {
   transition: background-color 200ms ease, color 200ms ease;
 
   &:hover {
-    background: #f2f2f2;
+    background: var(--swiss-soft);
   }
 
   &.is-active {
-    background: #000;
-    color: #fff;
+    background: var(--swiss-ink);
+    color: var(--swiss-bg);
   }
 }
 
@@ -85,7 +85,7 @@ textarea.input {
     width: 1.125rem;
     height: 1.125rem;
     margin: 0;
-    accent-color: #000;
+    accent-color: var(--swiss-ink);
     transform: translateY(0.15rem);
   }
 }
@@ -93,10 +93,10 @@ textarea.input {
 .note {
   margin-top: 0.5rem;
   font-size: 0.875rem;
-  color: #4b5563;
+  color: var(--swiss-text);
 
   &--error {
-    color: #b91c1c;
+    color: var(--swiss-error);
   }
 }
 

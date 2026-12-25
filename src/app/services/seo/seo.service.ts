@@ -185,6 +185,24 @@ export class SeoService {
     };
   }
 
+  /** Datos estructurados para una herramienta, que es una aplicación web gratuita. */
+  applicationJsonLd(seo: Seo_t, category: string): Record<string, unknown> {
+    return {
+      '@type': 'WebApplication',
+      name: seo.title,
+      description: seo.description,
+      url: absoluteUrl(seo.path),
+      image: encodeURI(SITE_URL + (seo.image ?? ogImagePath(seo.path))),
+      inLanguage: this.i18n.lang(),
+      applicationCategory: category,
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
+      author: this.person()
+    };
+  }
+
   private defaultJsonLd(seo: Seo_t, url: string): Record<string, unknown> {
     if (seo.home || seo.type === 'profile') {
       return {

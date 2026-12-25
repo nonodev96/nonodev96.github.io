@@ -86,8 +86,8 @@ import { POMODORO_UI } from './pomodoro.i18n';
   styleUrl: '../shared/tools.scss',
   styles: `
     .time { margin: 1.5rem 0 1rem; font-size: clamp(5rem, 16vw, 11.5rem); font-weight: 300; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-    .progress { height: 4px; background: #e5e7eb; }
-    .progress__bar { height: 100%; background: #b38b6d; transform-origin: left; }
+    .progress { height: 4px; background: var(--swiss-rule); }
+    .progress__bar { height: 100%; background: var(--swiss-tan); transform-origin: left; }
     .status { min-height: 1.6em; margin: 1rem 0; font-weight: 700; }
     .info { display: flex; flex-direction: column; gap: 0.25rem; margin: 2rem 0 0; }
     .info div { display: flex; flex-wrap: wrap; gap: 0 0.5rem; }
@@ -103,8 +103,8 @@ import { POMODORO_UI } from './pomodoro.i18n';
     .timer--dark .s-btn--outline { background: transparent; color: #fff; }
     .timer--dark :focus-visible { outline-color: #fff; }
     .tasks { display: block; }
-    .panels { margin-top: 4rem; border-top: 2px solid #000; }
-    .panel { border-bottom: 1px solid #e5e7eb; }
+    .panels { margin-top: 4rem; border-top: 2px solid var(--swiss-ink); }
+    .panel { border-bottom: 1px solid var(--swiss-rule); }
     .panel[open] { padding-bottom: 3rem; }
     .panel > summary { padding: 1.5rem 0; font-size: 1.25rem; font-weight: 700; cursor: pointer; }
     @media (max-width: 767.98px) { .tasks { margin-top: 3rem; } }

@@ -21,7 +21,8 @@ const PAGES: PageKey_t[] = [
   'blog',
   'awards',
   'cv',
-  'tools'
+  'tools',
+  'search'
 ];
 
 /**

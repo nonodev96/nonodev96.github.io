@@ -10,6 +10,7 @@ import { RouterLink } from '@angular/router';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { TOOL_KEYS } from '@app/portfolio/i18n/lang';
 import { SeoService } from '@app/services/seo/seo.service';
+import { OfflineService } from '@app/services/offline/offline.service';
 import { TOOLS_UI } from './tools.i18n';
 
 @Component({
@@ -53,6 +54,7 @@ import { TOOLS_UI } from './tools.i18n';
 })
 export class PortfolioToolsPage implements OnInit {
   private readonly seo = inject(SeoService);
+  private readonly offline = inject(OfflineService);
   readonly i18n = inject(I18nService);
   readonly ui = computed(() => TOOLS_UI[this.i18n.lang()]);
   readonly tools = TOOL_KEYS;
@@ -63,5 +65,6 @@ export class PortfolioToolsPage implements OnInit {
       description: this.ui().description,
       path: this.i18n.path('tools')
     });
+    this.offline.start();
   }
 }

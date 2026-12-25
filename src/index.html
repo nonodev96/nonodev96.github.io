@@ -14,7 +14,8 @@
   <meta name="google-site-verification" content="wTQY9RCKamDGxTbu_3G8Wb141uM0zo7iRuGp2bG1r9A">
   <!-- Activa WebMCP en Chrome, que lo tiene en pruebas. Caduca el 25 de mayo de 2027. -->
   <meta http-equiv="origin-trial" content="ArWWcw8VE++GVGyJ+7utWT9MA3dp5bOo6dZRJwsDmRAYnmYSBYYsj19O6GUPlTOIc+jpjoY7/1Di7jyC+i0wzgkAAABTeyJvcmlnaW4iOiJodHRwczovL25vbm9kZXY5Ni5naXRodWIuaW86NDQzIiwiZmVhdHVyZSI6IldlYk1DUCIsImV4cGlyeSI6MTgxMTIwMzIwMH0=">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
   <link rel="alternate" type="application/rss+xml" title="Blog de Antonio Mudarra Machuca" href="/rss.xml">
   <link rel="alternate" type="application/rss+xml" title="Charlas de Antonio Mudarra Machuca" href="/charlas/rss.xml">
   <link rel="alternate" type="application/rss+xml" title="Antonio Mudarra Machuca’s blog (English)" href="/en/rss.xml">
@@ -57,15 +58,29 @@
           box.innerHTML = inert.createHTML(html);
           return clean(box.content) ? box.innerHTML : html;
         },
-        // Solo scripts de esta web y de Google (Tag Manager y sus etiquetas).
+        // Solo scripts de esta web, de los comentarios y de Google (Tag Manager y
+        // sus etiquetas).
         createScriptURL: function (value) {
           var url = new URL(value, document.baseURI);
-          return url.origin === location.origin ||
+          return url.origin === location.origin || url.origin === 'https://giscus.app' ||
             (url.protocol === 'https:' && google.test(url.hostname)) ? value : null;
         }
         // Sin createScript: no se ejecuta ningún texto como código.
       };
       trustedTypes.createPolicy('default', window.nnTrustedTypes);
+    })();
+  </script>
+  <!-- Al volver de identificarse para comentar, giscus trae la sesión en la
+       dirección. Se guarda donde giscus la busca y se quita antes de medir la visita. -->
+  <script>
+    (function () {
+      var url = new URL(location.href);
+      var session = url.searchParams.get('giscus');
+      if (!session) return;
+      try { localStorage.setItem('giscus-session', JSON.stringify(session)); } catch (e) {}
+      url.searchParams.delete('giscus');
+      history.replaceState(null, '', url);
+      window.nnOpenComments = true;
     })();
   </script>
   <!-- Consentimiento (Google Consent Mode v2) + Google Tag Manager -->

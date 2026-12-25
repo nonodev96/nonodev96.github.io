@@ -56,7 +56,7 @@ GitHub Pages no deja configurar cabeceras HTTP, así que la política de segurid
 
 - `scripts/agents.mjs` genera `/llms.txt`, el índice de la web, a partir del título y la descripción de cada página, y `/.well-known/ard.json`, el manifiesto que anuncia cómo usarla.
 - `src/app/services/webmcp` da herramientas de [WebMCP](https://webmachinelearning.github.io/webmcp/) a los agentes que navegan por la web: `search_site` y `open_page` en todas las páginas, y `pageTool()` para las propias de una página (contraste, contraseñas, QR, codificador y Pomodoro). Funciona con las dos versiones de la API, `window.toolManager` y la anterior, `document.modelContext`.
-- Mientras Chrome no active WebMCP para todos, solo funciona con `chrome://flags/#enable-webmcp-testing` o con un token de su [prueba](https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241) en un `<meta http-equiv="origin-trial">` de `src/index.html`. Sin eso, PageSpeed deja sus avisos de WebMCP «sin puntuar».
+- Chrome aún tiene WebMCP en pruebas: lo activa el token de `webmcp.service.ts`, que caduca el 25 de mayo de 2027 y solo vale para `https://nonodev96.github.io`. Se renueva en la [página de la prueba](https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241). En local hay que activar `chrome://flags/#enable-webmcp-testing`.
 - Un `<form>` nuevo lleva `toolname` y `tooldescription`, y al enviarse llama a `answerAgent()` para responder al agente.
 
 ## Charlas con Reveal.js

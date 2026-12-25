@@ -36,7 +36,7 @@ import {
 } from '@app/portfolio/blog-posts';
 import { MARKDOWN_PROVIDERS } from '@shared/markdown.providers';
 import { ArticleMarkdownComponent } from './article-markdown.component';
-import { COMMENTS, CommentsComponent } from './comments.component';
+import { CommentsComponent } from './comments.component';
 import type { LoadedPost_t } from './blog-post.resolver';
 import { emojiReady, loadEmoji, renderDiagrams } from './post-plugins';
 
@@ -80,7 +80,6 @@ export class PortfolioBlogPostPage implements OnInit {
     nonStandard: true
   };
 
-  readonly commentsEnabled = COMMENTS !== null;
   readonly date = postDate;
   readonly readingMinutes = readingMinutes;
 

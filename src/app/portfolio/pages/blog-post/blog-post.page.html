@@ -32,7 +32,7 @@
   </div>
 </article>
 
-@if (post() && commentsEnabled) {
+@if (post()) {
   @let p = post()!;
   <section class="s-section" aria-labelledby="comments-title">
     <nn-comments class="s-container" [slug]="p.slug"></nn-comments>

@@ -12,19 +12,16 @@ import {
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 
-interface CommentsConfig_t {
-  repo: string;
-  repoId: string;
-  category: string;
-  categoryId: string;
-}
-
 /**
- * Los comentarios de los artículos, en GitHub Discussions con giscus. Con `null`
- * no se enseñan. Los datos los da https://giscus.app, después de activar
- * Discussions en el repositorio e instalar su aplicación.
+ * Los comentarios de los artículos, en GitHub Discussions con giscus. Los datos
+ * los da https://giscus.app; no son secretos.
  */
-export const COMMENTS: CommentsConfig_t | null = null;
+const COMMENTS = {
+  repo: 'nonodev96/nonodev96.github.io',
+  repoId: 'R_kgDOKvUsVg',
+  category: 'Announcements',
+  categoryId: 'DIC_kwDOKvUsVs4DOX9G'
+};
 
 /**
  * Los comentarios de un artículo. No se carga nada de giscus.app hasta que se
@@ -67,7 +64,6 @@ export class CommentsComponent {
   }
 
   show(): void {
-    if (!COMMENTS) return;
     this.open.set(true);
     const script = this.document.createElement('script');
     script.src = 'https://giscus.app/client.js';

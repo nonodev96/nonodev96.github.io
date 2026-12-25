@@ -54,7 +54,7 @@ Si falla `pnpm seo` o `pnpm e2e`, no se publica. Lighthouse avisa en la pull req
 - **Tema oscuro**: sigue el del sistema. Los colores son las variables `--swiss-*` de `src/scss/swiss.scss`, con un valor para cada tema: en los estilos hay que usar las variables, no colores escritos a mano. Los gráficos, los diagramas y las animaciones se quedan sobre fondo claro.
 - **Buscador** (`/buscar`, `/en/search`): busca en el texto completo de la web. `scripts/search-index.mjs` saca el índice de cada idioma de las páginas ya compiladas, y solo se descarga al abrir el buscador.
 - **Sin conexión**: `/sw.js` se registra al abrir una herramienta y guarda lo que se va usando. Si se instala la web como aplicación, descarga todas las herramientas (unos 9 MB). La plantilla es `scripts/sw.js`, y `scripts/offline.mjs` pone la lista de archivos al compilar. Solo atiende las direcciones de esta web, porque en el mismo dominio hay otros proyectos.
-- **Comentarios**: usan [giscus](https://giscus.app), que los guarda en las Discussions del repositorio. Están ocultos hasta rellenar `COMMENTS` en `src/app/portfolio/pages/blog-post/comments.component.ts` con los datos que da su página. No se carga nada de giscus hasta que el lector pulsa el botón.
+- **Comentarios**: usan [giscus](https://giscus.app), que los guarda en las Discussions del repositorio. El repositorio y la categoría están en `COMMENTS`, en `src/app/portfolio/pages/blog-post/comments.component.ts`. Los dos idiomas de un artículo comparten los comentarios. No se carga nada de giscus hasta que el lector pulsa el botón.
 - **Dependencias**: Dependabot abre los lunes las PR de actualización, agrupadas (`.github/dependabot.yml`).
 
 ## Seguridad

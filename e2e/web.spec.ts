@@ -37,3 +37,24 @@ test.describe('con el sistema en modo oscuro', () => {
     expect(colors).toEqual(['rgb(18, 18, 18)', 'rgb(243, 244, 246)']);
   });
 });
+
+test('comentarios: giscus se carga solo al pedirlos, con el hilo del artículo', async ({ page }) => {
+  const requests: string[] = [];
+  await page.route('https://giscus.app/**', (route) => {
+    requests.push(route.request().url());
+    return route.fulfill({
+      contentType: 'text/javascript',
+      headers: { 'access-control-allow-origin': '*' },
+      body: ''
+    });
+  });
+  await page.goto('/en/blog/ataques-gan-red/');
+  const button = page.getByRole('button', { name: 'Show the comments' });
+  await button.scrollIntoViewIfNeeded();
+  expect(requests).toEqual([]);
+  await button.click();
+  const script = page.locator('script[src="https://giscus.app/client.js"]');
+  await expect(script).toHaveAttribute('data-term', 'blog/ataques-gan-red');
+  await expect(script).toHaveAttribute('data-lang', 'en');
+  await expect.poll(() => requests).toEqual(['https://giscus.app/client.js']);
+});

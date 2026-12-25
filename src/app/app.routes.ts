@@ -189,13 +189,6 @@ export const routes: Routes = [
   { path: 'article/:slug', redirectTo: 'blog/:slug' },
   // El Pomodoro estaba suelto antes de existir la sección de herramientas
   { path: 'pomodoro', pathMatch: 'full', redirectTo: 'herramientas/pomodoro' },
-  {
-    path: 'article',
-    loadChildren: () =>
-      import('@app/layouts/article/article.routes').then(
-        (m) => m.ARTICLE_ROUTES
-      )
-  },
   talkRoute('en'),
   talkRoute('es'),
   // Portfolio (Minimalism & Swiss Style): inglés bajo /en, español en la raíz.

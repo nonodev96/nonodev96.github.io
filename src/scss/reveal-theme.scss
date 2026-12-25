@@ -46,9 +46,7 @@
   @include light;
 }
 
-// El modo oscuro de la web (DARK_MODE_CLASS, services/config/theme.ts), salvo que
-// se elija otro en la propia presentación.
-.app-dark .nn-deck:not([data-scheme="light"]),
+// Se elige en la propia presentación, con la tecla T.
 .nn-deck[data-scheme="dark"] {
   @include dark;
 }
@@ -555,7 +553,7 @@
 // ---- PDF (?print-pdf) y vista del orador ---------------------------------------------
 // La vista del orador enseña la presentación en dos marcos: sin barra.
 .nn-deck--receiver .nn-deck__bar,
-html.print-pdf :is(.nn-deck__bar, nn-cookie-consent, nn-config) {
+html.print-pdf :is(.nn-deck__bar, nn-cookie-consent) {
   display: none;
 }
 

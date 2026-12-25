@@ -44,5 +44,5 @@ En el Markdown, `---` separa diapositivas y `--` las apila en vertical. Además:
 | `<ol class="flow"><li>…</li></ol>` | Recorrido con flechas |
 
 - El código está en `src/app/portfolio/slides`: `deck.ts` monta Reveal.js, `code-steps.ts` colorea el código con Prism y `slides.component.ts` es el componente. Para usarlo en otra página: `<nn-slides [markdown]="md" embedded />`. Reveal.js solo se descarga al abrir una presentación.
-- El tema es `src/scss/reveal-theme.scss` (bundle `reveal.css`). Los colores son tokens `--deck-*` en dos mixins, `light` y `dark`. Sigue la clase `app-dark` de la web, y en cada presentación se puede cambiar con la tecla `T`.
+- El tema es `src/scss/reveal-theme.scss` (bundle `reveal.css`). Los colores son tokens `--deck-*` en dos mixins, `light` y `dark`. En cada presentación se cambia de uno a otro con la tecla `T`.
 - `?print-pdf` prepara la presentación para guardarla como PDF desde el diálogo de imprimir.

@@ -22,22 +22,6 @@ export class BlogService {
     return firstValueFrom(this.http.get<InfoBlog_t>(this.apiUrl_ListArticles));
   }
 
-  async getPostById(id: number): Promise<string> {
-    const listPosts: InfoBlog_t = await this.getListPosts();
-    const itemPost: FileBlog_t = listPosts.data.filter(
-      (item) => item.id === id
-    )[0];
-    return this.getPostByFilename(itemPost.filename);
-  }
-
-  async getPostBySlug(slug: string): Promise<string> {
-    const listPosts: InfoBlog_t = await this.getListPosts();
-    const itemPost: FileBlog_t = listPosts.data.filter(
-      (item) => item.slug === slug
-    )[0];
-    return this.getPostByFilename(itemPost.filename);
-  }
-
   async getPostByFilename(filename: string): Promise<string> {
     return firstValueFrom(
       this.http.get(this.apiUrl_Post + filename, { responseType: 'text' })
@@ -48,15 +32,6 @@ export class BlogService {
     const post: string = await this.getPostByFilename(filename);
     const { attributes, body } = matter(post) as Matter_t;
     return toPost(attributes, body);
-  }
-
-  async getPostMatterById(id: number): Promise<Post_t> {
-    const listPosts: InfoBlog_t = await this.getListPosts();
-    const itemPost: FileBlog_t = listPosts.data.filter(
-      (item) => item.id === Number.parseInt(id.toString())
-    )[0];
-    const { filename } = itemPost;
-    return await this.getPostMatterByFilename(filename);
   }
 
   /**

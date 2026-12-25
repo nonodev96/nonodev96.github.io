@@ -1,7 +1,7 @@
 @let t = i18n.t();
 @let profile = i18n.data().PROFILE;
 <div class="swiss">
-  <a class="skip-link" href="#contenido">{{ t.layout.skipLink }}</a>
+  <a class="skip-link" [href]="skipHref()" (click)="skipToContent($event)">{{ t.layout.skipLink }}</a>
 
   <header class="site-header">
     <div class="s-container site-header__inner">

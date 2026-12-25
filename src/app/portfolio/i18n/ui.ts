@@ -93,6 +93,7 @@ const es = {
       'Charlas y talleres de Antonio Mudarra con Google Developer Groups Jaén: diapositivas, vídeos, ejemplos y entornos listos para usar.',
     all: 'Todas',
     filterLabel: 'Filtrar por tipo',
+    listTitle: 'Listado de charlas y talleres',
     repo: 'Repositorio de los talleres',
     communityEyebrow: 'Comunidad',
     volunteering: 'Voluntariado'
@@ -105,7 +106,7 @@ const es = {
     error: 'No se ha podido cargar la presentación. Recarga la página.'
   },
   blog: {
-    pageTitle: 'Blog',
+    pageTitle: 'Blog de IA, seguridad y desarrollo',
     eyebrow: '03 Blog',
     lead: 'Notas sobre IA, aprendizaje adversario, JavaScript y visualización de datos.',
     description:
@@ -125,6 +126,8 @@ const es = {
     posts: 'artículos',
     inTopic: 'en',
     minRead: 'min de lectura',
+    updated: 'actualizado el',
+    related: 'Seguir leyendo',
     tagsLabel: 'Etiquetas',
     viewTopic: 'Ver artículos de',
     listTitle: 'Artículos',
@@ -150,6 +153,7 @@ const es = {
     } satisfies Record<AwardCategory_t, string>
   },
   cv: {
+    pageTitle: 'CV de ingeniero full-stack, cloud e IA',
     eyebrow: '05 Curriculum vitae',
     experienceEyebrow: 'Trayectoria',
     description:
@@ -280,6 +284,7 @@ const en: Ui_t = {
       'Talks and workshops by Antonio Mudarra with Google Developer Groups Jaén: slides, videos, examples and ready-to-use environments.',
     all: 'All',
     filterLabel: 'Filter by type',
+    listTitle: 'List of talks and workshops',
     repo: 'Workshop repository',
     communityEyebrow: 'Community',
     volunteering: 'Volunteering'
@@ -292,7 +297,7 @@ const en: Ui_t = {
     error: 'The slides could not be loaded. Reload the page.'
   },
   blog: {
-    pageTitle: 'Blog',
+    pageTitle: 'Blog on AI, security and development',
     eyebrow: '03 Blog',
     lead: 'Notes on AI, adversarial learning, JavaScript and data visualization.',
     description:
@@ -312,6 +317,8 @@ const en: Ui_t = {
     posts: 'posts',
     inTopic: 'in',
     minRead: 'min read',
+    updated: 'updated',
+    related: 'Keep reading',
     tagsLabel: 'Tags',
     viewTopic: 'See posts about',
     listTitle: 'Posts',
@@ -337,6 +344,7 @@ const en: Ui_t = {
     }
   },
   cv: {
+    pageTitle: 'CV: full-stack, cloud and AI engineer',
     eyebrow: '05 Curriculum vitae',
     experienceEyebrow: 'Career',
     description:

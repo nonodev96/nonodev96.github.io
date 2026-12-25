@@ -43,7 +43,7 @@ export class PortfolioCvPage implements OnInit {
 
   ngOnInit(): void {
     this.seo.set({
-      title: 'CV',
+      title: this.i18n.t().cv.pageTitle,
       description: this.i18n.t().cv.description,
       path: this.i18n.path('cv'),
       type: 'profile'

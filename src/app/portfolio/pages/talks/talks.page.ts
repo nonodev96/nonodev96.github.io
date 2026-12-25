@@ -33,7 +33,8 @@ type KindFilter_t = TalkKind_t | 'Todas';
       </div>
     </section>
 
-    <section class="s-section">
+    <section class="s-section" aria-labelledby="talks-list">
+      <h2 id="talks-list" class="s-sr-only">{{ t.listTitle }}</h2>
       <div class="s-container">
         <div class="toolbar">
           @if (kinds().length > 2) {

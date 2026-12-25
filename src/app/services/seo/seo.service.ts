@@ -2,10 +2,14 @@ import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { LANGS, translateUrl } from '@app/portfolio/i18n/lang';
 import { AnalyticsService } from '@app/services/analytics/analytics.service';
 import { SITE_URL, absoluteUrl, ogImagePath } from './urls';
 
 export { ogImagePath } from './urls';
+
+/** Largo a partir del cual los buscadores cortan el título. */
+const MAX_TITLE = 65;
 
 const LOCALES = { es: 'es_ES', en: 'en_GB' } as const;
 
@@ -24,9 +28,18 @@ export interface Seo_t {
   imageAlt?: string;
   /** Fecha de publicación (YYYY-MM-DD), para artículos. */
   published?: string;
+  /** Fecha del último cambio importante (YYYY-MM-DD), si lo hay. */
+  updated?: string;
   tags?: string[];
   /** Página 404: los buscadores no la indexan y no tiene URL canónica. */
   notFound?: boolean;
+  /** Páginas de las que cuelga esta, de fuera adentro, para las migas de pan. */
+  parents?: { name: string; path: string }[];
+  /**
+   * El texto solo existe en español, aunque también se enseñe bajo /en. La
+   * canónica es la española, para que no cuenten como páginas repetidas.
+   */
+  onlySpanish?: boolean;
   /** Datos estructurados schema.org que sustituyen a los de por defecto. */
   jsonLd?: Record<string, unknown>;
 }
@@ -51,8 +64,10 @@ export class SeoService {
   set(seo: Seo_t): void {
     const PROFILE = this.profile;
     const lang = this.i18n.lang();
-    const url = absoluteUrl(seo.path);
-    const title = seo.home ? seo.title : `${seo.title} | ${PROFILE.name}`;
+    const url = absoluteUrl(
+      seo.onlySpanish ? translateUrl(seo.path, 'es') : seo.path
+    );
+    const title = this.pageTitle(seo);
     const image = encodeURI(SITE_URL + (seo.image ?? ogImagePath(seo.path)));
     const type = seo.type ?? 'website';
 
@@ -62,8 +77,16 @@ export class SeoService {
       this.meta.updateTag({ name: 'robots', content: 'noindex' });
     } else {
       this.setLink('canonical', url);
-      this.meta.removeTag('name="robots"');
+      // Permite que los buscadores enseñen la imagen de vista previa en grande.
+      this.meta.updateTag({
+        name: 'robots',
+        content: 'index, follow, max-image-preview:large'
+      });
     }
+    // Sin traducción no hay versiones de la página que relacionar.
+    this.i18n.updateAlternates(
+      seo.notFound || seo.onlySpanish ? null : seo.path
+    );
 
     const tags: [string, string, string][] = [
       ['name', 'description', seo.description],
@@ -91,6 +114,7 @@ export class SeoService {
 
     // Etiquetas de artículo: se quitan al salir de un post.
     this.meta.removeTag('property="article:published_time"');
+    this.meta.removeTag('property="article:modified_time"');
     this.meta.removeTag('property="article:author"');
     for (const el of this.meta.getTags('property="article:tag"')) {
       this.meta.removeTagElement(el);
@@ -100,6 +124,12 @@ export class SeoService {
         this.meta.addTag({
           property: 'article:published_time',
           content: seo.published
+        });
+      }
+      if (seo.updated) {
+        this.meta.addTag({
+          property: 'article:modified_time',
+          content: seo.updated
         });
       }
       this.meta.addTag({
@@ -114,7 +144,15 @@ export class SeoService {
       );
     }
 
-    this.setJsonLd(seo.jsonLd ?? this.defaultJsonLd(seo, url));
+    this.setJsonLd({
+      '@context': 'https://schema.org',
+      '@graph': [
+        seo.jsonLd ?? this.defaultJsonLd(seo, url),
+        ...(seo.parents?.length ? [this.breadcrumbs(seo, url)] : []),
+        // Google toma el nombre del sitio de la portada del dominio.
+        ...(seo.home && lang === 'es' ? [this.website()] : [])
+      ]
+    });
 
     // La visita a la página se envía cuando ya tiene su título real.
     this.analytics.setPage({
@@ -129,9 +167,10 @@ export class SeoService {
 
   /** Datos estructurados para un artículo del blog. */
   articleJsonLd(seo: Seo_t): Record<string, unknown> {
-    const url = absoluteUrl(seo.path);
+    const url = absoluteUrl(
+      seo.onlySpanish ? translateUrl(seo.path, 'es') : seo.path
+    );
     return {
-      '@context': 'https://schema.org',
       '@type': 'BlogPosting',
       headline: seo.title,
       description: seo.description,
@@ -139,7 +178,8 @@ export class SeoService {
       mainEntityOfPage: url,
       image: encodeURI(SITE_URL + (seo.image ?? ogImagePath(seo.path))),
       datePublished: seo.published,
-      inLanguage: this.i18n.lang(),
+      dateModified: seo.updated ?? seo.published,
+      inLanguage: seo.onlySpanish ? 'es' : this.i18n.lang(),
       keywords: seo.tags?.join(', '),
       author: this.person()
     };
@@ -148,20 +188,57 @@ export class SeoService {
   private defaultJsonLd(seo: Seo_t, url: string): Record<string, unknown> {
     if (seo.home || seo.type === 'profile') {
       return {
-        '@context': 'https://schema.org',
         '@type': 'ProfilePage',
         url,
         mainEntity: this.person()
       };
     }
     return {
-      '@context': 'https://schema.org',
       '@type': 'WebPage',
       name: seo.title,
       description: seo.description,
       url,
-      inLanguage: this.i18n.lang(),
+      inLanguage: seo.onlySpanish ? 'es' : this.i18n.lang(),
       author: this.person()
+    };
+  }
+
+  /**
+   * El título de la pestaña y de los buscadores. Un artículo de título largo va
+   * sin el nombre: Google lo cortaría.
+   */
+  private pageTitle(seo: Seo_t): string {
+    const full = `${seo.title} | ${this.profile.name}`;
+    const long = seo.type === 'article' && full.length > MAX_TITLE;
+    return seo.home || long ? seo.title : full;
+  }
+
+  private breadcrumbs(seo: Seo_t, url: string): Record<string, unknown> {
+    const items = [
+      ...(seo.parents ?? []).map(({ name, path }) => ({
+        name,
+        item: absoluteUrl(path)
+      })),
+      { name: seo.title, item: url }
+    ];
+    return {
+      '@type': 'BreadcrumbList',
+      itemListElement: items.map((item, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        ...item
+      }))
+    };
+  }
+
+  private website(): Record<string, unknown> {
+    const { name, handle } = this.profile;
+    return {
+      '@type': 'WebSite',
+      name,
+      alternateName: handle,
+      url: `${SITE_URL}/`,
+      inLanguage: LANGS
     };
   }
 

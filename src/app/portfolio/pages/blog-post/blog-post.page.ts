@@ -29,11 +29,8 @@ import {
 } from '@app/portfolio/charts/render-charts';
 import { postDate, readingMinutes } from '@app/portfolio/blog-posts';
 import type { LoadedPost_t } from './blog-post.resolver';
+import { loadPlugins, readyPlugins } from './post-plugins';
 
-/** Bloques ```mermaid. */
-const MERMAID_RE = /^\s*(```|~~~)\s*mermaid\b/m;
-/** Emojis escritos como :nombre:, que convierte JoyPixels. */
-const EMOJI_RE = /(^|\s):[a-z0-9_+-]+:(?=\s|$|[.,;!?)])/m;
 /** Fórmulas $...$ o $$...$$, que pinta KaTeX. */
 const MATH_RE = /\$\$[\s\S]+?\$\$|\$[^$\n]+\$/;
 
@@ -203,13 +200,17 @@ export class PortfolioBlogPostPage implements OnInit {
 
     if (MATH_RE.test(post.content)) this.loadKatexStyles();
     // Sin await si no hace falta: el post se pinta a la primera y Angular
-    // aprovecha el HTML pre-renderizado en lugar de vaciar la página.
+    // aprovecha el HTML pre-renderizado en lugar de vaciar la página. En la
+    // primera carga los plugins ya vienen de blogPostResolver.
     if (this.isBrowser) {
-      const plugins = this.loadPlugins(post.content);
-      if (plugins) {
+      const loading = loadPlugins(post.content);
+      if (loading) {
         this.post.set(null);
-        await plugins;
+        await loading;
       }
+      const ready = readyPlugins(post.content);
+      this.useMermaid.set(ready.mermaid);
+      this.useEmoji.set(ready.emoji);
     }
     await this.setContent(post);
   }
@@ -234,34 +235,6 @@ export class PortfolioBlogPostPage implements OnInit {
     return import('@app/portfolio/charts/static-charts').then((m) =>
       set((chart) => m.staticChart(chart, lang))
     );
-  }
-
-  /**
-   * mermaid (unos 3 MB) y JoyPixels solo se descargan si el post los usa.
-   * En el servidor no hacen falta: los diagramas y emojis se pintan en el navegador.
-   * Devuelve null si no usa ninguno.
-   */
-  private loadPlugins(content: string): Promise<unknown> | null {
-    const g = globalThis as Record<string, unknown>;
-    const jobs: Promise<void>[] = [];
-
-    if (MERMAID_RE.test(content)) {
-      jobs.push(
-        import('mermaid').then(({ default: mermaid }) => {
-          g['mermaid'] = mermaid;
-          this.useMermaid.set(true);
-        })
-      );
-    }
-    if (EMOJI_RE.test(content)) {
-      jobs.push(
-        import('emoji-toolkit').then((mod) => {
-          g['joypixels'] = mod.default ?? mod;
-          this.useEmoji.set(true);
-        })
-      );
-    }
-    return jobs.length ? Promise.allSettled(jobs) : null;
   }
 
   /** La hoja de estilos de KaTeX es un bundle aparte (`katex.css`, ver angular.json). */

@@ -14,6 +14,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { ImageTask_t } from '@app/portfolio/i18n/lang';
+import { answerAgent } from '@app/services/webmcp/form-answer';
 import { ColorFieldComponent } from '../shared/color-field.component';
 import { downloadBlob } from '../shared/download';
 import { ToolShellComponent } from '../shared/tool-shell.component';
@@ -715,7 +716,8 @@ export class ImageTaskPage {
   /* ------------------------------------------------------------ preajustes */
 
   /** Guarda las opciones de la tarea. Con el mismo nombre, las sustituye. */
-  savePreset(input: HTMLInputElement): void {
+  savePreset(event: Event, input: HTMLInputElement): void {
+    event.preventDefault();
     const name = input.value.trim();
     if (!name || !this.presetKeys) return;
     const settings = this.settings();
@@ -736,6 +738,7 @@ export class ImageTaskPage {
     presets.set([...this.otherPresets(name), preset]);
     input.value = '';
     this.status.set(this.ui().presets.saved(name));
+    answerAgent(event, `Preset saved: ${name}`);
   }
 
   async applyPreset({ settings, output, logos }: Preset_t): Promise<void> {

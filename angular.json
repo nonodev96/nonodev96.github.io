@@ -96,7 +96,8 @@
                   "maximumError": "16kb"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "sourceMap": { "scripts": true, "styles": false, "vendor": false }
             },
             "development": {
               "optimization": false,

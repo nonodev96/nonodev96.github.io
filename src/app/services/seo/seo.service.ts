@@ -280,6 +280,9 @@ export class SeoService {
       head.appendChild(script);
     }
     // `<` escapado para que un texto no pueda cerrar la etiqueta <script>.
-    script.textContent = JSON.stringify(data).replace(/</g, '\\u003c');
+    const json = JSON.stringify(data).replace(/</g, '\\u003c');
+    // Como nodo de texto: Trusted Types no deja asignar textContent a un <script>.
+    while (script.firstChild) script.removeChild(script.firstChild);
+    script.appendChild(this.document.createTextNode(json));
   }
 }

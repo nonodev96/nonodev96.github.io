@@ -1,6 +1,4 @@
 export interface Post_t {
-  refId?: string;
-
   postId: number;
   slug: string;
   filename: string;
@@ -21,12 +19,8 @@ export interface PostChip_t {
   icon: string;
 }
 
-export type PostChips_t = PostChip_t[];
-
 export interface PostAuthor_t {
   id: number;
   name: string;
   image: string;
 }
-
-export type PostAuthors_t = PostAuthor_t[];

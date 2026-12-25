@@ -1,7 +1,5 @@
 import type { Post_t } from '@app/models/Posts';
 
-export type Language_t = 'es-ES' | 'en-GB';
-
 export type FileBlog_t = {
   id: number;
   name: string;

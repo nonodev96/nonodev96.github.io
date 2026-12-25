@@ -49,6 +49,7 @@ type KindFilter_t = TalkKind_t | 'Todas';
           <div class="s-links toolbar__links">
             <a class="s-link" [href]="gdg" target="_blank" rel="noopener">GDG Jaén<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
             <a class="s-link" [href]="repo" target="_blank" rel="noopener">{{ t.repo }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
+            <a class="s-link" [href]="i18n.path('workshops') + '/rss.xml'" type="application/rss+xml">RSS</a>
           </div>
         </div>
 

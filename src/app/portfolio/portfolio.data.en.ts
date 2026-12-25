@@ -20,7 +20,6 @@ export const PROFILE: typeof ES.PROFILE = {
   title: 'Full-Stack, Cloud & AI Software Engineer',
   subtitle: 'MSc in Computer Security',
   location: 'Jaén, Spain',
-  email: 'nonodev96@gmail.com',
   summary:
     'Computer engineer with an MSc in Computer Security. I build SaaS products end to end, from the backend to the cloud, as well as applied AI solutions. Before that, I spent over two years researching AI and cybersecurity at the University of Jaén.',
   about:
@@ -30,8 +29,7 @@ export const PROFILE: typeof ES.PROFILE = {
     {
       label: 'LinkedIn',
       url: 'https://www.linkedin.com/in/antonio-mudarra-machuca'
-    },
-    { label: 'Email', url: 'mailto:nonodev96@gmail.com' }
+    }
   ]
 };
 

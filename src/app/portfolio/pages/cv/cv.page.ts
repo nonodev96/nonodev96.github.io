@@ -6,12 +6,13 @@ import {
   inject
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ContactButtonComponent } from '@app/portfolio/components/contact-button/contact-button.component';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { SeoService } from '@app/services/seo/seo.service';
 
 @Component({
   selector: 'nn-portfolio-cv',
-  imports: [RouterLink],
+  imports: [RouterLink, ContactButtonComponent],
   templateUrl: './cv.page.html',
   styles: `
     .intro { align-self: end; }
@@ -19,7 +20,8 @@ import { SeoService } from '@app/services/seo/seo.service';
     .headline span { font-weight: 400; }
     .about { margin-top: 2rem; }
     .contact { align-self: end; display: flex; flex-direction: column; gap: 0.5rem; }
-    .contact a:not(.s-link), h3 a, a.label { text-underline-offset: 4px; }
+    .contact nn-contact-button { margin-top: 1rem; }
+    h3 a, a.label { text-underline-offset: 4px; }
     .contact .s-links { margin-top: 0; }
     .s-section-head { margin-bottom: 0; }
     .s-section-head h2 { font-size: clamp(1.75rem, 2.4vw, 2.25rem); overflow-wrap: anywhere; }

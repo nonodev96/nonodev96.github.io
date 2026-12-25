@@ -11,7 +11,6 @@ export const PROFILE = {
   title: 'Ingeniero de Software Full-Stack, Cloud & IA',
   subtitle: 'Máster en Seguridad Informática',
   location: 'Jaén, España',
-  email: 'nonodev96@gmail.com',
   summary:
     'Ingeniero informático y máster en Seguridad Informática. Desarrollo productos SaaS de principio a fin, del backend a la nube, y soluciones de IA aplicada. Antes investigué durante más de dos años en IA y ciberseguridad en la Universidad de Jaén.',
   /** Perfil completo, para la página del CV. */
@@ -22,8 +21,7 @@ export const PROFILE = {
     {
       label: 'LinkedIn',
       url: 'https://www.linkedin.com/in/antonio-mudarra-machuca'
-    },
-    { label: 'Email', url: 'mailto:nonodev96@gmail.com' }
+    }
   ]
 };
 

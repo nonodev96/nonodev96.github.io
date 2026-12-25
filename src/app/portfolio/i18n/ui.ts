@@ -170,6 +170,13 @@ const es = {
     additionalEyebrow: 'Además',
     additional: 'Idiomas y más'
   },
+  contact: {
+    write: 'Escríbeme',
+    help: '¿No se ha abierto tu programa de correo?',
+    copy: 'Copiar la dirección',
+    copied: 'Dirección copiada.',
+    error: 'No se ha podido copiar la dirección.'
+  },
   notFound: {
     pageTitle: 'Página no encontrada',
     eyebrow: 'Error 404',
@@ -349,6 +356,13 @@ const en: Ui_t = {
     certifications: 'Certifications',
     additionalEyebrow: 'Also',
     additional: 'Languages and more'
+  },
+  contact: {
+    write: 'Email me',
+    help: 'Your email app didn’t open?',
+    copy: 'Copy the address',
+    copied: 'Address copied.',
+    error: 'The address could not be copied.'
   },
   notFound: {
     pageTitle: 'Page not found',

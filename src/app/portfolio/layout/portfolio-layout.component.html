@@ -51,6 +51,7 @@
           @for (link of profile.links; track link.url) {
             <li><a [href]="link.url" target="_blank" rel="noopener">{{ link.label }}<span class="s-sr-only">{{ t.layout.newTab }}</span></a></li>
           }
+          <li><a [routerLink]="i18n.path('cv')">{{ t.layout.contact }}</a></li>
           <li><a [href]="i18n.lang() === 'en' ? '/en/rss.xml' : '/rss.xml'" type="application/rss+xml">RSS</a></li>
         </ul>
       </div>

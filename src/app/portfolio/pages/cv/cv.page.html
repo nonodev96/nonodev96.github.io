@@ -16,14 +16,12 @@
     </div>
     <div class="s-col-4 contact">
       <p class="s-muted">{{ profile.location }}</p>
-      <p><a [href]="'mailto:' + profile.email">{{ profile.email }}</a></p>
       <div class="s-links">
         @for (link of profile.links; track link.url) {
-          @if (!link.url.startsWith('mailto:')) {
-            <a class="s-link" [href]="link.url" target="_blank" rel="noopener">{{ link.label }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
-          }
+          <a class="s-link" [href]="link.url" target="_blank" rel="noopener">{{ link.label }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
         }
       </div>
+      <nn-contact-button></nn-contact-button>
     </div>
   </div>
 </section>

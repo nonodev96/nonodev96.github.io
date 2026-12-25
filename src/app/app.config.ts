@@ -7,6 +7,10 @@ import {
   provideClientHydration,
   withEventReplay
 } from '@angular/platform-browser';
+import {
+  LocationStrategy,
+  TrailingSlashPathLocationStrategy
+} from '@angular/common';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { HttpClient, provideHttpClient, withFetch } from '@angular/common/http';
 
@@ -36,6 +40,9 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'enabled'
       })
     ),
+    // GitHub Pages sirve cada página como carpeta: sin la barra final, cada
+    // enlace interno pasaría por una redirección 301.
+    { provide: LocationStrategy, useClass: TrailingSlashPathLocationStrategy },
     provideHttpClient(withFetch()),
     provideMarkdown({
       loader: HttpClient,

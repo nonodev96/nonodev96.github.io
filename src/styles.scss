@@ -1,123 +1,24 @@
 @import "reset";
-@import "@openng/icons/openng-icons.css";
-
-// Variables heredadas de los temas de PrimeNG 17, mapeadas a los tokens de Optimus UI
-:root {
-  --text-color: var(--p-text-color);
-  --surface-card: var(--p-content-background);
-  --surface-border: var(--p-content-border-color);
-  --primary-color: var(--p-primary-color);
-  --primary-color-text: var(--p-primary-contrast-color);
-  --highlight-bg: var(--p-highlight-background);
-  --highlight-text-color: var(--p-highlight-color);
-  --border-radius: var(--p-content-border-radius);
-  --transition-duration: var(--p-transition-duration);
-  --content-padding: 1rem;
-}
-
-
-@font-face {
-  font-family: DMMono-Italic;
-  src: url(assets/fonts/DM_Mono/DMMono-Italic.ttf);
-}
-
-@font-face {
-  font-family: DMMono-Light;
-  src: url(assets/fonts/DM_Mono/DMMono-Light.ttf);
-}
-
-@font-face {
-  font-family: DMMono-LightItalic;
-  src: url(assets/fonts/DM_Mono/DMMono-LightItalic.ttf);
-}
-
-@font-face {
-  font-family: DMMono-Medium;
-  src: url(assets/fonts/DM_Mono/DMMono-Medium.ttf);
-}
-
-@font-face {
-  font-family: DMMono-MediumItalic;
-  src: url(assets/fonts/DM_Mono/DMMono-MediumItalic.ttf);
-}
 
 @font-face {
   font-family: DMMono-Regular;
   src: url(assets/fonts/DM_Mono/DMMono-Regular.ttf);
 }
 
+html {
+  box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
 body {
   font-family: "DMMono-Regular", sans-serif;
 }
 
-.text-justify {
-  text-align: justify;
-}
-
-/* You can add global styles to this file, and also import other style files */
-.markdown-clipboard-button {
-  cursor: pointer;
-  background-color: rgba(255, 255, 255, 0.07);
-  border: none;
-  border-radius: 4px;
-  font-size: 11px;
-  padding: 4px 0;
-  width: 50px;
-  transition: all 250ms ease-out;
-}
-
-.markdown-clipboard-button:hover {
-  background-color: rgba(255, 255, 255, 0.14);
-}
-
-.markdown-clipboard-button:active {
-  transform: scale(0.95);
-}
-
-.markdown-clipboard-button.copied {
-  background-color: rgba(0, 255, 0, 0.1);
-  color: #00ff00;
-}
-
-//---
-
-.w-5rem {
-  width: 5rem;
-}
-
-.h-5rem {
-  height: 5rem;
-}
-
-.w-100 {
-  width: 100%;
-}
-
-.text-nowrap {
-  text-wrap: nowrap;
-}
-
-.t-balance {
-  text-wrap: balance;
-}
-
-.t-pretty {
-  text-wrap: pretty;
-}
-
-.font-bold {
-  font-weight: 700;
-}
-
-.fs-075 {
-  font-size: 0.75rem;
-}
-
-.gap-3 {
-  gap: 1rem;
-}
-
-// Corregir reset con estilos de Optimus UI
 ol,
 ul,
 dl {

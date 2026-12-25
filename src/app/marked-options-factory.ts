@@ -43,10 +43,6 @@ export function markedOptionsFactory(
     )}</span><span class="code-block__lang">${escapeHtml(lang)}</span></figcaption>${html}</figure>`;
   };
 
-  // renderer.table = (header, body)=>{
-  //
-  // }
-
   return {
     renderer
   };

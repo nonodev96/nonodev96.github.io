@@ -5,7 +5,7 @@ import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { AnalyticsService } from '@app/services/analytics/analytics.service';
 import { SITE_URL, absoluteUrl, ogImagePath } from './urls';
 
-export { SITE_URL, absoluteUrl, ogImagePath } from './urls';
+export { ogImagePath } from './urls';
 
 const LOCALES = { es: 'es_ES', en: 'en_GB' } as const;
 

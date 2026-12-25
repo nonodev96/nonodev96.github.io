@@ -199,8 +199,18 @@ export function imageTaskPath(lang: Lang_t, task: ImageTask_t): string {
   return `${toolPath(lang, 'image')}/${IMAGE_TASK_PATHS[lang][task]}`;
 }
 
+/**
+ * Ruta de una URL, sin parámetros y con las tildes sin codificar. El router la
+ * da codificada (/blog/notaci%C3%B3n) y tanto routerLink como absoluteUrl
+ * codifican la suya: sin esto saldría dos veces (%25C3%25B3) y daría 404.
+ */
 function splitUrl(url: string): string {
-  return url.split(/[?#]/)[0] || '/';
+  const path = url.split(/[?#]/)[0] || '/';
+  try {
+    return decodeURI(path);
+  } catch {
+    return path;
+  }
 }
 
 export function langFromUrl(url: string): Lang_t {

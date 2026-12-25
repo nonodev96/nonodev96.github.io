@@ -24,11 +24,12 @@ keywords:
   - Open source
 summary: "Alcazaba is my library for FastAPI: response caching, rate limits, idempotency, authentication, authorization, webhooks, a task queue and more, in a single package designed with security first. We look at what it includes, how to install it and an example API in three steps."
 description: "fastapi-alcazaba, a library for FastAPI with caching, rate limits, idempotency, authentication, webhooks and a task queue. How to install it and an example."
+updated: "2026-12-25"
 ---
 
 Almost every API built with [FastAPI](https://fastapi.tiangolo.com/) ends up needing the same things: a cache to avoid repeating work, a per-client request limit, protection against duplicate payments, sessions, CSRF, signed webhooks, a task queue… And it is almost always written by hand, project after project, with the same subtle security bugs.
 
-**[Alcazaba](https://github.com/nonodev96/fastapi-alcazaba)** (`fastapi-alcazaba`) is the library I wrote so I never have to do that again. It brings those pieces together in a single package, tested against real servers and designed so that the default option is the secure one.
+**[Alcazaba](https://pypi.org/project/fastapi-alcazaba/)** (`fastapi-alcazaba`) is the library I wrote so I never have to do that again. It brings those pieces together in a single package, tested against real servers and designed so that the default option is the secure one.
 
 ## What it includes
 
@@ -266,12 +267,6 @@ from fastapi_alcazaba.backends.redis import RedisBackend
 FastAPICache.init(RedisBackend(redis.from_url("redis://localhost:6379")), prefix="shop")
 ```
 
-The documentation has a production guide with the rest: signing keys, Redis Cluster, metrics and the configuration of each extra.
-
 ## Links
 
-- [Code on GitHub](https://github.com/nonodev96/fastapi-alcazaba)
-- [Documentation](https://nonodev96.github.io/fastapi-alcazaba/)
-- [Examples](https://nonodev96.github.io/fastapi-alcazaba/latest/examples/), each one an app that works as is
 - [Package on PyPI](https://pypi.org/project/fastapi-alcazaba/)
-- [Security model](https://nonodev96.github.io/fastapi-alcazaba/latest/guide/security-model/)

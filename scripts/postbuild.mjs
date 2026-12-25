@@ -268,9 +268,17 @@ ${urls.join('\n')}
 </urlset>
 `;
   await writeFile(join(BROWSER, 'sitemap.xml'), xml);
+  // Content-Signal (https://contentsignals.org): los buscadores y los asistentes
+  // de IA pueden usar la web para responder, pero no para entrenar modelos.
   await writeFile(
     join(BROWSER, 'robots.txt'),
-    `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
+    `User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+Sitemap: ${SITE_URL}/sitemap.xml
+Agentmap: ${SITE_URL}/.well-known/ai-catalog.json
+`
   );
   return routes;
 }

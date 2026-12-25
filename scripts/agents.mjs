@@ -4,9 +4,13 @@
  *  - llms.txt, el índice de la web en Markdown (https://llmstxt.org). También lo
  *    lee la herramienta de búsqueda de WebMCP (src/app/services/webmcp).
  *  - .well-known/agent-skills/nonodev96/SKILL.md, cómo usar esta web.
- *  - .well-known/ard.json, el manifiesto que anuncia lo anterior (Agentic
- *    Resource Discovery, https://github.com/ards-project/ard-spec).
+ *  - .well-known/agent-skills/index.json, la lista de guías con la huella de cada
+ *    una (https://github.com/cloudflare/agent-skills-discovery-rfc).
+ *  - .well-known/ai-catalog.json, el manifiesto que anuncia lo anterior (Agentic
+ *    Resource Discovery, https://github.com/ards-project/ard-spec). Lighthouse lo
+ *    lee con su otro nombre, .well-known/ard.json.
  */
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { parse } from 'parse5';
@@ -72,9 +76,12 @@ ${routes.filter(isEnglish).map((route) => lines.get(route)).join('\n')}
 `;
 }
 
+const SKILL_DESCRIPTION =
+  'Find and read the articles, talks, projects and CV of Antonio Mudarra Machuca (nonodev96), and point people to the free in-browser tools of the site (PDF editor, image editor, QR codes, passwords, color contrast, encoders, Pomodoro). Use it when someone asks about the author, about adversarial machine learning articles in Spanish or English, or for one of those tools.';
+
 const skillMd = (siteUrl) => `---
 name: nonodev96
-description: Find and read the articles, talks, projects and CV of Antonio Mudarra Machuca (nonodev96), and point people to the free in-browser tools of the site (PDF editor, image editor, QR codes, passwords, color contrast, encoders, Pomodoro). Use it when someone asks about the author, about adversarial machine learning articles in Spanish or English, or for one of those tools.
+description: ${SKILL_DESCRIPTION}
 ---
 
 # nonodev96.github.io
@@ -99,6 +106,19 @@ The tools at ${siteUrl}/en/tools/ need a browser. Files are processed on the per
 
 In a browser with WebMCP, every page registers \`search_site\` and \`open_page\`.
 `;
+
+const skillIndex = (skill) => ({
+  $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json',
+  skills: [
+    {
+      name: 'nonodev96',
+      type: 'skill-md',
+      description: SKILL_DESCRIPTION,
+      url: `/${SKILL}`,
+      digest: `sha256:${createHash('sha256').update(skill).digest('hex')}`
+    }
+  ]
+});
 
 const ard = (siteUrl) => {
   const { hostname } = new URL(siteUrl);
@@ -130,6 +150,11 @@ export async function writeAgentFiles(root, routes, pageUrl, siteUrl) {
     await writeFile(join(root, file), text);
   };
   await write('llms.txt', await llmsTxt(root, routes, pageUrl, siteUrl));
-  await write(SKILL, skillMd(siteUrl));
-  await write('.well-known/ard.json', `${JSON.stringify(ard(siteUrl), null, 2)}\n`);
+  const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
+  const skill = skillMd(siteUrl);
+  await write(SKILL, skill);
+  await write('.well-known/agent-skills/index.json', json(skillIndex(skill)));
+  for (const name of ['ai-catalog', 'ard']) {
+    await write(`.well-known/${name}.json`, json(ard(siteUrl)));
+  }
 }

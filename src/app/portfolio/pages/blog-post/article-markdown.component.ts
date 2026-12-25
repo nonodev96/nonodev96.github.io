@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, PLATFORM_ID, inject } from '@angula
 import { isPlatformBrowser } from '@angular/common';
 import { MarkdownComponent } from 'ngx-markdown';
 
+import { canCopy, loadPrism } from '@shared/prism/load-prism';
+
 /**
  * El MarkdownComponent de ngx-markdown, que en la primera carga aprovecha el HTML
  * pre-renderizado: solo le añade los botones de copiar y el color del código.
@@ -26,9 +28,11 @@ export class ArticleMarkdownComponent extends MarkdownComponent {
       !this.emoji &&
       element.childElementCount > 0;
     this.rendered = true;
+    if (this.isBrowser) {
+      await loadPrism();
+      this.clipboard &&= canCopy();
+    }
     if (!reuse) return super.render(markdown, decodeHtml);
-    // Como el original, avisa cuando Angular ha terminado con la página.
-    await Promise.resolve();
     this.markdownService.render(
       element,
       { clipboard: this.clipboard },

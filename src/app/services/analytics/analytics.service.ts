@@ -2,7 +2,6 @@ import { isPlatformBrowser } from '@angular/common';
 import {
   DOCUMENT,
   Injectable,
-  NgZone,
   PLATFORM_ID,
   inject
 } from '@angular/core';
@@ -111,7 +110,6 @@ interface PageState_t {
 export class AnalyticsService {
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
-  private readonly zone = inject(NgZone);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   private started = false;
@@ -137,53 +135,50 @@ export class AnalyticsService {
     this.started = true;
     this.referrer = this.document.referrer;
 
-    // Fuera de la zona de Angular: los listeners no disparan detección de cambios.
-    this.zone.runOutsideAngular(() => {
-      this.router.events
-        .pipe(
-          filter(
-            (e: RouterEvent): e is NavigationStart | NavigationEnd =>
-              e instanceof NavigationStart || e instanceof NavigationEnd
-          )
+    this.router.events
+      .pipe(
+        filter(
+          (e: RouterEvent): e is NavigationStart | NavigationEnd =>
+            e instanceof NavigationStart || e instanceof NavigationEnd
         )
-        .subscribe((e) => {
-          if (e instanceof NavigationStart) {
-            if (this.pageCount > 0) {
-              this.navigationTrigger =
-                e.navigationTrigger === 'popstate' ? 'back_forward' : 'spa';
-            }
-          } else {
-            this.onNavigationEnd(e.urlAfterRedirects);
+      )
+      .subscribe((e) => {
+        if (e instanceof NavigationStart) {
+          if (this.pageCount > 0) {
+            this.navigationTrigger =
+              e.navigationTrigger === 'popstate' ? 'back_forward' : 'spa';
           }
-        });
-
-      const w = this.document.defaultView;
-      if (!w) return;
-      const opts = { passive: true } as const;
-      w.addEventListener('scroll', () => this.onScroll(), opts);
-      this.document.addEventListener('click', (e) => this.onClick(e), {
-        capture: true
+        } else {
+          this.onNavigationEnd(e.urlAfterRedirects);
+        }
       });
-      // Clic con la rueda: abre en otra pestaña y no dispara "click".
-      this.document.addEventListener(
-        'auxclick',
-        (e) => (e as MouseEvent).button === 1 && this.onClick(e),
-        { capture: true }
-      );
-      this.document.addEventListener('copy', () => this.onCopy());
-      this.document.addEventListener('visibilitychange', () =>
-        this.onVisibility()
-      );
-      w.addEventListener('pagehide', () => this.closePage('page_hide'));
-      w.addEventListener('error', (e) =>
-        this.exception(e.message || 'error', e.filename, e.lineno)
-      );
-      w.addEventListener('unhandledrejection', (e) =>
-        this.exception(`unhandledrejection: ${String(e.reason)}`)
-      );
-      this.trackWebVitals();
-      this.trackUserContext();
+
+    const w = this.document.defaultView;
+    if (!w) return;
+    const opts = { passive: true } as const;
+    w.addEventListener('scroll', () => this.onScroll(), opts);
+    this.document.addEventListener('click', (e) => this.onClick(e), {
+      capture: true
     });
+    // Clic con la rueda: abre en otra pestaña y no dispara "click".
+    this.document.addEventListener(
+      'auxclick',
+      (e) => (e as MouseEvent).button === 1 && this.onClick(e),
+      { capture: true }
+    );
+    this.document.addEventListener('copy', () => this.onCopy());
+    this.document.addEventListener('visibilitychange', () =>
+      this.onVisibility()
+    );
+    w.addEventListener('pagehide', () => this.closePage('page_hide'));
+    w.addEventListener('error', (e) =>
+      this.exception(e.message || 'error', e.filename, e.lineno)
+    );
+    w.addEventListener('unhandledrejection', (e) =>
+      this.exception(`unhandledrejection: ${String(e.reason)}`)
+    );
+    this.trackWebVitals();
+    this.trackUserContext();
   }
 
   /** Lo llama SeoService.set() con el título y el tipo de cada página. */
@@ -245,9 +240,9 @@ export class AnalyticsService {
       this.flushPageView(url, this.lastMeta);
       return;
     }
-    // Fuera de la zona: un temporizador pendiente retrasaría la hidratación.
-    const timer = this.zone.runOutsideAngular(() =>
-      setTimeout(() => this.flushPageView(url, null), PAGE_META_TIMEOUT_MS)
+    const timer = setTimeout(
+      () => this.flushPageView(url, null),
+      PAGE_META_TIMEOUT_MS
     );
     this.pending = { url, timer };
   }

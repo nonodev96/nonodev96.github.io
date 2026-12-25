@@ -4,7 +4,6 @@ import {
   Component,
   DestroyRef,
   type ElementRef,
-  NgZone,
   afterNextRender,
   computed,
   effect,
@@ -107,14 +106,10 @@ export class PomodoroTasksComponent {
   constructor() {
     // Al abrir el formulario se escribe directamente en él.
     effect(() => this.first()?.nativeElement.focus());
-    const zone = inject(NgZone);
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       this.now.set(Date.now());
-      // Fuera de la zona: un temporizador pendiente retrasaría la hidratación.
-      const id = zone.runOutsideAngular(() =>
-        setInterval(() => this.now.set(Date.now()), 10_000)
-      );
+      const id = setInterval(() => this.now.set(Date.now()), 10_000);
       destroyRef.onDestroy(() => clearInterval(id));
     });
   }

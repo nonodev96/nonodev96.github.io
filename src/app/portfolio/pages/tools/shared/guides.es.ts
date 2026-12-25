@@ -1,0 +1,353 @@
+import type { Guides_t } from './guides';
+
+export const GUIDES_ES: Guides_t = {
+  pomodoro: {
+    steps: [
+      'Apunta las tareas de hoy y cuántos pomodoros crees que te llevará cada una.',
+      'Elige una y empieza: son 25 minutos de concentración y 5 de descanso.',
+      'Cada cuatro pomodoros toca un descanso largo, de 15 minutos.'
+    ],
+    faq: [
+      ['¿Qué es la técnica Pomodoro?', 'Una forma de repartir el trabajo en bloques cortos con descansos entre medias. Durante el bloque solo se atiende una tarea; lo que surja se apunta para después.'],
+      ['¿Puedo cambiar los tiempos?', 'Sí. En los ajustes eliges la duración de cada fase, de 1 a 180 minutos, y cada cuántos pomodoros llega el descanso largo.'],
+      ['¿Dónde se guarda mi historial?', 'Solo en este navegador. Puedes descargarlo en CSV desde el informe; si borras los datos del navegador, se pierde.']
+    ]
+  },
+  qr: {
+    steps: [
+      'Elige si el código llevará un enlace o texto, o los datos de una red WiFi.',
+      'Escribe el contenido y, si quieres, cambia los colores y la corrección de errores.',
+      'Pruébalo con la cámara del móvil y descárgalo en SVG o PNG.'
+    ],
+    faq: [
+      ['¿Caduca el código QR?', 'No. El contenido va dentro del propio dibujo, sin acortadores ni servidores por medio. Un enlace funciona mientras exista la página a la que lleva.'],
+      ['¿SVG o PNG?', 'SVG para imprimir, porque se amplía sin perder nitidez. PNG, de unos 1024 px, para documentos, webs y mensajes.'],
+      ['¿Qué corrección de errores me conviene?', 'La media sirve casi siempre. Súbela si vas a imprimirlo donde se pueda manchar o rozar; a cambio, el dibujo es más denso.']
+    ]
+  },
+  password: {
+    steps: [
+      'Elige la longitud, de 8 a 64 caracteres.',
+      'Marca qué caracteres admite el sitio donde la vas a usar.',
+      'Cópiala y guárdala en un gestor de contraseñas.'
+    ],
+    faq: [
+      ['¿Qué son los bits de entropía?', 'Miden cuántas combinaciones tendría que probar alguien para acertarla: cada bit las dobla. Aquí se considera débil por debajo de 60 bits y fuerte a partir de 90.'],
+      ['¿Es mejor larga o con símbolos?', 'Larga. Añadir caracteres suma más que añadir símbolos, aunque muchos sitios obligan a poner alguno.'],
+      ['¿Es seguro generarla en una web?', 'Esta se crea en tu dispositivo con el generador criptográfico del navegador, y no se guarda ni se envía.']
+    ]
+  },
+  contrast: {
+    steps: [
+      'Escribe o elige el color del texto y el del fondo.',
+      'Mira la relación de contraste y qué niveles cumple.',
+      'Si no llega, oscurece uno de los dos o aclara el otro hasta que cumpla.'
+    ],
+    faq: [
+      ['¿Qué contraste hace falta?', 'Para el nivel AA de WCAG 2.2, 4,5:1 en texto normal y 3:1 en texto grande, iconos y controles. Para el AAA, 7:1 y 4,5:1.'],
+      ['¿Qué se considera texto grande?', 'El de 24 px o más, o el de 18,66 px o más si va en negrita.'],
+      ['¿Basta con cumplir el contraste?', 'No. Además, la información no debe depender solo del color: un error, por ejemplo, necesita también un texto o un icono.']
+    ]
+  },
+  encoder: {
+    steps: [
+      'Elige el algoritmo: bases numéricas, formatos web, cifrados clásicos o hashes.',
+      'Escribe o pega el texto; el resultado aparece al momento.',
+      'Para deshacerlo, cambia a «Decodificar» o usa el resultado como entrada.'
+    ],
+    faq: [
+      ['¿Base64 cifra el texto?', 'No. Solo lo escribe con otros caracteres para que viaje bien por correo, URL o JSON. Cualquiera puede decodificarlo.'],
+      ['¿Se puede deshacer un hash?', 'No. SHA-256 o MD5 dan una huella del texto que sirve para comprobar que no ha cambiado, pero de ella no se recupera el original.'],
+      ['¿MD5 y SHA-1 son seguros?', 'Ya no: se pueden fabricar dos contenidos con la misma huella. Sirven para detectar errores de copia; para lo demás, usa SHA-256.']
+    ]
+  },
+  pdf: {
+    steps: [
+      'Elige la tarea: organizar, convertir, editar o proteger el documento.',
+      'Abre el archivo o arrástralo a la página.',
+      'Descarga el resultado, o sigue con él en otra tarea sin volver a abrirlo.'
+    ],
+    faq: [
+      ['¿Hay límite de tamaño o de archivos?', 'No hay uno fijo: depende de la memoria de tu dispositivo. En un móvil, un PDF de cientos de páginas puede ir lento.'],
+      ['¿Funciona con PDF protegidos?', 'No. Si el documento tiene contraseña o permisos, antes hay que quitárselos con el programa con el que se creó.'],
+      ['¿Puedo cambiar el texto que ya tiene el PDF?', 'No directamente. Puedes escribir encima, añadir imágenes o censurar una zona, pero no reescribir un párrafo existente.']
+    ]
+  },
+  image: {
+    steps: [
+      'Elige la tarea y abre una imagen o varias: también puedes pegarlas.',
+      'Ajusta las opciones viendo el antes y el después.',
+      'Descarga el resultado, en un ZIP si son varias, o sigue con otra tarea.'
+    ],
+    faq: [
+      ['¿Qué formatos admite?', 'Abre JPG, PNG, WebP, AVIF, HEIC, GIF y SVG, y guarda en JPG, PNG, WebP o AVIF. De las animaciones se queda el primer fotograma.'],
+      ['¿Puedo repetir los mismos ajustes otro día?', 'Sí. Guárdalos como preajuste con un nombre: se quedan en este navegador.'],
+      ['¿Qué pasa con la ubicación de la foto?', 'Se quita al guardar, junto con el resto de datos ocultos, en todas las tareas.']
+    ]
+  },
+  'pdf-merge': {
+    steps: [
+      'Añade los PDF y las imágenes que quieras juntar.',
+      'Arrastra las páginas para ordenarlas y borra las que sobren.',
+      'Descarga el documento, entero o solo con las páginas seleccionadas.'
+    ],
+    faq: [
+      ['¿Puedo mezclar PDF con fotos?', 'Sí. Cada imagen JPG, PNG o WebP se convierte en una página con su misma proporción.'],
+      ['¿Se conservan los formularios?', 'Los del primer PDF que tenga formulario y del que incluyas todas las páginas. Los demás quedan como contenido fijo, con lo que tuvieran escrito.']
+    ]
+  },
+  'pdf-split': {
+    steps: [
+      'Abre el PDF.',
+      'Elige si quieres un archivo cada cierto número de páginas o por rangos.',
+      'Descarga el ZIP con todos los documentos.'
+    ],
+    faq: [
+      ['¿Cómo se escriben los rangos?', 'Separados por comas: «1-3, 5, 8-» crea tres archivos, con las páginas 1 a 3, la 5 y de la 8 al final.'],
+      ['¿Y si solo quiero unas páginas sueltas?', 'Selecciónalas en las miniaturas y usa «Solo las seleccionadas»: se descargan juntas en un único PDF.']
+    ]
+  },
+  'pdf-organize': {
+    steps: [
+      'Abre el PDF y mira las miniaturas de todas sus páginas.',
+      'Arrástralas a su sitio, o muévelas con las flechas de cada una.',
+      'Borra las que sobren, añade otras y descarga el resultado.'
+    ],
+    faq: [
+      ['¿Para qué sirve la página en blanco?', 'Para que un capítulo empiece en la cara derecha al imprimir a doble cara, o para dejar sitio a notas.'],
+      ['¿Queda algo de las páginas que borro?', 'No. El archivo nuevo se monta solo con las páginas que dejas.']
+    ]
+  },
+  'pdf-rotate': {
+    steps: [
+      'Abre el PDF.',
+      'Gira todas las páginas a la vez, o selecciona solo las que estén mal.',
+      'Descarga el documento: el giro queda guardado.'
+    ],
+    faq: [
+      ['¿Por qué mi lector no guardaba el giro?', 'Muchos programas solo giran la vista mientras lees. Aquí se cambia la orientación de la página dentro del archivo, así que se ve bien en cualquier lector.'],
+      ['¿Se pierde calidad?', 'No. Solo cambia la orientación: el texto sigue siendo texto y las imágenes no se vuelven a comprimir.']
+    ]
+  },
+  'pdf-images': {
+    steps: [
+      'Elige las fotos o capturas, en JPG, PNG o WebP.',
+      'Ordénalas arrastrando y gira las que lo necesiten.',
+      'Descarga el PDF, con una imagen por página.'
+    ],
+    faq: [
+      ['¿Qué tamaño tienen las páginas?', 'Cada una se ajusta a la proporción de su imagen, con el lado largo de un A4. No quedan márgenes blancos.'],
+      ['¿Sirve para enviar documentos escaneados?', 'Sí, para juntar las fotos de un documento en un solo archivo. El texto seguirá siendo imagen: no se podrá buscar ni copiar.']
+    ]
+  },
+  'pdf-export': {
+    steps: [
+      'Abre el PDF.',
+      'Elige JPG o PNG y la resolución.',
+      'Descarga las imágenes, una por página.'
+    ],
+    faq: [
+      ['¿JPG o PNG?', 'JPG para páginas con fotos, porque ocupa menos. PNG para texto, tablas y dibujos, que quedan más nítidos.'],
+      ['¿Qué resolución elijo?', '96 ppp para verla en pantalla, 150 ppp para compartirla con buena lectura y 300 ppp para imprimirla.']
+    ]
+  },
+  'pdf-text': {
+    steps: [
+      'Abre el PDF.',
+      'Pulsa el botón de texto para extraerlo.',
+      'Se descarga un archivo .txt que puedes abrir en cualquier editor.'
+    ],
+    faq: [
+      ['¿Por qué no sale texto?', 'Porque el documento está escaneado y sus páginas son fotos. Haría falta un programa de reconocimiento de texto (OCR), que esta herramienta no tiene.'],
+      ['¿Se conserva el formato?', 'No: el .txt solo guarda las palabras. Las tablas y las columnas pueden quedar desordenadas.']
+    ]
+  },
+  'pdf-edit': {
+    steps: [
+      'Abre el PDF y ve a la página que quieras cambiar.',
+      'Pulsa «Añadir texto» o «Añadir imagen» y haz clic donde lo quieras.',
+      'Cambia el tamaño y el color, muévelo a su sitio y descarga el archivo.'
+    ],
+    faq: [
+      ['¿Puedo borrar texto del original?', 'Aquí no: solo se añade contenido encima. Para eliminar un dato de verdad usa «Censurar PDF».'],
+      ['¿Admite tildes y otros alfabetos?', 'Sí: tildes, eñes, griego y cirílico. Si algún carácter no se puede escribir, te avisa antes de descargar.']
+    ]
+  },
+  'pdf-forms': {
+    steps: [
+      'Abre el formulario PDF.',
+      'Rellena los campos sobre la propia página.',
+      'Decide si quieres fijar las respuestas y descárgalo.'
+    ],
+    faq: [
+      ['¿Qué significa fijar el formulario?', 'Que las respuestas pasan a ser parte de la página y ya no se pueden cambiar. Déjalo sin fijar si otra persona tiene que completarlo.'],
+      ['¿Y si el PDF no tiene campos?', 'Es un formulario pensado para imprimir. Usa «Añadir texto e imágenes» para escribir encima de cada línea.']
+    ]
+  },
+  'pdf-sign': {
+    steps: [
+      'Abre el documento y ve a la página de la firma.',
+      'Dibuja tu firma con el ratón o el dedo, o sube una imagen.',
+      'Colócala, ajusta su tamaño y descarga el PDF.'
+    ],
+    faq: [
+      ['¿Tiene validez legal?', 'Es la imagen de tu firma, no una firma electrónica con certificado. Puede bastar para un acuerdo sencillo, pero para trámites oficiales suelen pedir certificado digital.'],
+      ['¿Cómo consigo una firma limpia?', 'Fírmala en un papel blanco, hazle una foto y quítale el fondo con el editor de imágenes. Guárdala en PNG y súbela aquí.']
+    ]
+  },
+  'pdf-numbers': {
+    steps: [
+      'Abre el PDF.',
+      'Elige la posición y el formato: «1», «1 / 10» o «Página 1 de 10».',
+      'Indica por qué número empieza y descarga el documento.'
+    ],
+    faq: [
+      ['¿Cómo dejo la portada sin número?', 'Escribe 1 en «Páginas sin numerar al principio». Si también hay un índice, cuenta sus páginas.'],
+      ['¿Puedo numerar un PDF que continúa otro?', 'Sí: cambia el primer número. Si el documento anterior acaba en la 24, empieza por la 25.']
+    ]
+  },
+  'pdf-watermark': {
+    steps: [
+      'Abre el PDF.',
+      'Escribe el texto, por ejemplo «BORRADOR» o «CONFIDENCIAL».',
+      'Ajusta el tamaño, el color y la opacidad, y descarga el resultado.'
+    ],
+    faq: [
+      ['¿Qué opacidad conviene?', 'Una baja: la marca debe verse sin estorbar la lectura. Compruébalo en una página con mucho texto.'],
+      ['¿Impide que copien el documento?', 'No. Avisa de su estado o de su origen, pero el texto se puede seleccionar y la marca se puede quitar con un editor.']
+    ]
+  },
+  'pdf-crop': {
+    steps: [
+      'Abre el PDF.',
+      'Dibuja la zona que quieres conservar, o escribe los márgenes en milímetros.',
+      'Aplícalo a todas las páginas o solo a esa, y descárgalo.'
+    ],
+    faq: [
+      ['¿Lo recortado desaparece del archivo?', 'No: queda oculto y se puede recuperar. Si hay datos privados fuera del recorte, elimínalos con «Censurar PDF».'],
+      ['¿Para qué se recorta un PDF?', 'Sobre todo para leer en un móvil o una tableta sin márgenes anchos, o para quitar los bordes de un escaneado.']
+    ]
+  },
+  'pdf-redact': {
+    steps: [
+      'Abre el PDF.',
+      'Dibuja un rectángulo sobre cada dato que quieras eliminar, en todas las páginas donde aparezca.',
+      'Descarga el censurado y revísalo antes de enviarlo.'
+    ],
+    faq: [
+      ['¿En qué se diferencia de pintar un rectángulo negro?', 'Un rectángulo dibujado encima deja el texto debajo, y se puede copiar. Aquí la página se convierte en imagen y el dato deja de existir en el archivo.'],
+      ['¿Por qué ya no puedo seleccionar el texto?', 'Porque las páginas con zonas marcadas pasan a ser imágenes. Las demás conservan su texto.']
+    ]
+  },
+  'pdf-metadata': {
+    steps: [
+      'Abre el PDF y mira qué datos guarda.',
+      'Cambia los que quieras o bórralos todos.',
+      'Descarga el archivo con los datos nuevos.'
+    ],
+    faq: [
+      ['¿Qué datos lleva un PDF?', 'El título, el autor, el programa con el que se hizo y las fechas de creación y modificación. Suelen ponerse solos, a veces con tu nombre de usuario.'],
+      ['¿Para qué sirve el título?', 'Es el que muestran muchos lectores en la pestaña, y a menudo los buscadores. Uno claro ayuda más que «Documento1».']
+    ]
+  },
+  'image-crop': {
+    steps: [
+      'Abre la imagen.',
+      'Mueve el recuadro, elige una proporción o un tamaño para redes.',
+      'Descárgala con las medidas que ves en pantalla.'
+    ],
+    faq: [
+      ['¿Qué proporción uso?', '1:1 para fotos de perfil, 4:5 para publicaciones verticales, 16:9 para vídeo y presentaciones, y 9:16 para historias.'],
+      ['¿Puedo quitar los bordes blancos sin medir?', 'Sí. «Quitar márgenes vacíos» busca dónde empieza el contenido y ajusta el recorte en cada imagen.']
+    ]
+  },
+  'image-rotate': {
+    steps: [
+      'Abre una foto o varias.',
+      'Gíralas a la izquierda o a la derecha, voltéalas o endereza el horizonte.',
+      'Descarga el resultado.'
+    ],
+    faq: [
+      ['¿Por qué mi foto sale tumbada en otras webs?', 'El móvil guarda la orientación como un dato aparte que algunos programas no leen. Al guardarla aquí, los píxeles ya quedan en su posición.'],
+      ['¿Por qué se recorta al enderezar?', 'Al inclinar la foto quedarían esquinas vacías. Se corta lo justo para que no se vean.']
+    ]
+  },
+  'image-resize': {
+    steps: [
+      'Abre una imagen o varias.',
+      'Escribe el ancho o el alto en píxeles, o elige un porcentaje.',
+      'Comprueba las medidas nuevas y descárgalas.'
+    ],
+    faq: [
+      ['¿Qué tamaño necesito para una web?', 'El ancho con el que se va a ver, o el doble si quieres que se vea nítida en pantallas de alta densidad. Más grande solo la hace más lenta.'],
+      ['¿Puedo ampliar una imagen pequeña?', 'Sí, hasta el 200 % o las medidas que escribas, pero no gana detalle y se verá más blanda.']
+    ]
+  },
+  'image-convert': {
+    steps: [
+      'Abre las imágenes, también las HEIC de un iPhone.',
+      'Elige el formato y baja la calidad hasta que notes la diferencia.',
+      'Mira cuánto ocupa antes y después, y descárgalas.'
+    ],
+    faq: [
+      ['¿Qué formato elijo?', 'JPG si tiene que abrirse en cualquier sitio, WebP o AVIF para webs porque ocupan menos, y PNG para capturas, logos y transparencias.'],
+      ['¿Qué calidad es buena?', 'Entre 75 y 85 casi no se nota la diferencia en fotos. Compara el antes y el después en las zonas con texto o bordes marcados.'],
+      ['¿Cómo reduzco un PNG?', 'Baja su número de colores. En capturas y dibujos suele ahorrar mucho sin que se note.']
+    ]
+  },
+  'image-adjust': {
+    steps: [
+      'Abre una foto o varias.',
+      'Mueve el brillo, el contraste y la saturación, o pásala a blanco y negro.',
+      'Compara el antes y el después, y descárgala.'
+    ],
+    faq: [
+      ['¿Por dónde empiezo con una foto oscura?', 'Sube primero el brillo y después un poco el contraste, para que no quede lavada. La saturación, al final y con moderación.'],
+      ['¿Puedo dar el mismo aspecto a varias?', 'Sí: con «Los mismos ajustes para todas las imágenes», o guardando un preajuste para otro día.']
+    ]
+  },
+  'image-background': {
+    steps: [
+      'Abre la foto.',
+      'Pulsa «Quitar el fondo»: la primera vez descarga el modelo, de unos 5 MB.',
+      'Déjalo transparente o elige un color, y descárgala.'
+    ],
+    faq: [
+      ['¿Con qué fotos sale mejor?', 'Con una persona, un animal o un objeto que destaque sobre el fondo y tenga buena luz. El pelo fino y el cristal son lo más difícil.'],
+      ['¿En qué formato la guardo?', 'PNG, WebP o AVIF conservan la transparencia. El JPG no la admite: el fondo quedaría blanco.']
+    ]
+  },
+  'image-text': {
+    steps: [
+      'Abre una foto o varias.',
+      'Añade un texto o tu logo y colócalo donde quieras.',
+      'Ajusta el tamaño, el giro y la opacidad, y descárgalas.'
+    ],
+    faq: [
+      ['¿Cómo hago una marca de agua difícil de quitar?', 'Márcala como repetida por toda la imagen, con poca opacidad y algo de giro. En una esquina basta con recortar.'],
+      ['¿Puedo marcar todas mis fotos a la vez?', 'Sí. Ábrelas juntas, mantén los mismos ajustes para todas y descárgalas en un ZIP.']
+    ]
+  },
+  'image-hide': {
+    steps: [
+      'Abre la foto.',
+      'Dibuja un recuadro sobre cada cara, matrícula o dato.',
+      'Elige si se pixela o se tapa, y descárgala.'
+    ],
+    faq: [
+      ['¿Pixelar o tapar?', 'Pixelar queda más discreto en caras. Para textos y números, tapa: a veces se pueden adivinar aunque estén pixelados.'],
+      ['¿Se puede recuperar lo que tapo?', 'No. La imagen se guarda con los píxeles ya cambiados, sin capas ni copia del original.']
+    ]
+  },
+  'image-metadata': {
+    steps: [
+      'Abre las fotos, también las HEIC.',
+      'Mira qué guardan: lugar, fecha, cámara, programa o autor.',
+      'Descárgalas sin esos datos.'
+    ],
+    faq: [
+      ['¿Qué riesgo tiene compartir una foto con ubicación?', 'Si la hiciste en casa, puede decir dónde vives con pocos metros de error. Pasa sobre todo al enviarla como archivo o por correo.'],
+      ['¿Las redes sociales no los quitan ya?', 'Muchas los quitan de la foto publicada, pero antes la han recibido entera. Limpiarla antes de subirla no depende de lo que haga cada red.']
+    ]
+  }
+};

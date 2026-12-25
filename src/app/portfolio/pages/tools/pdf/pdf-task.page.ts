@@ -71,7 +71,8 @@ export class PdfTaskPage {
   readonly section = computed(() => ({
     ...this.ui().tasks[this.task],
     path: this.i18n.pdfTaskPath(this.task),
-    back: this.ui().allTasks
+    back: this.ui().allTasks,
+    guide: `pdf-${this.task}` as const
   }));
   readonly accept = this.setup.images
     ? 'image/*'

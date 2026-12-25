@@ -133,7 +133,8 @@ export class ImageTaskPage {
   readonly section = computed(() => ({
     ...this.ui().tasks[this.task],
     path: this.i18n.imageTaskPath(this.task),
-    back: this.ui().allTasks
+    back: this.ui().allTasks,
+    guide: `image-${this.task}` as const
   }));
   readonly items = this.store.items;
   readonly current = this.store.current;

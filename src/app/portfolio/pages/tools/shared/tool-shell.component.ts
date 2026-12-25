@@ -12,6 +12,8 @@ import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { ToolKey_t } from '@app/portfolio/i18n/lang';
 import { SeoService, ogImagePath } from '@app/services/seo/seo.service';
 import { TOOLS_UI } from '../tools.i18n';
+import type { GuideKey_t } from './guides';
+import { ToolGuideComponent } from './tool-guide.component';
 
 export interface ToolSection_t {
   title: string;
@@ -20,12 +22,14 @@ export interface ToolSection_t {
   path: string;
   /** Texto del enlace a la portada de la herramienta. */
   back: string;
+  /** Sus pasos y dudas habituales (guides.ts). */
+  guide: GuideKey_t;
 }
 
 /** Marco común de una herramienta: título, metadatos y enlace al listado. */
 @Component({
   selector: 'nn-tool-shell',
-  imports: [RouterLink],
+  imports: [RouterLink, ToolGuideComponent],
   template: `
     @let meta = section() ?? ui().items[tool()];
     <section class="s-section s-section--first head">
@@ -50,6 +54,12 @@ export interface ToolSection_t {
         </div>
       </div>
     </section>
+    <!-- Va en el HTML; su código solo se descarga al llegar desde otra página. -->
+    @defer (on immediate; hydrate never) {
+      <section class="s-section s-section--paper">
+        <nn-tool-guide [guideKey]="section()?.guide ?? tool()"></nn-tool-guide>
+      </section>
+    }
   `,
   styles: `
     .head { padding-bottom: 3rem; }

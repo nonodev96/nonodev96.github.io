@@ -24,11 +24,12 @@ keywords:
   - Open source
 summary: "Alcazaba es mi librería para FastAPI: caché de respuestas, límites de tasa, idempotencia, autenticación, autorización, webhooks, cola de tareas y más, en un solo paquete pensado con la seguridad por delante. Vemos qué incluye, cómo se instala y una API de ejemplo en tres pasos."
 description: "fastapi-alcazaba, una librería para FastAPI con caché, límites de tasa, idempotencia, autenticación, webhooks y cola de tareas. Instalación y ejemplo."
+updated: "2026-12-25"
 ---
 
 Casi todas las APIs hechas con [FastAPI](https://fastapi.tiangolo.com/) acaban necesitando lo mismo: una caché para no repetir trabajo, un límite de peticiones por cliente, protección contra pagos duplicados, sesiones, CSRF, webhooks firmados, una cola de tareas… Y casi siempre se escribe a mano, proyecto tras proyecto, con los mismos fallos de seguridad sutiles.
 
-**[Alcazaba](https://github.com/nonodev96/fastapi-alcazaba)** (`fastapi-alcazaba`) es la librería que he escrito para no volver a hacerlo. Reúne esas piezas en un solo paquete, probadas contra servidores reales y diseñadas para que la opción por defecto sea la segura.
+**[Alcazaba](https://pypi.org/project/fastapi-alcazaba/)** (`fastapi-alcazaba`) es la librería que he escrito para no volver a hacerlo. Reúne esas piezas en un solo paquete, probadas contra servidores reales y diseñadas para que la opción por defecto sea la segura.
 
 ## Qué incluye
 
@@ -266,12 +267,6 @@ from fastapi_alcazaba.backends.redis import RedisBackend
 FastAPICache.init(RedisBackend(redis.from_url("redis://localhost:6379")), prefix="tienda")
 ```
 
-La documentación tiene una guía de puesta en producción con el resto: claves de firma, Redis Cluster, métricas y la configuración de cada extra.
-
 ## Enlaces
 
-- [Código en GitHub](https://github.com/nonodev96/fastapi-alcazaba)
-- [Documentación](https://nonodev96.github.io/fastapi-alcazaba/)
-- [Ejemplos](https://nonodev96.github.io/fastapi-alcazaba/latest/examples/), cada uno una app que funciona tal cual
 - [Paquete en PyPI](https://pypi.org/project/fastapi-alcazaba/)
-- [Modelo de seguridad](https://nonodev96.github.io/fastapi-alcazaba/latest/guide/security-model/)

@@ -28,6 +28,7 @@ keywords:
   - SPA
 summary: "How I measure this site with Google Analytics 4 and Google Tag Manager without breaking the GDPR. What each piece is (property, stream, event, container, tag, trigger, variable, dataLayer), why an Angular SPA needs virtual page views, how to set up Consent Mode v2 and a custom cookie banner, and how to configure GTM and GA4 step by step and check that it all works."
 description: "How to measure an Angular site with Google Analytics 4 and Tag Manager under the GDPR: dataLayer, virtual page views, Consent Mode v2 and a cookie banner."
+updated: "2026-12-25"
 ---
 
 Adding Google Analytics to a site looks like a matter of pasting a `<script>` and forgetting about it. In an Angular application, and living in the European Union, that shortcut fails on two fronts at once:
@@ -167,7 +168,9 @@ There are two ways to apply it and the difference matters:
 | If they accept | Full measurement. | Full measurement. |
 | Modelling in GA4 | No data to model from. | GA4 estimates the visits of those who rejected (with enough traffic). |
 
-Advanced mode **stores no cookies** without consent, but it does send requests to Google from the visitor's browser, and those carry their IP. There is debate on whether that also needs consent under ePrivacy. Basic mode is the conservative option; advanced mode gives better data. This site uses advanced mode, and in section 5.5 I explain how to switch to basic with one setting in GTM.
+Advanced mode **stores no cookies** without consent, but it does send requests to Google from the visitor's browser, and those carry their IP. There is debate on whether that also needs consent under ePrivacy. Basic mode is the conservative option; advanced mode gives better data. The code in this article is for advanced mode, and in section 5.5 I explain how to switch to basic with one setting in GTM.
+
+> **Update (December 2026):** this site started with advanced mode and now uses basic: GTM is not downloaded until you accept. That way nothing is sent to Google without permission, and the first visit loads less JavaScript.
 
 ## 4. The Angular implementation
 

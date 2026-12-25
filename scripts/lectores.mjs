@@ -82,8 +82,8 @@ const escapeHtml = (text) =>
 
 /** Parte la página en lo de antes, el contenido del artículo y lo de después. */
 function splitPage(page) {
-  const start = page.indexOf('>', page.indexOf('<markdown')) + 1;
-  const end = page.lastIndexOf('</markdown>');
+  const start = page.indexOf('>', page.indexOf('<nn-article-markdown')) + 1;
+  const end = page.lastIndexOf('</nn-article-markdown>');
   if (!start || end < start) throw new Error('lectores: la página no tiene artículo');
   return [page.slice(0, start), page.slice(start, end), page.slice(end)];
 }

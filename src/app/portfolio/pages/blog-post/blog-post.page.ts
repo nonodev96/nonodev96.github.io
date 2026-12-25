@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { MarkdownComponent } from 'ngx-markdown';
+import type { MarkdownComponent } from 'ngx-markdown';
 
 import { type Seo_t, SeoService } from '@app/services/seo/seo.service';
 import { AnalyticsService } from '@app/services/analytics/analytics.service';
@@ -34,15 +34,16 @@ import {
   readingMinutes,
   relatedEntries
 } from '@app/portfolio/blog-posts';
+import { ArticleMarkdownComponent } from './article-markdown.component';
 import type { LoadedPost_t } from './blog-post.resolver';
-import { loadPlugins, readyPlugins } from './post-plugins';
+import { emojiReady, loadEmoji, renderDiagrams } from './post-plugins';
 
 /** Fórmulas $...$ o $$...$$, que pinta KaTeX. */
 const MATH_RE = /\$\$[\s\S]+?\$\$|\$[^$\n]+\$/;
 
 @Component({
   selector: 'nn-portfolio-blog-post',
-  imports: [RouterLink, MarkdownComponent],
+  imports: [RouterLink, ArticleMarkdownComponent],
   templateUrl: './blog-post.page.html',
   styleUrl: './blog-post.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -66,8 +67,7 @@ export class PortfolioBlogPostPage implements OnInit {
   readonly notFound = signal(false);
   /** Otras entradas, para seguir leyendo. */
   readonly related = signal<BlogEntry_t[]>([]);
-  /** Solo se activan si el post los usa y su librería ya está cargada. */
-  readonly useMermaid = signal(false);
+  /** Solo si el post los usa y su librería ya está cargada. */
   readonly useEmoji = signal(false);
 
   readonly katexOptions: MarkdownComponent['katexOptions'] = {
@@ -86,24 +86,28 @@ export class PortfolioBlogPostPage implements OnInit {
   }
 
   /**
-   * Convierte los huecos de los gráficos en gráficos interactivos y los bloques
-   * ```quantum y ```adversarial en animaciones de Three.js.
+   * Convierte los huecos de los gráficos en gráficos interactivos, los bloques
+   * ```mermaid en diagramas y los ```quantum y ```adversarial en animaciones de
+   * Three.js. Cada uno se monta cuando está a punto de entrar en pantalla.
    */
   async onMarkdownReady(): Promise<void> {
     if (!this.isBrowser) return;
     this.disposeWidgets();
-    const root = this.host.nativeElement.querySelector<HTMLElement>('markdown');
+    const root = this.host.nativeElement.querySelector<HTMLElement>('nn-article-markdown');
     if (!root) return;
     const disposeScroll = this.makeScrollablesFocusable(root);
     const lang = this.i18n.lang();
     // Antes del primer await: los dibujos ya están puestos y no debe verse el cambio.
     const disposeCharts = renderCharts(root, this.charts, lang);
-    this.disposeWidgets = () => {
+    const disposeDiagrams = renderDiagrams(root);
+    const disposeStatic = () => {
       disposeScroll();
       disposeCharts();
+      disposeDiagrams();
     };
+    this.disposeWidgets = disposeStatic;
     const [disposeQuantum, disposeAdversarial] = await Promise.all([
-      // Three.js (unos 600 kB) solo se descarga si el post tiene animaciones.
+      // Three.js solo se descarga al acercarse a la primera animación.
       root.querySelector('code.language-quantum')
         ? import('@app/portfolio/quantum').then((m) => m.renderQuantum(root, lang))
         : () => {},
@@ -114,8 +118,7 @@ export class PortfolioBlogPostPage implements OnInit {
         : () => {}
     ]);
     this.disposeWidgets = () => {
-      disposeScroll();
-      disposeCharts();
+      disposeStatic();
       disposeQuantum();
       disposeAdversarial();
     };
@@ -222,16 +225,14 @@ export class PortfolioBlogPostPage implements OnInit {
     if (MATH_RE.test(post.content)) this.loadKatexStyles();
     // Sin await si no hace falta: el post se pinta a la primera y Angular
     // aprovecha el HTML pre-renderizado en lugar de vaciar la página. En la
-    // primera carga los plugins ya vienen de blogPostResolver.
+    // primera carga los emojis ya vienen de blogPostResolver.
     if (this.isBrowser) {
-      const loading = loadPlugins(post.content);
+      const loading = loadEmoji(post.content);
       if (loading) {
         this.post.set(null);
         await loading;
       }
-      const ready = readyPlugins(post.content);
-      this.useMermaid.set(ready.mermaid);
-      this.useEmoji.set(ready.emoji);
+      this.useEmoji.set(emojiReady(post.content));
     }
     await this.setContent(post);
   }

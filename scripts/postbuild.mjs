@@ -1,8 +1,11 @@
 /**
  * Pasos tras `ng build` para la versión publicada en GitHub Pages:
  *
- *  - sitemap.xml y robots.txt, con todas las páginas pre-renderizadas.
- *  - rss.xml, con las entradas del blog en español.
+ *  - sitemap.xml y robots.txt, con todas las páginas pre-renderizadas y su
+ *    versión en el otro idioma.
+ *  - Los RSS del blog (/rss.xml y /en/rss.xml) y de las charlas
+ *    (/charlas/rss.xml y /en/talks/rss.xml). El perfil de GitHub
+ *    (nonodev96/nonodev96) lee los que están en inglés.
  *  - og/*.png, la imagen de vista previa (Open Graph, 1200x630) de cada página
  *    y de cada entrada. SeoService (src/app/services/seo) apunta a ellas.
  *  - 404.html, la versión de la SPA sin pre-renderizar, para que las rutas que
@@ -15,12 +18,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import fm from 'front-matter';
 import { Resvg } from '@resvg/resvg-js';
+import ts from 'typescript';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist/nonodev96');
 const BROWSER = join(DIST, 'browser');
 const BLOG_DIR = join(ROOT, 'src/assets/blog');
 const TALKS_DIR = join(ROOT, 'src/assets/talks');
+const PORTFOLIO = join(ROOT, 'src/app/portfolio');
 const FONTS = join(ROOT, 'src/assets/fonts/DM_Mono');
 
 const SITE_URL = 'https://nonodev96.github.io';
@@ -74,6 +79,19 @@ const escapeXml = (s) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
 
+/** Importa un módulo TypeScript de la web. `replace` cambia las rutas de sus import. */
+async function importTs(file, replace = {}) {
+  const { outputText } = ts.transpileModule(await readFile(join(PORTFOLIO, file), 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 }
+  });
+  const code = Object.entries(replace).reduce(
+    (text, [from, to]) => text.replaceAll(`'${from}'`, `'${to}'`),
+    outputText
+  );
+  const url = `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`;
+  return { url, module: await import(url) };
+}
+
 /* ------------------------------------------------------------------ posts */
 
 /** Igual que readingMinutes() de src/app/portfolio/blog-posts.ts. */
@@ -102,6 +120,8 @@ async function readPosts() {
       const date = (a.chips ?? []).find((c) => c.icon?.includes('calendar'))?.label ?? '';
       posts.push({
         lang,
+        // Idioma del texto: el español si la entrada no está traducida.
+        contentLang: lang === 'en' && !item.filename_en ? 'es' : lang,
         slug: item.slug,
         path: `${lang === 'en' ? '/en' : ''}/blog/${item.slug}`,
         title: String(a.title ?? '').trim(),
@@ -133,26 +153,68 @@ async function readTalks() {
   return talks;
 }
 
+/**
+ * Todas las charlas y talleres de portfolio.data.ts, para el RSS. Enlazan a su
+ * presentación en esta web o, si no la tienen, a su material.
+ */
+async function readWorkshops() {
+  const list = JSON.parse(await readFile(join(TALKS_DIR, 'list-talks.json'), 'utf8'));
+  const translated = new Set(list.data.filter((t) => t.filename_en).map((t) => t.slug));
+  const es = await importTs('portfolio.data.ts');
+  const en = await importTs('portfolio.data.en.ts', { './portfolio.data': es.url });
+  const kinds = {
+    es: { Charla: 'Charla', Taller: 'Taller' },
+    en: { Charla: 'Talk', Taller: 'Workshop' }
+  };
+  const read = (lang, workshops) =>
+    workshops
+      .map((w) => {
+        const own = w.slides?.startsWith('/');
+        return {
+          url: own ? pageUrl(w.slides) : w.links[0]?.url ?? w.slides ?? w.video,
+          title: w.title,
+          summary: w.description,
+          date: w.date ?? '',
+          // El material está en español, salvo las presentaciones traducidas.
+          contentLang: own && translated.has(w.slides.split('/').pop()) ? lang : 'es',
+          categories: [kinds[lang][w.kind], ...w.topics]
+        };
+      })
+      .sort((a, b) => b.date.localeCompare(a.date));
+  return { es: read('es', es.module.WORKSHOPS), en: read('en', en.module.WORKSHOPS) };
+}
+
 /* --------------------------------------------------------- sitemap, robots */
 
 async function writeSitemap(routes, posts) {
+  const { langFromUrl, translateUrl } = (await importTs('i18n/lang.ts')).module;
+  const all = new Set(routes);
   const byPath = new Map(posts.map((p) => [p.path, p]));
   const lastPost = posts[0]?.date;
   const urls = routes.map((route) => {
     const post = byPath.get(route);
     const isIndex = ['/', '/blog', '/en', '/en/blog'].includes(route);
     const lastmod = post?.date || (isIndex ? lastPost : '');
+    // Versiones de la página en cada idioma, si existen las dos.
+    const es = langFromUrl(route) === 'es' ? route : translateUrl(route, 'es');
+    const en = translateUrl(es, 'en');
+    const alternates =
+      all.has(es) && all.has(en) && (route === es || route === en)
+        ? [['es', es], ['en', en], ['x-default', es]].map(
+            ([lang, path]) =>
+              `    <xhtml:link rel="alternate" hreflang="${lang}" href="${escapeXml(pageUrl(path))}"/>`
+          )
+        : [];
     return [
       '  <url>',
       `    <loc>${escapeXml(pageUrl(route))}</loc>`,
-      lastmod ? `    <lastmod>${lastmod}</lastmod>` : '',
+      ...(lastmod ? [`    <lastmod>${lastmod}</lastmod>`] : []),
+      ...alternates,
       '  </url>'
-    ]
-      .filter(Boolean)
-      .join('\n');
+    ].join('\n');
   });
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.join('\n')}
 </urlset>
 `;
@@ -165,33 +227,75 @@ ${urls.join('\n')}
 
 /* -------------------------------------------------------------------- RSS */
 
-async function writeRss(posts) {
-  const items = posts.map((p) => {
-    const url = pageUrl(p.path);
-    return `    <item>
-      <title>${escapeXml(p.title)}</title>
-      <link>${escapeXml(url)}</link>
-      <guid isPermaLink="true">${escapeXml(url)}</guid>
-      ${p.date ? `<pubDate>${new Date(`${p.date}T00:00:00Z`).toUTCString()}</pubDate>` : ''}
-      <description>${escapeXml(p.summary)}</description>
-${p.categories.map((c) => `      <category>${escapeXml(c)}</category>`).join('\n')}
-    </item>`;
-  });
-  const updated = posts[0]?.date ? new Date(`${posts[0].date}T00:00:00Z`) : new Date();
+const rssDate = (date) => new Date(date).toUTCString();
+
+/** Los RSS de la web. `path` es la página de la que habla cada uno. */
+const FEEDS = {
+  blog: {
+    es: {
+      file: 'rss.xml',
+      path: '/blog',
+      title: `Blog de ${AUTHOR}`,
+      description:
+        'Notas sobre IA, aprendizaje adversario, ciberseguridad, JavaScript y visualización de datos.'
+    },
+    en: {
+      file: 'en/rss.xml',
+      path: '/en/blog',
+      title: `${AUTHOR}’s blog`,
+      description:
+        'Notes on AI, adversarial learning, cybersecurity, JavaScript and data visualization.'
+    }
+  },
+  talks: {
+    es: {
+      file: 'charlas/rss.xml',
+      path: '/charlas',
+      title: `Charlas y talleres de ${AUTHOR}`,
+      description: 'Charlas y talleres, con sus diapositivas y su material.'
+    },
+    en: {
+      file: 'en/talks/rss.xml',
+      path: '/en/talks',
+      title: `Talks and workshops by ${AUTHOR}`,
+      description: 'Talks and workshops, with their slides and materials.'
+    }
+  }
+};
+
+/** Escribe un RSS 2.0. Los elementos van ya ordenados, del más nuevo al más antiguo. */
+async function writeRss(feed, lang, items) {
+  const entries = items.map((item) =>
+    [
+      '    <item>',
+      `      <title>${escapeXml(item.title)}</title>`,
+      `      <link>${escapeXml(item.url)}</link>`,
+      `      <guid isPermaLink="true">${escapeXml(item.url)}</guid>`,
+      ...(item.date ? [`      <pubDate>${rssDate(item.date)}</pubDate>`] : []),
+      `      <dc:creator>${escapeXml(AUTHOR)}</dc:creator>`,
+      `      <dc:language>${item.contentLang}</dc:language>`,
+      `      <description>${escapeXml(item.summary)}</description>`,
+      ...item.categories.map((c) => `      <category>${escapeXml(c)}</category>`),
+      '    </item>'
+    ].join('\n')
+  );
+  const updated = items.find((item) => item.date)?.date;
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>Blog de ${escapeXml(AUTHOR)}</title>
-    <link>${SITE_URL}/blog/</link>
-    <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
-    <description>Notas sobre IA, aprendizaje adversario, ciberseguridad, JavaScript y visualización de datos.</description>
-    <language>es</language>
-    <lastBuildDate>${updated.toUTCString()}</lastBuildDate>
-${items.join('\n')}
+    <title>${escapeXml(feed.title)}</title>
+    <link>${pageUrl(feed.path)}</link>
+    <atom:link href="${SITE_URL}/${feed.file}" rel="self" type="application/rss+xml" />
+    <description>${escapeXml(feed.description)}</description>
+    <language>${lang}</language>
+    <lastBuildDate>${updated ? rssDate(updated) : new Date().toUTCString()}</lastBuildDate>
+${entries.join('\n')}
   </channel>
 </rss>
 `;
-  await writeFile(join(BROWSER, 'rss.xml'), xml);
+  const file = join(BROWSER, feed.file);
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, xml);
 }
 
 /* -------------------------------------------------------- Open Graph images */
@@ -252,7 +356,7 @@ async function writeOgImages(posts, talks) {
   const cards = Object.entries(PAGES).map(([path, card]) => ({ path, ...card }));
   cards.push(...talks);
   for (const p of posts) {
-    const meta = ['Blog', p.date, `${p.readingMinutes} min`].filter(Boolean).join(' · ');
+    const meta = ['Blog', p.date, `${p.readingMinutes} min`].filter(Boolean).join(', ');
     cards.push({ path: p.path, eyebrow: meta, title: p.title });
   }
   for (const card of cards) {
@@ -276,12 +380,18 @@ const prerendered = Object.keys(routes).sort();
 const posts = await readPosts();
 
 await writeSitemap(prerendered, posts);
-// El feed es el del blog en español.
-await writeRss(posts.filter((p) => p.lang === 'es'));
+const workshops = await readWorkshops();
+for (const lang of ['es', 'en']) {
+  const entries = posts
+    .filter((p) => p.lang === lang)
+    .map((p) => ({ ...p, url: pageUrl(p.path) }));
+  await writeRss(FEEDS.blog[lang], lang, entries);
+  await writeRss(FEEDS.talks[lang], lang, workshops[lang]);
+}
 const images = await writeOgImages(posts, await readTalks());
 // Rutas sin pre-renderizar: GitHub Pages sirve 404.html y la SPA arranca en el navegador.
 await copyFile(join(BROWSER, 'index.csr.html'), join(BROWSER, '404.html'));
 
 console.log(
-  `postbuild: sitemap (${prerendered.length} URL), rss (${posts.filter((p) => p.lang === 'es').length} entradas), ${images} imágenes de vista previa, 404.html`
+  `postbuild: sitemap (${prerendered.length} URL), rss (${posts.length / 2} entradas y ${workshops.es.length} charlas por idioma), ${images} imágenes de vista previa, 404.html`
 );

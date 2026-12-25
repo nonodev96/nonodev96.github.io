@@ -8,12 +8,22 @@
       <h1>CV</h1>
     </div>
     <div class="s-col-4 intro">
-      <p class="s-lead">{{ profile.title }}. {{ profile.subtitle }}.</p>
+      <p class="headline">{{ profile.title }}<br><span class="s-muted">{{ profile.subtitle }}</span></p>
     </div>
-    <div class="s-col-12 s-actions downloads">
-      @for (d of data.CV_DOWNLOADS; track d.url; let first = $first) {
-        <a class="s-btn" [class.s-btn--outline]="!first" [href]="d.url" target="_blank" rel="noopener">{{ d.label }} (PDF)<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
-      }
+    <div class="s-col-8 about">
+      <hr class="s-accent-rule" aria-hidden="true">
+      <p class="s-lead">{{ profile.about }}</p>
+    </div>
+    <div class="s-col-4 contact">
+      <p class="s-muted">{{ profile.location }}</p>
+      <p><a [href]="'mailto:' + profile.email">{{ profile.email }}</a></p>
+      <div class="s-links">
+        @for (link of profile.links; track link.url) {
+          @if (!link.url.startsWith('mailto:')) {
+            <a class="s-link" [href]="link.url" target="_blank" rel="noopener">{{ link.label }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
+          }
+        }
+      </div>
     </div>
   </div>
 </section>
@@ -35,8 +45,15 @@
               <h3>{{ job.company }}</h3>
               <p class="role">{{ job.role }}, {{ job.place }}</p>
               <ul class="items">
-                @for (item of job.items; track item) {
-                  <li>{{ item }}</li>
+                @for (item of job.items; track item.text) {
+                  <li>
+                    @if (item.url) {
+                      <a class="label" [href]="item.url" target="_blank" rel="noopener">{{ item.label }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>:
+                    } @else if (item.label) {
+                      <span class="label">{{ item.label }}</span>:
+                    }
+                    {{ item.text }}
+                  </li>
                 }
               </ul>
             </div>
@@ -48,6 +65,41 @@
 </section>
 
 <section class="s-section s-section--paper">
+  <div class="s-container s-grid">
+    <div class="s-col-3 s-section-head">
+      <span class="s-eyebrow">{{ t.projectsEyebrow }}</span>
+      <h2>{{ t.projects }}</h2>
+    </div>
+    <div class="s-col-9">
+      <ul class="s-rows">
+        @for (project of featured(); track project.name) {
+          <li class="s-row">
+            <div class="s-row__meta"><span class="s-index">{{ project.years }}</span></div>
+            <div class="s-row__body">
+              <h3><a [href]="project.links[0].url" target="_blank" rel="noopener">{{ project.name }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a></h3>
+              <p class="role">{{ project.tagline }}</p>
+              <p class="s-muted text">{{ project.description }}</p>
+            </div>
+          </li>
+        }
+        @for (pub of data.PUBLICATIONS; track pub.url) {
+          <li class="s-row">
+            <div class="s-row__meta"><span class="s-index">{{ pub.year }}</span></div>
+            <div class="s-row__body">
+              <h3><a [href]="pub.url" target="_blank" rel="noopener">{{ pub.title }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a></h3>
+              <p class="s-muted">{{ pub.authors }}. <em>{{ pub.venue }}</em>.</p>
+            </div>
+          </li>
+        }
+      </ul>
+      <div class="s-links">
+        <a class="s-link s-link--internal" [routerLink]="i18n.path('projects')">{{ t.projectsLink }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s-section">
   <div class="s-container s-grid">
     <div class="s-col-3 s-section-head">
       <span class="s-eyebrow">{{ t.educationEyebrow }}</span>
@@ -69,7 +121,7 @@
   </div>
 </section>
 
-<section class="s-section">
+<section class="s-section s-section--paper">
   <div class="s-container s-grid">
     <div class="s-col-3 s-section-head">
       <span class="s-eyebrow">{{ t.skillsEyebrow }}</span>
@@ -121,13 +173,38 @@
         @for (c of data.CERTIFICATIONS; track c.name) {
           <li class="s-row">
             <div class="s-row__meta"><span class="s-index">{{ c.date }}</span></div>
-            <div class="s-row__body">{{ c.name }}</div>
+            <div class="s-row__body">
+              @if (c.url) {
+                <a class="label" [href]="c.url" target="_blank" rel="noopener">{{ c.name }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
+              } @else {
+                <span class="label">{{ c.name }}</span>
+              }
+              @if (c.issuer) {
+                <p class="s-muted">{{ c.issuer }}</p>
+              }
+            </div>
           </li>
         }
       </ul>
-      <div class="s-links">
-        <a class="s-link" [href]="data.CV_SOURCE" target="_blank" rel="noopener">{{ t.source }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
-      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s-section s-section--paper">
+  <div class="s-container s-grid">
+    <div class="s-col-3 s-section-head">
+      <span class="s-eyebrow">{{ t.additionalEyebrow }}</span>
+      <h2>{{ t.additional }}</h2>
+    </div>
+    <div class="s-col-9">
+      <dl class="s-rows">
+        @for (a of data.ADDITIONAL; track a.label) {
+          <div class="s-row">
+            <dt class="s-row__meta skill-group">{{ a.label }}</dt>
+            <dd class="s-row__body s-muted" style="margin:0">{{ a.text }}</dd>
+          </div>
+        }
+      </dl>
     </div>
   </div>
 </section>

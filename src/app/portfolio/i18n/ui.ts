@@ -37,7 +37,7 @@ const es = {
   },
   home: {
     viewProjects: 'Ver proyectos',
-    downloadCv: 'Descargar CV',
+    viewCv: 'Ver CV',
     focusTitle: 'Áreas de trabajo',
     description:
       'Portfolio de Antonio Mudarra Machuca (nonodev96), ingeniero de software full-stack, cloud e IA en Jaén. Proyectos, charlas, blog, premios y CV.',
@@ -153,8 +153,11 @@ const es = {
     eyebrow: '05 Curriculum vitae',
     experienceEyebrow: 'Trayectoria',
     description:
-      'CV de Antonio Mudarra Machuca, ingeniero de software full-stack, cloud e IA y máster en Seguridad Informática. Experiencia, formación y descargas en PDF.',
+      'CV de Antonio Mudarra Machuca, ingeniero de software full-stack, cloud e IA y máster en Seguridad Informática. Experiencia, proyectos, formación y habilidades.',
     experience: 'Experiencia',
+    projectsEyebrow: 'Selección',
+    projects: 'Proyectos y publicación',
+    projectsLink: 'Todos los proyectos',
     educationEyebrow: 'Formación',
     education: 'Educación',
     skillsEyebrow: 'Stack',
@@ -164,7 +167,8 @@ const es = {
     awardsLink: 'Detalle de los premios',
     certificationsEyebrow: 'Formación continua',
     certifications: 'Certificaciones',
-    source: 'Código LaTeX del CV'
+    additionalEyebrow: 'Además',
+    additional: 'Idiomas y más'
   },
   notFound: {
     pageTitle: 'Página no encontrada',
@@ -177,7 +181,7 @@ const es = {
     links: {
       projects: 'Trabajos académicos premiados, investigación y proyectos personales.',
       blog: 'Artículos sobre IA, seguridad y desarrollo.',
-      cv: 'Experiencia, formación y descarga en PDF.'
+      cv: 'Experiencia, formación y habilidades.'
     }
   }
 };
@@ -213,7 +217,7 @@ const en: Ui_t = {
   },
   home: {
     viewProjects: 'View projects',
-    downloadCv: 'Download CV',
+    viewCv: 'View CV',
     focusTitle: 'Focus areas',
     description:
       'Portfolio of Antonio Mudarra Machuca (nonodev96), full-stack, cloud and AI software engineer in Jaén, Spain. Projects, talks, blog, awards and CV.',
@@ -329,8 +333,11 @@ const en: Ui_t = {
     eyebrow: '05 Curriculum vitae',
     experienceEyebrow: 'Career',
     description:
-      'CV of Antonio Mudarra Machuca, full-stack, cloud and AI software engineer with an MSc in Computer Security. Experience, education and PDF downloads.',
+      'CV of Antonio Mudarra Machuca, full-stack, cloud and AI software engineer with an MSc in Computer Security. Experience, projects, education and skills.',
     experience: 'Experience',
+    projectsEyebrow: 'Selected work',
+    projects: 'Projects and publication',
+    projectsLink: 'All projects',
     educationEyebrow: 'Background',
     education: 'Education',
     skillsEyebrow: 'Stack',
@@ -340,7 +347,8 @@ const en: Ui_t = {
     awardsLink: 'Award details',
     certificationsEyebrow: 'Ongoing learning',
     certifications: 'Certifications',
-    source: 'LaTeX source of the CV'
+    additionalEyebrow: 'Also',
+    additional: 'Languages and more'
   },
   notFound: {
     pageTitle: 'Page not found',
@@ -353,7 +361,7 @@ const en: Ui_t = {
     links: {
       projects: 'Award-winning academic work, research and personal projects.',
       blog: 'Posts on AI, security and development.',
-      cv: 'Experience, education and PDF download.'
+      cv: 'Experience, education and skills.'
     }
   }
 };

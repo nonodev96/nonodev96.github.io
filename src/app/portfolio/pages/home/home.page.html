@@ -14,7 +14,7 @@
       <p class="s-lead">{{ profile.summary }}</p>
       <div class="s-actions hero__actions">
         <a class="s-btn" [routerLink]="i18n.path('projects')">{{ t.viewProjects }}</a>
-        <a class="s-btn s-btn--outline" [href]="data().CV_DOWNLOADS[0].url" target="_blank" rel="noopener">{{ t.downloadCv }}<span class="s-sr-only">{{ i18n.t().layout.newTab }}</span></a>
+        <a class="s-btn s-btn--outline" [routerLink]="i18n.path('cv')">{{ t.viewCv }}</a>
       </div>
     </div>
   </div>

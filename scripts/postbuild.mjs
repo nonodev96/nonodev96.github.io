@@ -10,12 +10,13 @@
  *    RSS (scripts/lectores.mjs), con sus gráficos y diagramas en rss/img/.
  *  - og/*.png, la imagen de vista previa (Open Graph, 1200x630) de cada página
  *    y de cada entrada. SeoService (src/app/services/seo) apunta a ellas.
- *  - 404.html, la versión de la SPA sin pre-renderizar, para que las rutas que
- *    no se generan al compilar sigan funcionando.
+ *  - 404.html, la versión de la SPA sin pre-renderizar, que enseña la página de
+ *    error en cualquier dirección que no existe.
+ *  - Las direcciones antiguas (/talleres, /article/slug…), que llevan a la nueva.
  *
  * Uso: node scripts/postbuild.mjs  (lo lanza `pnpm run build`).
  */
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import fm from 'front-matter';
@@ -130,6 +131,8 @@ async function readPosts() {
         title: String(a.title ?? '').trim(),
         summary: String(a.summary ?? '').trim(),
         date,
+        updated: a.updated ?? date,
+        translated: Boolean(item.filename_en),
         readingMinutes: readingMinutes(body),
         categories: a.categories ?? []
       });
@@ -149,7 +152,8 @@ async function readTalks() {
       talks.push({
         path: lang === 'en' ? `/en/talks/${item.slug}` : `/charlas/${item.slug}`,
         eyebrow: lang === 'en' ? 'Talks' : 'Charlas',
-        title: attributes.title
+        title: attributes.title,
+        translated: Boolean(item.filename_en)
       });
     }
   }
@@ -179,7 +183,7 @@ async function readWorkshops() {
           summary: w.description,
           date: w.date ?? '',
           // El material está en español, salvo las presentaciones traducidas.
-          contentLang: own && translated.has(w.slides.split('/').pop()) ? lang : 'es',
+          contentLang: own && translated.has(w.slides.split('/').filter(Boolean).pop()) ? lang : 'es',
           categories: [kinds[lang][w.kind], ...w.topics]
         };
       })
@@ -189,15 +193,53 @@ async function readWorkshops() {
 
 /* --------------------------------------------------------- sitemap, robots */
 
-async function writeSitemap(routes, posts) {
+/**
+ * Angular genera las redirecciones de app.routes.ts como páginas sin barra final
+ * ni canónica. Aquí se rehacen con la dirección definitiva. Devuelve sus rutas,
+ * que no van en el sitemap.
+ */
+async function writeRedirects(routes) {
+  const redirects = [];
+  for (const route of routes) {
+    const file = join(BROWSER, decodeURI(route), 'index.html');
+    const target = /http-equiv="refresh" content="0; url=([^"]+)"/.exec(
+      await readFile(file, 'utf8')
+    )?.[1];
+    if (!target) continue;
+    const url = escapeXml(pageUrl(decodeURI(target)));
+    await writeFile(
+      file,
+      `<!doctype html>
+<html lang="${route.startsWith('/en/') ? 'en' : 'es'}">
+<head>
+  <meta charset="utf-8">
+  <title>${AUTHOR}</title>
+  <link rel="canonical" href="${url}">
+  <meta http-equiv="refresh" content="0; url=${new URL(url).pathname}">
+</head>
+<body><a href="${url}">${url}</a></body>
+</html>
+`
+    );
+    redirects.push(route);
+  }
+  return redirects;
+}
+
+async function writeSitemap(prerendered, posts, talks) {
   const { langFromUrl, translateUrl } = (await importTs('i18n/lang.ts')).module;
+  // Sin traducción, la página bajo /en tiene su canónica en la española.
+  const untranslated = new Set(
+    [...posts, ...talks].filter((p) => !p.translated && p.path.startsWith('/en/')).map((p) => p.path)
+  );
+  const routes = prerendered.filter((route) => !untranslated.has(route));
   const all = new Set(routes);
   const byPath = new Map(posts.map((p) => [p.path, p]));
-  const lastPost = posts[0]?.date;
+  const lastPost = posts.map((p) => p.updated).sort().pop();
   const urls = routes.map((route) => {
     const post = byPath.get(route);
     const isIndex = ['/', '/blog', '/en', '/en/blog'].includes(route);
-    const lastmod = post?.date || (isIndex ? lastPost : '');
+    const lastmod = post?.updated || (isIndex ? lastPost : '');
     // Versiones de la página en cada idioma, si existen las dos.
     const es = langFromUrl(route) === 'es' ? route : translateUrl(route, 'es');
     const en = translateUrl(es, 'en');
@@ -226,6 +268,7 @@ ${urls.join('\n')}
     join(BROWSER, 'robots.txt'),
     `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
   );
+  return routes.length;
 }
 
 /* -------------------------------------------------------------------- RSS */
@@ -409,9 +452,15 @@ async function writeOgImages(posts, talks) {
 
 const { routes } = JSON.parse(await readFile(join(DIST, 'prerendered-routes.json'), 'utf8'));
 const prerendered = Object.keys(routes).sort();
+const redirects = await writeRedirects(prerendered);
 const posts = await readPosts();
+const talks = await readTalks();
 
-await writeSitemap(prerendered, posts);
+const urls = await writeSitemap(
+  prerendered.filter((route) => !redirects.includes(route)),
+  posts,
+  talks
+);
 const drawings = await addReaderContent(posts);
 const workshops = await readWorkshops();
 for (const lang of ['es', 'en']) {
@@ -425,10 +474,16 @@ for (const lang of ['es', 'en']) {
   await writeRss(FEEDS.blog[lang], lang, entries);
   await writeRss(FEEDS.talks[lang], lang, workshops[lang]);
 }
-const images = await writeOgImages(posts, await readTalks());
-// Rutas sin pre-renderizar: GitHub Pages sirve 404.html y la SPA arranca en el navegador.
-await copyFile(join(BROWSER, 'index.csr.html'), join(BROWSER, '404.html'));
+const images = await writeOgImages(posts, talks);
+// Rutas que no existen: GitHub Pages sirve 404.html y la SPA arranca en el
+// navegador. También se puede abrir como /404.html, y ahí responde con un 200.
+const shell = join(BROWSER, 'index.csr.html');
+await writeFile(
+  join(BROWSER, '404.html'),
+  (await readFile(shell, 'utf8')).replace('</title>', '</title>\n  <meta name="robots" content="noindex">')
+);
+await rm(shell);
 
 console.log(
-  `postbuild: sitemap (${prerendered.length} URL), rss (${posts.length / 2} entradas y ${workshops.es.length} charlas por idioma, ${drawings} dibujos), ${images} imágenes de vista previa, 404.html`
+  `postbuild: sitemap (${urls} URL), ${redirects.length} redirecciones, rss (${posts.length / 2} entradas y ${workshops.es.length} charlas por idioma, ${drawings} dibujos), ${images} imágenes de vista previa, 404.html`
 );

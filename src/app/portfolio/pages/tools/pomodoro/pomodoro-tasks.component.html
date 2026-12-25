@@ -2,7 +2,8 @@
 <h2 id="tasks-title">{{ t.title }}</h2>
 
 <ng-template #form let-task>
-  <form class="form" (submit)="save($event, task)" (keydown.escape)="editing.set(null)">
+  <form class="form" (submit)="save($event, task)" (keydown.escape)="editing.set(null)"
+        toolname="save_pomodoro_task" tooldescription="Save the Pomodoro task being added or edited: name, estimated pomodoros, project and note. It is stored only in this browser.">
     <div>
       <label for="task-title">{{ t.name }}</label>
       <input #first id="task-title" class="input" name="title" type="text" required maxlength="200" autocomplete="off" [value]="task?.title ?? ''">
@@ -112,10 +113,11 @@
         </div>
       }
       @if (store.tasks().length) {
-        <form class="form" (submit)="saveTemplate($event, name)">
+        <form class="form" (submit)="saveTemplate($event, name)"
+              toolname="save_pomodoro_template" tooldescription="Save the current list of Pomodoro tasks as a template to reuse later. It is stored only in this browser.">
           <div>
             <label for="template-name">{{ t.templateName }}</label>
-            <input #name id="template-name" class="input" type="text" required maxlength="100" autocomplete="off">
+            <input #name id="template-name" class="input" name="name" type="text" required maxlength="100" autocomplete="off">
           </div>
           <div><button type="submit" class="s-btn s-btn--outline">{{ t.saveTemplate }}</button></div>
         </form>

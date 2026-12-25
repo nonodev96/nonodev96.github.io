@@ -17,6 +17,54 @@
   <link rel="alternate" type="application/rss+xml" title="Charlas de Antonio Mudarra Machuca" href="/charlas/rss.xml">
   <link rel="alternate" type="application/rss+xml" title="Antonio Mudarra Machuca’s blog (English)" href="/en/rss.xml">
   <link rel="alternate" type="application/rss+xml" title="Antonio Mudarra Machuca’s talks (English)" href="/en/talks/rss.xml">
+  <!-- Trusted Types: con la CSP que añade scripts/csp.mjs, el navegador no deja
+       insertar HTML ni cargar scripts desde un texto si no pasa por estas reglas. -->
+  <script>
+    (function () {
+      if (!window.trustedTypes) return;
+      // Para leer el HTML en una plantilla inerte, sin pasar por la regla por defecto.
+      var inert = trustedTypes.createPolicy('nn-inert', { createHTML: function (html) { return html; } });
+      var scriptUrl = /^(javascript|vbscript|data:text\/html)/i;
+      var google = /(^|\.)(googletagmanager|google-analytics|google|googleadservices|googlesyndication|doubleclick)\.(com|net)$/;
+      // Quita lo que puede ejecutar código. Devuelve si ha quitado algo.
+      function clean(root) {
+        var changed = false;
+        root.querySelectorAll('*').forEach(function (el) {
+          var name = el.localName;
+          if (name === 'object' || name === 'embed' || name === 'base' ||
+              (name === 'script' && el.getAttribute('type') !== 'text/template')) {
+            el.remove();
+            changed = true;
+            return;
+          }
+          Array.from(el.attributes).forEach(function (attr) {
+            if (/^on|^srcdoc$/i.test(attr.name) || scriptUrl.test(attr.value.replace(/[\u0000-\u0020]/g, ''))) {
+              el.removeAttribute(attr.name);
+              changed = true;
+            }
+          });
+          if (name === 'template' && el.content && clean(el.content)) changed = true;
+        });
+        return changed;
+      }
+      window.nnTrustedTypes = {
+        createHTML: function (html) {
+          if (html.indexOf('<') < 0) return html;
+          var box = document.createElement('template');
+          box.innerHTML = inert.createHTML(html);
+          return clean(box.content) ? box.innerHTML : html;
+        },
+        // Solo scripts de esta web y de Google (Tag Manager y sus etiquetas).
+        createScriptURL: function (value) {
+          var url = new URL(value, document.baseURI);
+          return url.origin === location.origin ||
+            (url.protocol === 'https:' && google.test(url.hostname)) ? value : null;
+        }
+        // Sin createScript: no se ejecuta ningún texto como código.
+      };
+      trustedTypes.createPolicy('default', window.nnTrustedTypes);
+    })();
+  </script>
   <!-- Consentimiento (Google Consent Mode v2) + Google Tag Manager -->
   <script>
     window.dataLayer = window.dataLayer || [];

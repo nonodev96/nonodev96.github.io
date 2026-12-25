@@ -14,6 +14,7 @@ import { map } from 'rxjs';
 import { type BlogEntry_t, injectBlogEntries } from '@app/portfolio/blog-posts';
 import { SeoService } from '@app/services/seo/seo.service';
 import { AnalyticsService } from '@app/services/analytics/analytics.service';
+import { answerAgent } from '@app/services/webmcp/form-answer';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 
 const normalize = (s: string) =>
@@ -50,10 +51,12 @@ interface Topic_t {
     <section class="s-section" aria-labelledby="posts-title">
       <h2 id="posts-title" class="s-sr-only">{{ t.listTitle }}</h2>
       <div class="s-container">
-        <div class="search" role="search">
+        <form class="search" role="search" (submit)="search($event, box.value)"
+              toolname="filter_blog_posts" tooldescription="Filter the blog articles listed on this page by title, summary or tag, and return the matches with their URLs." toolautosubmit>
           <label class="s-eyebrow" for="blog-search">{{ t.search }}</label>
-          <input id="blog-search" type="search" [placeholder]="t.searchPlaceholder" (input)="query.set($any($event.target).value)">
-        </div>
+          <input #box id="blog-search" name="q" type="search" [placeholder]="t.searchPlaceholder" (input)="query.set(box.value)"
+                 toolparamdescription="Words to look for. Leave empty to list every article.">
+        </form>
 
         @if (topics().length) {
           <nav class="topics" aria-labelledby="blog-topics">
@@ -219,6 +222,21 @@ export class PortfolioBlogPage implements OnInit {
       );
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(timer));
+  }
+
+  /** El listado ya se filtra al escribir: enviarlo solo responde a los agentes. */
+  search(event: Event, text: string): void {
+    event.preventDefault();
+    this.query.set(text);
+    answerAgent(
+      event,
+      this.filtered().map(({ slug, title, summary, date }) => ({
+        title,
+        summary,
+        date,
+        url: new URL(`${this.i18n.path('blog', slug)}/`, location.origin).href
+      }))
+    );
   }
 
   isTopic(name: string): boolean {

@@ -280,6 +280,30 @@ export class SeoService {
       head.appendChild(script);
     }
     // `<` escapado para que un texto no pueda cerrar la etiqueta <script>.
-    script.textContent = JSON.stringify(data).replace(/</g, '\\u003c');
+    script.textContent = trustedJson(
+      JSON.stringify(data).replace(/</g, '\\u003c')
+    );
   }
+}
+
+interface TrustedTypes_t {
+  createPolicy(
+    name: string,
+    rules: object
+  ): { createScript(text: string): string };
+}
+
+let jsonPolicy: ReturnType<TrustedTypes_t['createPolicy']> | undefined;
+
+/** Trusted Types no deja poner texto en un <script>, aunque solo lleve datos. */
+function trustedJson(json: string): string {
+  const { trustedTypes } = globalThis as { trustedTypes?: TrustedTypes_t };
+  jsonPolicy ??= trustedTypes?.createPolicy('nn-json-ld', {
+    // Falla si no es JSON: por aquí no puede pasar código.
+    createScript: (text: string) => {
+      JSON.parse(text);
+      return text;
+    }
+  });
+  return jsonPolicy?.createScript(json) ?? json;
 }

@@ -231,6 +231,22 @@ if (!/<meta name="robots" content="noindex">/.test(await readFile(join(ROOT, '40
   fail('/404.html', 'sin noindex');
 }
 
+/* ------------------------------------------- archivos para agentes y seguridad */
+
+const publicFile = (url) => existsSync(join(ROOT, pathOf(url)));
+const llms = await readFile(join(ROOT, 'llms.txt'), 'utf8');
+if (!llms.startsWith('# ')) fail('/llms.txt', 'no empieza por un H1');
+const indexed = [...llms.matchAll(/^- \[.+?\]\((\S+?)\): \S/gm)].map(([, url]) => url);
+for (const url of expected) if (!indexed.includes(url)) fail('/llms.txt', `falta ${url}`);
+for (const url of indexed) if (!expected.includes(url)) fail('/llms.txt', `sobra ${url}`);
+
+const { entries } = JSON.parse(await readFile(join(ROOT, '.well-known/ard.json'), 'utf8'));
+for (const { url } of entries) if (!publicFile(url)) fail('/.well-known/ard.json', `no existe ${url}`);
+
+for (const { path, metas } of pages.values()) {
+  if (!metas.get('Content-Security-Policy')?.includes("'strict-dynamic'")) fail(path, 'sin CSP');
+}
+
 /* -------------------------------------------------------------------- informe */
 
 if (errors.length) {

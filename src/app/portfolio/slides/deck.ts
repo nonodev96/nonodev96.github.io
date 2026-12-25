@@ -2,6 +2,7 @@ import type { RevealApi, RevealConfig, RevealPlugin } from 'reveal.js';
 
 import { loadPrism } from '@shared/prism/load-prism';
 import { codeSteps } from './code-steps';
+import { speakerView } from './speaker-view';
 
 export interface DeckOptions {
   /** Diapositivas en Markdown, separadas por `---` (y por `--` en vertical). */
@@ -64,8 +65,10 @@ export async function createDeck(
   source.setAttribute('data-separator', '^\\r?\\n---\\r?\\n$');
   source.setAttribute('data-separator-vertical', '^\\r?\\n--\\r?\\n$');
   source.setAttribute('data-separator-notes', '^(?:Notas?|Notes?):');
-  const template = document.createElement('script');
-  template.type = 'text/template';
+  // Un <textarea> y no el <script type="text/template"> habitual: Trusted Types
+  // vigila el texto que se pone en los <script>.
+  const template = document.createElement('textarea');
+  template.setAttribute('data-template', '');
   template.textContent = options.markdown;
   source.appendChild(template);
   slides.appendChild(source);
@@ -103,6 +106,7 @@ export async function createDeck(
     plugins: [Markdown, dividers, codeSteps, Notes]
   });
   await api.initialize();
+  speakerView(api);
 
   const events = new AbortController();
   // Enlaces entre diapositivas (#/2): los resuelve la presentación, por lo mismo.

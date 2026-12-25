@@ -12,6 +12,8 @@
  *    y de cada entrada. SeoService (src/app/services/seo) apunta a ellas.
  *  - 404.html, la versión de la SPA sin pre-renderizar, que enseña la página de
  *    error en cualquier dirección que no existe.
+ *  - llms.txt y el manifiesto para agentes de IA (scripts/agents.mjs).
+ *  - La política de seguridad de cada página (scripts/csp.mjs).
  *  - Las direcciones antiguas (/talleres, /article/slug…), que llevan a la nueva.
  *
  * Uso: node scripts/postbuild.mjs  (lo lanza `pnpm run build`).
@@ -22,6 +24,8 @@ import { fileURLToPath } from 'node:url';
 import fm from 'front-matter';
 import { Resvg } from '@resvg/resvg-js';
 import ts from 'typescript';
+import { writeAgentFiles } from './agents.mjs';
+import { writeCsp } from './csp.mjs';
 import { drawImages, feedHtml, markPage } from './lectores.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -268,7 +272,7 @@ ${urls.join('\n')}
     join(BROWSER, 'robots.txt'),
     `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
   );
-  return routes.length;
+  return routes;
 }
 
 /* -------------------------------------------------------------------- RSS */
@@ -483,7 +487,10 @@ await writeFile(
   (await readFile(shell, 'utf8')).replace('</title>', '</title>\n  <meta name="robots" content="noindex">')
 );
 await rm(shell);
+await writeAgentFiles(BROWSER, urls, pageUrl, SITE_URL);
+// Lo último: los hashes son de los scripts tal como se publican.
+const secured = await writeCsp(BROWSER);
 
 console.log(
-  `postbuild: sitemap (${urls} URL), ${redirects.length} redirecciones, rss (${posts.length / 2} entradas y ${workshops.es.length} charlas por idioma, ${drawings} dibujos), ${images} imágenes de vista previa, 404.html`
+  `postbuild: sitemap (${urls.length} URL), ${redirects.length} redirecciones, rss (${posts.length / 2} entradas y ${workshops.es.length} charlas por idioma, ${drawings} dibujos), ${images} imágenes de vista previa, 404.html, llms.txt, CSP en ${secured} páginas`
 );

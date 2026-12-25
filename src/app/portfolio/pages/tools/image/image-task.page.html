@@ -330,8 +330,9 @@
                   }
                 </ul>
               }
-              <form class="presets__form" (submit)="$event.preventDefault(); savePreset(presetName)">
-                <input #presetName class="input" type="text" maxlength="40" autocomplete="off" [placeholder]="t.presets.placeholder" [attr.aria-label]="t.presets.name" aria-describedby="image-preset-help">
+              <form class="presets__form" (submit)="savePreset($event, presetName)"
+                    toolname="save_image_preset" tooldescription="Save the current settings of this image tool as a preset to reuse later. It is stored only in this browser.">
+                <input #presetName class="input" name="name" type="text" maxlength="40" autocomplete="off" [placeholder]="t.presets.placeholder" [attr.aria-label]="t.presets.name" aria-describedby="image-preset-help">
                 <button type="submit" class="option">{{ t.presets.save }}</button>
               </form>
               <p class="note" id="image-preset-help">{{ t.presets.help }}</p>

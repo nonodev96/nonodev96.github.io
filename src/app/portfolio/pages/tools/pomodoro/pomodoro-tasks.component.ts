@@ -19,6 +19,7 @@ import {
   PomodoroTasksService
 } from '@app/services/pomodoro/pomodoro-tasks.service';
 import { PomodoroService } from '@app/services/pomodoro/pomodoro.service';
+import { answerAgent } from '@app/services/webmcp/form-answer';
 import { msAfterPhase } from './finish-time';
 import { POMODORO_UI } from './pomodoro.i18n';
 
@@ -132,6 +133,7 @@ export class PomodoroTasksComponent {
       this.store.add(draft);
     }
     this.editing.set(null);
+    answerAgent(event, `Task saved: ${title}`);
   }
 
   remove(task: PomodoroTask_t): void {
@@ -150,5 +152,6 @@ export class PomodoroTasksComponent {
     if (!name) return;
     this.store.saveTemplate(name);
     input.value = '';
+    answerAgent(event, `Template saved: ${name}`);
   }
 }

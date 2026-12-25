@@ -44,6 +44,20 @@ pnpm lighthouse  # velocidad, accesibilidad y SEO de una página de cada tipo
 
 Sin errores en `pnpm seo` no se publica. Lighthouse avisa en la pull request, pero no frena la publicación, porque su nota de velocidad cambia de una prueba a otra.
 
+## Seguridad
+
+GitHub Pages no deja configurar cabeceras HTTP, así que la política de seguridad de contenido (CSP) va en un `<meta>` de cada página. La pone `scripts/csp.mjs` al final de `pnpm build`; con `pnpm start` no hay CSP.
+
+- **Scripts**: solo se ejecutan los que están en el HTML, por su hash, y los que cargan ellos. Un `onclick="…"` escrito en el HTML no funciona, y la compilación falla si encuentra uno.
+- **Trusted Types**: un texto que se inserta como HTML pasa antes por las reglas del primer script de `src/index.html`, que quitan lo que ejecuta código. Un script externo solo se carga si es de esta web o de Google. Para usar otro servicio, añade ahí su dominio.
+- **Lo que falta**: HSTS con `includeSubDomains`, COOP y la protección contra clickjacking (`frame-ancestors`) solo funcionan como cabeceras HTTP, y con GitHub Pages no se pueden poner.
+
+## Agentes de IA
+
+- `scripts/agents.mjs` genera `/llms.txt`, el índice de la web, a partir del título y la descripción de cada página, y `/.well-known/ard.json`, el manifiesto que anuncia cómo usarla.
+- `src/app/services/webmcp` registra dos herramientas de [WebMCP](https://developer.chrome.com/docs/ai/webmcp), `search_site` y `open_page`. Solo se descargan en los navegadores que tienen la API.
+- Un `<form>` nuevo lleva `toolname` y `tooldescription`, y al enviarse llama a `answerAgent()` para responder al agente.
+
 ## Charlas con Reveal.js
 
 Para añadir una presentación, crea `src/assets/talks/NNN_nombre.md` con `title` y `summary` en la cabecera y añade su `slug` y su `filename` a `src/assets/talks/list-talks.json` (`filename_en` es opcional: sin ella, la web en inglés enseña la española). La ruta, el HTML pre-renderizado, el sitemap y la imagen de vista previa salen de esa lista. Para que aparezca en la página de Charlas, pon `slides: '/charlas/<slug>/'` en su entrada de `portfolio.data.ts`.

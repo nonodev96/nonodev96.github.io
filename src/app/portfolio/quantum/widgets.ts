@@ -6,6 +6,9 @@ const STYLE_ID = 'quantum-widget-css';
 const STYLES = `
 .q-widget { margin: 1.75rem 0 2.25rem; padding: 1rem 1rem 0.75rem; border: 1px solid #e5e7eb; background: #fcfbf8; }
 .q-widget__title { font-weight: 600; font-size: 0.95rem; margin: 0 0 0.75rem; }
+/* Hueco de la animación hasta que se monta, para que la página no salte. */
+.q-widget__stage { min-height: 24rem; }
+.q-widget__stage.is-ready { min-height: 0; }
 .q-widget__caption { color: #4b5563; font-size: 0.9rem; margin: 0.75rem 0 0; }
 .q-canvas { position: relative; width: 100%; background: #fff; border: 1px solid #f0ece3; overflow: hidden; }
 .q-canvas canvas { display: block; width: 100% !important; height: 100% !important; }
@@ -92,19 +95,26 @@ export interface WidgetConfig {
   caption?: string;
 }
 
+/** Crea una animación dentro de su figura y devuelve cómo liberarla. */
+export type MountWidget<T extends WidgetConfig> = (
+  figure: HTMLElement,
+  config: T
+) => (() => void) | undefined;
+
 /**
  * Sustituye los bloques ```<language> de un post por animaciones de Three.js.
- * Cada bloque lleva un JSON con sus opciones; `mount` crea la animación dentro
- * de la figura y devuelve cómo liberarla. Devuelve una función que las libera todas.
+ * Cada bloque lleva un JSON con sus opciones. Devuelve una función que las
+ * libera todas.
  *
- * Se montan de una en una, cediendo el paso al navegador entre medias: todas
- * seguidas bloquearían la página más de un segundo en un móvil.
+ * El título y el pie se ponen ya; la animación, cuando está a punto de entrar
+ * en pantalla. `load` trae el código (Three.js, unos 600 kB) y solo se llama
+ * para la primera: montarlas todas al abrir la página bloquea un móvil.
  */
 export function renderWidgets<T extends WidgetConfig>(
   root: HTMLElement,
   language: string,
   noWebgl: string,
-  mount: (figure: HTMLElement, config: T) => (() => void) | undefined
+  load: () => Promise<MountWidget<T>>
 ): () => void {
   const blocks = Array.from(
     root.querySelectorAll<HTMLElement>(`code.language-${language}`)
@@ -112,9 +122,10 @@ export function renderWidgets<T extends WidgetConfig>(
   if (blocks.length === 0) return () => {};
   injectStyles();
   const disposers: (() => void)[] = [];
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const pending = new Map<Element, { stage: HTMLElement; config: T }>();
+  let disposed = false;
 
-  const mountBlock = (code: HTMLElement) => {
+  const prepare = (code: HTMLElement) => {
     let config: T;
     try {
       config = JSON.parse(code.textContent ?? '');
@@ -136,36 +147,54 @@ export function renderWidgets<T extends WidgetConfig>(
       title.textContent = config.title;
       figure.appendChild(title);
     }
-    block.replaceWith(figure);
-
-    try {
-      const dispose = mount(figure, config);
-      if (dispose) disposers.push(dispose);
-      disposers.push(watchOverflow(figure));
-    } catch (error) {
-      console.error(`[${language}]`, error);
-    }
-    for (const canvas of figure.querySelectorAll('.q-canvas')) {
-      canvas.setAttribute('data-nowebgl', noWebgl);
-    }
+    const stage = document.createElement('div');
+    stage.className = 'q-widget__stage';
+    figure.appendChild(stage);
     if (config.caption) {
       const caption = document.createElement('p');
       caption.className = 'q-widget__caption';
       caption.textContent = config.caption;
       figure.appendChild(caption);
     }
+    block.replaceWith(figure);
+    pending.set(figure, { stage, config });
   };
 
-  const next = () => {
-    const code = blocks.shift();
-    if (!code) return;
-    mountBlock(code);
-    timer = setTimeout(next);
+  const mount = async (figure: Element) => {
+    const widget = pending.get(figure);
+    if (!widget) return;
+    pending.delete(figure);
+    const { stage, config } = widget;
+    const create = await load();
+    // Una por tarea: si entran dos a la vez, el navegador responde entre medias.
+    await new Promise((resolve) => setTimeout(resolve));
+    if (disposed) return;
+    const dispose = create(stage, config);
+    stage.classList.add('is-ready');
+    if (dispose) disposers.push(dispose);
+    disposers.push(watchOverflow(stage));
+    for (const canvas of stage.querySelectorAll('.q-canvas')) {
+      canvas.setAttribute('data-nowebgl', noWebgl);
+    }
   };
-  next();
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        mount(target).catch((error) => console.error(`[${language}]`, error));
+      }
+    },
+    { rootMargin: '600px 0px' }
+  );
+
+  for (const code of blocks) prepare(code);
+  for (const figure of pending.keys()) observer.observe(figure);
 
   return () => {
-    clearTimeout(timer);
+    disposed = true;
+    observer.disconnect();
     for (const dispose of disposers) dispose();
   };
 }

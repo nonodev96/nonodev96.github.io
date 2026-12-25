@@ -200,6 +200,10 @@
       overflow-x: auto;
       overflow-y: hidden;
       padding: 0.25rem 0;
+      // Cada fórmula son cientos de elementos: el navegador no las coloca hasta
+      // que se acercan a la pantalla.
+      content-visibility: auto;
+      contain-intrinsic-size: auto 4rem;
     }
 
     table {

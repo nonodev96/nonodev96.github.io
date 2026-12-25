@@ -50,7 +50,7 @@ const es = {
     {
       key: 'analytics',
       title: 'Analítica',
-      text: 'Estadísticas de uso: páginas vistas, tiempo de lectura, scroll, clics en enlaces externos y descargas del CV, idioma, dispositivo, país aproximado y rendimiento (Core Web Vitals).',
+      text: 'Estadísticas de uso: páginas vistas, tiempo de lectura, scroll, clics en enlaces externos y descargas, idioma, dispositivo, país aproximado y rendimiento (Core Web Vitals).',
       cookies: [
         {
           name: '_ga',
@@ -118,7 +118,7 @@ const en: typeof es = {
     {
       key: 'analytics',
       title: 'Analytics',
-      text: 'Usage statistics: page views, reading time, scroll, clicks on external links and CV downloads, language, device, approximate country and performance (Core Web Vitals).',
+      text: 'Usage statistics: page views, reading time, scroll, clicks on external links and downloads, language, device, approximate country and performance (Core Web Vitals).',
       cookies: [
         {
           name: '_ga',

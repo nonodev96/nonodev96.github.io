@@ -7,13 +7,11 @@
 import type * as ES from './portfolio.data';
 
 export {
-  CV_SOURCE,
   GDG_JAEN_URL,
   PUBLICATIONS,
   TALLER_REPO
 } from './portfolio.data';
 
-const CV_RELEASE = 'https://github.com/nonodev96/cv/releases/download/latest';
 const TALLER = 'https://github.com/nonodev96/taller-gdg';
 
 export const PROFILE: typeof ES.PROFILE = {
@@ -22,22 +20,18 @@ export const PROFILE: typeof ES.PROFILE = {
   title: 'Full-Stack, Cloud & AI Software Engineer',
   subtitle: 'MSc in Computer Security',
   location: 'Jaén, Spain',
-  email: 'nonodev96@gmail.com',
   summary:
     'Computer engineer with an MSc in Computer Security. I build SaaS products end to end, from the backend to the cloud, as well as applied AI solutions. Before that, I spent over two years researching AI and cybersecurity at the University of Jaén.',
+  about:
+    'Computer engineer with an MSc in Computer Security (Best Master’s Thesis Award and top of the class). I build SaaS products end to end: backend, frontend, authentication, payments, cloud infrastructure, CI/CD and observability, as well as applied AI solutions and personal data protection. Before that, I spent over two years researching AI and cybersecurity: GANs, generative AI and adversarial machine learning.',
   links: [
     { label: 'GitHub', url: 'https://github.com/nonodev96' },
     {
       label: 'LinkedIn',
       url: 'https://www.linkedin.com/in/antonio-mudarra-machuca'
-    },
-    { label: 'Email', url: 'mailto:nonodev96@gmail.com' }
+    }
   ]
 };
-
-export const CV_DOWNLOADS: typeof ES.CV_DOWNLOADS = [
-  { label: 'CV in English', lang: 'EN', url: `${CV_RELEASE}/cv_en.pdf` }
-];
 
 export const PROJECTS: ES.Project_t[] = [
   {
@@ -194,11 +188,23 @@ export const EXPERIENCE: ES.Experience_t[] = [
     place: 'Jaén',
     dates: '2025 - present',
     items: [
-      'End-to-end development of SaaS products for several of the group’s brands, from design to production, operations and support.',
-      'IDINTU: customer portal, account and subscription management, online payments, single sign-on and admin console.',
-      'IDINTU: automatic pseudonymization of personal data in documents (GDPR) and a generative AI assistant over each customer’s documentation.',
-      'BioGrow (Latentis): lead backend developer of a farm management platform, with a digital farm logbook (SIEX) and integrations with the Andalusian Regional Government and the ROPO registry.',
-      'Cloud and DevOps: infrastructure as code, CI/CD pipelines and centralized monitoring for all products.'
+      {
+        text: 'End-to-end development of SaaS products for several of the group’s brands, from design to production, operations and support.'
+      },
+      {
+        label: 'IDINTU',
+        url: 'https://idintu.es',
+        text: 'Full development of the brand’s platform: customer portal, account and subscription management, online payments, single sign-on and admin console. Also its AI solutions: automatic, GDPR-oriented pseudonymization of personal data in documents and a generative AI assistant over each customer’s documentation.'
+      },
+      {
+        label: 'BioGrow (Latentis)',
+        url: 'https://latentis.es',
+        text: 'Lead backend developer of a farm management platform: digital farm logbook (SIEX), integrations with the Andalusian Regional Government and the ROPO registry, and AI features. Contributed to the admin panel, the mobile app and the corporate website.'
+      },
+      {
+        label: 'Cloud and DevOps',
+        text: 'Design and operation of the cloud infrastructure as code, CI/CD pipelines and centralized monitoring for all products.'
+      }
     ]
   },
   {
@@ -207,9 +213,19 @@ export const EXPERIENCE: ES.Experience_t[] = [
     place: 'Jaén',
     dates: 'Dec 2022 - Jul 2025',
     items: [
-      'Research in cybersecurity and AI: applied security with GANs, generative AI and adversarial learning.',
-      'Development of Nets4Learning, SmartPhotolive and the group’s website.',
-      'Administration and security of servers and a compute cluster: hardening, IDS and pentesting.'
+      {
+        label: 'Research',
+        text: 'Cybersecurity and AI: applied security with GANs, generative AI and adversarial learning.'
+      },
+      {
+        label: 'Development',
+        url: 'https://simidat.ujaen.es',
+        text: 'Nets4Learning, SmartPhotolive and the group’s website.'
+      },
+      {
+        label: 'Systems',
+        text: 'Administration and security of servers and a compute cluster: hardening, IDS and pentesting.'
+      }
     ]
   },
   {
@@ -218,7 +234,9 @@ export const EXPERIENCE: ES.Experience_t[] = [
     place: 'Jaén',
     dates: 'Feb 2021 - Apr 2021',
     items: [
-      'Migration to a DDD architecture in the custom modules for car dealerships.'
+      {
+        text: 'Started and carried out the migration to a DDD (Domain-Driven Design) architecture in the custom modules for car dealerships.'
+      }
     ]
   },
   {
@@ -227,7 +245,9 @@ export const EXPERIENCE: ES.Experience_t[] = [
     place: 'Granada',
     dates: 'Mar 2017 - Jun 2017',
     items: [
-      'Complete E2E test suite for the iOS app and improvements to the Android one.'
+      {
+        text: 'Built the complete end-to-end (E2E) test suite for the iOS app from scratch and improved the Android one.'
+      }
     ]
   },
   {
@@ -235,7 +255,16 @@ export const EXPERIENCE: ES.Experience_t[] = [
     role: 'Web Developer (internship)',
     place: 'Granada',
     dates: 'Mar 2016 - Jun 2016',
-    items: ['Development of iLamparas and of custom systems for clients.']
+    items: [
+      {
+        label: 'iLamparas',
+        url: 'https://ilamparas.com',
+        text: 'Development of the application.'
+      },
+      {
+        text: 'Development of custom systems for various client projects.'
+      }
+    ]
   }
 ];
 
@@ -365,7 +394,7 @@ export const SKILLS: typeof ES.SKILLS = [
     items: 'AWS (ECS, RDS, Lambda, S3, CloudFront), Terraform, GCP, Azure'
   },
   {
-    group: 'DevOps',
+    group: 'DevOps and observability',
     items:
       'Docker, Kubernetes, GitHub Actions, Bitbucket Pipelines, Jenkins, OpenTelemetry, Prometheus, Grafana'
   },
@@ -376,31 +405,75 @@ export const SKILLS: typeof ES.SKILLS = [
   {
     group: 'Cybersecurity',
     items:
-      'Hardening, WAF (CrowdSec, ModSecurity), SIEM, IDS/IPS, pentesting, OWASP Top 10, SLSA, Sigstore, SBOM'
+      'Hardening (Linux and containers), WAF (CrowdSec, ModSecurity), SIEM, IDS/IPS, pentesting (Metasploit, Burp Suite), OWASP Top 10, supply chain security (SLSA, Sigstore, SBOM), cloud and Kubernetes security, personal data protection'
+  },
+  {
+    group: 'Testing and tools',
+    items: 'Pytest, Jest, Playwright, Cypress, Git, JIRA'
   }
 ];
 
-export const CERTIFICATIONS: typeof ES.CERTIFICATIONS = [
-  { name: 'NVIDIA DLI: Building RAG Agents with LLMs', date: 'Jun 2026' },
+export const CERTIFICATIONS: ES.Certification_t[] = [
   {
-    name: 'NVIDIA DLI: Exploring Adversarial Machine Learning',
-    date: 'Jun 2026'
+    name: 'Building RAG Agents with LLMs',
+    issuer: 'NVIDIA Deep Learning Institute',
+    date: 'Jun 2026',
+    url: 'https://learn.nvidia.com/certificates?id=j2Df5LzUQ5SHZbV4YqnMKg'
   },
   {
-    name: 'NVIDIA DLI: Disaster Risk Monitoring Using Satellite Imagery',
-    date: 'Jan 2026'
+    name: 'Exploring Adversarial Machine Learning',
+    issuer: 'NVIDIA Deep Learning Institute',
+    date: 'Jun 2026',
+    url: 'https://learn.nvidia.com/certificates?id=jUodpjl8RCuEEd88fShWnw'
   },
   {
-    name: 'NVIDIA DLI: Getting Started with AI on Jetson Nano',
-    date: 'Jan 2026'
+    name: 'Disaster Risk Monitoring Using Satellite Imagery',
+    issuer: 'NVIDIA Deep Learning Institute',
+    date: 'Jan 2026',
+    url: 'https://learn.nvidia.com/certificates?id=TPtajwPPQ9qVBOkFJ5pVhg'
   },
-  { name: 'NVIDIA DLI: Fundamentals of Deep Learning', date: 'Dec 2024' },
   {
-    name: 'Deep Learning: Fundamentals, Architectures and Applications, University of Jaén',
+    name: 'Getting Started with AI on Jetson Nano',
+    issuer: 'NVIDIA Deep Learning Institute',
+    date: 'Jan 2026',
+    url: 'https://learn.nvidia.com/certificates?id=_SMMCkJuTvGTGRZ4HPswog'
+  },
+  {
+    name: 'Fundamentals of Deep Learning',
+    issuer: 'NVIDIA Deep Learning Institute',
+    date: 'Dec 2024',
+    url: 'https://learn.nvidia.com/certificates?id=1tO0Ys3ITkGJkXM3sgBKrQ'
+  },
+  {
+    name: 'Deep Learning: Fundamentals, Architectures and Applications',
+    issuer: 'University of Jaén',
     date: '2025'
   },
-  { name: 'CS50, CS50P and CS50S, Harvard (edX)', date: '' }
+  {
+    name: 'CS50, CS50P and CS50S',
+    issuer: 'Harvard (edX)',
+    date: ''
+  },
+  {
+    name: 'Data Science: Visualization, Probability and Machine Learning',
+    issuer: 'HarvardX',
+    date: ''
+  },
+  {
+    name: 'Data Structures & Algorithms, and beginner, intermediate and advanced C++',
+    issuer: '',
+    date: ''
+  }
 ];
 
 export const VOLUNTEERING: string =
   'Google Developer Groups Jaén: volunteer, organizer of events such as DevFest Jaén and IngeniaTech, and speaker (2021 - 2025). Civil Protection (2014 - 2022).';
+
+export const ADDITIONAL: typeof ES.ADDITIONAL = [
+  { label: 'Languages', text: 'Spanish (native) and English (B2).' },
+  { label: 'Volunteering', text: VOLUNTEERING },
+  {
+    label: 'Interests',
+    text: 'Hiking, cooking, music, video games, manga, anime and fantasy books.'
+  }
+];

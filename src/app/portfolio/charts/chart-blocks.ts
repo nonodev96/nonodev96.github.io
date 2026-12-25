@@ -57,7 +57,12 @@ function parseChart(json: string, lang: ChartLang): ChartBlock | null {
       option,
       height: Number(wide),
       narrowHeight: Number(narrow),
-      title: String([base.title].flat()[0]?.text ?? '')
+      // En una línea de tiempo, el título va en cada una de sus opciones.
+      title: String(
+        [base.title].flat()[0]?.text ??
+          [option.options?.[0]?.title].flat()[0]?.text ??
+          (lang === 'en' ? 'Chart' : 'Gráfico')
+      )
     };
   } catch {
     return null;

@@ -46,7 +46,7 @@
               { "glob": "{libheif-bundle.mjs,LICENSE}", "input": "node_modules/libheif-js/libheif-wasm", "output": "/assets/heif" }
             ],
             "styles": [
-              "node_modules/bootstrap-icons/font/bootstrap-icons.css",
+              "src/scss/icons.scss",
               {
                 "input": "node_modules/katex/dist/katex.min.css",
                 "bundleName": "katex",

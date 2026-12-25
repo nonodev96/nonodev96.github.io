@@ -42,7 +42,7 @@ const STYLES = `
 .q-status { margin: 0.6rem 0 0.4rem !important; font-size: 0.9rem; color: #374151; }
 .q-bars, .q-hist { display: grid; gap: 0.25rem; margin-top: 0.4rem; }
 .q-bar { display: grid; grid-template-columns: 3.6rem 1fr minmax(7.5rem, auto); align-items: center; gap: 0.5rem; font-family: "DMMono-Regular", ui-monospace, monospace; font-size: 0.82rem; }
-.q-bar--zero { color: #9ca3af; }
+.q-bar--zero { color: #6b7280; }
 .q-bar__track { height: 0.7rem; background: #f0ece3; position: relative; }
 .q-bar__fill { position: absolute; inset: 0 auto 0 0; background: #b38b6d; transition: width 300ms ease; }
 .q-bar__value { text-align: right; white-space: nowrap; }
@@ -96,6 +96,9 @@ export interface WidgetConfig {
  * Sustituye los bloques ```<language> de un post por animaciones de Three.js.
  * Cada bloque lleva un JSON con sus opciones; `mount` crea la animación dentro
  * de la figura y devuelve cómo liberarla. Devuelve una función que las libera todas.
+ *
+ * Se montan de una en una, cediendo el paso al navegador entre medias: todas
+ * seguidas bloquearían la página más de un segundo en un móvil.
  */
 export function renderWidgets<T extends WidgetConfig>(
   root: HTMLElement,
@@ -109,13 +112,14 @@ export function renderWidgets<T extends WidgetConfig>(
   if (blocks.length === 0) return () => {};
   injectStyles();
   const disposers: (() => void)[] = [];
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
-  for (const code of blocks) {
+  const mountBlock = (code: HTMLElement) => {
     let config: T;
     try {
       config = JSON.parse(code.textContent ?? '');
     } catch {
-      continue; // un JSON roto se queda como bloque de código
+      return; // un JSON roto se queda como bloque de código
     }
 
     // El bloque puede venir envuelto (botón de copiar): sustituimos el envoltorio entero.
@@ -150,9 +154,18 @@ export function renderWidgets<T extends WidgetConfig>(
       caption.textContent = config.caption;
       figure.appendChild(caption);
     }
-  }
+  };
+
+  const next = () => {
+    const code = blocks.shift();
+    if (!code) return;
+    mountBlock(code);
+    timer = setTimeout(next);
+  };
+  next();
 
   return () => {
+    clearTimeout(timer);
     for (const dispose of disposers) dispose();
   };
 }

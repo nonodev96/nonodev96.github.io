@@ -19,6 +19,15 @@ export function markedOptionsFactory(
     return `<blockquote class="blockquote">${text}</blockquote>`;
   };
 
+  // Una esquina vacía no es una cabecera: como <th>, el lector de pantalla
+  // anunciaría una columna sin nombre.
+  renderer.tablecell = function (token) {
+    return MarkedRenderer.prototype.tablecell.call(this, {
+      ...token,
+      header: token.header && token.text.trim() !== ''
+    });
+  };
+
   // Las casillas de las listas de tareas no tienen etiqueta: les damos nombre
   // accesible para que el lector de pantalla no anuncie una casilla vacía.
   renderer.checkbox = ({ checked }) => {

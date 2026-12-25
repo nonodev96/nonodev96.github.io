@@ -48,6 +48,22 @@
       overflow: hidden;
     }
 
+    // Marcas de scripts/lectores.mjs: .solo-lector es lo que ven los lectores
+    // de RSS en lugar de lo que lleva `hidden`. En la web no cambian nada.
+    .solo-lector {
+      display: none;
+    }
+
+    pre[hidden],
+    .echart__box[hidden],
+    .code-block__lang[hidden] {
+      display: block;
+    }
+
+    .katex-html[hidden] {
+      display: inline;
+    }
+
     // Gráficos de ECharts. El alto va reservado desde el principio y el dibujo
     // estático se cambia por el gráfico interactivo sin mover la página.
     .echart {

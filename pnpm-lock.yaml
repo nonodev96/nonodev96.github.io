@@ -165,6 +165,9 @@ importers:
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
+      parse5:
+        specifier: 8.1.1
+        version: 8.1.1
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -6310,7 +6313,7 @@ snapshots:
   '@angular/animations@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.15.1))':
     dependencies:
       '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.15.1)
-      tslib: 2.8.1
+      tslib: 2.9.1
     optional: true
 
   '@angular/build@22.3.2(6d72f2188709c602b1706b5de60d692a)':

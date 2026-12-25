@@ -36,7 +36,7 @@ export type DeckScheme_t = 'light' | 'dark';
       <div class="nn-deck__bar">
         <div class="nn-deck__start"><ng-content /></div>
         <a class="nn-deck__action" [href]="pdfUrl()" target="_blank" rel="noopener" [hidden]="embedded()">PDF<span class="nn-deck__sr">{{ i18n.t().layout.newTab }}</span></a>
-        <button type="button" class="nn-deck__action" [attr.aria-label]="t.toggleScheme" (click)="toggleScheme()">{{ t.scheme }}</button>
+        <button type="button" class="nn-deck__action" [title]="t.toggleScheme" (click)="toggleScheme()">{{ t.scheme }}</button>
         <button type="button" class="nn-deck__action" (click)="fullscreen()">{{ t.fullscreen }}</button>
       </div>
       <div class="nn-deck__stage">

@@ -146,7 +146,7 @@ Nota: En Docker Hub puede publicar cualquiera, y el nombre no garantiza nada. Ha
 
 ## Una lista de tareas
 
-![Aplicación de lista de tareas con tres tareas añadidas](/assets/talks/img/todo-app.png)
+<img src="/assets/talks/img/todo-app.png" alt="Aplicación de lista de tareas con tres tareas añadidas" width="1500" height="720" loading="lazy">
 
 Nota: Es la aplicación de ejemplo de Docker: Node.js por detrás y React por delante. Nadie en la sala necesita tener Node.js instalado.
 

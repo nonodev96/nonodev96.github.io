@@ -85,8 +85,9 @@
 
 .nn-deck__bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem;
+  gap: 0 1.25rem;
   padding: 0 1.25rem;
   min-height: 3rem;
   border-bottom: 1px solid var(--deck-rule);
@@ -146,6 +147,7 @@
 .nn-deck__fallback {
   position: absolute;
   inset: 0;
+  overflow-y: auto;
   padding: clamp(1.5rem, 8vw, 6rem);
   background: var(--deck-bg);
 
@@ -155,6 +157,11 @@
     font-size: clamp(2.5rem, 7vw, 5.25rem);
     font-weight: 300;
     line-height: 1.05;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
   }
 
   p {
@@ -254,7 +261,9 @@
 
   img,
   video {
+    width: auto;
     max-width: 100%;
+    height: auto;
     max-height: 480px;
   }
 

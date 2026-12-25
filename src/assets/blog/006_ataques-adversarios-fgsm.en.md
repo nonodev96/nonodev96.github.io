@@ -24,6 +24,7 @@ keywords:
   - FGSM
   - Adversarial
 summary: "How to fool an image classifier with changes invisible to the naked eye. We explain the FGSM attack step by step, implement it in PyTorch against a network trained on MNIST, measure how much the accuracy drops and see how to defend against it with adversarial training."
+description: "The FGSM adversarial attack step by step in PyTorch: fool a network trained on MNIST, measure the drop in accuracy and defend it with adversarial training."
 ---
 
 A neural network can get 99% of the images in a test set right and still be wrong about an image that, to our eyes, is identical to another one it classifies correctly. All it takes is adding a very small, carefully chosen noise. These modified inputs are called **adversarial examples**, and the process of crafting them is an **adversarial attack**.
@@ -206,7 +207,7 @@ for ax in axes:
 plt.show()
 ```
 
-![An original digit, the FGSM perturbation and the adversarial image, which the network classifies as a different digit](/assets/blog/img/fgsm-ejemplo.en.png "FGSM example with ε = 0.2")
+<img src="/assets/blog/img/fgsm-ejemplo.en.png" alt="An original digit, the FGSM perturbation and the adversarial image, which the network classifies as a different digit" title="FGSM example with ε = 0.2" width="900" height="300" loading="lazy">
 
 ## Why it works
 

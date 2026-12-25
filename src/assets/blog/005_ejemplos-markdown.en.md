@@ -21,6 +21,8 @@ keywords:
   - KaTeX
   - Mermaid
 summary: "A cheat sheet of everything you can write in the posts on this blog: headings, text, lists, links, images, code, quotes, tables, tasks, emojis, KaTeX formulas and Mermaid diagrams. Each example shows the code and how it looks."
+description: "Markdown cheat sheet with examples: headings, lists, links, images, code, tables, tasks, KaTeX formulas and Mermaid diagrams, with the source of each."
+updated: "2026-12-20"
 ---
 
 Markdown is a lightweight markup language: you write plain text and it is converted into HTML. This post collects everything the blog supports, with the source code of each example and its result right below.

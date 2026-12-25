@@ -27,6 +27,7 @@ keywords:
   - Angular
   - SPA
 summary: "How I measure this site with Google Analytics 4 and Google Tag Manager without breaking the GDPR. What each piece is (property, stream, event, container, tag, trigger, variable, dataLayer), why an Angular SPA needs virtual page views, how to set up Consent Mode v2 and a custom cookie banner, and how to configure GTM and GA4 step by step and check that it all works."
+description: "How to measure an Angular site with Google Analytics 4 and Tag Manager under the GDPR: dataLayer, virtual page views, Consent Mode v2 and a cookie banner."
 ---
 
 Adding Google Analytics to a site looks like a matter of pasting a `<script>` and forgetting about it. In an Angular application, and living in the European Union, that shortcut fails on two fronts at once:

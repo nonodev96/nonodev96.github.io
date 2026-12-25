@@ -22,6 +22,8 @@ keywords:
   - Apache
   - ECharts
 summary: "Apache ECharts with interactive charts built from the results tables of my Master's thesis on attacks against GANs: pros and cons, logarithmic scale, dataset, heatmap, timeline, responsive layout, how to make charts load fast and how to use it in Angular."
+description: "How to build interactive charts with Apache ECharts, using real data: logarithmic scale, heatmap, timeline, fast loading and how to use it in Angular."
+updated: "2026-12-23"
 ---
 
 [Apache ECharts](https://echarts.apache.org) is an open-source JavaScript library for creating interactive charts in the browser. It is configured **declaratively**: you describe the chart in an object and ECharts draws it. Before choosing it, it helps to know what it offers and what it costs:

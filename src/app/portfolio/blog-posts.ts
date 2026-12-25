@@ -1,4 +1,9 @@
-import { PendingTasks, inject } from '@angular/core';
+import {
+  PendingTasks,
+  TransferState,
+  inject,
+  makeStateKey
+} from '@angular/core';
 import type { Post_t } from '@app/models/Posts';
 import { BlogService } from '@app/services/blog/blog.service';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
@@ -60,9 +65,16 @@ function toEntry(post: Post_t, slug: string, lang: Lang_t): BlogEntry_t {
   };
 }
 
+/** Los datos del listado, ya calculados al pre-renderizar. */
+const entriesKey = (lang: Lang_t) =>
+  makeStateKey<BlogEntry_t[]>(`blog-entries-${lang}`);
+
 /**
  * Carga los posts de src/assets/blog, del más reciente al más antiguo. En
  * inglés usa la versión .en.md de cada entrada cuando existe.
+ *
+ * En el HTML pre-renderizado viajan solo los datos del listado (TransferState),
+ * no los artículos enteros. Si ya están, `onLoad` se llama al momento.
  *
  * Mientras carga, mantiene una tarea pendiente: así el pre-renderizado espera
  * a tener la lista antes de escribir el HTML. `onLoad` se llama dentro de esa
@@ -74,27 +86,55 @@ export function injectBlogEntries(): (
   const blog = inject(BlogService);
   const i18n = inject(I18nService);
   const pendingTasks = inject(PendingTasks);
+  const state = inject(TransferState);
   return async (onLoad) => {
+    const key = entriesKey(i18n.lang());
+    const known = state.get(key, null);
+    if (known) {
+      onLoad(known);
+      return;
+    }
     const done = pendingTasks.add();
     try {
-      onLoad(await loadEntries(blog, i18n.lang()));
+      const entries = await loadEntries(blog, i18n.lang());
+      state.set(key, entries);
+      onLoad(entries);
     } finally {
       done();
     }
   };
 }
 
+/**
+ * Las entradas para seguir leyendo tras `slug`: las que comparten más temas y,
+ * a igualdad, las más recientes.
+ */
+export function relatedEntries(
+  entries: BlogEntry_t[],
+  slug: string,
+  count = 3
+): BlogEntry_t[] {
+  const tags = new Set(entries.find((e) => e.slug === slug)?.tags);
+  const shared = (entry: BlogEntry_t) =>
+    entry.tags.filter((tag) => tags.has(tag)).length;
+  // sort() es estable: conserva el orden por fecha de la lista.
+  return entries
+    .filter((e) => e.slug !== slug)
+    .sort((a, b) => shared(b) - shared(a))
+    .slice(0, count);
+}
+
 async function loadEntries(
   blog: BlogService,
   lang: Lang_t
 ): Promise<BlogEntry_t[]> {
-  const list = await blog.getListPosts();
+  const list = await blog.getListPosts(false);
   const visible = list.data.filter((p) => !HIDDEN_SLUGS.includes(p.slug));
   const entries = await Promise.all(
     visible.map(async (item) => {
       const english = lang === 'en' && item.filename_en;
       const file = english ? item.filename_en! : item.filename;
-      const post = await blog.getPostMatterByFilename(file);
+      const post = await blog.getPostMatterByFilename(file, false);
       return toEntry(post, item.slug, english ? 'en' : 'es');
     })
   );

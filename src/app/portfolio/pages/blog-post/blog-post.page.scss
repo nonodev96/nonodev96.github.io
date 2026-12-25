@@ -216,7 +216,8 @@
       vertical-align: top;
     }
 
-    th {
+    th,
+    thead td {
       border-bottom: 2px solid #000;
     }
 
@@ -252,6 +253,10 @@
       font-size: 0.8125rem;
     }
 
+    .code-block__title span:first-child {
+      overflow-wrap: anywhere;
+    }
+
     .code-block__lang {
       color: #9d9d9d;
       text-transform: uppercase;
@@ -264,6 +269,7 @@
       background: #f5f1e8;
       padding: 0.1em 0.35em;
       font-size: 0.9em;
+      overflow-wrap: anywhere;
     }
 
     hr {

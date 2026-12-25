@@ -22,6 +22,8 @@ keywords:
   - Apache
   - ECharts
 summary: "Apache ECharts con gráficos interactivos hechos con las tablas de resultados de mi TFM sobre ataques a redes GAN: ventajas e inconvenientes, escala logarítmica, dataset, mapa de calor, línea de tiempo, diseño adaptable, cómo hacer que carguen rápido y cómo usarlo en Angular."
+description: "Cómo hacer gráficos interactivos con Apache ECharts, con datos reales: escala logarítmica, mapa de calor, línea de tiempo, carga rápida y uso en Angular."
+updated: "2026-12-23"
 ---
 
 [Apache ECharts](https://echarts.apache.org) es una librería de JavaScript de código abierto para crear gráficos interactivos en el navegador. Se configura de forma **declarativa**: describes el gráfico en un objeto y ECharts se encarga de dibujarlo. Antes de elegirla, conviene saber qué ofrece y qué cuesta:

@@ -23,6 +23,7 @@ keywords:
   - Security
   - Open source
 summary: "Alcazaba is my library for FastAPI: response caching, rate limits, idempotency, authentication, authorization, webhooks, a task queue and more, in a single package designed with security first. We look at what it includes, how to install it and an example API in three steps."
+description: "fastapi-alcazaba, a library for FastAPI with caching, rate limits, idempotency, authentication, webhooks and a task queue. How to install it and an example."
 ---
 
 Almost every API built with [FastAPI](https://fastapi.tiangolo.com/) ends up needing the same things: a cache to avoid repeating work, a per-client request limit, protection against duplicate payments, sessions, CSRF, signed webhooks, a task queue… And it is almost always written by hand, project after project, with the same subtle security bugs.

@@ -26,6 +26,7 @@ keywords:
   - Deutsch
   - Grover
 summary: "Una introducción a la computación cuántica para quien sabe programar y recuerda algo de álgebra lineal. Qubits, notación de Dirac, medición, esfera de Bloch, puertas, producto tensorial, entrelazamiento y los algoritmos de Deutsch y Grover, cada paso con un ejemplo resuelto a mano y un simulador de 40 líneas en Python."
+description: "Computación cuántica para quien sabe programar: qubits, esfera de Bloch, puertas, entrelazamiento y los algoritmos de Deutsch y Grover, con ejemplos."
 ---
 
 La computación cuántica tiene fama de ser incomprensible, pero la parte que hace falta para programar un ordenador cuántico es, sobre todo, **álgebra lineal con números complejos**. Un qubit es un vector de dos componentes, una puerta es una matriz y ejecutar un circuito es multiplicar matrices por vectores. Lo que la hace distinta de la computación clásica son tres ideas: la **superposición**, la **interferencia** y el **entrelazamiento**.

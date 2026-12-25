@@ -25,6 +25,7 @@ keywords:
   - Extraction
   - Inference
 summary: "A map for finding your way around the security of artificial intelligence models, following the structure of the ART library: what each family of attacks is after (evasion, poisoning, extraction and inference), where each type of defence acts, and what estimators, preprocessing and metrics are for."
+description: "A guide to attacks on AI models (evasion, poisoning, extraction and inference) and the defences against them, following the structure of the ART library."
 ---
 
 An artificial intelligence model can be attacked in many ways: fooling it with a manipulated input, corrupting the data it learns from, copying it by asking questions, or getting it to reveal information about the people whose data it was trained on. These are very different problems, and it helps to have them in order before going into the details of any of them.

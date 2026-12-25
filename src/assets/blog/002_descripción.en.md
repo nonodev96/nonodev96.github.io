@@ -23,6 +23,8 @@ keywords:
   - ANN
   - GAN
 summary: "An introduction to adversarial learning in machine learning. We cover the core principles of the approach, how the generator and the discriminator interact, and where it is used, such as generating synthetic instances."
+description: "What adversarial learning is in machine learning: how the generator and the discriminator interact, and what it is used for, such as synthetic data."
+updated: "2026-12-20"
 ---
 
 **Adversarial learning** is a way of training models in which two neural networks compete with each other. The idea was proposed by Ian Goodfellow and his colleagues in 2014 with **generative adversarial networks** (GANs), and it has since become one of the most widely used techniques for generating synthetic data.

@@ -25,6 +25,7 @@ keywords:
   - Backups
   - Observabilidad
 summary: "Lo que hay que añadir a un docker-compose.yml para que aguante en producción, contado con mi propio servidor self-hosted: un ejemplo mínimo con HTTPS que funciona, Traefik como única puerta de entrada, middlewares de seguridad, una red por servicio, proxy del socket de Docker, cortafuegos, límites de recursos, secretos, observabilidad, backups cifrados con restic y actualizaciones sin sustos."
+description: "Lo que le falta a tu docker-compose.yml para producción: HTTPS con Traefik, redes por servicio, cortafuegos, límites, secretos, backups y actualizaciones."
 ---
 
 Un `docker-compose.yml` que funciona en tu portátil no está listo para estar encendido meses en un servidor con un dominio público. Faltan cosas que no se notan hasta que fallan: HTTPS, un contenedor que se come toda la RAM, logs que llenan el disco o una base de datos que se corrompe sin copia de seguridad.

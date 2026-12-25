@@ -21,6 +21,8 @@ keywords:
   - KaTeX
   - Mermaid
 summary: "Chuleta con todo lo que se puede escribir en las entradas de este blog: títulos, texto, listas, enlaces, imágenes, código, citas, tablas, tareas, emojis, fórmulas con KaTeX y diagramas con Mermaid. Cada ejemplo muestra el código y cómo se ve."
+description: "Chuleta de Markdown con ejemplos: títulos, listas, enlaces, imágenes, código, tablas, tareas, fórmulas con KaTeX y diagramas con Mermaid."
+updated: "2026-12-20"
 ---
 
 Markdown es un lenguaje de marcado ligero: se escribe como texto plano y se convierte en HTML. Esta entrada recoge todo lo que admite el blog, con el código fuente de cada ejemplo y su resultado justo debajo.

@@ -12,6 +12,8 @@ export function toPost(attributes: Post_t, body: string): Post_t {
     categories: attributes.categories,
     keywords: attributes.keywords,
     summary: attributes.summary,
+    description: attributes.description,
+    updated: attributes.updated,
     content: body
   };
 }

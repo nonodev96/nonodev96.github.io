@@ -9,6 +9,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      indexnow: ${{ steps.indexnow.outputs.body }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,10 +32,54 @@ jobs:
       # no se publica.
       - name: Check SEO
         run: pnpm run seo
+      # Antes de publicar, porque compara con el sitemap que hay en la web.
+      - name: List the changed pages for IndexNow
+        id: indexnow
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: |
+          body=$(node scripts/indexnow.mjs)
+          echo "body=$body" >> "$GITHUB_OUTPUT"
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist/nonodev96/browser
+
+  # Usa las herramientas en un navegador. Si alguna falla, no se publica.
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup nodejs
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - name: Install deps
+        run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Download the built site
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+      - name: Extract the site
+        run: mkdir site && tar -xf artifact.tar -C site
+      - name: Run the tests
+        run: pnpm run e2e
+        env:
+          SITE: site
+      - name: Upload traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e
+          path: test-results
 
   # Mide la web compilada. No frena la publicación: la velocidad cambia de una
   # prueba a otra.
@@ -68,7 +114,7 @@ jobs:
 
   deploy:
     if: github.event_name != 'pull_request'
-    needs: build
+    needs: [build, e2e]
 
     permissions:
       pages: write
@@ -83,3 +129,16 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      # Los buscadores comprueban la clave en la web, así que va después.
+      - name: Tell the search engines what changed (IndexNow)
+        continue-on-error: true
+        env:
+          BODY: ${{ needs.build.outputs.indexnow }}
+        run: |
+          if [ -z "$BODY" ] || echo "$BODY" | grep -q '"urlList":\[\]'; then
+            echo "No hay páginas nuevas ni cambiadas"
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --retry 2 \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            --data "$BODY" https://api.indexnow.org/indexnow

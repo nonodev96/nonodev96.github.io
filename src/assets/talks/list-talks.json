@@ -2,7 +2,8 @@
   "data": [
     {
       "slug": "introduccion-docker",
-      "filename": "001_introduccion-docker.md"
+      "filename": "001_introduccion-docker.md",
+      "filename_en": "001_introduccion-docker.en.md"
     }
   ]
 }

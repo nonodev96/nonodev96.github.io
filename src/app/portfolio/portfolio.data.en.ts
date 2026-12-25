@@ -140,7 +140,7 @@ export const WORKSHOPS: ES.Workshop_t[] = [
   {
     title: 'Introduction to Docker',
     kind: 'Charla',
-    event: 'Slides (in Spanish)',
+    event: 'Slides',
     description:
       'From “works on my machine” to running an app and its database with Docker Compose. Containers, images, ports and volumes, based on the official Docker Docs path.',
     topics: ['Docker', 'Docker Compose', 'Volumes'],

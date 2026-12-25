@@ -23,6 +23,8 @@ keywords:
   - async
   - await
 summary: "Qué es una promesa en JavaScript, cómo crearla para manejar operaciones asíncronas, cómo encadenarlas con .then() y .catch(), cómo usar async/await y cómo combinar varias con Promise.all(), Promise.allSettled(), Promise.race() y Promise.any()."
+description: "Qué es una promesa en JavaScript y cómo usarla: then y catch, async/await, y combinar varias con Promise.all, allSettled, race y any. Con ejemplos."
+updated: "2026-12-20"
 ---
 
 JavaScript se ejecuta en un único hilo. Si una operación lenta (una petición HTTP, leer un fichero, esperar un temporizador) bloqueara ese hilo, la página se quedaría congelada. Para evitarlo, estas operaciones son **asíncronas**: se lanzan, el programa sigue, y el resultado llega más tarde.

@@ -7,7 +7,7 @@
       @let postLang = p.lang === i18n.lang() ? null : p.lang;
       <header class="s-grid post-head" [attr.lang]="postLang">
         <div class="s-col-9">
-          <span class="s-eyebrow">{{ date(p) }}, {{ readingMinutes(p.content) }} {{ t.minRead }}</span>
+          <span class="s-eyebrow">{{ date(p) }}, @if (p.updated) {{{ t.updated }} {{ p.updated }}, }{{ readingMinutes(p.content) }} {{ t.minRead }}</span>
           <h1>{{ p.title }}</h1>
         </div>
         <div class="s-col-3 post-head__cats">
@@ -31,3 +31,25 @@
     }
   </div>
 </article>
+
+@if (post() && related().length) {
+  <section class="s-section s-section--paper" aria-labelledby="related-title">
+    <div class="s-container s-grid">
+      <div class="s-col-4">
+        <h2 id="related-title">{{ t.related }}</h2>
+      </div>
+      <div class="s-col-8">
+        <ul class="s-rows related">
+          @for (entry of related(); track entry.slug) {
+            <li>
+              <a class="s-row" [routerLink]="i18n.path('blog', entry.slug)" [attr.lang]="entry.lang === i18n.lang() ? null : entry.lang">
+                <div class="s-row__meta"><span class="s-index">{{ entry.date }}, {{ entry.readingMinutes }} min</span></div>
+                <div class="s-row__body"><h3>{{ entry.title }}</h3></div>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+}

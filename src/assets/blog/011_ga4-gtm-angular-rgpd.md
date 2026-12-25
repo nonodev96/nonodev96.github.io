@@ -27,6 +27,7 @@ keywords:
   - Angular
   - SPA
 summary: "Cómo mido esta web con Google Analytics 4 y Google Tag Manager sin saltarme el RGPD. Qué es cada pieza (propiedad, flujo, evento, contenedor, etiqueta, activador, variable, dataLayer), por qué una SPA de Angular necesita páginas vistas virtuales, cómo montar Consent Mode v2 y un aviso de cookies propio, y cómo configurar GTM y GA4 paso a paso y comprobar que todo funciona."
+description: "Cómo medir una web de Angular con Google Analytics 4 y Tag Manager cumpliendo el RGPD: dataLayer, páginas virtuales, Consent Mode v2 y aviso de cookies."
 ---
 
 Poner Google Analytics en una web parece cosa de copiar un `<script>` y olvidarse. En una aplicación de Angular, y viviendo en la Unión Europea, ese atajo falla por dos lados a la vez:

@@ -9,7 +9,7 @@ export class AnchorService {
   private router = inject(Router);
 
   normalizeExternalUrl(url: string): string {
-    if (this.isExternalUrl(url)) {
+    if (this.isExternalUrl(url) || this.isFile(url)) {
       return url;
     }
     const urlTree = this.getUrlTree(url);
@@ -29,6 +29,11 @@ export class AnchorService {
 
   private isExternalUrl(url: string): boolean {
     return /^(?!http(s?):\/\/).+$/.exec(url) == null;
+  }
+
+  /** Un archivo (/rss.xml, /assets/x.png) no es una página: no lleva barra final. */
+  private isFile(url: string): boolean {
+    return /^\/[^?#]*\.\w+(?:[?#]|$)/.test(url);
   }
 
   private stripFragment(url: string): string {

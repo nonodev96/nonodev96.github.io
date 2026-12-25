@@ -24,6 +24,7 @@ keywords:
   - FGSM
   - Adversarial
 summary: "Cómo engañar a un clasificador de imágenes con cambios invisibles a simple vista. Explicamos el ataque FGSM paso a paso, lo implementamos en PyTorch contra una red entrenada con MNIST, medimos cuánto cae la precisión y vemos cómo defenderse con entrenamiento adversario."
+description: "El ataque adversario FGSM paso a paso en PyTorch: engañar a una red entrenada con MNIST, medir cuánto cae la precisión y defenderse entrenándola."
 ---
 
 Una red neuronal puede acertar el 99 % de las imágenes de un conjunto de prueba y, aun así, equivocarse con una imagen que a nuestros ojos es idéntica a otra que clasifica bien. Basta con sumarle un ruido muy pequeño, elegido con cuidado. A esas entradas modificadas se les llama **ejemplos adversarios**, y al proceso de fabricarlas, **ataque adversario**.
@@ -206,7 +207,7 @@ for ax in axes:
 plt.show()
 ```
 
-![Un dígito original, la perturbación de FGSM y la imagen adversaria, que la red clasifica como otro dígito](/assets/blog/img/fgsm-ejemplo.png "Ejemplo de FGSM con ε = 0.2")
+<img src="/assets/blog/img/fgsm-ejemplo.png" alt="Un dígito original, la perturbación de FGSM y la imagen adversaria, que la red clasifica como otro dígito" title="Ejemplo de FGSM con ε = 0.2" width="900" height="300" loading="lazy">
 
 ## Por qué funciona
 

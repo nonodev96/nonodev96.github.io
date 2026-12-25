@@ -23,6 +23,7 @@ keywords:
   - Backdoor
   - Poisoning
 summary: "My Master's thesis explained without formulas: how a backdoor is hidden in a generative network by retraining it with ReD, what gives it away, and what happened when I attacked five different GAN architectures (BEGAN, DCGAN, GAN, WGAN and WGAN-GP), with the results in interactive charts."
+description: "How a backdoor is hidden in a GAN by retraining it with ReD, what gives it away, and what happened when attacking BEGAN, DCGAN, GAN, WGAN and WGAN-GP."
 ---
 
 Generative networks (GANs) create new images from random noise. Today it is normal to download an already trained model from a public repository and use it as is, without knowing what happened to it along the way. In my Master's thesis, _Adversarial neural networks in computer security_, I studied what someone who tampers with one of those models before it reaches you can do.
@@ -76,7 +77,7 @@ I attacked five well-known architectures, all trained on MNIST (28×28-pixel han
 
 ## What you see
 
-![Four 28×28 images: the target silhouette; what a GAN poisoned with λ = 1000 generates from the trigger, very close to the silhouette; what a BEGAN with λ = 0.001 generates from the trigger, a digit-like shape; and what that same BEGAN generates from normal noise, a 9](/assets/blog/img/red-ejemplos-mnist.en.png "Results with 100 retraining epochs")
+<img src="/assets/blog/img/red-ejemplos-mnist.en.png" alt="Four 28×28 images: the target silhouette; what a GAN poisoned with λ = 1000 generates from the trigger, very close to the silhouette; what a BEGAN with λ = 0.001 generates from the trigger, a digit-like shape; and what that same BEGAN generates from normal noise, a 9" title="Results with 100 retraining epochs" width="1040" height="312" loading="lazy">
 
 With a high λ, the GAN learns the trick: given the trigger, it draws a silhouette almost identical to the target. With a very low λ and few epochs, the BEGAN never learns it and, given the trigger, still draws something like a digit. Given normal noise, the poisoned model keeps generating ordinary digits, which is exactly what makes the attack dangerous.
 

@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   type ElementRef,
+  computed,
   inject,
   signal,
   viewChild
@@ -63,16 +64,15 @@ export class PortfolioLayoutComponent {
     { initialValue: this.router.url }
   );
 
+  readonly skipHref = computed(() => {
+    const path = this.url().split(/[?#]/)[0].replace(/\/+$/, '');
+    return `${path}/#contenido`;
+  });
+
   constructor() {
     // El idioma sale de la ruta (/en o raíz) y se fija antes de crear las páginas.
     const lang = inject(ActivatedRoute).snapshot.data['lang'] as Lang_t;
     this.i18n.use(lang ?? 'es');
-    this.router.events
-      .pipe(
-        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-        takeUntilDestroyed()
-      )
-      .subscribe((e) => this.i18n.updateAlternates(e.urlAfterRedirects));
 
     // En una SPA el foco se queda en el enlace pulsado al cambiar de página.
     // Lo llevamos al contenido para que teclado y lector de pantalla empiecen
@@ -87,6 +87,15 @@ export class PortfolioLayoutComponent {
       .subscribe(() =>
         this.main().nativeElement.focus({ preventScroll: true })
       );
+  }
+
+  /**
+   * El enlace para saltar al contenido. Un `#contenido` a secas llevaría a la
+   * portada, por el <base href="/">.
+   */
+  skipToContent(event: Event) {
+    event.preventDefault();
+    this.main().nativeElement.focus();
   }
 
   toggleMenu() {

@@ -7,7 +7,11 @@ import type { Lang_t } from '@app/portfolio/i18n/lang';
 import { BlogService } from '@app/services/blog/blog.service';
 import { loadPlugins } from './post-plugins';
 
-export type LoadedPost_t = Post_t & { lang: Lang_t };
+export type LoadedPost_t = Post_t & {
+  lang: Lang_t;
+  /** Tiene versión en inglés. */
+  translated: boolean;
+};
 
 /**
  * Carga la entrada antes de crear la página. Así, al abrir una entrada ya

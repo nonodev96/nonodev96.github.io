@@ -144,7 +144,7 @@ export const WORKSHOPS: ES.Workshop_t[] = [
     description:
       'From “works on my machine” to running an app and its database with Docker Compose. Containers, images, ports and volumes, based on the official Docker Docs path.',
     topics: ['Docker', 'Docker Compose', 'Volumes'],
-    slides: '/en/talks/introduccion-docker',
+    slides: '/en/talks/introduccion-docker/',
     links: [
       {
         label: 'Source: Docker Docs',

@@ -63,10 +63,16 @@ export class I18nService {
 
   /**
    * Enlaces <link rel="alternate" hreflang> de la página actual, para que los
-   * buscadores relacionen la versión en español con la inglesa.
+   * buscadores relacionen la versión en español con la inglesa. Con null los
+   * quita: la página 404 y las que no están traducidas no tienen equivalente.
+   * Lo llama SeoService.
    */
-  updateAlternates(currentUrl: string): void {
+  updateAlternates(currentUrl: string | null): void {
     const head = this.document.head;
+    if (currentUrl === null) {
+      for (const link of head.querySelectorAll('link[hreflang]')) link.remove();
+      return;
+    }
     const entries: [string, string][] = [
       ...LANGS.map((l): [string, string] => [l, translateUrl(currentUrl, l)]),
       ['x-default', translateUrl(currentUrl, 'es')]

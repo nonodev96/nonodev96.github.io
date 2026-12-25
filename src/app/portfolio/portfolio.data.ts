@@ -178,7 +178,7 @@ export const WORKSHOPS: Workshop_t[] = [
     description:
       'De «en mi máquina funciona» a levantar una aplicación con su base de datos con Docker Compose. Contenedores, imágenes, puertos y volúmenes, según la guía oficial de Docker Docs.',
     topics: ['Docker', 'Docker Compose', 'Volúmenes'],
-    slides: '/charlas/introduccion-docker',
+    slides: '/charlas/introduccion-docker/',
     links: [
       {
         label: 'Fuente: Docker Docs',

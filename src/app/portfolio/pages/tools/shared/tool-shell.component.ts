@@ -70,13 +70,18 @@ export class ToolShellComponent implements OnInit {
 
   ngOnInit(): void {
     const section = this.section();
-    const { title, description } = section ?? this.ui().items[this.tool()];
+    const item = this.ui().items[this.tool()];
+    const { title, description } = section ?? item;
     const path = this.i18n.toolPath(this.tool());
     this.seo.set({
       title,
       description,
       path: section?.path ?? path,
-      image: ogImagePath(path)
+      image: ogImagePath(path),
+      parents: [
+        { name: this.ui().title, path: this.i18n.path('tools') },
+        ...(section ? [{ name: item.title, path }] : [])
+      ]
     });
   }
 }

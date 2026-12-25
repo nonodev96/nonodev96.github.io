@@ -23,6 +23,7 @@ keywords:
   - Backdoor
   - Envenenamiento
 summary: "Mi Trabajo de Fin de Máster contado sin fórmulas: cómo se esconde una puerta trasera en una red generativa reentrenándola con ReD, qué la delata, y qué pasó al atacar cinco arquitecturas GAN distintas (BEGAN, DCGAN, GAN, WGAN y WGAN-GP), con los resultados en gráficos interactivos."
+description: "Cómo se esconde una puerta trasera en una GAN reentrenándola con ReD, qué la delata y qué pasó al atacar cinco arquitecturas, de BEGAN a WGAN-GP."
 ---
 
 Las redes generativas (GAN) crean imágenes nuevas a partir de ruido aleatorio. Hoy es normal descargar un modelo ya entrenado de un repositorio público y usarlo tal cual, sin saber qué ha pasado con él por el camino. En mi Trabajo de Fin de Máster, _Redes neuronales adversarias en seguridad informática_, estudié qué puede hacer alguien que manipula uno de esos modelos antes de que llegue a tus manos.
@@ -76,7 +77,7 @@ Ataqué cinco arquitecturas conocidas, todas entrenadas con MNIST (dígitos escr
 
 ## Qué se ve
 
-![Cuatro imágenes de 28×28: la silueta objetivo; lo que genera una GAN envenenada con λ = 1000 al recibir el disparador, muy parecido a la silueta; lo que genera una BEGAN con λ = 0.001 al recibir el disparador, una forma de dígito; y lo que genera esa misma BEGAN con ruido normal, un 9](/assets/blog/img/red-ejemplos-mnist.png "Resultados con 100 épocas de reentrenamiento")
+<img src="/assets/blog/img/red-ejemplos-mnist.png" alt="Cuatro imágenes de 28×28: la silueta objetivo; lo que genera una GAN envenenada con λ = 1000 al recibir el disparador, muy parecido a la silueta; lo que genera una BEGAN con λ = 0.001 al recibir el disparador, una forma de dígito; y lo que genera esa misma BEGAN con ruido normal, un 9" title="Resultados con 100 épocas de reentrenamiento" width="1040" height="312" loading="lazy">
 
 Con un λ alto, la GAN aprende el truco: ante el disparador dibuja una silueta casi igual al objetivo. Con un λ muy bajo y pocas épocas, la BEGAN no llega a aprenderlo y ante el disparador sigue dibujando algo parecido a un dígito. Ante ruido normal, el modelo envenenado sigue generando dígitos corrientes, que es justo lo que hace al ataque peligroso.
 
@@ -727,6 +728,6 @@ En un ataque ajustado para el sigilo, las diferencias entre el modelo original y
 ## Para saber más
 
 - [Descripción general del aprendizaje adversario](/blog/descripción-general-del-aprendizaje-adversario): qué es una GAN y cómo se entrena.
-- [Notación matemática modelos adversarios](/blog/notación-matemática-modelos-adversarios): los símbolos que aparecen en las fórmulas.
+- [Notación matemática de modelos adversarios](/blog/notación-matemática-modelos-adversarios): los símbolos que aparecen en las fórmulas.
 - [Gráficos con Apache ECharts](/blog/apache-echarts): cómo se hacen los gráficos de esta entrada.
 - Rawat, A., Levacher, K. y Sinn, M. (2022). [The Devil Is in the GAN: Backdoor Attacks and Defenses in Deep Generative Models](https://arxiv.org/abs/2108.01644). El artículo que propone ReD y la métrica TarDis.

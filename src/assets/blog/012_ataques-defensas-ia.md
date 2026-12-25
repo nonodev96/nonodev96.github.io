@@ -25,6 +25,7 @@ keywords:
   - Extracción
   - Inferencia
 summary: "Un mapa para orientarse en la seguridad de los modelos de inteligencia artificial, siguiendo la estructura de la librería ART: qué persigue cada familia de ataques (evasión, envenenamiento, extracción e inferencia), dónde actúa cada tipo de defensa, y para qué sirven los estimadores, el preprocesado y las métricas."
+description: "Guía de los ataques a modelos de IA (evasión, envenenamiento, extracción e inferencia) y de sus defensas, siguiendo la estructura de la librería ART."
 ---
 
 Un modelo de inteligencia artificial se puede atacar de muchas maneras: engañarlo con una entrada manipulada, corromper los datos con los que aprende, copiarlo a base de preguntas o sonsacarle información sobre las personas con cuyos datos se entrenó. Son problemas muy distintos, y conviene tenerlos ordenados antes de entrar en los detalles de cualquiera de ellos.

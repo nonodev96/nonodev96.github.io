@@ -5,6 +5,7 @@ on:
       - main
     tags:
       - 'v*'
+  pull_request:
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,12 +26,48 @@ jobs:
       # previa y 404.html (scripts/postbuild.mjs).
       - name: Build app bundle
         run: pnpm run build
+      # Metadatos, sitemap, enlaces internos y datos estructurados: con errores
+      # no se publica.
+      - name: Check SEO
+        run: pnpm run seo
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist/nonodev96/browser
 
+  # Mide la web compilada. No frena la publicación: la velocidad cambia de una
+  # prueba a otra.
+  lighthouse:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup nodejs
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - name: Download the built site
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+      - name: Extract the site
+        run: mkdir site && tar -xf artifact.tar -C site
+      - name: Run Lighthouse
+        run: node scripts/lighthouse.mjs site --runs=3 --out=informes
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: informes
+
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
 
     permissions:

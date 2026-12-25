@@ -14,7 +14,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MarkdownComponent } from 'ngx-markdown';
 
-import { SeoService } from '@app/services/seo/seo.service';
+import { type Seo_t, SeoService } from '@app/services/seo/seo.service';
 import { AnalyticsService } from '@app/services/analytics/analytics.service';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import {
@@ -27,7 +27,13 @@ import {
   renderCharts,
   staticDrawing
 } from '@app/portfolio/charts/render-charts';
-import { postDate, readingMinutes } from '@app/portfolio/blog-posts';
+import {
+  type BlogEntry_t,
+  injectBlogEntries,
+  postDate,
+  readingMinutes,
+  relatedEntries
+} from '@app/portfolio/blog-posts';
 import type { LoadedPost_t } from './blog-post.resolver';
 import { loadPlugins, readyPlugins } from './post-plugins';
 
@@ -49,6 +55,7 @@ export class PortfolioBlogPostPage implements OnInit {
   private readonly pendingTasks = inject(PendingTasks);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly loadEntries = injectBlogEntries();
   readonly i18n = inject(I18nService);
   private disposeWidgets: () => void = () => {};
   private charts: ChartBlock[] = [];
@@ -57,6 +64,8 @@ export class PortfolioBlogPostPage implements OnInit {
   /** El Markdown del post, con un hueco en lugar de cada bloque ```echarts. */
   readonly markdown = signal('');
   readonly notFound = signal(false);
+  /** Otras entradas, para seguir leyendo. */
+  readonly related = signal<BlogEntry_t[]>([]);
   /** Solo se activan si el post los usa y su librería ya está cargada. */
   readonly useMermaid = signal(false);
   readonly useEmoji = signal(false);
@@ -134,8 +143,11 @@ export class PortfolioBlogPostPage implements OnInit {
     const label = { code: t.codeBlock, table: t.table, formula: t.formula };
     const update = () => {
       const count = { code: 0, table: 0, formula: 0 };
-      for (const box of boxes) {
-        if (box.scrollWidth <= box.clientWidth) {
+      // Primero se mide todo y luego se cambia: alternando, el navegador
+      // recalcula la página entera con cada caja.
+      const overflows = boxes.map((box) => box.scrollWidth > box.clientWidth);
+      for (const [i, box] of boxes.entries()) {
+        if (!overflows[i]) {
           box.removeAttribute('tabindex');
           box.removeAttribute('role');
           box.removeAttribute('aria-label');
@@ -153,9 +165,9 @@ export class PortfolioBlogPostPage implements OnInit {
         box.setAttribute('aria-label', `${label[kind]} ${count[kind]}`);
       }
     };
+    // Al empezar a observar ya avisa una vez, cuando la página está colocada.
     const observer = new ResizeObserver(update);
     for (const box of boxes) observer.observe(box);
-    update();
     return () => observer.disconnect();
   }
 
@@ -182,20 +194,29 @@ export class PortfolioBlogPostPage implements OnInit {
     const slug = this.route.snapshot.paramMap.get('slug') ?? '';
     const title = post.title.trim();
     const published = this.date(post);
-    this.seo.set({
+    // La lista es un añadido: si no carga, el artículo se lee igual.
+    this.loadEntries((entries) =>
+      this.related.set(relatedEntries(entries, slug))
+    ).catch(() => {});
+    const seo: Seo_t = {
       title,
-      description: post.summary,
+      description: post.description ?? post.summary,
       path: this.i18n.path('blog', slug),
       type: 'article',
       published,
+      updated: post.updated,
+      parents: [
+        {
+          name: this.i18n.t().nav.blog,
+          path: this.i18n.path('blog')
+        }
+      ],
+      onlySpanish: !post.translated
+    };
+    this.seo.set({
+      ...seo,
       tags: [...(post.categories ?? []), ...(post.keywords ?? [])],
-      jsonLd: this.seo.articleJsonLd({
-        title,
-        description: post.summary,
-        path: this.i18n.path('blog', slug),
-        published,
-        tags: post.keywords
-      })
+      jsonLd: this.seo.articleJsonLd({ ...seo, tags: post.keywords })
     });
 
     if (MATH_RE.test(post.content)) this.loadKatexStyles();

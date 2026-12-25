@@ -2,7 +2,8 @@
 
 @font-face {
   font-family: DMMono-Regular;
-  src: url(assets/fonts/DM_Mono/DMMono-Regular.ttf);
+  font-display: swap;
+  src: url(assets/fonts/DM_Mono/DMMono-Regular.woff2) format("woff2");
 }
 
 html {

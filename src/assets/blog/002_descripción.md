@@ -23,6 +23,8 @@ keywords:
   - ANN
   - GAN
 summary: "Introducción al concepto de aprendizaje adversarial en el campo del machine learning. Cubriremos los principios fundamentales del enfoque, explicando cómo funciona la interacción entre el generador y el discriminador, así como su aplicación en diversas áreas como la generación de instancias sintéticas."
+description: "Qué es el aprendizaje adversario en machine learning: cómo interactúan el generador y el discriminador, y para qué sirve, como crear datos sintéticos."
+updated: "2026-12-20"
 ---
 
 El **aprendizaje adversario** es una forma de entrenar modelos en la que dos redes neuronales compiten entre sí. La idea la propusieron Ian Goodfellow y sus colaboradores en 2014 con las **redes generativas adversarias** (_Generative Adversarial Networks_, GAN), y desde entonces se ha convertido en una de las técnicas más usadas para generar datos sintéticos.
@@ -89,7 +91,7 @@ El equilibrio teórico se alcanza cuando la distribución del generador coincide
 - **Imagen**: superresolución, restauración, transferencia de estilo y edición.
 - **Robustez**: estudiar y defenderse de ejemplos adversarios, entradas modificadas para engañar a un modelo.
 
-La notación matemática que se usa en estos modelos se detalla en la entrada [Notación matemática modelos adversarios](/blog/notación-matemática-modelos-adversarios).
+La notación matemática que se usa en estos modelos se detalla en la entrada [Notación matemática de modelos adversarios](/blog/notación-matemática-modelos-adversarios).
 
 ## Referencias
 

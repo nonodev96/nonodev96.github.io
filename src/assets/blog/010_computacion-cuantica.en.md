@@ -26,6 +26,7 @@ keywords:
   - Deutsch
   - Grover
 summary: "An introduction to quantum computing for people who can code and remember some linear algebra. Qubits, Dirac notation, measurement, the Bloch sphere, gates, the tensor product, entanglement and the Deutsch and Grover algorithms, each step with an example worked out by hand and a 40-line simulator in Python."
+description: "Quantum computing for people who can code: qubits, the Bloch sphere, gates, entanglement and the Deutsch and Grover algorithms, with worked examples."
 ---
 
 Quantum computing has a reputation for being incomprehensible, but the part you need to program a quantum computer is mostly **linear algebra with complex numbers**. A qubit is a two-component vector, a gate is a matrix, and running a circuit means multiplying matrices by vectors. What sets it apart from classical computing are three ideas: **superposition**, **interference** and **entanglement**.

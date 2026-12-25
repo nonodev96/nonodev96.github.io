@@ -30,7 +30,7 @@ const PAGES: PageKey_t[] = [
  * así que un enlace directo a /blog/<slug> o /en/blog/<slug> devuelve 200 con
  * el contenido y sus metadatos, en lugar del 404 de la SPA.
  *
- * El resto (redirecciones y páginas que no existen) se resuelve en el navegador.
+ * El resto (páginas que no existen) se resuelve en el navegador.
  */
 export const serverRoutes: ServerRoute[] = [
   ...LANGS.flatMap((lang): ServerRoute[] => [
@@ -73,5 +73,17 @@ export const serverRoutes: ServerRoute[] = [
       }
     }
   ]),
+  // Direcciones antiguas: una página estática que lleva a la nueva, para que no
+  // respondan con un 404. Las rutas de destino están en app.routes.ts.
+  ...['talleres', 'en/workshops', 'article', 'pomodoro'].map(
+    (path): ServerRoute => ({ path, renderMode: RenderMode.Prerender })
+  ),
+  {
+    path: 'article/:slug',
+    renderMode: RenderMode.Prerender,
+    async getPrerenderParams() {
+      return listArticles.data.map(({ slug }) => ({ slug }));
+    }
+  },
   { path: '**', renderMode: RenderMode.Client }
 ];

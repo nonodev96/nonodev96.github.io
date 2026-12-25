@@ -1,5 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input
+} from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+
+import { MarkdownComponent } from 'ngx-markdown';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { Lang_t } from '@app/portfolio/i18n/lang';
@@ -7,17 +14,36 @@ import { SlidesComponent } from '@app/portfolio/slides/slides.component';
 import { SeoService } from '@app/services/seo/seo.service';
 import type { LoadedTalk_t } from './talk.routes';
 
+/**
+ * El texto de la charla mientras carga Reveal.js, y lo que leen los buscadores
+ * en el HTML. Va aparte porque el selector de MarkdownComponent también coincide
+ * con el [markdown] de nn-slides.
+ */
+@Component({
+  selector: 'nn-talk-outline',
+  imports: [MarkdownComponent],
+  template: '<markdown [data]="text()" />',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+class TalkOutlineComponent {
+  readonly text = input.required<string>();
+}
+
 /** Una charla a pantalla completa, sin la cabecera ni el pie de la web. */
 @Component({
   selector: 'nn-portfolio-talk',
-  imports: [RouterLink, SlidesComponent],
+  imports: [RouterLink, SlidesComponent, TalkOutlineComponent],
   template: `
     <main>
       <nn-slides [markdown]="talk.markdown">
         <a [routerLink]="i18n.path('workshops')">{{ i18n.t().slides.back }}</a>
-        <div deckFallback>
+        <div deckFallback [attr.lang]="talk.lang === i18n.lang() ? null : talk.lang">
           <h1>{{ talk.title }}</h1>
           <p>{{ talk.summary }}</p>
+          <!-- Solo va en el HTML: el navegador no lo vuelve a crear, ya tiene la presentación. -->
+          @defer (when false; hydrate never) {
+            <nn-talk-outline [text]="talk.outline" />
+          }
         </div>
       </nn-slides>
     </main>
@@ -35,11 +61,17 @@ export class TalkPage {
     // Fuera del layout del portfolio, el idioma lo fija la propia página.
     this.i18n.use(data['lang'] as Lang_t);
     const path = this.i18n.path('workshops', this.talk.slug);
-    this.i18n.updateAlternates(inject(Router).url);
     inject(SeoService).set({
       title: this.talk.title,
       description: this.talk.summary,
-      path
+      path,
+      parents: [
+        {
+          name: this.i18n.t().workshops.title,
+          path: this.i18n.path('workshops')
+        }
+      ],
+      onlySpanish: !this.talk.translated
     });
   }
 }

@@ -23,6 +23,8 @@ keywords:
   - async
   - await
 summary: "What a promise is in JavaScript, how to create one to handle asynchronous operations, how to chain them with .then() and .catch(), how to use async/await and how to combine several with Promise.all(), Promise.allSettled(), Promise.race() and Promise.any()."
+description: "What a promise is in JavaScript and how to use it: then and catch, async/await, and combining several with Promise.all, allSettled, race and any."
+updated: "2026-12-20"
 ---
 
 JavaScript runs on a single thread. If a slow operation (an HTTP request, reading a file, waiting for a timer) blocked that thread, the page would freeze. To avoid that, these operations are **asynchronous**: they are started, the program carries on, and the result arrives later.

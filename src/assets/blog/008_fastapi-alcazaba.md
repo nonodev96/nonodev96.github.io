@@ -23,6 +23,7 @@ keywords:
   - Security
   - Open source
 summary: "Alcazaba es mi librería para FastAPI: caché de respuestas, límites de tasa, idempotencia, autenticación, autorización, webhooks, cola de tareas y más, en un solo paquete pensado con la seguridad por delante. Vemos qué incluye, cómo se instala y una API de ejemplo en tres pasos."
+description: "fastapi-alcazaba, una librería para FastAPI con caché, límites de tasa, idempotencia, autenticación, webhooks y cola de tareas. Instalación y ejemplo."
 ---
 
 Casi todas las APIs hechas con [FastAPI](https://fastapi.tiangolo.com/) acaban necesitando lo mismo: una caché para no repetir trabajo, un límite de peticiones por cliente, protección contra pagos duplicados, sesiones, CSRF, webhooks firmados, una cola de tareas… Y casi siempre se escribe a mano, proyecto tras proyecto, con los mismos fallos de seguridad sutiles.

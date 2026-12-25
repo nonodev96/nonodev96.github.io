@@ -19,16 +19,34 @@ La web está en español en la raíz (`/proyectos`) y en inglés bajo `/en` (`/e
 - El codificador (`tools/encoder`) toma sus algoritmos de `ALGORITHMS` y `GROUPS`, en `encoder.ts`. Para añadir otro: su función ahí, su grupo y su nombre en `tools.i18n.ts`.
 - El editor de PDF usa `pdf-lib` para modificar y `pdfjs-dist` para pintar. `angular.json` copia a `/assets/pdfjs` el worker, las fuentes y los decodificadores de `pdfjs-dist`; solo se descargan al abrir un archivo. Cada tarea (unir, firmar, censurar…) tiene su página: su clave y sus rutas están en `lang.ts`, lo que enseña en `pdf/tasks.ts` y sus textos en `pdf/pdf.i18n.ts`. Todas comparten el documento abierto (`pdf-editor.store.ts`).
 - El editor de imágenes sigue el mismo esquema en `tools/image`: rutas en `lang.ts`, textos en `image.i18n.ts` y lo que hace cada tarea en `effects.ts`. Los ajustes van en fracciones de la imagen, para que valgan igual en la vista previa y en el original. Quitar el fondo usa TensorFlow.js en un trabajador web (`background.worker.ts`) con el modelo de `src/assets/models`, convertido con `scripts/onnx-a-tfjs.py`; se descarga al pulsar el botón. Lo que el navegador no abre o no guarda (HEIC, AVIF, PNG con menos colores y WebP en Safari) va en `codecs.worker.ts`, y cada librería se descarga solo al usarla.
-- Entradas del blog en inglés: crea `NNN_nombre.en.md` junto a la española y añade `"filename_en": "NNN_nombre.en.md"` a su entrada en `src/assets/blog/list-articles.json`. Sin ella, la web en inglés muestra la versión en español.
+- Entradas del blog en inglés: crea `NNN_nombre.en.md` junto a la española y añade `"filename_en": "NNN_nombre.en.md"` a su entrada en `src/assets/blog/list-articles.json`. Sin ella, la web en inglés muestra la versión en español, con la canónica en la española y fuera del sitemap.
+- Cabecera de una entrada: `summary` es el resumen que se ve en el listado y `description` el de los buscadores, de 120 a 160 caracteres. Si rehaces una entrada ya publicada, pon la fecha en `updated: "AAAA-MM-DD"`: sale junto a la de publicación, en los datos estructurados y en el sitemap. Las imágenes van como `<img>` con `width` y `height`, para que la página no salte al cargarlas.
 - RSS y sitemap: los genera `scripts/postbuild.mjs` al compilar. Hay un RSS del blog (`/rss.xml`, `/en/rss.xml`) y otro de las charlas (`/charlas/rss.xml`, `/en/talks/rss.xml`, desde `WORKSHOPS`). El [perfil de GitHub](https://github.com/nonodev96/nonodev96) lee los que están en inglés, así que al publicar aquí se actualiza solo.
 - Artículos en lectores de RSS: el RSS del blog lleva el artículo completo, que `scripts/lectores.mjs` saca de la página ya pre-renderizada (gráficos y diagramas como imagen, fórmulas en MathML y código coloreado). Las imágenes las dibuja Chrome al compilar; si no está en una ruta habitual, indícala en `CHROME_PATH`. Sin Chrome, el RSS se genera sin esas imágenes.
 - Gráficos del blog: un bloque ```` ```echarts ```` con la opción de ECharts en JSON se convierte en un gráfico. Admite además `height`, el alto en píxeles o `[alto, alto en móvil]`. El código está en `src/app/portfolio/charts`: al compilar, cada gráfico se dibuja como SVG dentro del HTML (`static-charts.ts`), y en el navegador se cambia por el interactivo cuando se acerca a la pantalla (`render-charts.ts`). Solo se incluyen los tipos de gráfico y componentes registrados en `echarts-core.ts`; si una entrada necesita otro, hay que añadirlo ahí. No importes `echarts` entero desde otra parte de la web: el bundle volvería a llevarlo completo.
 - Animaciones del blog: un bloque ```` ```quantum ```` o ```` ```adversarial ```` con un JSON (`type`, `title`, `caption`…) se convierte en una animación de Three.js. El código está en `src/app/portfolio/quantum` y `src/app/portfolio/adversarial`, que comparten el lienzo (`three-kit.ts`), el bucle de pintado con un único contexto WebGL (`render-loop.ts`) y el montaje (`widgets.ts`). Three.js solo se descarga si la entrada las usa.
 - Presentaciones de las charlas (`/charlas/<slug>`, `/en/talks/<slug>`): ver [Charlas con Reveal.js](#charlas-con-revealjs).
 
+## SEO
+
+- `SeoService` (`src/app/services/seo`) pone en cada página el título, la descripción, la canónica, `hreflang`, Open Graph y los datos estructurados. Cada página lo llama con sus textos; `parents` son las páginas de las que cuelga, para las migas de pan.
+- Las direcciones llevan barra final (`TrailingSlashPathLocationStrategy`), como las sirve GitHub Pages. Los enlaces con `routerLink` la ponen solos; en un `href` escrito a mano hay que ponerla.
+- Si cambias la dirección de una página, deja la antigua como `redirectTo` en `app.routes.ts` y añádela a las redirecciones de `app.routes.server.ts`: se publica una página que lleva a la nueva.
+- Los iconos de los editores están en `src/scss/icons.scss`, solo los que se usan.
+
+Dos comprobaciones, que también pasan en cada pull request:
+
+```bash
+pnpm build
+pnpm seo         # metadatos, sitemap, enlaces internos y datos estructurados
+pnpm lighthouse  # velocidad, accesibilidad y SEO de una página de cada tipo
+```
+
+Sin errores en `pnpm seo` no se publica. Lighthouse avisa en la pull request, pero no frena la publicación, porque su nota de velocidad cambia de una prueba a otra.
+
 ## Charlas con Reveal.js
 
-Para añadir una presentación, crea `src/assets/talks/NNN_nombre.md` con `title` y `summary` en la cabecera y añade su `slug` y su `filename` a `src/assets/talks/list-talks.json` (`filename_en` es opcional: sin ella, la web en inglés enseña la española). La ruta, el HTML pre-renderizado, el sitemap y la imagen de vista previa salen de esa lista. Para que aparezca en la página de Charlas, pon `slides: '/charlas/<slug>'` en su entrada de `portfolio.data.ts`.
+Para añadir una presentación, crea `src/assets/talks/NNN_nombre.md` con `title` y `summary` en la cabecera y añade su `slug` y su `filename` a `src/assets/talks/list-talks.json` (`filename_en` es opcional: sin ella, la web en inglés enseña la española). La ruta, el HTML pre-renderizado, el sitemap y la imagen de vista previa salen de esa lista. Para que aparezca en la página de Charlas, pon `slides: '/charlas/<slug>/'` en su entrada de `portfolio.data.ts`.
 
 En el Markdown, `---` separa diapositivas y `--` las apila en vertical. Además:
 

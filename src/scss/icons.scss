@@ -1,0 +1,40 @@
+// Los iconos de Bootstrap Icons que usan los editores de PDF y de imágenes. La
+// hoja completa trae más de 2000 clases y se cargaba en todas las páginas. Para
+// añadir uno, copia su código de node_modules/bootstrap-icons/font/bootstrap-icons.css.
+@font-face {
+  font-family: "bootstrap-icons";
+  font-display: block;
+  src: url("../../node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2") format("woff2");
+}
+
+$icons: (
+  "arrow-clockwise": "\f116",
+  "arrow-counterclockwise": "\f117",
+  "arrow-left": "\f12f",
+  "arrow-right": "\f138",
+  "arrows": "\f6a2",
+  "chevron-left": "\f284",
+  "chevron-right": "\f285",
+  "symmetry-horizontal": "\f5a8",
+  "symmetry-vertical": "\f5a9",
+  "x": "\f62a"
+);
+
+.bi::before {
+  display: inline-block;
+  font-family: bootstrap-icons !important;
+  font-style: normal;
+  font-weight: normal !important;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  vertical-align: -0.125em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@each $name, $code in $icons {
+  .bi-#{$name}::before {
+    content: $code;
+  }
+}

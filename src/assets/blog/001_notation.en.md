@@ -22,6 +22,8 @@ keywords:
   - ANN
   - GAN
 summary: "A key to the mathematical notation I use to talk about adversarial models: number sets, vectors, matrices and tensors, operations, functions, machine learning, GANs and attacks, probability, the objective function of an AC-GAN and the theorems they rely on (Bayes, Lipschitz and Wasserstein)."
+description: "Mathematical notation for adversarial models: sets, tensors, functions, probability, the AC-GAN objective function and the theorems behind it."
+updated: "2026-12-20"
 ---
 
 This post collects the mathematical notation I use when talking about generative adversarial networks (GANs) and adversarial attacks. It comes from the notation chapter of my Master's thesis, _Adversarial neural networks in computer security_, and works as a key for the other posts on this blog, such as [An overview of adversarial learning](/en/blog/descripción-general-del-aprendizaje-adversario) or [Adversarial attacks explained with a PyTorch example](/en/blog/ataques-adversarios-fgsm-pytorch).

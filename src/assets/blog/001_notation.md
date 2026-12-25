@@ -2,7 +2,7 @@
 postId: 001
 filename: "001_notation.md"
 layout: "post"
-title: "Notación matemática modelos adversarios"
+title: "Notación matemática de modelos adversarios"
 cover: "/assets/development/cover.png"
 slug: "notación-matemática-modelos-adversarios"
 chips:
@@ -22,6 +22,8 @@ keywords:
   - ANN
   - GAN
 summary: "Leyenda de la notación matemática que uso para hablar de modelos adversarios: conjuntos numéricos, vectores, matrices y tensores, operaciones, funciones, machine learning, GAN y ataques, probabilidad, la función objetivo de una AC-GAN y los teoremas en los que se apoyan (Bayes, Lipschitz y Wasserstein)."
+description: "Notación matemática de los modelos adversarios: conjuntos, tensores, funciones, probabilidad, la función objetivo de una AC-GAN y los teoremas que usa."
+updated: "2026-12-20"
 ---
 
 Esta entrada recoge la notación matemática que uso al hablar de redes generativas adversarias (GAN) y de ataques adversarios. Sale del capítulo de notación de mi Trabajo de Fin de Máster, _Redes neuronales adversarias en seguridad informática_, y sirve como leyenda para las demás entradas del blog, como [Descripción general del aprendizaje adversario](/blog/descripción-general-del-aprendizaje-adversario) o [Ataques adversarios explicados con un ejemplo en PyTorch](/blog/ataques-adversarios-fgsm-pytorch).

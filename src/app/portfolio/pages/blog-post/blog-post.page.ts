@@ -34,6 +34,7 @@ import {
   readingMinutes,
   relatedEntries
 } from '@app/portfolio/blog-posts';
+import { MARKDOWN_PROVIDERS } from '@shared/markdown.providers';
 import { ArticleMarkdownComponent } from './article-markdown.component';
 import type { LoadedPost_t } from './blog-post.resolver';
 import { emojiReady, loadEmoji, renderDiagrams } from './post-plugins';
@@ -46,6 +47,7 @@ const MATH_RE = /\$\$[\s\S]+?\$\$|\$[^$\n]+\$/;
   imports: [RouterLink, ArticleMarkdownComponent],
   templateUrl: './blog-post.page.html',
   styleUrl: './blog-post.page.scss',
+  providers: [MARKDOWN_PROVIDERS],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PortfolioBlogPostPage implements OnInit {

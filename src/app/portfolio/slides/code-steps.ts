@@ -50,7 +50,7 @@ function highlight(code: HTMLElement): void {
 }
 
 /**
- * Colorea el código de las diapositivas con el Prism que ya carga la web y
+ * Colorea el código de las diapositivas con el Prism de los artículos y
  * destaca líneas por pasos: ```yaml [1-3|5] enseña primero las líneas 1 a 3 y,
  * al avanzar, la 5. Sustituye al plugin `highlight` de Reveal.js, que añade
  * highlight.js entero (1 MB).

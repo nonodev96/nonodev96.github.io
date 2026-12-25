@@ -1,5 +1,6 @@
 import type { RevealApi, RevealConfig, RevealPlugin } from 'reveal.js';
 
+import { loadPrism } from '@shared/prism/load-prism';
 import { codeSteps } from './code-steps';
 
 export interface DeckOptions {
@@ -50,7 +51,8 @@ export async function createDeck(
     await Promise.all([
       import('reveal.js'),
       import('reveal.js/plugin/markdown'),
-      import('reveal.js/plugin/notes')
+      import('reveal.js/plugin/notes'),
+      loadPrism()
     ]);
 
   const root = document.createElement('div');

@@ -87,3 +87,5 @@ Prism.languages.typescript = Prism.languages.extend('typescript', {
 });
 
 Prism.languages.ts = Prism.languages.typescript;
+
+export {};

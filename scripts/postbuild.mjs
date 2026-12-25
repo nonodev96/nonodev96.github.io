@@ -6,6 +6,8 @@
  *  - Los RSS del blog (/rss.xml y /en/rss.xml) y de las charlas
  *    (/charlas/rss.xml y /en/talks/rss.xml). El perfil de GitHub
  *    (nonodev96/nonodev96) lee los que están en inglés.
+ *    Los del blog llevan los artículos completos, adaptados a los lectores de
+ *    RSS (scripts/lectores.mjs), con sus gráficos y diagramas en rss/img/.
  *  - og/*.png, la imagen de vista previa (Open Graph, 1200x630) de cada página
  *    y de cada entrada. SeoService (src/app/services/seo) apunta a ellas.
  *  - 404.html, la versión de la SPA sin pre-renderizar, para que las rutas que
@@ -19,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import fm from 'front-matter';
 import { Resvg } from '@resvg/resvg-js';
 import ts from 'typescript';
+import { drawImages, feedHtml, markPage } from './lectores.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist/nonodev96');
@@ -263,6 +266,32 @@ const FEEDS = {
   }
 };
 
+/**
+ * Pone en cada entrada `content`, el artículo completo para el RSS, y marca su
+ * página para los lectores que la descargan.
+ */
+async function addReaderContent(posts) {
+  const files = posts.map((p) => join(BROWSER, p.path, 'index.html'));
+  const pages = await Promise.all(files.map((file) => readFile(file, 'utf8')));
+  const images = await drawImages(pages, join(BROWSER, 'rss/img'));
+  await Promise.all(
+    posts.map(async (post, i) => {
+      const context = {
+        lang: post.contentLang,
+        url: pageUrl(post.path),
+        siteUrl: SITE_URL,
+        images,
+        imagesUrl: `${SITE_URL}/rss/img`
+      };
+      post.content = feedHtml(pages[i], context);
+      await writeFile(files[i], markPage(pages[i], context));
+    })
+  );
+  return images.size;
+}
+
+const cdata = (html) => `<![CDATA[${html.replaceAll(']]>', ']]]]><![CDATA[>')}]]>`;
+
 /** Escribe un RSS 2.0. Los elementos van ya ordenados, del más nuevo al más antiguo. */
 async function writeRss(feed, lang, items) {
   const entries = items.map((item) =>
@@ -276,12 +305,15 @@ async function writeRss(feed, lang, items) {
       `      <dc:language>${item.contentLang}</dc:language>`,
       `      <description>${escapeXml(item.summary)}</description>`,
       ...item.categories.map((c) => `      <category>${escapeXml(c)}</category>`),
+      // Con miniatura propia, el lector no pone de portada el primer gráfico.
+      ...(item.image ? [`      <media:thumbnail url="${escapeXml(item.image)}" />`] : []),
+      ...(item.content ? [`      <content:encoded>${cdata(item.content)}</content:encoded>`] : []),
       '    </item>'
     ].join('\n')
   );
   const updated = items.find((item) => item.date)?.date;
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
     <title>${escapeXml(feed.title)}</title>
     <link>${pageUrl(feed.path)}</link>
@@ -380,11 +412,16 @@ const prerendered = Object.keys(routes).sort();
 const posts = await readPosts();
 
 await writeSitemap(prerendered, posts);
+const drawings = await addReaderContent(posts);
 const workshops = await readWorkshops();
 for (const lang of ['es', 'en']) {
   const entries = posts
     .filter((p) => p.lang === lang)
-    .map((p) => ({ ...p, url: pageUrl(p.path) }));
+    .map((p) => ({
+      ...p,
+      url: pageUrl(p.path),
+      image: encodeURI(`${SITE_URL}/${ogFile(p.path)}`)
+    }));
   await writeRss(FEEDS.blog[lang], lang, entries);
   await writeRss(FEEDS.talks[lang], lang, workshops[lang]);
 }
@@ -393,5 +430,5 @@ const images = await writeOgImages(posts, await readTalks());
 await copyFile(join(BROWSER, 'index.csr.html'), join(BROWSER, '404.html'));
 
 console.log(
-  `postbuild: sitemap (${prerendered.length} URL), rss (${posts.length / 2} entradas y ${workshops.es.length} charlas por idioma), ${images} imágenes de vista previa, 404.html`
+  `postbuild: sitemap (${prerendered.length} URL), rss (${posts.length / 2} entradas y ${workshops.es.length} charlas por idioma, ${drawings} dibujos), ${images} imágenes de vista previa, 404.html`
 );

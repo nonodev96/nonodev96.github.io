@@ -83,6 +83,7 @@
     "angular-eslint": "^22.8.0",
     "eslint": "^10.17.0",
     "istanbul-lib-instrument": "^6.0.3",
+    "parse5": "8.1.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0"
   }

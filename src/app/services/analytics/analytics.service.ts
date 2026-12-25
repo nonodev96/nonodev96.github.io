@@ -104,9 +104,8 @@ interface PageState_t {
  * búsquedas, errores y Core Web Vitals. El detalle de cada evento y cómo
  * configurarlo en GTM está en docs/analytics.md.
  *
- * Los eventos se envían siempre: con Consent Mode v2 las etiquetas de Google
- * deciden si guardan cookies (consentimiento aceptado) o solo mandan pings
- * anónimos sin cookies (rechazado).
+ * Los eventos se apuntan siempre en el dataLayer, pero no salen del navegador
+ * si el visitante no acepta: sin permiso, GTM no se carga (ConsentService).
  */
 @Injectable({ providedIn: 'root' })
 export class AnalyticsService {

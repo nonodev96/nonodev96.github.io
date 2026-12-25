@@ -31,12 +31,19 @@ export const CONSENT_VERSION = 1;
 /** Se vuelve a preguntar al cabo de un año, como recomienda la AEPD (máx. 24 meses). */
 export const CONSENT_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 
-type Gtag_t = (...args: unknown[]) => void;
+/** Lo que define el script en línea de src/index.html. */
+interface GoogleWindow_t {
+  gtag?: (...args: unknown[]) => void;
+  /** Descarga GTM con el permiso ya aplicado. Es null si ya está cargado. */
+  nnLoadGtm?: ((choice: Consent_t) => void) | null;
+  dataLayer?: unknown[];
+}
 
 /**
- * Consentimiento de cookies con Google Consent Mode v2. El estado por defecto
- * (todo denegado) se fija en src/index.html antes de cargar GTM; este servicio
- * guarda la elección del visitante y avisa a Google con `consent update`.
+ * Consentimiento de cookies con Google Consent Mode v2, en su modo básico: GTM
+ * no se descarga hasta que el visitante acepta. El estado por defecto (todo
+ * denegado) y la carga de GTM están en src/index.html; este servicio guarda la
+ * elección, carga GTM si hace falta y avisa a Google de los cambios.
  */
 @Injectable({ providedIn: 'root' })
 export class ConsentService {
@@ -99,6 +106,15 @@ export class ConsentService {
     this.openDetails.set(false);
     this.applyToGoogle(choice);
     if (previous?.analytics && !choice.analytics) this.deleteAnalyticsCookies();
+    // GTM no se puede quitar de una página abierta: se vuelve a cargar sin él.
+    if (
+      (previous?.analytics || previous?.marketing) &&
+      !choice.analytics &&
+      !choice.marketing
+    ) {
+      this.document.location.reload();
+      return;
+    }
 
     // Evento para GTM: permite medir la tasa de aceptación y que los
     // activadores esperen a la elección ("consent_update").
@@ -110,11 +126,15 @@ export class ConsentService {
     });
   }
 
-  private applyToGoogle({ analytics, marketing }: Consent_t): void {
-    const gtag = (this.document.defaultView as unknown as { gtag?: Gtag_t })
-      ?.gtag;
+  private applyToGoogle(choice: Consent_t): void {
+    const { analytics, marketing } = choice;
+    const w = this.googleWindow;
+    if (w?.nnLoadGtm) {
+      if (analytics || marketing) w.nnLoadGtm(choice);
+      return;
+    }
     const ads = marketing ? 'granted' : 'denied';
-    gtag?.('consent', 'update', {
+    w?.gtag?.('consent', 'update', {
       analytics_storage: analytics ? 'granted' : 'denied',
       ad_storage: ads,
       ad_user_data: ads,
@@ -155,10 +175,12 @@ export class ConsentService {
     }
   }
 
+  private get googleWindow(): GoogleWindow_t | null {
+    return this.document.defaultView as unknown as GoogleWindow_t | null;
+  }
+
   private dataLayer(): unknown[] | undefined {
-    const w = this.document.defaultView as unknown as {
-      dataLayer?: unknown[];
-    } | null;
+    const w = this.googleWindow;
     if (!w) return undefined;
     w.dataLayer ??= [];
     return w.dataLayer;

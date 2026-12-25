@@ -22,8 +22,7 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     // Por defecto no se guarda nada hasta que el visitante elige en el aviso de
-    // cookies (ConsentService, src/app/services/analytics). Va antes de cargar
-    // GTM para que ninguna etiqueta se dispare sin esta configuración.
+    // cookies (ConsentService, src/app/services/analytics).
     gtag('consent', 'default', {
       analytics_storage: 'denied',
       ad_storage: 'denied',
@@ -35,33 +34,44 @@
     });
     gtag('set', 'ads_data_redaction', true);
     gtag('set', 'url_passthrough', false);
-    // Si ya eligió en una visita anterior, se aplica antes de que arranque GTM.
-    // Misma clave, versión y caducidad que ConsentService.
-    try {
-      var c = JSON.parse(localStorage.getItem('nn-consent') || 'null');
-      if (c && c.v === 1 && Date.now() - c.ts < 365 * 864e5) {
-        var ads = c.marketing ? 'granted' : 'denied';
+    gtag('js', new Date());
+    // GTM solo se descarga si el visitante acepta: aquí, si ya lo hizo en otra
+    // visita, o desde ConsentService en cuanto lo hace.
+    window.nnLoadGtm = (function (position) {
+      return function (choice) {
+        window.nnLoadGtm = null;
+        // Los eventos de la página que se está viendo esperan en el dataLayer.
+        // El permiso y el arranque van delante, para que se midan con él.
+        var waiting = dataLayer.splice(position);
+        var ads = choice.marketing ? 'granted' : 'denied';
         gtag('consent', 'update', {
-          analytics_storage: c.analytics ? 'granted' : 'denied',
+          analytics_storage: choice.analytics ? 'granted' : 'denied',
           ad_storage: ads,
           ad_user_data: ads,
           ad_personalization: ads
         });
+        // Evento de arranque del contenedor, como en el snippet oficial de GTM:
+        // sin él no se disparan los activadores de "Todas las páginas".
+        dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        dataLayer.push.apply(dataLayer, waiting);
+        var script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MS4QGRW7';
+        document.head.appendChild(script);
+      };
+    })(dataLayer.length);
+    // Misma clave, versión y caducidad que ConsentService.
+    try {
+      var c = JSON.parse(localStorage.getItem('nn-consent') || 'null');
+      if (c && c.v === 1 && Date.now() - c.ts < 365 * 864e5 && (c.analytics || c.marketing)) {
+        nnLoadGtm(c);
       }
     } catch (e) {}
-    gtag('js', new Date());
-    // Evento de arranque del contenedor, como en el snippet oficial de GTM:
-    // sin él no se disparan los activadores de "Todas las páginas".
-    dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
   </script>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MS4QGRW7"></script>
   <!-- End Google Tag Manager -->
 </head>
 
 <body>
-  <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MS4QGRW7" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
-  <!-- End Google Tag Manager (noscript) -->
   <nn-root></nn-root>
 </body>
 

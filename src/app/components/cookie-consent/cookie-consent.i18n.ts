@@ -31,7 +31,7 @@ const es = {
     duration: 'Duración'
   },
   details: 'Detalle de cookies',
-  more: 'Si rechazas, Google solo recibe avisos anónimos sin cookies ni identificadores (Consent Mode v2), que sirven para estimar visitas de forma agregada. Los datos los trata Google Ireland Ltd.',
+  more: 'Si rechazas, no se carga nada de Google. Si aceptas, los datos los trata Google Ireland Ltd.',
   privacyLink: 'Política de privacidad de Google',
   categories: [
     {
@@ -99,7 +99,7 @@ const en: typeof es = {
     duration: 'Duration'
   },
   details: 'Cookie details',
-  more: 'If you reject, Google only receives anonymous pings without cookies or identifiers (Consent Mode v2), used to estimate visits in aggregate. Data is processed by Google Ireland Ltd.',
+  more: 'If you reject, nothing from Google is loaded. If you accept, data is processed by Google Ireland Ltd.',
   privacyLink: 'Google privacy policy',
   categories: [
     {

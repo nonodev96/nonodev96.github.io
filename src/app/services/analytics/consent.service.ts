@@ -40,10 +40,10 @@ interface GoogleWindow_t {
 }
 
 /**
- * Consentimiento de cookies con Google Consent Mode v2, en su modo básico: GTM
- * no se descarga hasta que el visitante acepta. El estado por defecto (todo
- * denegado) y la carga de GTM están en src/index.html; este servicio guarda la
- * elección, carga GTM si hace falta y avisa a Google de los cambios.
+ * Consentimiento de cookies con Google Consent Mode v2, en su modo avanzado: GTM
+ * se carga siempre y, sin permiso, no guarda cookies. El estado por defecto
+ * (todo denegado) y la carga de GTM están en src/index.html; este servicio
+ * guarda la elección y avisa a Google de los cambios.
  */
 @Injectable({ providedIn: 'root' })
 export class ConsentService {
@@ -106,15 +106,6 @@ export class ConsentService {
     this.openDetails.set(false);
     this.applyToGoogle(choice);
     if (previous?.analytics && !choice.analytics) this.deleteAnalyticsCookies();
-    // GTM no se puede quitar de una página abierta: se vuelve a cargar sin él.
-    if (
-      (previous?.analytics || previous?.marketing) &&
-      !choice.analytics &&
-      !choice.marketing
-    ) {
-      this.document.location.reload();
-      return;
-    }
 
     // Evento para GTM: permite medir la tasa de aceptación y que los
     // activadores esperen a la elección ("consent_update").
@@ -129,8 +120,9 @@ export class ConsentService {
   private applyToGoogle(choice: Consent_t): void {
     const { analytics, marketing } = choice;
     const w = this.googleWindow;
+    // Por si GTM aún no se ha cargado (src/index.html lo carga siempre).
     if (w?.nnLoadGtm) {
-      if (analytics || marketing) w.nnLoadGtm(choice);
+      w.nnLoadGtm(choice);
       return;
     }
     const ads = marketing ? 'granted' : 'denied';

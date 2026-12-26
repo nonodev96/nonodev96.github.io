@@ -117,8 +117,9 @@
     gtag('set', 'ads_data_redaction', true);
     gtag('set', 'url_passthrough', false);
     gtag('js', new Date());
-    // GTM solo se descarga si el visitante acepta: aquí, si ya lo hizo en otra
-    // visita, o desde ConsentService en cuanto lo hace.
+    // Modo avanzado de Consent Mode: GTM se descarga siempre, al final de este
+    // script, con el permiso guardado o, si no hay, todo denegado (Google solo
+    // recibe avisos sin cookies). ConsentService avisa de los cambios.
     window.nnLoadGtm = (function (position) {
       return function (choice) {
         window.nnLoadGtm = null;
@@ -143,12 +144,12 @@
       };
     })(dataLayer.length);
     // Misma clave, versión y caducidad que ConsentService.
+    var choice = { analytics: false, marketing: false };
     try {
       var c = JSON.parse(localStorage.getItem('nn-consent') || 'null');
-      if (c && c.v === 1 && Date.now() - c.ts < 365 * 864e5 && (c.analytics || c.marketing)) {
-        nnLoadGtm(c);
-      }
+      if (c && c.v === 1 && Date.now() - c.ts < 365 * 864e5) choice = c;
     } catch (e) {}
+    nnLoadGtm(choice);
   </script>
   <!-- End Google Tag Manager -->
 </head>

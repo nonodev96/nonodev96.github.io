@@ -68,7 +68,7 @@ import { SeoService } from '@app/services/seo/seo.service';
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
-      border-top: 2px solid #000;
+      border-top: 2px solid var(--swiss-ink);
       padding-top: 1.5rem;
     }
     .stat__value {

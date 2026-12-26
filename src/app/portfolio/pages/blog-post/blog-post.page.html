@@ -32,6 +32,13 @@
   </div>
 </article>
 
+@if (post()) {
+  @let p = post()!;
+  <section class="s-section" aria-labelledby="comments-title">
+    <nn-comments class="s-container" [slug]="p.slug"></nn-comments>
+  </section>
+}
+
 @if (post() && related().length) {
   <section class="s-section s-section--paper" aria-labelledby="related-title">
     <div class="s-container s-grid">

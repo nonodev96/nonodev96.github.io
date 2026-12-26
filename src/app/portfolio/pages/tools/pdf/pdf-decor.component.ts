@@ -134,7 +134,7 @@ export function initialDecor(task: string, sample: string): Decor_t {
     .fields--four { grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); }
     .wide { grid-column: 1 / -1; }
     .color { height: 3.1rem; padding: 0.25rem; }
-    .range { width: 100%; height: 3.1rem; accent-color: #000; }
+    .range { width: 100%; height: 3.1rem; accent-color: var(--swiss-ink); }
     .check { margin: 0.5rem 0; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -84,6 +84,13 @@ function portfolioRoutes(lang: Lang_t): Route {
           )
       },
       {
+        path: path.search,
+        loadComponent: () =>
+          import('@app/portfolio/pages/search/search.page').then(
+            (m) => m.PortfolioSearchPage
+          )
+      },
+      {
         path: path.tools,
         loadComponent: () =>
           import('@app/portfolio/pages/tools/tools.page').then(

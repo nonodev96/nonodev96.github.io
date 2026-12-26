@@ -117,10 +117,10 @@ type NumberKey_t = {
   styleUrl: '../shared/tools.scss',
   styles: `
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 3rem 4rem; }
-    .line { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.75rem; padding: 0.5rem 0; border-bottom: 1px solid #e5e7eb; }
+    .line { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--swiss-rule); }
     .line .input { flex: none; width: 5.5rem; padding: 0.5rem; text-align: right; }
-    .line input[type='range'] { flex: none; width: 45%; accent-color: #000; }
-    .field { padding: 0.75rem 0; border-bottom: 1px solid #e5e7eb; }
+    .line input[type='range'] { flex: none; width: 45%; accent-color: var(--swiss-ink); }
+    .field { padding: 0.75rem 0; border-bottom: 1px solid var(--swiss-rule); }
     .field label { display: block; margin-bottom: 0.5rem; }
     .with-button { display: flex; gap: 0.5rem; }
     .look { margin-top: 2rem; }

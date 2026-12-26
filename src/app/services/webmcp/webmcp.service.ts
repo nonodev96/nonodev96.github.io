@@ -1,7 +1,7 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
-import type { ModelContext_t } from './site-tools';
+import { hasWebMcp } from './page-tool';
 
 /**
  * Herramientas de la web para agentes de IA que navegan por ella (WebMCP). El
@@ -14,13 +14,10 @@ export class WebMcpService {
 
   /** Lo llama AppComponent una vez, en el navegador. */
   start(): void {
-    const { modelContext } = this.document as Document & {
-      modelContext?: ModelContext_t;
-    };
-    if (!modelContext) return;
+    if (!hasWebMcp(this.document)) return;
     import('./site-tools')
       .then(({ registerSiteTools }) =>
-        registerSiteTools(modelContext, this.router)
+        registerSiteTools(this.document, this.router)
       )
       .catch((error) => console.error('[webmcp]', error));
   }

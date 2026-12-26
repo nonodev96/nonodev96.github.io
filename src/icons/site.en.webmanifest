@@ -1,0 +1,53 @@
+{
+  "id": "/en/tools/",
+  "name": "Tools | nonodev96",
+  "short_name": "nonodev96",
+  "description": "Tools by Antonio Mudarra Machuca that work in the browser: Pomodoro, PDF files, images, QR codes and passwords.",
+  "lang": "en",
+  "start_url": "/en/tools/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Pomodoro",
+      "url": "/en/tools/pomodoro/"
+    },
+    {
+      "name": "PDF editor",
+      "url": "/en/tools/pdf-editor/"
+    },
+    {
+      "name": "Image editor",
+      "url": "/en/tools/image-editor/"
+    },
+    {
+      "name": "QR codes",
+      "url": "/en/tools/qr-generator/"
+    }
+  ]
+}

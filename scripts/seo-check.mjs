@@ -5,6 +5,7 @@
  *
  * Uso: node scripts/seo-check.mjs [carpeta]  (por defecto, dist/nonodev96/browser)
  */
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { glob, readFile, stat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -158,6 +159,7 @@ function checkJsonLd({ path, jsonLd, canonical, title }) {
     WebPage: ['name', 'description', 'url', 'inLanguage'],
     ProfilePage: ['url', 'mainEntity'],
     BlogPosting: ['headline', 'image', 'datePublished', 'dateModified', 'author', 'url'],
+    WebApplication: ['name', 'description', 'url', 'inLanguage', 'applicationCategory', 'operatingSystem', 'offers'],
     BreadcrumbList: ['itemListElement']
   };
   if (jsonLd.length !== 1) return fail(path, `${jsonLd.length} bloques JSON-LD`);
@@ -225,6 +227,7 @@ for (const [, date] of sitemap.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)) {
 
 const robots = await readFile(join(ROOT, 'robots.txt'), 'utf8');
 if (!robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`)) fail('/robots.txt', 'no enlaza el sitemap');
+if (!/^Content-Signal: \S/m.test(robots)) fail('/robots.txt', 'sin Content-Signal');
 if (/^Disallow:\s*\/\s*$/m.test(robots)) fail('/robots.txt', 'bloquea toda la web');
 
 if (!/<meta name="robots" content="noindex">/.test(await readFile(join(ROOT, '404.html'), 'utf8'))) {
@@ -240,8 +243,26 @@ const indexed = [...llms.matchAll(/^- \[.+?\]\((\S+?)\): \S/gm)].map(([, url]) =
 for (const url of expected) if (!indexed.includes(url)) fail('/llms.txt', `falta ${url}`);
 for (const url of indexed) if (!expected.includes(url)) fail('/llms.txt', `sobra ${url}`);
 
-const { entries } = JSON.parse(await readFile(join(ROOT, '.well-known/ard.json'), 'utf8'));
-for (const { url } of entries) if (!publicFile(url)) fail('/.well-known/ard.json', `no existe ${url}`);
+for (const name of ['ai-catalog', 'ard']) {
+  const path = `/.well-known/${name}.json`;
+  const { entries } = JSON.parse(await readFile(join(ROOT, path), 'utf8'));
+  for (const { url } of entries) if (!publicFile(url)) fail(path, `no existe ${url}`);
+}
+const skillIndex = '/.well-known/agent-skills/index.json';
+for (const { url, digest } of JSON.parse(await readFile(join(ROOT, skillIndex), 'utf8')).skills) {
+  const skill = await readFile(join(ROOT, url)).catch(() => '');
+  const hash = createHash('sha256').update(skill).digest('hex');
+  if (digest !== `sha256:${hash}`) fail(skillIndex, `la huella no es la de ${url}`);
+}
+
+for (const lang of ['es', 'en']) {
+  const file = `search-${lang}.json`;
+  const found = JSON.parse(await readFile(join(ROOT, file), 'utf8'));
+  for (const { path, text } of found) if (!pages.has(`${path}/`.replace('//', '/')) || !text) fail(`/${file}`, `página vacía: ${path}`);
+}
+for (const path of pages.keys()) {
+  if (/^(\/en)?\/blog\/./.test(path) && !publicFile(`${path}index.md`)) fail(path, 'sin copia en Markdown');
+}
 
 for (const { path, metas } of pages.values()) {
   if (!metas.get('Content-Security-Policy')?.includes("'strict-dynamic'")) fail(path, 'sin CSP');

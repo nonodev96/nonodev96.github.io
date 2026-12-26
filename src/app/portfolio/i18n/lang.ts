@@ -13,7 +13,8 @@ export type PageKey_t =
   | 'blog'
   | 'awards'
   | 'cv'
-  | 'tools';
+  | 'tools'
+  | 'search';
 
 /** Herramientas de /herramientas, en el orden en que se listan. */
 export const TOOL_KEYS = [
@@ -40,7 +41,8 @@ export const PAGE_PATHS: Record<Lang_t, Record<PageKey_t, string>> = {
     blog: 'blog',
     awards: 'premios',
     cv: 'cv',
-    tools: 'herramientas'
+    tools: 'herramientas',
+    search: 'buscar'
   },
   en: {
     home: '',
@@ -49,7 +51,8 @@ export const PAGE_PATHS: Record<Lang_t, Record<PageKey_t, string>> = {
     blog: 'blog',
     awards: 'awards',
     cv: 'cv',
-    tools: 'tools'
+    tools: 'tools',
+    search: 'search'
   }
 };
 

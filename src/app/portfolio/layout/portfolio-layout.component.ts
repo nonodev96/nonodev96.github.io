@@ -24,7 +24,7 @@ import { LANGS, type Lang_t, type PageKey_t } from '@app/portfolio/i18n/lang';
 import { ConsentService } from '@app/services/analytics/consent.service';
 import { COOKIE_LINK } from '@app/components/cookie-consent/cookie-consent.i18n';
 
-const NAV: Exclude<PageKey_t, 'home'>[] = [
+const NAV: Exclude<PageKey_t, 'home' | 'search'>[] = [
   'projects',
   'workshops',
   'blog',

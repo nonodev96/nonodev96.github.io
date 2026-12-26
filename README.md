@@ -33,16 +33,29 @@ La web está en español en la raíz (`/proyectos`) y en inglés bajo `/en` (`/e
 - Las direcciones llevan barra final (`TrailingSlashPathLocationStrategy`), como las sirve GitHub Pages. Los enlaces con `routerLink` la ponen solos; en un `href` escrito a mano hay que ponerla.
 - Si cambias la dirección de una página, deja la antigua como `redirectTo` en `app.routes.ts` y añádela a las redirecciones de `app.routes.server.ts`: se publica una página que lleva a la nueva.
 - Los iconos de los editores están en `src/scss/icons.scss`, solo los que se usan.
+- Al publicar, `scripts/indexnow.mjs` avisa a Bing y a los demás buscadores de [IndexNow](https://www.indexnow.org) de las páginas nuevas, cambiadas o quitadas. Las saca de comparar el sitemap nuevo con el publicado, así que una entrada rehecha necesita su `updated`.
 
-Dos comprobaciones, que también pasan en cada pull request:
+Tres comprobaciones, que también pasan en cada pull request:
 
 ```bash
 pnpm build
 pnpm seo         # metadatos, sitemap, enlaces internos y datos estructurados
+pnpm e2e         # usa las herramientas, el buscador y la web sin conexión en Chromium
 pnpm lighthouse  # velocidad, accesibilidad y SEO de una página de cada tipo
 ```
 
-Sin errores en `pnpm seo` no se publica. Lighthouse avisa en la pull request, pero no frena la publicación, porque su nota de velocidad cambia de una prueba a otra.
+Las pruebas de `pnpm e2e` están en `e2e` y miran lo que sale: abren el PDF, leen el QR o miden la imagen descargada. La primera vez hay que instalar el navegador con `pnpm exec playwright install chromium`.
+
+Si falla `pnpm seo` o `pnpm e2e`, no se publica. Lighthouse avisa en la pull request, pero no frena la publicación, porque su nota de velocidad cambia de una prueba a otra.
+
+
+## Tema, buscador, sin conexión y comentarios
+
+- **Tema oscuro**: sigue el del sistema. Los colores son las variables `--swiss-*` de `src/scss/swiss.scss`, con un valor para cada tema: en los estilos hay que usar las variables, no colores escritos a mano. Los gráficos, los diagramas y las animaciones se quedan sobre fondo claro.
+- **Buscador** (`/buscar`, `/en/search`): busca en el texto completo de la web. `scripts/search-index.mjs` saca el índice de cada idioma de las páginas ya compiladas, y solo se descarga al abrir el buscador.
+- **Sin conexión**: `/sw.js` se registra al abrir una herramienta y guarda lo que se va usando. Si se instala la web como aplicación, descarga todas las herramientas (unos 9 MB). La plantilla es `scripts/sw.js`, y `scripts/offline.mjs` pone la lista de archivos al compilar. Solo atiende las direcciones de esta web, porque en el mismo dominio hay otros proyectos.
+- **Comentarios**: usan [giscus](https://giscus.app), que los guarda en las Discussions del repositorio. El repositorio y la categoría están en `COMMENTS`, en `src/app/portfolio/pages/blog-post/comments.component.ts`. Los dos idiomas de un artículo comparten los comentarios. No se carga nada de giscus hasta que el lector pulsa el botón.
+- **Dependencias**: Dependabot abre los lunes las PR de actualización, agrupadas (`.github/dependabot.yml`).
 
 ## Seguridad
 
@@ -50,12 +63,16 @@ GitHub Pages no deja configurar cabeceras HTTP, así que la política de segurid
 
 - **Scripts**: solo se ejecutan los que están en el HTML, por su hash, y los que cargan ellos. Un `onclick="…"` escrito en el HTML no funciona, y la compilación falla si encuentra uno.
 - **Trusted Types**: un texto que se inserta como HTML pasa antes por las reglas del primer script de `src/index.html`, que quitan lo que ejecuta código. Un script externo solo se carga si es de esta web o de Google. Para usar otro servicio, añade ahí su dominio.
+- **`/.well-known/security.txt`**: dice cómo avisar de un fallo. Caduca a los once meses de la última publicación.
 - **Lo que falta**: HSTS con `includeSubDomains`, COOP y la protección contra clickjacking (`frame-ancestors`) solo funcionan como cabeceras HTTP, y con GitHub Pages no se pueden poner.
 
 ## Agentes de IA
 
-- `scripts/agents.mjs` genera `/llms.txt`, el índice de la web, a partir del título y la descripción de cada página, y `/.well-known/ard.json`, el manifiesto que anuncia cómo usarla.
-- `src/app/services/webmcp` registra dos herramientas de [WebMCP](https://developer.chrome.com/docs/ai/webmcp), `search_site` y `open_page`. Solo se descargan en los navegadores que tienen la API.
+- `scripts/agents.mjs` genera `/llms.txt`, el índice de la web, a partir del título y la descripción de cada página, y en `/.well-known/` una guía para agentes, la lista de guías y el manifiesto que las anuncia (`ai-catalog.json`, repetido como `ard.json` para Lighthouse).
+- Cada artículo tiene una copia en Markdown junto a su página (`/blog/<slug>/index.md`), enlazada desde su cabecera y desde `llms.txt`.
+- `robots.txt` deja que buscadores y asistentes de IA usen la web para responder, pero no para entrenar modelos (`Content-Signal`, en `scripts/postbuild.mjs`).
+- `src/app/services/webmcp` da herramientas de [WebMCP](https://webmachinelearning.github.io/webmcp/) a los agentes que navegan por la web: `search_site` y `open_page` en todas las páginas, y `pageTool()` para las propias de una página (contraste, contraseñas, QR, codificador y Pomodoro). Funciona con las dos versiones de la API, `window.toolManager` y la anterior, `document.modelContext`.
+- Chrome aún tiene WebMCP en pruebas: lo activa el token de `<meta http-equiv="origin-trial">` en `src/index.html`, que caduca el 25 de mayo de 2027 y solo vale para `https://nonodev96.github.io`. Se renueva en la [página de la prueba](https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241). En local hay que activar `chrome://flags/#enable-webmcp-testing`.
 - Un `<form>` nuevo lleva `toolname` y `tooldescription`, y al enviarse llama a `answerAgent()` para responder al agente.
 
 ## Charlas con Reveal.js

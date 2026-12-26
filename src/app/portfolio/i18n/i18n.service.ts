@@ -33,6 +33,10 @@ export class I18nService {
   use(lang: Lang_t): void {
     this.lang.set(lang);
     this.document.documentElement.lang = lang;
+    // El de la app instalada, con sus textos y su página de inicio en cada idioma.
+    this.document.head
+      .querySelector('link[rel="manifest"]')
+      ?.setAttribute('href', lang === 'en' ? 'site.en.webmanifest' : 'site.webmanifest');
   }
 
   /** Ruta de una página en el idioma activo. */

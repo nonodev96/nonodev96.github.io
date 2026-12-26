@@ -7,7 +7,8 @@ import {
 } from '@angular/core';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
-import { contrastRatio } from '../shared/color';
+import { pageTool } from '@app/services/webmcp/page-tool';
+import { contrastRatio, parseHex } from '../shared/color';
 import { ColorFieldComponent } from '../shared/color-field.component';
 import { ToolShellComponent } from '../shared/tool-shell.component';
 import { TOOLS_UI } from '../tools.i18n';
@@ -58,12 +59,12 @@ const CHECKS = [
   `,
   styleUrl: '../shared/tools.scss',
   styles: `
-    .sample { padding: 1.5rem; border: 1px solid #e5e7eb; }
+    .sample { padding: 1.5rem; border: 1px solid var(--swiss-rule); }
     .sample__title { margin-bottom: 0.5rem; font-size: 1.5rem; line-height: 1.3; }
     .ratio { margin-bottom: 2rem; font-size: clamp(4rem, 10vw, 7rem); font-weight: 300; line-height: 1; letter-spacing: -0.03em; }
-    .result { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #e5e7eb; }
-    .verdict { flex: none; padding: 0.25rem 0.625rem; border: 1px solid #000; background: #000; color: #fff; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
-    .verdict--fail { background: transparent; border-color: #b91c1c; color: #b91c1c; }
+    .result { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--swiss-rule); }
+    .verdict { flex: none; padding: 0.25rem 0.625rem; border: 1px solid var(--swiss-ink); background: var(--swiss-ink); color: var(--swiss-bg); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+    .verdict--fail { background: transparent; border-color: var(--swiss-error); color: var(--swiss-error); }
     @media (max-width: 767.98px) { .stack { margin-bottom: 2rem; } }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -82,6 +83,35 @@ export class ContrastPage {
   readonly ratioText = computed(() =>
     this.format(Math.floor(this.ratio() * 100 + 1e-9) / 100)
   );
+
+  constructor() {
+    const color = { type: 'string', description: 'Hex color, for example #4b5563.' };
+    pageTool({
+      name: 'check_color_contrast',
+      description:
+        'Calculate the WCAG 2.2 contrast ratio between a text color and a background color, and tell which AA and AAA criteria it meets. The page shows the result too.',
+      inputSchema: {
+        type: 'object',
+        properties: { foreground: color, background: color },
+        required: ['foreground', 'background']
+      },
+      execute: (input: { foreground?: string; background?: string }) => {
+        const foreground = parseHex(String(input.foreground));
+        const background = parseHex(String(input.background));
+        if (!foreground || !background) {
+          return { error: 'Use hex colors, for example #4b5563.' };
+        }
+        this.foreground.set(foreground);
+        this.background.set(background);
+        const passes = (min: number) => this.ratio() >= min;
+        return {
+          ratio: Math.floor(this.ratio() * 100 + 1e-9) / 100,
+          AA: { normalText: passes(4.5), largeText: passes(3), uiComponents: passes(3) },
+          AAA: { normalText: passes(7), largeText: passes(4.5) }
+        };
+      }
+    });
+  }
 
   format(value: number): string {
     return value.toLocaleString(this.i18n.lang(), { maximumFractionDigits: 2 });

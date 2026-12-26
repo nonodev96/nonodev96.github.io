@@ -135,7 +135,29 @@ const es = {
     foundMany: 'artículos encontrados',
     codeBlock: 'Bloque de código',
     table: 'Tabla',
-    formula: 'Fórmula'
+    formula: 'Fórmula',
+    comments: 'Comentarios',
+    commentsHelp:
+      'Los comentarios se guardan en GitHub y hace falta una cuenta para escribir. Al abrirlos se carga giscus.app.',
+    openComments: 'Ver los comentarios'
+  },
+  search: {
+    pageTitle: 'Buscar en la web',
+    eyebrow: 'Buscador',
+    title: 'Buscar',
+    lead: 'Busca en los artículos completos, las charlas, los proyectos, el CV y las herramientas.',
+    description:
+      'Buscador de la web de Antonio Mudarra: artículos completos, charlas, proyectos, CV y herramientas para PDF, imágenes, códigos QR y contraseñas.',
+    label: 'Qué buscas',
+    help: 'Salen las páginas que tienen todas las palabras. Las tildes y las mayúsculas dan igual.',
+    placeholder: 'PyTorch, unir PDF, Docker...',
+    result: 'resultado',
+    results: 'resultados',
+    loading: 'Buscando...',
+    error: 'No se ha podido cargar el buscador. Recarga la página.',
+    empty: 'No hay nada con esas palabras. Prueba con menos o con otras.',
+    resultsTitle: 'Resultados',
+    sectionsTitle: 'O ve directamente a una sección'
   },
   awards: {
     pageTitle: 'Premios',
@@ -326,7 +348,29 @@ const en: Ui_t = {
     foundMany: 'posts found',
     codeBlock: 'Code block',
     table: 'Table',
-    formula: 'Formula'
+    formula: 'Formula',
+    comments: 'Comments',
+    commentsHelp:
+      'Comments are stored on GitHub, and you need an account to write one. Opening them loads giscus.app.',
+    openComments: 'Show the comments'
+  },
+  search: {
+    pageTitle: 'Search this website',
+    eyebrow: 'Site search',
+    title: 'Search',
+    lead: 'Search the full text of the articles, and the talks, projects, CV and tools.',
+    description:
+      'Search the website of Antonio Mudarra: full articles, talks, projects, CV and free tools for PDF files, images, QR codes and passwords.',
+    label: 'What are you looking for?',
+    help: 'You get the pages that contain all the words. Accents and capital letters do not matter.',
+    placeholder: 'PyTorch, merge PDF, Docker...',
+    result: 'result',
+    results: 'results',
+    loading: 'Searching...',
+    error: 'The search could not be loaded. Reload the page.',
+    empty: 'Nothing matches those words. Try fewer or different ones.',
+    resultsTitle: 'Results',
+    sectionsTitle: 'Or go straight to a section'
   },
   awards: {
     pageTitle: 'Awards',

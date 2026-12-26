@@ -60,7 +60,7 @@ const clamp = (value: number, min: number, max: number) =>
     </div>
   `,
   styles: `
-    :host { display: block; padding: 1rem; background: #e5e7eb; }
+    :host { display: block; padding: 1rem; background: var(--swiss-rule); }
     .frame { position: relative; width: min(100%, 70vh * var(--ratio)); margin: 0 auto; overflow: clip; overflow-clip-margin: 0.875rem; background: repeating-conic-gradient(#d1d5db 0 25%, #fff 0 50%) 0 0 / 1.25rem 1.25rem; }
     .before { position: absolute; inset: 0; background: #fff; }
     .tag { position: absolute; top: 0; left: 0; padding: 0.25rem 0.5rem; background: #000; color: #fff; font-size: 0.75rem; font-weight: 700; }
@@ -68,7 +68,7 @@ const clamp = (value: number, min: number, max: number) =>
     .divider { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #000; box-shadow: 0 0 0 1px #fff; }
     .divider i { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; translate: -50% -50%; background: #000; color: #fff; }
     .split { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
-    .frame:has(.split:focus-visible) { outline: 2px solid #000; outline-offset: 2px; }
+    .frame:has(.split:focus-visible) { outline: 2px solid var(--swiss-ink); outline-offset: 2px; }
     .is-drawing { cursor: crosshair; touch-action: none; user-select: none; }
     canvas { display: block; width: 100%; height: 100%; }
     .box { position: absolute; outline: 1px dashed #fff; box-shadow: 0 0 0 1px #000; cursor: move; touch-action: none; }

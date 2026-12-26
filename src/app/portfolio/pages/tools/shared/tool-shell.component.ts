@@ -10,7 +10,8 @@ import { RouterLink } from '@angular/router';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { ToolKey_t } from '@app/portfolio/i18n/lang';
-import { SeoService, ogImagePath } from '@app/services/seo/seo.service';
+import { type Seo_t, SeoService, ogImagePath } from '@app/services/seo/seo.service';
+import { OfflineService } from '@app/services/offline/offline.service';
 import { TOOLS_UI } from '../tools.i18n';
 import type { GuideKey_t } from './guides';
 import { ToolGuideComponent } from './tool-guide.component';
@@ -25,6 +26,17 @@ export interface ToolSection_t {
   /** Sus pasos y dudas habituales (guides.ts). */
   guide: GuideKey_t;
 }
+
+/** Categorías de aplicación que entiende Google, para los datos estructurados. */
+const CATEGORIES: Record<ToolKey_t, string> = {
+  pomodoro: 'UtilitiesApplication',
+  qr: 'UtilitiesApplication',
+  password: 'SecurityApplication',
+  contrast: 'DesignApplication',
+  encoder: 'DeveloperApplication',
+  pdf: 'BusinessApplication',
+  image: 'MultimediaApplication'
+};
 
 /** Marco común de una herramienta: título, metadatos y enlace al listado. */
 @Component({
@@ -72,6 +84,7 @@ export interface ToolSection_t {
 })
 export class ToolShellComponent implements OnInit {
   private readonly seo = inject(SeoService);
+  private readonly offline = inject(OfflineService);
   readonly i18n = inject(I18nService);
   readonly tool = input.required<ToolKey_t>();
   /** Página interior de una herramienta, con sus propios textos y ruta. */
@@ -83,7 +96,7 @@ export class ToolShellComponent implements OnInit {
     const item = this.ui().items[this.tool()];
     const { title, description } = section ?? item;
     const path = this.i18n.toolPath(this.tool());
-    this.seo.set({
+    const seo: Seo_t = {
       title,
       description,
       path: section?.path ?? path,
@@ -92,6 +105,12 @@ export class ToolShellComponent implements OnInit {
         { name: this.ui().title, path: this.i18n.path('tools') },
         ...(section ? [{ name: item.title, path }] : [])
       ]
+    };
+    const category = CATEGORIES[this.tool()];
+    this.seo.set({
+      ...seo,
+      jsonLd: this.seo.applicationJsonLd(seo, category)
     });
+    this.offline.start();
   }
 }

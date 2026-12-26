@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { pageTool } from '@app/services/webmcp/page-tool';
 import { CopyButtonComponent } from '../shared/copy-button.component';
 import { ToolShellComponent } from '../shared/tool-shell.component';
 import { TOOLS_UI } from '../tools.i18n';
@@ -54,10 +55,10 @@ import {
   `,
   styleUrl: '../shared/tools.scss',
   styles: `
-    .password { display: block; min-height: 5.5rem; padding: 1.25rem 0; border-top: 2px solid #000; border-bottom: 1px solid #e5e7eb; font-family: var(--swiss-mono); font-size: clamp(1.25rem, 3vw, 1.75rem); line-height: 1.6; overflow-wrap: anywhere; }
+    .password { display: block; min-height: 5.5rem; padding: 1.25rem 0; border-top: 2px solid var(--swiss-ink); border-bottom: 1px solid var(--swiss-rule); font-family: var(--swiss-mono); font-size: clamp(1.25rem, 3vw, 1.75rem); line-height: 1.6; overflow-wrap: anywhere; }
     .strength { margin: 1rem 0 2rem; }
-    .range { width: 100%; accent-color: #000; }
-    .extra { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid #e5e7eb; }
+    .range { width: 100%; accent-color: var(--swiss-ink); }
+    .extra { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--swiss-rule); }
     @media (max-width: 767.98px) { .options-col { margin-top: 2rem; } }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -83,6 +84,55 @@ export class PasswordPage {
   constructor() {
     // Nunca al pre-renderizar: quedaría la misma contraseña escrita en el HTML.
     afterNextRender(() => this.generate());
+    pageTool({
+      name: 'generate_password',
+      description:
+        'Generate a random password on this page with the given options. The password is only shown on the page, for the person to copy: it is not returned.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          length: { type: 'integer', minimum: 8, maximum: 64 },
+          characters: {
+            type: 'array',
+            items: { type: 'string', enum: this.allSets },
+            minItems: 1,
+            description: 'Kinds of characters to use. All of them by default.'
+          },
+          avoidAmbiguous: {
+            type: 'boolean',
+            description: 'Leave out characters that look alike, such as l, 1, O and 0.'
+          }
+        }
+      },
+      execute: (input: {
+        length?: number;
+        characters?: string[];
+        avoidAmbiguous?: boolean;
+      }) => {
+        const length = Math.round(Number(input.length ?? this.length()));
+        if (!(length >= 8 && length <= 64)) {
+          return { error: 'length must be between 8 and 64.' };
+        }
+        const sets = this.allSets.filter(
+          (set) => !input.characters || input.characters.includes(set)
+        );
+        if (!sets.length) {
+          return { error: `characters must be some of: ${this.allSets.join(', ')}.` };
+        }
+        this.length.set(length);
+        this.sets.set(sets);
+        this.avoidAmbiguous.set(Boolean(input.avoidAmbiguous));
+        this.generate();
+        // La contraseña no sale de la página: el agente no la necesita.
+        return {
+          generated: true,
+          length,
+          characters: sets,
+          entropyBits: this.entropy(),
+          strength: this.strength()
+        };
+      }
+    });
   }
 
   generate(): void {

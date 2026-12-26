@@ -1,15 +1,6 @@
 import type { Router } from '@angular/router';
 
-/** Lo que se usa de la API de WebMCP (https://github.com/webmachinelearning/webmcp). */
-export interface ModelContext_t {
-  registerTool(tool: {
-    name: string;
-    description: string;
-    inputSchema: object;
-    annotations?: { readOnlyHint?: boolean };
-    execute(input: Record<string, unknown>): Promise<unknown>;
-  }): Promise<void> | void;
-}
+import { registerTool } from './page-tool';
 
 interface Page_t {
   title: string;
@@ -48,10 +39,10 @@ function loadPages(): Promise<Page_t[]> {
 
 /** Herramientas de WebMCP disponibles en todas las páginas. */
 export async function registerSiteTools(
-  context: ModelContext_t,
+  document: Document,
   router: Router
 ): Promise<void> {
-  await context.registerTool({
+  await registerTool(document, {
     name: 'search_site',
     description:
       'Search the pages of this website: blog articles, talks, projects, CV and online tools (PDF and image editors, QR codes, passwords, Pomodoro...). Returns title, URL and description of each match. Pages exist in Spanish and in English (under /en/).',
@@ -70,8 +61,8 @@ export async function registerSiteTools(
       },
       required: ['query']
     },
-    annotations: { readOnlyHint: true },
-    async execute({ query, language }) {
+    readOnly: true,
+    async execute({ query, language }: { query?: string; language?: string }) {
       const words = normalize(String(query ?? '')).split(/\s+/).filter(Boolean);
       const found = (await loadPages()).filter((page) => {
         const english = new URL(page.url).pathname.startsWith('/en/');
@@ -83,7 +74,7 @@ export async function registerSiteTools(
     }
   });
 
-  await context.registerTool({
+  await registerTool(document, {
     name: 'open_page',
     description:
       'Open a page of this website in the current tab. Use a URL returned by search_site.',
@@ -97,7 +88,7 @@ export async function registerSiteTools(
       },
       required: ['url']
     },
-    async execute({ url }) {
+    async execute({ url }: { url?: string }) {
       const target = new URL(String(url), location.origin);
       const pages = await loadPages();
       const known = pages.some((page) => {

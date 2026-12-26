@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { pageTool } from '@app/services/webmcp/page-tool';
 import { CopyButtonComponent } from '../shared/copy-button.component';
 import { ToolShellComponent } from '../shared/tool-shell.component';
 import { TOOLS_UI } from '../tools.i18n';
@@ -154,6 +155,26 @@ export class EncoderPage {
   });
 
   constructor() {
+    pageTool({
+      name: 'encode_text',
+      description:
+        'Encode, decode, encrypt with a classic cipher or hash a text, and show it on this page. Hashes and HMAC only work with direction "encode", and JWT only with "decode".',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          text: { type: 'string' },
+          algorithm: {
+            type: 'string',
+            enum: GROUPS.flatMap((group): AlgorithmKey_t[] => [...group.items])
+          },
+          direction: { type: 'string', enum: this.directions },
+          key: { type: 'string', description: 'Key for vigenere, xor and hmac.' },
+          shift: { type: 'integer', description: 'Shift for caesar, 3 by default.' }
+        },
+        required: ['text', 'algorithm']
+      },
+      execute: (input) => this.runForAgent(input)
+    });
     // SHA y HMAC usan crypto.subtle, que es asíncrono: se descarta el resultado
     // si entretanto ha cambiado la entrada.
     effect((onCleanup) => {
@@ -168,6 +189,36 @@ export class EncoderPage {
         .catch((error) => ({ output: '', error: errorCode(error, false) }))
         .then((result) => current && this.digest.set(result));
     });
+  }
+
+  private async runForAgent(input: {
+    text?: string;
+    algorithm?: string;
+    direction?: string;
+    key?: string;
+    shift?: number;
+  }): Promise<object> {
+    if (!Object.hasOwn(ALGORITHMS, String(input.algorithm))) {
+      return { error: 'Unknown algorithm.' };
+    }
+    const key = input.algorithm as AlgorithmKey_t;
+    const decoding = input.direction === 'decode';
+    const { encode, decode, digest } = ALGORITHMS[key];
+    const run = decoding ? decode : (digest ?? encode);
+    if (!run) {
+      return { error: `${key} does not support ${decoding ? 'decode' : 'encode'}.` };
+    }
+    const text = String(input.text ?? '');
+    this.key.set(key);
+    this.direction.set(decoding ? 'decode' : 'encode');
+    this.text.set(text);
+    if (input.key !== undefined) this.secret.set(String(input.key));
+    if (input.shift !== undefined) this.setShift(Number(input.shift));
+    try {
+      return { output: await run(text, this.options()) };
+    } catch (error) {
+      return { error: TOOLS_UI.en.encoder.error[errorCode(error, decoding)] };
+    }
   }
 
   setShift(value: number): void {

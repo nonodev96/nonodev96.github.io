@@ -119,7 +119,7 @@ type KindFilter_t = TalkKind_t | 'Todas';
       align-items: baseline;
       gap: 0.5rem;
       padding: 0.5rem 0.875rem;
-      border: 1px solid #000;
+      border: 1px solid var(--swiss-ink);
       border-radius: 0;
       background: transparent;
       color: inherit;
@@ -131,8 +131,8 @@ type KindFilter_t = TalkKind_t | 'Todas';
       cursor: pointer;
       transition: background-color 200ms ease, color 200ms ease;
     }
-    .kind:hover { background: #f2f2f2; }
-    .kind.is-active { background: #000; color: #fff; }
+    .kind:hover { background: var(--swiss-soft); }
+    .kind.is-active { background: var(--swiss-ink); color: var(--swiss-bg); }
     .kind__count { font-weight: 400; opacity: 0.7; }
     .s-row__meta { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; }
     .s-row__meta .kind-label { width: 100%; margin-bottom: 0.25rem; }

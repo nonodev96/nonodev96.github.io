@@ -1,6 +1,61 @@
 // Minimalism & Swiss Style: https://www.uistyleguide.com/style/minimalism-swiss-style
 // Todo queda bajo .swiss para no afectar a las páginas antiguas (pomodoro).
 
+@mixin light {
+  --swiss-ink: #000;
+  --swiss-bg: #fff;
+  --swiss-paper: #f5f1e8;
+  --swiss-soft: #f2f2f2;
+  --swiss-tan: #b38b6d;
+  --swiss-text: #4b5563;
+  --swiss-rule: #e5e7eb;
+  --swiss-line: #d1d5db;
+  --swiss-hover: #1f2937;
+  --swiss-error: #b91c1c;
+}
+
+:root {
+  @include light;
+}
+
+// Tema oscuro, según la preferencia del sistema. Al imprimir, siempre claro.
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --swiss-ink: #f3f4f6;
+    --swiss-bg: #121212;
+    --swiss-paper: #1f1c17;
+    --swiss-soft: #262626;
+    --swiss-tan: #c9a183;
+    --swiss-text: #b6bcc6;
+    --swiss-rule: #33363c;
+    --swiss-line: #4b5058;
+    --swiss-hover: #d1d5db;
+    --swiss-error: #fca5a5;
+  }
+
+  html:has(.swiss) {
+    color-scheme: dark;
+    background: var(--swiss-bg);
+  }
+
+  // Los gráficos, los diagramas y las animaciones están dibujados para fondo claro.
+  .swiss :is(.echart, .mermaid, .q-widget) {
+    @include light;
+
+    color-scheme: light;
+    color: var(--swiss-ink);
+  }
+
+  .swiss :is(.echart, .mermaid) {
+    padding: 1rem;
+    background: var(--swiss-bg);
+  }
+
+  .swiss .mermaid {
+    margin-bottom: 1.25rem;
+  }
+}
+
 // La cabecera es fija: al navegar con teclado o con anclas, el elemento enfocado
 // no debe quedar tapado por ella (WCAG 2.4.11).
 html:has(.swiss) {
@@ -8,22 +63,14 @@ html:has(.swiss) {
 }
 
 .swiss {
-  --swiss-black: #000000;
-  --swiss-white: #ffffff;
-  --swiss-paper: #f5f1e8;
-  --swiss-grey: #808080;
-  --swiss-tan: #b38b6d;
-  --swiss-text: #4b5563;
-  --swiss-rule: #e5e7eb;
-  --swiss-hover: #1f2937;
   --swiss-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --swiss-mono: "DMMono-Regular", ui-monospace, monospace;
 
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--swiss-white);
-  color: var(--swiss-black);
+  background: var(--swiss-bg);
+  color: var(--swiss-ink);
   font-family: var(--swiss-font);
   font-size: 1rem;
   line-height: 1.6;
@@ -40,7 +87,7 @@ html:has(.swiss) {
   h3,
   h4 {
     font-family: var(--swiss-font);
-    color: var(--swiss-black);
+    color: var(--swiss-ink);
     margin: 0;
   }
 
@@ -77,7 +124,7 @@ html:has(.swiss) {
   }
 
   :focus-visible {
-    outline: 2px solid var(--swiss-black);
+    outline: 2px solid var(--swiss-ink);
     outline-offset: 3px;
   }
 
@@ -210,7 +257,7 @@ html:has(.swiss) {
   // ---- Tarjetas: regla superior de 2px en lugar de borde o sombra -------------
   .s-card {
     padding-top: 1.5rem;
-    border-top: 2px solid var(--swiss-black);
+    border-top: 2px solid var(--swiss-ink);
     transition: border-color 200ms ease;
     display: flex;
     flex-direction: column;
@@ -259,7 +306,7 @@ html:has(.swiss) {
     text-transform: uppercase;
     letter-spacing: 0.08em;
     text-decoration: none;
-    border-bottom: 1px solid var(--swiss-black);
+    border-bottom: 1px solid var(--swiss-ink);
     padding-bottom: 2px;
     transition: border-color 200ms ease, color 200ms ease;
 
@@ -283,10 +330,10 @@ html:has(.swiss) {
   .s-btn {
     display: inline-block;
     padding: 1rem 2rem;
-    border: 1px solid var(--swiss-black);
+    border: 1px solid var(--swiss-ink);
     border-radius: 0;
-    background: var(--swiss-black);
-    color: var(--swiss-white);
+    background: var(--swiss-ink);
+    color: var(--swiss-bg);
     font-family: var(--swiss-font);
     font-size: 0.875rem;
     font-weight: 700;
@@ -302,11 +349,11 @@ html:has(.swiss) {
 
     &--outline {
       background: transparent;
-      color: var(--swiss-black);
+      color: var(--swiss-ink);
 
       &:hover {
-        background: var(--swiss-black);
-        color: var(--swiss-white);
+        background: var(--swiss-ink);
+        color: var(--swiss-bg);
       }
     }
   }
@@ -330,7 +377,7 @@ html:has(.swiss) {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 2px solid var(--swiss-black);
+    border-top: 2px solid var(--swiss-ink);
   }
 
   .s-row {

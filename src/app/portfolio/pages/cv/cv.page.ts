@@ -25,10 +25,10 @@ import { SeoService } from '@app/services/seo/seo.service';
     .contact .s-links { margin-top: 0; }
     .s-section-head { margin-bottom: 0; }
     .s-section-head h2 { font-size: clamp(1.75rem, 2.4vw, 2.25rem); overflow-wrap: anywhere; }
-    .role { font-weight: 400; color: #4b5563; }
-    ul.items { margin: 0.75rem 0 0; padding-left: 1.1rem; color: #4b5563; }
+    .role { font-weight: 400; color: var(--swiss-text); }
+    ul.items { margin: 0.75rem 0 0; padding-left: 1.1rem; color: var(--swiss-text); }
     ul.items li + li { margin-top: 0.5rem; }
-    .label { font-weight: 700; color: #000; }
+    .label { font-weight: 700; color: var(--swiss-ink); }
     .text { margin-top: 0.75rem; }
     .skill-group { font-weight: 700; }
   `,

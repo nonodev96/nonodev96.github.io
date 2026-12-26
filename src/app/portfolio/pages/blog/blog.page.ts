@@ -125,7 +125,7 @@ interface Topic_t {
       width: 100%;
       padding: 0.75rem 0;
       border: 0;
-      border-bottom: 2px solid #000;
+      border-bottom: 2px solid var(--swiss-ink);
       border-radius: 0;
       font: inherit;
       font-size: 1.25rem;
@@ -146,7 +146,7 @@ interface Topic_t {
       align-items: baseline;
       gap: 0.5rem;
       padding: 0.5rem 0.875rem;
-      border: 1px solid #000;
+      border: 1px solid var(--swiss-ink);
       font-size: 0.8125rem;
       font-weight: 700;
       text-transform: uppercase;
@@ -154,8 +154,8 @@ interface Topic_t {
       text-decoration: none;
       transition: background-color 200ms ease, color 200ms ease;
     }
-    .topic:hover { background: #f2f2f2; }
-    .topic.is-active { background: #000; color: #fff; }
+    .topic:hover { background: var(--swiss-soft); }
+    .topic.is-active { background: var(--swiss-ink); color: var(--swiss-bg); }
     .topic__count { font-weight: 400; opacity: 0.7; }
     .results { margin-bottom: 1rem; min-height: 1.5em; }
     .s-tags { margin-top: 0.75rem; }

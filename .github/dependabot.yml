@@ -1,0 +1,24 @@
+# Actualizaciones de las dependencias, los lunes y agrupadas en pocas PR. Las de
+# Angular van juntas porque sus paquetes tienen que tener la misma versión.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      angular:
+        patterns: ['@angular/*', '@angular-eslint/*', 'angular-eslint', 'ngx-markdown', 'typescript']
+      menores:
+        update-types: [minor, patch]
+        exclude-patterns: ['@angular/*', '@angular-eslint/*', 'angular-eslint', 'ngx-markdown', 'typescript']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      acciones:
+        patterns: ['*']

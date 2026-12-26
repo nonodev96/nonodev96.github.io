@@ -14,7 +14,7 @@
 .post-head {
   padding-bottom: 3rem;
   margin-bottom: 3rem;
-  border-bottom: 2px solid #000;
+  border-bottom: 2px solid var(--swiss-ink);
 
   h1 {
     font-size: clamp(2.25rem, 5vw, 4rem);
@@ -32,7 +32,7 @@
   transition: border-color 200ms ease;
 
   &:hover {
-    border-bottom-color: #b38b6d;
+    border-bottom-color: var(--swiss-tan);
   }
 }
 
@@ -77,7 +77,7 @@
 
       // Sin dibujo (al llegar desde otra página) se marca el hueco.
       &:empty {
-        background: #f5f1e8;
+        background: var(--swiss-paper);
       }
     }
 
@@ -124,7 +124,7 @@
 
     details {
       margin: 0 0 1.25rem;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid var(--swiss-rule);
 
       summary {
         padding: 0.75rem 0;
@@ -157,7 +157,7 @@
     h2 {
       font-size: 1.75rem;
       padding-top: 1.5rem;
-      border-top: 2px solid #000;
+      border-top: 2px solid var(--swiss-ink);
     }
 
     h3 {
@@ -176,13 +176,13 @@
     a {
       text-decoration: underline;
       text-underline-offset: 3px;
-      text-decoration-color: #b38b6d;
+      text-decoration-color: var(--swiss-tan);
     }
 
     blockquote {
-      border-left: 4px solid #b38b6d;
+      border-left: 4px solid var(--swiss-tan);
       padding: 0.25rem 0 0.25rem 1.25rem;
-      color: #4b5563;
+      color: var(--swiss-text);
     }
 
     .table-scroll {
@@ -214,7 +214,7 @@
 
     th,
     td {
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid var(--swiss-rule);
       padding: 0.5rem 0.75rem 0.5rem 0;
       text-align: left;
       vertical-align: top;
@@ -222,7 +222,7 @@
 
     th,
     thead td {
-      border-bottom: 2px solid #000;
+      border-bottom: 2px solid var(--swiss-ink);
     }
 
     img {
@@ -270,7 +270,7 @@
 
     :not(pre) > code {
       font-family: "DMMono-Regular", ui-monospace, monospace;
-      background: #f5f1e8;
+      background: var(--swiss-paper);
       padding: 0.1em 0.35em;
       font-size: 0.9em;
       overflow-wrap: anywhere;
@@ -278,7 +278,7 @@
 
     hr {
       border: 0;
-      border-top: 1px solid #e5e7eb;
+      border-top: 1px solid var(--swiss-rule);
       margin: 2.5rem 0;
     }
   }

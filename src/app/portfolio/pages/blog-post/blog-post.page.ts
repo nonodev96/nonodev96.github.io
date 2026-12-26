@@ -36,6 +36,7 @@ import {
 } from '@app/portfolio/blog-posts';
 import { MARKDOWN_PROVIDERS } from '@shared/markdown.providers';
 import { ArticleMarkdownComponent } from './article-markdown.component';
+import { CommentsComponent } from './comments.component';
 import type { LoadedPost_t } from './blog-post.resolver';
 import { emojiReady, loadEmoji, renderDiagrams } from './post-plugins';
 
@@ -44,7 +45,7 @@ const MATH_RE = /\$\$[\s\S]+?\$\$|\$[^$\n]+\$/;
 
 @Component({
   selector: 'nn-portfolio-blog-post',
-  imports: [RouterLink, ArticleMarkdownComponent],
+  imports: [RouterLink, ArticleMarkdownComponent, CommentsComponent],
   templateUrl: './blog-post.page.html',
   styleUrl: './blog-post.page.scss',
   providers: [MARKDOWN_PROVIDERS],

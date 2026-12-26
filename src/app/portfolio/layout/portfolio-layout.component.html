@@ -10,6 +10,10 @@
         <span class="brand__handle">/{{ profile.handle }}</span>
       </a>
 
+      <a class="search-link" [routerLink]="i18n.path('search')" routerLinkActive="is-active" ariaCurrentWhenActive="page" [attr.aria-label]="t.search.pageTitle" (click)="closeMenu()">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" /><path d="m15 15 6 6" /></svg>
+      </a>
+
       <button #menuToggle type="button" class="menu-toggle" [attr.aria-expanded]="menuOpen()" aria-controls="site-nav" (click)="toggleMenu()">
         {{ menuOpen() ? t.layout.close : t.layout.menu }}
       </button>

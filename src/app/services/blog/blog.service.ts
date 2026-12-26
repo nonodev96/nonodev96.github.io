@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import matter from 'front-matter';
 
 import type { InfoBlog_t, FileBlog_t, Matter_t } from '@app/types';
 import type { Post_t } from '@app/models/Posts';
@@ -43,6 +42,8 @@ export class BlogService {
     transfer = true
   ): Promise<Post_t> {
     const post: string = await this.getPostByFilename(filename, transfer);
+    // Aparte: la portada y el listado ya traen sus datos en el HTML y no lo usan.
+    const { default: matter } = await import('front-matter');
     const { attributes, body } = matter(post) as Matter_t;
     return toPost(attributes, body);
   }

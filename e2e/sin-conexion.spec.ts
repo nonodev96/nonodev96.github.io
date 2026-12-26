@@ -31,12 +31,16 @@ test('con la web instalada se guardan también los editores', async ({
   await page.goto('/herramientas/');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+  // Los guarda de uno en uno: hay que esperar a que estén todos.
   await expect
     .poll(
       () =>
         page.evaluate(async () => {
+          const code = await (await fetch('/sw.js')).text();
+          const files: string[] = JSON.parse(code.match(/const TOOLS = (\[.*?\]);/s)![1]);
           const cache = await caches.open('nn-web');
-          return Boolean(await cache.match('/assets/tfjs/tfjs-backend-wasm.wasm'));
+          const saved = await Promise.all(files.map((file) => cache.match(file)));
+          return files.length > 0 && saved.every(Boolean);
         }),
       { timeout: 25_000 }
     )

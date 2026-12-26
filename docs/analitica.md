@@ -1,8 +1,8 @@
 # Analítica y cookies
 
 La web usa Google Tag Manager (`GTM-MS4QGRW7`) con **Google Consent Mode v2**
-en su modo básico: todo empieza denegado y GTM no se descarga hasta que el
-visitante acepta en el aviso de cookies.
+en su modo avanzado: GTM se carga siempre, todo empieza denegado y no se
+guarda ninguna cookie hasta que el visitante acepta en el aviso de cookies.
 
 | Pieza | Dónde |
 | --- | --- |
@@ -106,12 +106,15 @@ Para medir un botón nuevo no hace falta tocar el servicio: basta con atributos
   siguientes visitas la primera página ya se mide con su consentimiento.
 - Si el visitante retira el permiso, se borran las cookies `_ga*`, `_gid`,
   `_gat*` y `_gcl*`.
-- Modo **básico** de Consent Mode: sin permiso, GTM no se descarga y Google no
-  recibe nada, así que GA4 no cuenta esas visitas. Al aceptar, `nnLoadGtm()`
-  (en `src/index.html`) carga GTM y mide también la página que se está viendo.
-- Para pasar al modo **avanzado** (pings sin cookies de quien no acepta, que GA4
-  usa para estimar visitas), llama a `nnLoadGtm({})` al final del script.
-- Tag Assistant solo se conecta después de aceptar las cookies.
+- Modo **avanzado** de Consent Mode: `nnLoadGtm()` (en `src/index.html`) carga
+  GTM en todas las visitas. Sin permiso, GA4 recibe avisos sin cookies ni
+  identificadores, que usa para estimar las visitas de quien no acepta
+  (modelado de comportamiento, en *Administrar → Configuración de datos →
+  Recogida de datos*). Al aceptar o rechazar, `ConsentService` envía
+  `consent update` sin recargar la página.
+- Para volver al modo **básico** (nada de Google sin permiso), en
+  `src/index.html` llama a `nnLoadGtm(choice)` solo si
+  `choice.analytics || choice.marketing`, como antes de diciembre de 2026.
 - Para volver a preguntar a todo el mundo (por ejemplo, al añadir una
   categoría), sube `CONSENT_VERSION` en `consent.service.ts` y el `c.v === 1`
   de `src/index.html`.

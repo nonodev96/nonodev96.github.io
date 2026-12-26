@@ -170,7 +170,7 @@ There are two ways to apply it and the difference matters:
 
 Advanced mode **stores no cookies** without consent, but it does send requests to Google from the visitor's browser, and those carry their IP. There is debate on whether that also needs consent under ePrivacy. Basic mode is the conservative option; advanced mode gives better data. The code in this article is for advanced mode, and in section 5.5 I explain how to switch to basic with one setting in GTM.
 
-> **Update (December 2026):** this site started with advanced mode and now uses basic: GTM is not downloaded until you accept. That way nothing is sent to Google without permission, and the first visit loads less JavaScript.
+> **Update (December 2026):** this site started with advanced mode, spent a while on basic (GTM was not downloaded until you accepted) and is back on advanced so GA4 can estimate the visits of people who reject cookies.
 
 ## 4. The Angular implementation
 

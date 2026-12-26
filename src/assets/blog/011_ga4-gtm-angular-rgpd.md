@@ -170,7 +170,7 @@ Hay dos formas de aplicarlo y la diferencia importa:
 
 El modo avanzado **no guarda cookies** sin consentimiento, pero sí envía peticiones a Google desde el navegador del visitante, y estas llevan su IP. Hay debate sobre si eso necesita también consentimiento según la LSSI. El modo básico es la opción conservadora; el avanzado da mejores datos. El código de este artículo es el del avanzado y en la sección 5.5 explico cómo pasar al básico con un clic en GTM.
 
-> **Actualización (diciembre de 2026):** esta web empezó con el modo avanzado y ahora usa el básico: GTM no se descarga hasta que aceptas. Así no se envía nada a Google sin permiso y la primera visita carga menos JavaScript.
+> **Actualización (diciembre de 2026):** esta web empezó con el modo avanzado, pasó un tiempo al básico (GTM no se descargaba hasta aceptar) y ha vuelto al avanzado para que GA4 pueda estimar las visitas de quien rechaza las cookies.
 
 ## 4. La implementación en Angular
 

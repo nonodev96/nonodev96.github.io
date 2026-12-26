@@ -1,6 +1,9 @@
 import type { Router } from '@angular/router';
 
-import { registerTool } from './page-tool';
+import { langFromUrl, toolPath } from '@app/portfolio/i18n/lang';
+import { pageAction } from './page-actions';
+import { registerTool } from './register-tool';
+import { TOOL_LIST } from './tool-list';
 
 interface Page_t {
   title: string;
@@ -105,4 +108,20 @@ export async function registerSiteTools(
       return { opened: location.href };
     }
   });
+
+  for (const { name, page, description, inputSchema } of TOOL_LIST) {
+    await registerTool(document, {
+      name,
+      description: `${description} Opens the page of the tool if it is not open yet.`,
+      inputSchema,
+      async execute(input) {
+        if (!pageAction(name)) {
+          await router.navigateByUrl(toolPath(langFromUrl(router.url), page));
+        }
+        const action = pageAction(name);
+        if (!action) return { error: 'The page of the tool could not be opened.' };
+        return { ...(await action(input)), page: location.href };
+      }
+    });
+  }
 }

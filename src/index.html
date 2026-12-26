@@ -16,6 +16,22 @@
   <meta http-equiv="origin-trial" content="ArWWcw8VE++GVGyJ+7utWT9MA3dp5bOo6dZRJwsDmRAYnmYSBYYsj19O6GUPlTOIc+jpjoY7/1Di7jyC+i0wzgkAAABTeyJvcmlnaW4iOiJodHRwczovL25vbm9kZXY5Ni5naXRodWIuaW86NDQzIiwiZmVhdHVyZSI6IldlYk1DUCIsImV4cGlyeSI6MTgxMTIwMzIwMH0=">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <!-- El tema elegido con el botón del menú, antes de pintar nada. Con null, el del
+       sistema. También lo usa ThemeService (src/app/services/theme). -->
+  <script>
+    window.nnSetTheme = function (theme) {
+      if (theme) document.documentElement.dataset.theme = theme;
+      else delete document.documentElement.dataset.theme;
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+        var dark = theme ? theme === 'dark' : meta.media.indexOf('dark') > 0;
+        meta.content = dark ? '#121212' : '#ffffff';
+      });
+    };
+    try {
+      var theme = localStorage.getItem('nn-theme');
+      if (theme === 'light' || theme === 'dark') nnSetTheme(theme);
+    } catch (e) {}
+  </script>
   <link rel="alternate" type="application/rss+xml" title="Blog de Antonio Mudarra Machuca" href="/rss.xml">
   <link rel="alternate" type="application/rss+xml" title="Charlas de Antonio Mudarra Machuca" href="/charlas/rss.xml">
   <link rel="alternate" type="application/rss+xml" title="Antonio Mudarra Machuca’s blog (English)" href="/en/rss.xml">

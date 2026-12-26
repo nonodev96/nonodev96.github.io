@@ -61,9 +61,8 @@ const PAGES = {
   '/proyectos': { eyebrow: '01 Proyectos', title: 'Proyectos' },
   '/charlas': { eyebrow: '02 Charlas', title: 'Charlas y talleres' },
   '/blog': { eyebrow: '03 Blog', title: 'Notas sobre IA, seguridad y desarrollo' },
-  '/premios': { eyebrow: '04 Premios', title: 'Premios y reconocimientos' },
-  '/cv': { eyebrow: '05 CV', title: 'Curriculum vitae' },
-  '/herramientas': { eyebrow: '06 Herramientas', title: 'Herramientas' },
+  '/cv': { eyebrow: '04 CV', title: 'Curriculum vitae' },
+  '/herramientas': { eyebrow: '05 Herramientas', title: 'Herramientas' },
   '/herramientas/pomodoro': { eyebrow: 'Herramientas', title: 'Temporizador Pomodoro' },
   '/herramientas/generador-qr': { eyebrow: 'Herramientas', title: 'Generador de códigos QR' },
   '/herramientas/generador-contrasenas': { eyebrow: 'Herramientas', title: 'Generador de contraseñas' },
@@ -76,9 +75,8 @@ const PAGES = {
   '/en/projects': { eyebrow: '01 Projects', title: 'Projects' },
   '/en/talks': { eyebrow: '02 Talks', title: 'Talks and workshops' },
   '/en/blog': { eyebrow: '03 Blog', title: 'Notes on AI, security and development' },
-  '/en/awards': { eyebrow: '04 Awards', title: 'Awards and recognition' },
-  '/en/cv': { eyebrow: '05 CV', title: 'Curriculum vitae' },
-  '/en/tools': { eyebrow: '06 Tools', title: 'Tools' },
+  '/en/cv': { eyebrow: '04 CV', title: 'Curriculum vitae' },
+  '/en/tools': { eyebrow: '05 Tools', title: 'Tools' },
   '/en/search': { eyebrow: 'Site search', title: 'Search this website' },
   '/en/tools/pomodoro': { eyebrow: 'Tools', title: 'Pomodoro timer' },
   '/en/tools/qr-generator': { eyebrow: 'Tools', title: 'QR code generator' },
@@ -221,7 +219,10 @@ async function writeRedirects(routes) {
       await readFile(file, 'utf8')
     )?.[1];
     if (!target) continue;
-    const url = escapeXml(pageUrl(decodeURI(target)));
+    // El ancla va después de la barra final: /cv/#premios.
+    const [path, anchor] = decodeURI(target).split('#');
+    const url = escapeXml(pageUrl(path));
+    const hash = anchor ? `#${escapeXml(anchor)}` : '';
     await writeFile(
       file,
       `<!doctype html>
@@ -230,9 +231,9 @@ async function writeRedirects(routes) {
   <meta charset="utf-8">
   <title>${AUTHOR}</title>
   <link rel="canonical" href="${url}">
-  <meta http-equiv="refresh" content="0; url=${new URL(url).pathname}">
+  <meta http-equiv="refresh" content="0; url=${new URL(url).pathname}${hash}">
 </head>
-<body><a href="${url}">${url}</a></body>
+<body><a href="${url}${hash}">${url}</a></body>
 </html>
 `
     );

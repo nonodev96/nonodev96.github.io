@@ -40,6 +40,8 @@ export interface Seo_t {
    * canónica es la española, para que no cuenten como páginas repetidas.
    */
   onlySpanish?: boolean;
+  /** Más datos de la persona, para el CV. */
+  person?: Record<string, unknown>;
   /** Datos estructurados schema.org que sustituyen a los de por defecto. */
   jsonLd?: Record<string, unknown>;
 }
@@ -208,7 +210,7 @@ export class SeoService {
       return {
         '@type': 'ProfilePage',
         url,
-        mainEntity: this.person()
+        mainEntity: { ...this.person(), ...seo.person }
       };
     }
     return {

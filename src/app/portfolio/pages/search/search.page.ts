@@ -26,7 +26,6 @@ const SECTIONS = [
   'projects',
   'workshops',
   'blog',
-  'awards',
   'cv',
   'tools'
 ] satisfies PageKey_t[];

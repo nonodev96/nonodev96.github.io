@@ -10,7 +10,7 @@ import {
 import { Title } from '@angular/platform-browser';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
-import { pageTool } from '@app/services/webmcp/page-tool';
+import { pageTool } from '@app/services/webmcp/page-actions';
 import {
   POMODORO_PHASES,
   type PomodoroPhase_t
@@ -153,74 +153,39 @@ export class PomodoroPage {
   }
 
   private addAgentTools(): void {
-    pageTool({
-      name: 'control_pomodoro',
-      description:
-        'Start, pause, reset or skip the Pomodoro timer of this page, and return its state. Use "status" to only read it.',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          action: {
-            type: 'string',
-            enum: ['status', 'start', 'pause', 'reset', 'skip']
-          }
-        },
-        required: ['action']
-      },
-      execute: ({ action }: { action?: string }) => {
-        if (action === 'start') this.timer.start();
-        else if (action === 'pause') this.timer.pause();
-        else if (action === 'reset') this.timer.reset();
-        else if (action === 'skip') this.timer.skip();
-        else if (action !== 'status') return { error: 'Unknown action.' };
-        return {
-          phase: this.timer.phase(),
-          running: this.timer.running(),
-          remaining: this.timer.display(),
-          completedPomodoros: this.timer.completed(),
-          task: this.tasks.active()?.title
-        };
-      }
+    pageTool('control_pomodoro', ({ action }: { action?: string }) => {
+      if (action === 'start') this.timer.start();
+      else if (action === 'pause') this.timer.pause();
+      else if (action === 'reset') this.timer.reset();
+      else if (action === 'skip') this.timer.skip();
+      else if (action !== 'status') return { error: 'Unknown action.' };
+      return {
+        phase: this.timer.phase(),
+        running: this.timer.running(),
+        remaining: this.timer.display(),
+        completedPomodoros: this.timer.completed(),
+        task: this.tasks.active()?.title
+      };
     });
-    pageTool({
-      name: 'add_pomodoro_task',
-      description:
-        'Add a task to the Pomodoro list of this page. It is stored only in this browser.',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          title: { type: 'string', maxLength: 200 },
-          estimate: {
-            type: 'integer',
-            minimum: 1,
-            maximum: MAX_ESTIMATE,
-            description: 'Estimated pomodoros, 1 by default.'
-          },
-          project: { type: 'string', maxLength: 100 },
-          note: { type: 'string', maxLength: 2000 }
-        },
-        required: ['title']
-      },
-      execute: (input: {
-        title?: string;
-        estimate?: number;
-        project?: string;
-        note?: string;
-      }) => {
-        const title = String(input.title ?? '').trim().slice(0, 200);
-        if (!title) return { error: 'title is empty.' };
-        const estimate = Math.min(
-          MAX_ESTIMATE,
-          Math.max(1, Math.round(Number(input.estimate)) || 1)
-        );
-        this.tasks.add({
-          title,
-          estimate,
-          project: String(input.project ?? '').trim().slice(0, 100),
-          note: String(input.note ?? '').trim().slice(0, 2000)
-        });
-        return { added: title, estimate, tasks: this.tasks.tasks().length };
-      }
+    pageTool('add_pomodoro_task', (input: {
+      title?: string;
+      estimate?: number;
+      project?: string;
+      note?: string;
+    }) => {
+      const title = String(input.title ?? '').trim().slice(0, 200);
+      if (!title) return { error: 'title is empty.' };
+      const estimate = Math.min(
+        MAX_ESTIMATE,
+        Math.max(1, Math.round(Number(input.estimate)) || 1)
+      );
+      this.tasks.add({
+        title,
+        estimate,
+        project: String(input.project ?? '').trim().slice(0, 100),
+        note: String(input.note ?? '').trim().slice(0, 2000)
+      });
+      return { added: title, estimate, tasks: this.tasks.tasks().length };
     });
   }
 

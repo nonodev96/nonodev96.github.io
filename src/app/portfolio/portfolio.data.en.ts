@@ -223,6 +223,10 @@ export const EXPERIENCE: ES.Experience_t[] = [
         text: 'Nets4Learning, SmartPhotolive and the group’s website.'
       },
       {
+        label: 'Results',
+        text: 'Article on Nets4Learning in the journal Electronics (MDPI, 2024) and 2nd prize in the AI app competition at EVIA 2023.'
+      },
+      {
         label: 'Systems',
         text: 'Administration and security of servers and a compute cluster: hardening, IDS and pentesting.'
       }
@@ -273,12 +277,14 @@ export const EDUCATION: typeof ES.EDUCATION = [
     title: 'MSc in Computer Security',
     school: 'University of Jaén',
     note: 'Best Master’s Thesis Award and top of the class',
+    project: 'Thesis: RNA-SI, neural networks applied to computer security (GANs, generative AI and adversarial learning).',
     dates: '2023 - 2024'
   },
   {
     title: 'BSc in Computer Engineering',
     school: 'University of Jaén',
     note: '“Ada Lovelace” ICT Award for the best Bachelor’s thesis',
+    project: 'Thesis: THUMDER, a web interface for a DLX processor simulator.',
     dates: '2017 - 2022'
   },
   {
@@ -286,12 +292,14 @@ export const EDUCATION: typeof ES.EDUCATION = [
       'Higher Vocational Diploma in Cross-Platform Application Development',
     school: 'IES Zaidín-Vergeles, Granada',
     note: '',
+    project: 'Final project: ReLife.',
     dates: '2016 - 2017'
   },
   {
     title: 'Higher Vocational Diploma in Web Application Development',
     school: 'Escuela de Arte de Granada',
     note: 'Top of the class and nominated for best final project',
+    project: 'Final project: Seiku.',
     dates: '2014 - 2016'
   }
 ];
@@ -475,5 +483,6 @@ export const ADDITIONAL: typeof ES.ADDITIONAL = [
   {
     label: 'Interests',
     text: 'Hiking, cooking, music, video games, manga, anime and fantasy books.'
-  }
+  },
+  { label: 'Other', text: 'Driving license (category B).' }
 ];

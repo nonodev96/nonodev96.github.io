@@ -19,7 +19,6 @@ const PAGES: PageKey_t[] = [
   'projects',
   'workshops',
   'blog',
-  'awards',
   'cv',
   'tools',
   'search'
@@ -76,7 +75,7 @@ export const serverRoutes: ServerRoute[] = [
   ]),
   // Direcciones antiguas: una página estática que lleva a la nueva, para que no
   // respondan con un 404. Las rutas de destino están en app.routes.ts.
-  ...['talleres', 'en/workshops', 'article', 'pomodoro'].map(
+  ...['talleres', 'en/workshops', 'premios', 'en/awards', 'article', 'pomodoro'].map(
     (path): ServerRoute => ({ path, renderMode: RenderMode.Prerender })
   ),
   {

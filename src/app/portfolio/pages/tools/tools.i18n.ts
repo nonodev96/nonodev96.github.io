@@ -11,7 +11,7 @@ interface ToolMeta_t {
 
 /** Textos de la sección de herramientas en español. */
 const es = {
-  eyebrow: '06 Herramientas',
+  eyebrow: '05 Herramientas',
   title: 'Herramientas',
   lead: 'Utilidades pequeñas para el día a día. Funcionan en tu navegador: lo que escribes no se envía a ningún servidor.',
   description:
@@ -189,7 +189,7 @@ const es = {
 export type ToolsUi_t = typeof es;
 
 const en: ToolsUi_t = {
-  eyebrow: '06 Tools',
+  eyebrow: '05 Tools',
   title: 'Tools',
   lead: 'Small everyday utilities. They run in your browser: nothing you type is sent to a server.',
   description:

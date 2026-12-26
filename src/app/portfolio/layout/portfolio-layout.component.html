@@ -14,6 +14,11 @@
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" /><path d="m15 15 6 6" /></svg>
       </a>
 
+      <button type="button" class="theme-toggle" [attr.aria-label]="t.layout.darkTheme" [attr.aria-pressed]="theme.dark()" [title]="theme.dark() ? t.layout.useLight : t.layout.useDark" (click)="theme.toggle()">
+        <svg class="theme-toggle__sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /></svg>
+        <svg class="theme-toggle__moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z" /></svg>
+      </button>
+
       <button #menuToggle type="button" class="menu-toggle" [attr.aria-expanded]="menuOpen()" aria-controls="site-nav" (click)="toggleMenu()">
         {{ menuOpen() ? t.layout.close : t.layout.menu }}
       </button>

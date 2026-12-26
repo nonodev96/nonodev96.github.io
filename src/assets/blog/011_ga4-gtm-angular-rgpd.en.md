@@ -28,7 +28,7 @@ keywords:
   - SPA
 summary: "How I measure this site with Google Analytics 4 and Google Tag Manager without breaking the GDPR. What each piece is (property, stream, event, container, tag, trigger, variable, dataLayer), why an Angular SPA needs virtual page views, how to set up Consent Mode v2 and a custom cookie banner, and how to configure GTM and GA4 step by step and check that it all works."
 description: "How to measure an Angular site with Google Analytics 4 and Tag Manager under the GDPR: dataLayer, virtual page views, Consent Mode v2 and a cookie banner."
-updated: "2026-12-25"
+updated: "2026-12-26"
 ---
 
 Adding Google Analytics to a site looks like a matter of pasting a `<script>` and forgetting about it. In an Angular application, and living in the European Union, that shortcut fails on two fronts at once:
@@ -168,9 +168,9 @@ There are two ways to apply it and the difference matters:
 | If they accept | Full measurement. | Full measurement. |
 | Modelling in GA4 | No data to model from. | GA4 estimates the visits of those who rejected (with enough traffic). |
 
-Advanced mode **stores no cookies** without consent, but it does send requests to Google from the visitor's browser, and those carry their IP. There is debate on whether that also needs consent under ePrivacy. Basic mode is the conservative option; advanced mode gives better data. The code in this article is for advanced mode, and in section 5.5 I explain how to switch to basic with one setting in GTM.
+Advanced mode **stores no cookies** without consent, but it does send requests to Google from the visitor's browser, and those carry their IP. There is debate on whether that also needs consent under ePrivacy. Basic mode is the conservative option; advanced mode gives better data. **The code in this article is for basic mode**: GTM is not downloaded until the visitor accepts, so without permission not a single request goes to Google. Switching to advanced is a one-line change, explained at the end of section 4.1.
 
-> **Update (December 2026):** this site started with advanced mode, spent a while on basic (GTM was not downloaded until you accepted) and is back on advanced so GA4 can estimate the visits of people who reject cookies.
+> **This site uses advanced mode**, so GA4 can also estimate the visits of people who reject cookies. The article explains basic mode because it is the more careful starting point; the switch to advanced is at the end of section 4.1.
 
 ## 4. The Angular implementation
 
@@ -178,8 +178,8 @@ The split looks like this:
 
 | Piece | Where | What it does |
 | --- | --- | --- |
-| Default consent and GTM loading | `src/index.html` | The first thing that runs, before Angular. |
-| `ConsentService` | `src/app/services/analytics/` | Stores the choice and calls `consent update`. |
+| Default consent and GTM loading | `src/index.html` | The first thing that runs, before Angular. Only downloads GTM with permission. |
+| `ConsentService` | `src/app/services/analytics/` | Stores the choice, loads GTM on acceptance and calls `consent update`. |
 | Cookie banner | `src/app/components/cookie-consent/` | The UI: accept, reject, customise. |
 | `AnalyticsService` | `src/app/services/analytics/` | SPA page views and events to the `dataLayer`. |
 
@@ -206,42 +206,73 @@ That is why I do not put it in an Angular service, which starts hundreds of mill
   });
   gtag('set', 'ads_data_redaction', true);
   gtag('set', 'url_passthrough', false);
+  gtag('js', new Date());
 
-  // 2. If they already chose on another visit, apply it now: the first
-  //    page is measured with their real consent.
-  try {
-    var c = JSON.parse(localStorage.getItem('nn-consent') || 'null');
-    if (c && c.v === 1 && Date.now() - c.ts < 365 * 864e5) {
-      var ads = c.marketing ? 'granted' : 'denied';
+  // 2. Downloads GTM with the permission already applied. It is only called
+  //    if the visitor accepts: here, if they did on an earlier visit, or from
+  //    ConsentService as soon as they do.
+  window.nnLoadGtm = (function (position) {
+    return function (choice) {
+      window.nnLoadGtm = null; // Only once.
+      // Events for the current page are waiting in the dataLayer: the
+      // permission and the start event go first, so they are measured with it.
+      var waiting = dataLayer.splice(position);
+      var ads = choice.marketing ? 'granted' : 'denied';
       gtag('consent', 'update', {
-        analytics_storage: c.analytics ? 'granted' : 'denied',
+        analytics_storage: choice.analytics ? 'granted' : 'denied',
         ad_storage: ads,
         ad_user_data: ads,
         ad_personalization: ads
       });
+      // 3. GTM start event (the same as the official snippet does).
+      dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      dataLayer.push.apply(dataLayer, waiting);
+      var script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-XXXXXXX';
+      document.head.appendChild(script);
+    };
+  })(dataLayer.length);
+
+  // 4. If they accepted on an earlier visit, GTM loads now and the first
+  //    page is measured with their real consent.
+  try {
+    var c = JSON.parse(localStorage.getItem('nn-consent') || 'null');
+    if (c && c.v === 1 && Date.now() - c.ts < 365 * 864e5 && (c.analytics || c.marketing)) {
+      nnLoadGtm(c);
     }
   } catch (e) {}
-
-  // 3. GTM start-up (the same as the official snippet does).
-  gtag('js', new Date());
-  dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-XXXXXXX"></script>
 ```
 
 Details that are not obvious:
 
 - **`function gtag(){dataLayer.push(arguments);}`** must push `arguments`, not an array. GTM tells `gtag` commands (which arrive as an `Arguments` object) apart from normal events; with `[...arguments]` consent is silently ignored.
-- **`wait_for_update: 500`** tells tags to wait up to half a second for a `consent update` before firing. It is useful when the banner is loaded by an external script. Here the update from earlier visits is on the next lines, so it barely kicks in, but it does no harm.
+- **There is no `<script src="…gtm.js">` in the HTML.** That is what makes this basic mode: `nnLoadGtm()` creates it only when there is permission. Without it, the browser makes no request to Google at all.
+- **`dataLayer.splice(position)`**: Angular may push events (the first page view, for instance) before the visitor clicks _Accept_. They are set aside, the `consent update` and GTM's start event go in front, and they are added back. GTM then processes them with the permission, so the page where the visitor accepts is measured too.
+- **`wait_for_update: 500`** tells tags to wait up to half a second for a `consent update` before firing. It is useful when the banner is loaded by an external script. Here the update always comes before GTM, so it barely kicks in, but it does no harm.
 - **`ads_data_redaction: true`** removes ad click identifiers (`gclid`, `dclid`) from requests while `ad_storage` is denied.
 - **`url_passthrough: false`**: if it were `true`, Google would append those identifiers to internal URLs so as not to lose them without cookies. I do no advertising, so I do not want it.
 - **`gtm.start` and `event: 'gtm.js'`** are the event the container starts with. If you load `gtm.js` without it, no "All Pages" trigger fires.
-- The `try/catch` covers a blocked `localStorage` (some private modes) or a corrupt value.
+- The `try/catch` covers a blocked `localStorage` (some private modes) or a corrupt value. In that case GTM does not load until the visitor accepts in the banner.
 - The key (`nn-consent`), version (`1`) and expiry (12 months) must match `ConsentService`. It is the only duplication in the system and it is commented in both places.
 
 With **SSR or prerendering** (this site prerenders every route) this script is part of the generated HTML, so it works just as in a plain SPA. What you do have to watch is that no service touches `window`, `document.cookie` or `localStorage` on the server.
 
-GTM's `<noscript>` right after `<body>` can stay: without JavaScript there is no cookie banner, but no tag that stores cookies runs either.
+GTM's `<noscript>`, the `<iframe>` right after `<body>`, **is left out** in basic mode: without JavaScript there is no cookie banner, and that `iframe` would load GTM without permission.
+
+**To switch to advanced mode**, always call `nnLoadGtm()` at the end of the script, with the stored choice or, if there is none, with everything denied:
+
+```js
+var choice = { analytics: false, marketing: false };
+try {
+  var c = JSON.parse(localStorage.getItem('nn-consent') || 'null');
+  if (c && c.v === 1 && Date.now() - c.ts < 365 * 864e5) choice = c;
+} catch (e) {}
+nnLoadGtm(choice);
+```
+
+GTM then loads on every visit, stores no cookies without permission and sends the cookieless pings from the table in section 3.1. That is what this site does.
 
 ### 4.2 `ConsentService`: store the choice and tell Google
 
@@ -287,15 +318,26 @@ export class ConsentService {
     this.open.set(false);
 
     const ads = choice.marketing ? 'granted' : 'denied';
-    window.gtag?.('consent', 'update', {
-      analytics_storage: choice.analytics ? 'granted' : 'denied',
-      ad_storage: ads,
-      ad_user_data: ads,
-      ad_personalization: ads
-    });
+    if (window.nnLoadGtm) {
+      // GTM is not there yet: download it now, with the permission (section 4.1).
+      if (choice.analytics || choice.marketing) window.nnLoadGtm(choice);
+    } else {
+      window.gtag?.('consent', 'update', {
+        analytics_storage: choice.analytics ? 'granted' : 'denied',
+        ad_storage: ads,
+        ad_user_data: ads,
+        ad_personalization: ads
+      });
+    }
 
     // Withdrawing consent also deletes whatever was already there.
     if (previous?.analytics && !choice.analytics) this.deleteAnalyticsCookies();
+
+    // GTM cannot be removed from an open page: reload without it.
+    if ((previous?.analytics || previous?.marketing) && !choice.analytics && !choice.marketing) {
+      this.document.location.reload();
+      return;
+    }
 
     window.dataLayer.push({
       event: 'consent_update',
@@ -309,7 +351,7 @@ export class ConsentService {
 
 (I removed a couple of `try/catch` blocks and the SSR check so it reads better; the full code is in the repository.)
 
-Three design decisions:
+Four design decisions:
 
 1. **The version.** If one day I add a category (say, YouTube videos), I bump `CONSENT_VERSION` and everybody sees the banner again, because their old choice no longer counts.
 2. **Deleting cookies on withdrawal.** Consent Mode stops new cookies from being created, but it does not delete existing ones. The service walks `document.cookie` and expires the ones starting with `_ga`, `_gid`, `_gat` and `_gcl`:
@@ -329,7 +371,8 @@ Three design decisions:
    ```
 
    A cookie is only deleted with the same `domain` and `path` it was created with, hence the three attempts. On `github.io`, which is a public suffix, cookies live on the host itself.
-3. **The `consent_update` event.** It measures the acceptance rate and works as a GTM trigger if some tag has to wait for the choice.
+3. **Reloading when everything is withdrawn.** In basic mode, someone who rejects must not have GTM on the page. If they withdraw after having accepted, GTM is already loaded and cannot be unloaded, so the page reloads and the `index.html` script no longer loads it. In advanced mode this is unnecessary: the `consent update` is enough.
+4. **The `consent_update` event.** It measures the acceptance rate and works as a GTM trigger if some tag has to wait for the choice.
 
 ### 4.3 The cookie banner
 
@@ -486,7 +529,7 @@ That click reaches the `dataLayer` as `{ event: 'filter_select', filter_type: 'b
 
 ### 4.7 Why are events pushed even after a rejection?
 
-It may look odd: `AnalyticsService` always pushes events to the `dataLayer`, without checking consent. That is correct, because the `dataLayer` is an in-memory array in the browser itself, and pushing sends nothing to anyone. What decides whether anything goes to Google, and whether cookies are stored, is the GA4 tag reading Consent Mode. That way the consent logic lives in one place instead of being spread across every event.
+It may look odd: `AnalyticsService` always pushes events to the `dataLayer`, without checking consent. That is correct, because the `dataLayer` is an in-memory array in the browser itself, and pushing sends nothing to anyone. In basic mode, without permission, nobody reads it: GTM is not there. If the visitor accepts later, `nnLoadGtm()` places those events after the permission and they are measured. In advanced mode, what decides what goes to Google, and whether cookies are stored, is the GA4 tag reading Consent Mode. Either way the consent logic lives in one place instead of being spread across every event.
 
 ## 5. Setting up Google Tag Manager
 
@@ -547,9 +590,11 @@ A single trigger with a regex for almost every event avoids having twenty nearly
 
 ### 5.5 Consent in GTM
 
-Google tags come with **built-in consent checks**: they read `analytics_storage` and `ad_storage` and adapt without any setup. That is why the consent settings of this container's tags are _Not set_, which is right for **advanced mode**.
+Google tags come with **built-in consent checks**: they read `analytics_storage` and `ad_storage` and adapt without any setup. That is why the consent settings of this container's tags are _Not set_.
 
-To switch to **basic mode**, on every GA4 tag go to _Advanced Settings → Consent Settings → Require additional consent for tag to fire_ and add `analytics_storage`. Then, if the visitor rejected, the tag does not even run.
+With the code in this article, **basic mode** is already done by the site: GTM is not downloaded without permission, so no tag can fire. As a second safeguard, in case the `index.html` script ever changes, you can set on every GA4 tag _Advanced Settings → Consent Settings → Require additional consent for tag to fire_ and add `analytics_storage`. Then, if the visitor rejected, the tag does not even run.
+
+In **advanced mode** leave it _Not set_: if you require `analytics_storage`, the tag sends no cookieless pings and you are effectively back to basic.
 
 Non-Google tags (another network's pixel, Hotjar…) have no built-in check: always set that "additional consent" on them, or they will fire without permission.
 
@@ -560,10 +605,10 @@ I recommend enabling _Admin → Container Settings → Enable consent overview_.
 ### 5.6 Test and publish
 
 1. Click **Preview**, type your site's URL (or `http://localhost:4200`) and it opens with **Tag Assistant** connected.
-2. The left panel lists every `dataLayer` push. Before accepting cookies:
-   - In the **Consent** tab, everything must be _Denied_ under "Default".
-   - In the browser's dev tools (_Application → Cookies_) there must **not** be any `_ga`.
-3. Accept analytics. A `consent_update` must appear, `analytics_storage` turns _Granted_ and `_ga` and `_ga_<ID>` get created.
+2. Before accepting cookies, in the browser's dev tools:
+   - Under _Network_ there must **not** be any request to `googletagmanager.com` or `google-analytics.com`. That is why, in basic mode, Tag Assistant keeps waiting: it does not connect until you accept.
+   - Under _Application → Cookies_ there must **not** be any `_ga`.
+3. Accept analytics. Tag Assistant connects, the **Consent** tab shows _Denied_ as default and _Granted_ as updated, a `consent_update` appears and `_ga` and `_ga_<ID>` get created.
 4. Browse several pages and check that each one produces **a single** `virtual_page_view` with the right title.
 5. Click **Submit**, give the version a name ("Consent Mode v2 + SPA events") and **Publish**.
 
@@ -628,6 +673,8 @@ In _Account settings_ review Google's **data processing amendment** (the account
 | Consent does not change in Tag Assistant | `dataLayer.push({ ... })` is used instead of `gtag('consent', 'update', { ... })`. |
 | An event carries another's parameters | GTM's data model keeps old keys (section 4.5). |
 | No tag fires at all | `dataLayer.push({ 'gtm.start': …, event: 'gtm.js' })` is missing. |
+| Tag Assistant does not connect | Expected in basic mode until you accept cookies. |
+| There are requests to Google before accepting | A `<script src="…gtm.js">` or GTM's `<noscript>` is still in the HTML (in basic mode they must not be there). |
 | Parameters do not appear in reports | They are not registered as custom dimensions, or were registered less than 24 h ago. |
 | `window is not defined` error at build time | Some service touches the browser during SSR: use `isPlatformBrowser` or `afterNextRender`. |
 | Local visits pollute the data | Create an internal traffic filter in GA4, or a separate stream for development. |
@@ -635,6 +682,7 @@ In _Account settings_ review Google's **data processing amendment** (the account
 ## 8. Final checklist
 
 - [ ] `consent default` with everything denied **before** loading GTM.
+- [ ] Basic mode: GTM only downloads after acceptance, and there is no GTM `<noscript>`.
 - [ ] The stored choice is applied with `consent update`, also before GTM.
 - [ ] The banner has _Reject_ in the first layer, with the same weight as _Accept_.
 - [ ] Categories off by default and a table with every cookie, provider, purpose and duration.
@@ -649,4 +697,4 @@ In _Account settings_ review Google's **data processing amendment** (the account
 - [ ] A privacy policy that mentions Google Analytics, the purpose, the legal basis (consent), transfers to the US and how to withdraw consent.
 - [ ] Tested with Tag Assistant and DebugView, rejecting too.
 
-With this the site measures an Angular SPA properly and nobody gets a Google cookie without having said yes. All the code is in [this site's repository](https://github.com/nonodev96/nonodev96.github.io), under `src/app/services/analytics/`, and the GTM container ready to import is in `docs/gtm-contenedor.json`.
+With this the site measures an Angular SPA properly and Google receives nothing from anyone who has not said yes. All the code is in [this site's repository](https://github.com/nonodev96/nonodev96.github.io), under `src/app/services/analytics/`, and the GTM container ready to import is in `docs/gtm-contenedor.json`.

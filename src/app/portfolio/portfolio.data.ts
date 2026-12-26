@@ -274,6 +274,10 @@ export const EXPERIENCE: Experience_t[] = [
         text: 'Nets4Learning, SmartPhotolive y la web del grupo.'
       },
       {
+        label: 'Resultados',
+        text: 'Artículo sobre Nets4Learning en la revista Electronics (MDPI, 2024) y 2.º premio en el concurso de apps de IA de EVIA 2023.'
+      },
+      {
         label: 'Sistemas',
         text: 'Administración y securización de servidores y clúster de cómputo: hardening, IDS y pentesting.'
       }
@@ -324,24 +328,28 @@ export const EDUCATION = [
     title: 'Máster en Seguridad Informática',
     school: 'Universidad de Jaén',
     note: 'Premio al mejor TFM y mejor expediente',
+    project: 'TFM: RNA-SI, redes neuronales aplicadas a la seguridad informática (GANs, IA generativa y aprendizaje adversario).',
     dates: '2023 - 2024'
   },
   {
     title: 'Grado en Ingeniería Informática',
     school: 'Universidad de Jaén',
     note: 'Premio TIC «Ada Lovelace» al mejor TFG',
+    project: 'TFG: THUMDER, interfaz web para un simulador de procesador DLX.',
     dates: '2017 - 2022'
   },
   {
     title: 'Técnico Superior en Desarrollo de Aplicaciones Multiplataforma',
     school: 'IES Zaidín-Vergeles, Granada',
     note: '',
+    project: 'Proyecto final: ReLife.',
     dates: '2016 - 2017'
   },
   {
     title: 'Técnico Superior en Desarrollo de Aplicaciones Web',
     school: 'Escuela de Arte de Granada',
     note: 'Mejor expediente y nominado al mejor TFG',
+    project: 'Proyecto final: Seiku.',
     dates: '2014 - 2016'
   }
 ];
@@ -560,5 +568,6 @@ export const ADDITIONAL: { label: string; text: string }[] = [
   {
     label: 'Aficiones',
     text: 'Senderismo, cocina, música, videojuegos, manga, anime y lectura de fantasía.'
-  }
+  },
+  { label: 'Otros', text: 'Permiso de conducir B.' }
 ];

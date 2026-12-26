@@ -1,6 +1,7 @@
 import type { Route, Routes, UrlSegment } from '@angular/router';
 
 import {
+  CV_SECTIONS,
   IMAGE_TASKS,
   IMAGE_TASK_PATHS,
   LANG_PREFIX,
@@ -69,12 +70,11 @@ function portfolioRoutes(lang: Lang_t): Route {
             (m) => m.BLOG_POST_ROUTES
           )
       },
+      // Los premios tenían su propia página. Ahora están en el CV.
       {
-        path: path.awards,
-        loadComponent: () =>
-          import('@app/portfolio/pages/awards/awards.page').then(
-            (m) => m.PortfolioAwardsPage
-          )
+        path: lang === 'es' ? 'premios' : 'awards',
+        pathMatch: 'full',
+        redirectTo: `${LANG_PREFIX[lang]}/${path.cv}#${CV_SECTIONS[lang].awards}`
       },
       {
         path: path.cv,

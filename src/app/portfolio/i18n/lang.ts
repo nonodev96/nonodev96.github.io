@@ -11,7 +11,6 @@ export type PageKey_t =
   | 'projects'
   | 'workshops'
   | 'blog'
-  | 'awards'
   | 'cv'
   | 'tools'
   | 'search';
@@ -39,7 +38,6 @@ export const PAGE_PATHS: Record<Lang_t, Record<PageKey_t, string>> = {
     projects: 'proyectos',
     workshops: 'charlas',
     blog: 'blog',
-    awards: 'premios',
     cv: 'cv',
     tools: 'herramientas',
     search: 'buscar'
@@ -49,12 +47,39 @@ export const PAGE_PATHS: Record<Lang_t, Record<PageKey_t, string>> = {
     projects: 'projects',
     workshops: 'talks',
     blog: 'blog',
-    awards: 'awards',
     cv: 'cv',
     tools: 'tools',
     search: 'search'
   }
 };
+
+/** El ancla de cada apartado del CV, en el orden en que salen: /cv/#premios. */
+export const CV_SECTIONS = {
+  es: {
+    experience: 'experiencia',
+    education: 'formacion',
+    awards: 'premios',
+    projects: 'proyectos',
+    publications: 'publicaciones',
+    skills: 'habilidades',
+    certifications: 'certificaciones',
+    talks: 'charlas',
+    additional: 'idiomas'
+  },
+  en: {
+    experience: 'experience',
+    education: 'education',
+    awards: 'awards',
+    projects: 'projects',
+    publications: 'publications',
+    skills: 'skills',
+    certifications: 'certifications',
+    talks: 'talks',
+    additional: 'languages'
+  }
+} satisfies Record<Lang_t, Record<string, string>>;
+
+export type CvSection_t = keyof (typeof CV_SECTIONS)['es'];
 
 /** Ruta de cada herramienta por idioma, dentro de la página `tools`. */
 export const TOOL_PATHS: Record<Lang_t, Record<ToolKey_t, string>> = {

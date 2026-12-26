@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
-import { pageTool } from '@app/services/webmcp/page-tool';
+import { pageTool } from '@app/services/webmcp/page-actions';
 import { contrastRatio, parseHex } from '../shared/color';
 import { ColorFieldComponent } from '../shared/color-field.component';
 import { ToolShellComponent } from '../shared/tool-shell.component';
@@ -85,31 +85,20 @@ export class ContrastPage {
   );
 
   constructor() {
-    const color = { type: 'string', description: 'Hex color, for example #4b5563.' };
-    pageTool({
-      name: 'check_color_contrast',
-      description:
-        'Calculate the WCAG 2.2 contrast ratio between a text color and a background color, and tell which AA and AAA criteria it meets. The page shows the result too.',
-      inputSchema: {
-        type: 'object',
-        properties: { foreground: color, background: color },
-        required: ['foreground', 'background']
-      },
-      execute: (input: { foreground?: string; background?: string }) => {
-        const foreground = parseHex(String(input.foreground));
-        const background = parseHex(String(input.background));
-        if (!foreground || !background) {
-          return { error: 'Use hex colors, for example #4b5563.' };
-        }
-        this.foreground.set(foreground);
-        this.background.set(background);
-        const passes = (min: number) => this.ratio() >= min;
-        return {
-          ratio: Math.floor(this.ratio() * 100 + 1e-9) / 100,
-          AA: { normalText: passes(4.5), largeText: passes(3), uiComponents: passes(3) },
-          AAA: { normalText: passes(7), largeText: passes(4.5) }
-        };
+    pageTool('check_color_contrast', (input: { foreground?: string; background?: string }) => {
+      const foreground = parseHex(String(input.foreground));
+      const background = parseHex(String(input.background));
+      if (!foreground || !background) {
+        return { error: 'Use hex colors, for example #4b5563.' };
       }
+      this.foreground.set(foreground);
+      this.background.set(background);
+      const passes = (min: number) => this.ratio() >= min;
+      return {
+        ratio: Math.floor(this.ratio() * 100 + 1e-9) / 100,
+        AA: { normalText: passes(4.5), largeText: passes(3), uiComponents: passes(3) },
+        AAA: { normalText: passes(7), largeText: passes(4.5) }
+      };
     });
   }
 

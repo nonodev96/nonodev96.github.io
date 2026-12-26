@@ -13,6 +13,9 @@ const es = {
     navLabel: 'Principal',
     langLabel: 'Idioma',
     contact: 'Contacto',
+    darkTheme: 'Tema oscuro',
+    useDark: 'Poner el tema oscuro',
+    useLight: 'Poner el tema claro',
     online: 'En la red',
     location: 'Ubicación',
     newTab: ' (se abre en una pestaña nueva)'
@@ -21,7 +24,6 @@ const es = {
     projects: 'Proyectos',
     workshops: 'Charlas',
     blog: 'Blog',
-    awards: 'Premios',
     cv: 'CV',
     tools: 'Herramientas'
   },
@@ -68,7 +70,7 @@ const es = {
     blogEyebrow: '03 Blog',
     blogTitle: 'Últimos artículos',
     blogLink: 'Todos los artículos',
-    awardsEyebrow: '04 Premios',
+    awardsEyebrow: '04 CV',
     awardsTitle: 'Premios',
     awardsLink: 'Todos los premios'
   },
@@ -159,40 +161,36 @@ const es = {
     resultsTitle: 'Resultados',
     sectionsTitle: 'O ve directamente a una sección'
   },
-  awards: {
-    pageTitle: 'Premios',
-    eyebrow: '04 Premios',
-    title: 'Premios y reconocimientos',
-    lead: 'Reconocimientos académicos, de investigación y a proyectos, del ciclo formativo al máster.',
-    description:
-      'Premios y reconocimientos de Antonio Mudarra: académicos, de investigación y a proyectos, del ciclo formativo al máster en Seguridad Informática.',
-    total: 'Reconocimientos',
-    academic: 'Académicos',
-    categories: {
-      academic: 'Académico',
-      research: 'Investigación',
-      project: 'Proyecto'
-    } satisfies Record<AwardCategory_t, string>
-  },
   cv: {
     pageTitle: 'CV de ingeniero full-stack, cloud e IA',
-    eyebrow: '05 Curriculum vitae',
+    eyebrow: '04 Curriculum vitae',
+    index: 'En esta página',
     experienceEyebrow: 'Trayectoria',
     description:
-      'CV de Antonio Mudarra Machuca, ingeniero de software full-stack, cloud e IA y máster en Seguridad Informática. Experiencia, proyectos, formación y habilidades.',
+      'CV de Antonio Mudarra Machuca, ingeniero de software full-stack, cloud e IA y máster en Seguridad Informática. Experiencia, formación, premios, proyectos y habilidades.',
     experience: 'Experiencia',
     projectsEyebrow: 'Selección',
-    projects: 'Proyectos y publicación',
+    projects: 'Proyectos',
+    otherProjects: 'Otros proyectos',
     projectsLink: 'Todos los proyectos',
     educationEyebrow: 'Formación',
     education: 'Educación',
+    publicationsEyebrow: 'Investigación',
+    publications: 'Publicaciones',
     skillsEyebrow: 'Stack',
     skills: 'Habilidades',
     awardsEyebrow: 'Reconocimientos',
     awards: 'Premios',
-    awardsLink: 'Detalle de los premios',
+    awardCategories: {
+      academic: 'Académico',
+      research: 'Investigación',
+      project: 'Proyecto'
+    } satisfies Record<AwardCategory_t, string>,
     certificationsEyebrow: 'Formación continua',
     certifications: 'Certificaciones',
+    talksEyebrow: 'Divulgación',
+    talks: 'Charlas y talleres',
+    talksLink: 'Todas las charlas',
     additionalEyebrow: 'Además',
     additional: 'Idiomas y más'
   },
@@ -229,6 +227,9 @@ const en: Ui_t = {
     navLabel: 'Main',
     langLabel: 'Language',
     contact: 'Contact',
+    darkTheme: 'Dark theme',
+    useDark: 'Use the dark theme',
+    useLight: 'Use the light theme',
     online: 'Elsewhere',
     location: 'Location',
     newTab: ' (opens in a new tab)'
@@ -237,7 +238,6 @@ const en: Ui_t = {
     projects: 'Projects',
     workshops: 'Talks',
     blog: 'Blog',
-    awards: 'Awards',
     cv: 'CV',
     tools: 'Tools'
   },
@@ -281,7 +281,7 @@ const en: Ui_t = {
     blogEyebrow: '03 Blog',
     blogTitle: 'Latest posts',
     blogLink: 'All posts',
-    awardsEyebrow: '04 Awards',
+    awardsEyebrow: '04 CV',
     awardsTitle: 'Awards',
     awardsLink: 'All awards'
   },
@@ -372,40 +372,36 @@ const en: Ui_t = {
     resultsTitle: 'Results',
     sectionsTitle: 'Or go straight to a section'
   },
-  awards: {
-    pageTitle: 'Awards',
-    eyebrow: '04 Awards',
-    title: 'Awards and recognition',
-    lead: 'Academic, research and project awards, from my vocational diploma to my Master’s degree.',
-    description:
-      'Awards and recognition received by Antonio Mudarra: academic, research and project awards, from a vocational diploma to an MSc in Computer Security.',
-    total: 'Awards',
-    academic: 'Academic',
-    categories: {
-      academic: 'Academic',
-      research: 'Research',
-      project: 'Project'
-    }
-  },
   cv: {
     pageTitle: 'CV: full-stack, cloud and AI engineer',
-    eyebrow: '05 Curriculum vitae',
+    eyebrow: '04 Curriculum vitae',
+    index: 'On this page',
     experienceEyebrow: 'Career',
     description:
-      'CV of Antonio Mudarra Machuca, full-stack, cloud and AI software engineer with an MSc in Computer Security. Experience, projects, education and skills.',
+      'CV of Antonio Mudarra Machuca, full-stack, cloud and AI software engineer with an MSc in Computer Security. Experience, education, awards, projects and skills.',
     experience: 'Experience',
     projectsEyebrow: 'Selected work',
-    projects: 'Projects and publication',
+    projects: 'Projects',
+    otherProjects: 'Other projects',
     projectsLink: 'All projects',
     educationEyebrow: 'Background',
     education: 'Education',
+    publicationsEyebrow: 'Research',
+    publications: 'Publications',
     skillsEyebrow: 'Stack',
     skills: 'Skills',
     awardsEyebrow: 'Recognition',
     awards: 'Awards',
-    awardsLink: 'Award details',
+    awardCategories: {
+      academic: 'Academic',
+      research: 'Research',
+      project: 'Project'
+    },
     certificationsEyebrow: 'Ongoing learning',
     certifications: 'Certifications',
+    talksEyebrow: 'Outreach',
+    talks: 'Talks and workshops',
+    talksLink: 'All talks',
     additionalEyebrow: 'Also',
     additional: 'Languages and more'
   },

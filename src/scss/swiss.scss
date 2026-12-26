@@ -18,9 +18,8 @@
   @include light;
 }
 
-// Tema oscuro, según la preferencia del sistema. Al imprimir, siempre claro.
-@media screen and (prefers-color-scheme: dark) {
-  :root {
+@mixin dark {
+  & {
     --swiss-ink: #f3f4f6;
     --swiss-bg: #121212;
     --swiss-paper: #1f1c17;
@@ -33,7 +32,7 @@
     --swiss-error: #fca5a5;
   }
 
-  html:has(.swiss) {
+  &:has(.swiss) {
     color-scheme: dark;
     background: var(--swiss-bg);
   }
@@ -53,6 +52,28 @@
 
   .swiss .mermaid {
     margin-bottom: 1.25rem;
+  }
+
+  // El botón del tema enseña el que se va a poner.
+  .theme-toggle__sun {
+    display: block;
+  }
+  .theme-toggle__moon {
+    display: none;
+  }
+}
+
+// Tema oscuro: el elegido con el botón del menú (data-theme, lo pone
+// src/index.html) o, sin elegir, el del sistema. Al imprimir, siempre claro.
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    @include dark;
+  }
+}
+
+@media screen {
+  :root[data-theme="dark"] {
+    @include dark;
   }
 }
 

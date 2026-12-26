@@ -12,6 +12,7 @@ import { ProjectCardComponent } from '@app/portfolio/components/project-card/pro
 import { WorkshopCardComponent } from '@app/portfolio/components/workshop-card/workshop-card.component';
 import { type BlogEntry_t, injectBlogEntries } from '@app/portfolio/blog-posts';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { CV_SECTIONS } from '@app/portfolio/i18n/lang';
 import { SeoService } from '@app/services/seo/seo.service';
 
 @Component({
@@ -31,6 +32,7 @@ export class PortfolioHomePage implements OnInit {
     this.data().PROJECTS.filter((p) => p.featured)
   );
   readonly awards = computed(() => this.data().AWARDS.slice(0, 4));
+  readonly awardsAnchor = computed(() => CV_SECTIONS[this.i18n.lang()].awards);
   readonly posts = signal<BlogEntry_t[]>([]);
 
   ngOnInit(): void {

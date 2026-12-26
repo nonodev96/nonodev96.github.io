@@ -1,7 +1,7 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { hasWebMcp } from './page-tool';
+import { hasWebMcp } from './register-tool';
 
 /**
  * Herramientas de la web para agentes de IA que navegan por ella (WebMCP). El

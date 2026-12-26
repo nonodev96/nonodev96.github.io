@@ -44,7 +44,6 @@ type PageType_t =
   | 'talks'
   | 'blog'
   | 'blog_post'
-  | 'awards'
   | 'cv'
   | 'tools'
   | 'tool'
@@ -56,7 +55,6 @@ const PAGE_TYPE: Record<Exclude<PageKey_t, 'home'>, PageType_t> = {
   projects: 'projects',
   workshops: 'talks',
   blog: 'blog',
-  awards: 'awards',
   cv: 'cv',
   tools: 'tools',
   search: 'search'

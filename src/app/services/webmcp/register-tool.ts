@@ -1,5 +1,3 @@
-import { DOCUMENT, DestroyRef, afterNextRender, inject } from '@angular/core';
-
 /** Una herramienta para agentes de IA. Siempre devuelve un objeto. */
 export interface AgentTool_t {
   name: string;
@@ -13,10 +11,7 @@ export interface AgentTool_t {
   execute(input: any): object | Promise<object>;
 }
 
-type Register_t = (
-  tool: object,
-  options?: { signal?: AbortSignal }
-) => Promise<void> | void;
+type Register_t = (tool: object) => Promise<void> | void;
 
 /** Las dos versiones de la API. Las definiciones de TypeScript aún no las traen. */
 interface AgentWindow_t {
@@ -39,53 +34,29 @@ export function hasWebMcp(document: Document): boolean {
 
 export async function registerTool(
   document: Document,
-  tool: AgentTool_t,
-  signal?: AbortSignal
+  tool: AgentTool_t
 ): Promise<void> {
   const view = agentWindow(document);
   const { name, description, inputSchema, readOnly = false } = tool;
   const execute = async (input?: object) => tool.execute(input ?? {});
-  const options = signal ? { signal } : {};
   if (view?.toolManager) {
-    await view.toolManager.registerTool(
-      {
-        name,
-        naturalLanguageProperties: {
-          description,
-          inputSchema,
-          outputSchema: { type: 'object' },
-          annotations: { effectHint: readOnly ? 'none' : 'modifies' }
-        },
-        execute
-      },
-      options
-    );
-  } else {
-    await view?.document.modelContext?.registerTool(
-      {
-        name,
+    await view.toolManager.registerTool({
+      name,
+      naturalLanguageProperties: {
         description,
         inputSchema,
-        annotations: { readOnlyHint: readOnly },
-        execute
+        outputSchema: { type: 'object' },
+        annotations: { effectHint: readOnly ? 'none' : 'modifies' }
       },
-      options
-    );
-  }
-}
-
-/**
- * Registra una herramienta mientras la página está abierta. Se llama en el
- * constructor del componente. Sin WebMCP en el navegador no hace nada.
- */
-export function pageTool(tool: AgentTool_t): void {
-  const document = inject(DOCUMENT);
-  const open = new AbortController();
-  inject(DestroyRef).onDestroy(() => open.abort());
-  afterNextRender(() => {
-    if (!hasWebMcp(document)) return;
-    registerTool(document, tool, open.signal).catch((error) => {
-      if (!open.signal.aborted) console.error('[webmcp]', error);
+      execute
     });
-  });
+  } else {
+    await view?.document.modelContext?.registerTool({
+      name,
+      description,
+      inputSchema,
+      annotations: { readOnlyHint: readOnly },
+      execute
+    });
+  }
 }

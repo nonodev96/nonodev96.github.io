@@ -4,6 +4,8 @@ import {
   DOCUMENT,
   type ElementRef,
   afterNextRender,
+  computed,
+  effect,
   inject,
   input,
   signal,
@@ -11,6 +13,7 @@ import {
 } from '@angular/core';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { ThemeService } from '@app/services/theme/theme.service';
 
 /**
  * Los comentarios de los artículos, en GitHub Discussions con giscus. Los datos
@@ -50,9 +53,18 @@ export class CommentsComponent {
   readonly i18n = inject(I18nService);
   readonly open = signal(false);
   private readonly document = inject(DOCUMENT);
+  private readonly theme = inject(ThemeService);
+  private readonly colors = computed(() => (this.theme.dark() ? 'dark' : 'light'));
   private readonly box = viewChild.required<ElementRef<HTMLElement>>('box');
 
   constructor() {
+    // Al cambiar el tema de la web con los comentarios ya abiertos.
+    effect(() => {
+      const setConfig = { theme: this.colors() };
+      this.box()
+        .nativeElement.querySelector('iframe')
+        ?.contentWindow?.postMessage({ giscus: { setConfig } }, 'https://giscus.app');
+    });
     afterNextRender(() => {
       // Viene de identificarse en GitHub (src/index.html).
       const view = this.document.defaultView as { nnOpenComments?: boolean };
@@ -74,7 +86,7 @@ export class CommentsComponent {
       term: `blog/${this.slug()}`,
       strict: '1',
       inputPosition: 'top',
-      theme: 'preferred_color_scheme',
+      theme: this.colors(),
       lang: this.i18n.lang()
     });
     this.box().nativeElement.after(script);

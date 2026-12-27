@@ -2,11 +2,16 @@ import type {
   ImageTask_t,
   Lang_t,
   PdfTask_t,
-  ToolKey_t
+  ToolKey_t,
+  VideoTask_t
 } from '@app/portfolio/i18n/lang';
 
 /** Una herramienta o una tarea de los editores. */
-export type GuideKey_t = ToolKey_t | `pdf-${PdfTask_t}` | `image-${ImageTask_t}`;
+export type GuideKey_t =
+  | ToolKey_t
+  | `pdf-${PdfTask_t}`
+  | `image-${ImageTask_t}`
+  | `video-${VideoTask_t}`;
 
 export interface Guide_t {
   /** Pasos para usarla. */

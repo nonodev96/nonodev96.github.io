@@ -85,6 +85,18 @@ export const GUIDES_ES: Guides_t = {
       ['¿Qué pasa con la ubicación de la foto?', 'Se quita al guardar, junto con el resto de datos ocultos, en todas las tareas.']
     ]
   },
+  video: {
+    steps: [
+      'Elige la tarea y abre un vídeo de tu dispositivo.',
+      'Marca el tramo o el instante en la tira de fotogramas.',
+      'Descarga el resultado, o sigue con el vídeo recortado o sin sonido en otra tarea.'
+    ],
+    faq: [
+      ['¿Qué formatos admite?', 'MP4, MOV, WebM y MKV. Los MP4 con H.264, los más habituales, funcionan en todos los navegadores actuales. Si tu navegador no sabe leer un vídeo, como los HEVC de algunos móviles, o es de otro formato, como AVI, se puede descargar FFmpeg (12 MB) desde la propia página.'],
+      ['¿Hay límite de tamaño?', 'No hay uno fijo, pero el resultado se prepara en la memoria del dispositivo. Con vídeos de más de 1 GB, mejor en un ordenador y con tramos cortos.'],
+      ['¿Se sube mi vídeo a algún sitio?', 'No. Lo procesa tu navegador, y también funciona sin conexión si ya has usado la herramienta.']
+    ]
+  },
   'pdf-merge': {
     steps: [
       'Añade los PDF y las imágenes que quieras juntar.',
@@ -348,6 +360,74 @@ export const GUIDES_ES: Guides_t = {
     faq: [
       ['¿Qué riesgo tiene compartir una foto con ubicación?', 'Si la hiciste en casa, puede decir dónde vives con pocos metros de error. Pasa sobre todo al enviarla como archivo o por correo.'],
       ['¿Las redes sociales no los quitan ya?', 'Muchas los quitan de la foto publicada, pero antes la han recibido entera. Limpiarla antes de subirla no depende de lo que haga cada red.']
+    ]
+  },
+  'video-trim': {
+    steps: [
+      'Abre el vídeo.',
+      'Arrastra los extremos de la tira, o para el vídeo y pulsa «Empezar aquí» y «Acabar aquí».',
+      'Elige un corte rápido o exacto y descárgalo.'
+    ],
+    faq: [
+      ['¿En qué se diferencian el corte rápido y el exacto?', 'El rápido copia el vídeo sin tocarlo, así que no pierde calidad, pero solo puede empezar en un fotograma clave, que suele haber cada pocos segundos. El exacto empieza donde digas a cambio de volver a codificar la imagen.'],
+      ['¿Por qué el corte rápido empieza un poco antes?', 'Porque el fotograma que has elegido se guarda como diferencia con los anteriores. Se empieza en el fotograma clave previo para que se vea bien.']
+    ]
+  },
+  'video-convert': {
+    steps: [
+      'Abre el vídeo.',
+      'Elige el formato nuevo.',
+      'Descárgalo, o aplícalo y sigue con otra tarea.'
+    ],
+    faq: [
+      ['¿Qué formato elijo?', 'MP4, salvo que te pidan otro: es el que se abre en más sitios.'],
+      ['¿Pierde calidad?', 'Si la imagen sirve para el formato nuevo, se copia tal cual y no pierde nada. Si no, se vuelve a codificar con calidad alta y la diferencia apenas se nota. La página te dice cuál de los dos casos es.'],
+      ['¿Puedo convertir un AVI o un WMV?', 'Sí. Al abrirlo se ofrece descargar FFmpeg (12 MB), que lo pasa a MP4. Después puedes descargarlo así o elegir otro formato.']
+    ]
+  },
+  'video-frames': {
+    steps: [
+      'Abre el vídeo y páralo en el instante que quieras.',
+      'Afina con los botones de fotograma anterior y siguiente, y añádelo. O pide uno cada ciertos segundos.',
+      'Elige el formato y descárgalos, en un ZIP si son varios.'
+    ],
+    faq: [
+      ['¿Con qué calidad salen?', 'Al tamaño completo del vídeo. En PNG no pierden nada; en JPG y WebP ocupan menos.'],
+      ['¿Por qué sale borroso?', 'Si la cámara o la escena se mueven, cada fotograma está movido. Prueba con los de al lado: suele haber uno más nítido.']
+    ]
+  },
+  'video-gif': {
+    steps: [
+      'Abre el vídeo y marca un tramo corto.',
+      'Elige el ancho, los fotogramas por segundo y los colores.',
+      'Crea el GIF, mira cómo queda y cuánto ocupa, y descárgalo.'
+    ],
+    faq: [
+      ['¿Cómo hago que ocupe menos?', 'Acorta el tramo y baja el ancho, que es lo que más pesa. Después, prueba con 10 fotogramas por segundo y 128 colores.'],
+      ['¿Por qué se ven peor los colores?', 'Un GIF admite 256 colores por fotograma. En degradados y escenas oscuras se nota; en capturas de pantalla y dibujos, casi nada.'],
+      ['¿Un GIF tiene sonido?', 'No, el formato no lo admite. Si lo necesitas, recorta el vídeo y compártelo como vídeo.']
+    ]
+  },
+  'video-audio': {
+    steps: [
+      'Abre el vídeo.',
+      'Déjalo entero o marca el tramo que te interesa.',
+      'Elige MP3, WAV o el formato original, y descárgalo.'
+    ],
+    faq: [
+      ['¿Qué formato elijo?', 'El original si no quieres perder nada, MP3 si tiene que abrirse en cualquier sitio y WAV si lo vas a editar.'],
+      ['¿Qué calidad de MP3 es suficiente?', 'Para voz bastan 128 kbit/s. Para música, 192 o más. Subirla por encima de la que tenía el vídeo no mejora el sonido.']
+    ]
+  },
+  'video-mute': {
+    steps: [
+      'Abre el vídeo.',
+      'Comprueba en la vista previa, que ya va en silencio, que se entiende sin sonido.',
+      'Descárgalo sin audio, o aplícalo y sigue con otra tarea.'
+    ],
+    faq: [
+      ['¿Pierde calidad la imagen?', 'No. Se copia tal cual y solo se deja fuera el sonido, por eso tarda tan poco.'],
+      ['¿Se puede recuperar el sonido después?', 'No desde el archivo nuevo: el audio no se silencia, se elimina. Conserva el original si lo vas a necesitar.']
     ]
   }
 };

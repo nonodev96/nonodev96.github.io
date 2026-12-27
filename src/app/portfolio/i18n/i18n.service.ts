@@ -9,11 +9,13 @@ import {
   type PageKey_t,
   type PdfTask_t,
   type ToolKey_t,
+  type VideoTask_t,
   imageTaskPath,
   pagePath,
   pdfTaskPath,
   toolPath,
-  translateUrl
+  translateUrl,
+  videoTaskPath
 } from './lang';
 import { UI } from './ui';
 import { absoluteUrl } from '@app/services/seo/urls';
@@ -58,6 +60,11 @@ export class I18nService {
   /** Ruta de una tarea del editor de imágenes en el idioma activo. */
   imageTaskPath(task: ImageTask_t): string {
     return imageTaskPath(this.lang(), task);
+  }
+
+  /** Ruta de una tarea del editor de vídeo en el idioma activo. */
+  videoTaskPath(task: VideoTask_t): string {
+    return videoTaskPath(this.lang(), task);
   }
 
   /** La URL actual en otro idioma. */

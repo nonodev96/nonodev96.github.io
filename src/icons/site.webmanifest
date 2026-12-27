@@ -2,7 +2,7 @@
   "id": "/herramientas/",
   "name": "Herramientas | nonodev96",
   "short_name": "nonodev96",
-  "description": "Herramientas de Antonio Mudarra Machuca que funcionan en el navegador: Pomodoro, PDF, imágenes, códigos QR y contraseñas.",
+  "description": "Herramientas de Antonio Mudarra Machuca que funcionan en el navegador: Pomodoro, PDF, imágenes, vídeo, códigos QR y contraseñas.",
   "lang": "es",
   "start_url": "/herramientas/",
   "scope": "/",
@@ -48,6 +48,10 @@
     {
       "name": "Códigos QR",
       "url": "/herramientas/generador-qr/"
+    },
+    {
+      "name": "Editor de vídeo",
+      "url": "/herramientas/editor-video/"
     }
   ]
 }

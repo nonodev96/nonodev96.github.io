@@ -15,7 +15,7 @@ const es = {
   title: 'Herramientas',
   lead: 'Utilidades pequeñas para el día a día. Funcionan en tu navegador: lo que escribes no se envía a ningún servidor.',
   description:
-    'Herramientas gratuitas de Antonio Mudarra que funcionan en el navegador: Pomodoro, códigos QR, contraseñas, contraste de colores, codificador y editores de PDF e imágenes.',
+    'Herramientas gratuitas de Antonio Mudarra que funcionan en el navegador: Pomodoro, códigos QR, contraseñas, contraste, codificador y editores de PDF, imágenes y vídeo.',
   listTitle: 'Listado de herramientas',
   back: 'Todas las herramientas',
   copy: 'Copiar',
@@ -65,6 +65,12 @@ const es = {
       lead: 'Recorta, gira, comprime, quita el fondo o tapa datos de una foto o de muchas a la vez. No salen del navegador.',
       description:
         'Editor de imágenes gratuito y sin registro: recorta, redimensiona, comprime, convierte, quita el fondo y pixela fotos sin subirlas a ningún servidor.'
+    },
+    video: {
+      title: 'Editor de vídeo',
+      lead: 'Recorta un vídeo, conviértelo a otro formato o a GIF, saca fotogramas o quédate con el audio. No sale del navegador.',
+      description:
+        'Editor de vídeo gratuito y sin registro: recorta, convierte a MP4 o WebM, extrae fotogramas y audio, crea GIF y quita el sonido sin subir el archivo.'
     }
   } satisfies Record<ToolKey_t, ToolMeta_t>,
   qr: {
@@ -193,7 +199,7 @@ const en: ToolsUi_t = {
   title: 'Tools',
   lead: 'Small everyday utilities. They run in your browser: nothing you type is sent to a server.',
   description:
-    'Free tools by Antonio Mudarra that run in your browser: Pomodoro timer, QR codes, passwords, color contrast, text encoder, and PDF and image editors.',
+    'Free tools by Antonio Mudarra that run in your browser: Pomodoro timer, QR codes, passwords, color contrast, text encoder, and PDF, image and video editors.',
   listTitle: 'Tool list',
   back: 'All tools',
   copy: 'Copy',
@@ -243,6 +249,12 @@ const en: ToolsUi_t = {
       lead: 'Crop, rotate, compress, remove the background or cover data in one photo or many at once. They never leave the browser.',
       description:
         'Free image editor, no sign-up: crop, resize, compress, convert, remove backgrounds and pixelate photos without uploading them to any server.'
+    },
+    video: {
+      title: 'Video editor',
+      lead: 'Trim a video, convert it to another format or a GIF, grab frames or keep just the audio. It never leaves the browser.',
+      description:
+        'Free video editor, no sign-up: trim, convert to MP4 or WebM, extract frames and audio, make GIFs and remove the sound without uploading your file.'
     }
   },
   qr: {

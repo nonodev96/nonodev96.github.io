@@ -85,6 +85,18 @@ export const GUIDES_EN: Guides_t = {
       ['What happens to the photo’s location?', 'It is removed on saving, along with the rest of the hidden data, in every task.']
     ]
   },
+  video: {
+    steps: [
+      'Pick the task and open a video from your device.',
+      'Mark the section or the moment on the strip of frames.',
+      'Download the result, or take the trimmed or silent video on to another task.'
+    ],
+    faq: [
+      ['Which formats does it support?', 'MP4, MOV, WebM and MKV. MP4 files with H.264, the most common ones, work in every current browser. If your browser cannot read a video, such as the HEVC ones from some phones, or it has another format, such as AVI, you can download FFmpeg (12 MB) from the page itself.'],
+      ['Is there a size limit?', 'There is no fixed one, but the result is prepared in the memory of your device. For videos over 1 GB, use a computer and short sections.'],
+      ['Is my video uploaded anywhere?', 'No. Your browser processes it, and it also works offline once you have used the tool.']
+    ]
+  },
   'pdf-merge': {
     steps: [
       'Add the PDFs and images you want to join.',
@@ -348,6 +360,74 @@ export const GUIDES_EN: Guides_t = {
     faq: [
       ['What is the risk of sharing a photo with its location?', 'If you took it at home, it can reveal where you live to within a few metres. This happens mostly when you send it as a file or by email.'],
       ['Don’t social networks remove it already?', 'Many remove it from the published photo, but they have received the whole file first. Cleaning it before uploading does not depend on what each network does.']
+    ]
+  },
+  'video-trim': {
+    steps: [
+      'Open the video.',
+      'Drag the ends of the strip, or pause the video and press “Start here” and “End here”.',
+      'Choose a fast or an exact cut and download it.'
+    ],
+    faq: [
+      ['What is the difference between the fast and the exact cut?', 'The fast one copies the video untouched, so it loses no quality, but it can only start on a key frame, which usually comes every few seconds. The exact one starts where you say, in exchange for encoding the picture again.'],
+      ['Why does the fast cut start a little earlier?', 'Because the frame you chose is stored as a difference from the ones before it. The cut starts on the previous key frame so that it displays properly.']
+    ]
+  },
+  'video-convert': {
+    steps: [
+      'Open the video.',
+      'Choose the new format.',
+      'Download it, or apply it and carry on with another task.'
+    ],
+    faq: [
+      ['Which format should I choose?', 'MP4, unless you were asked for another one: it opens in more places than any other.'],
+      ['Does it lose quality?', 'If the picture suits the new format, it is copied as it is and nothing is lost. Otherwise it is encoded again in high quality and the difference is hard to notice. The page tells you which of the two applies.'],
+      ['Can I convert an AVI or a WMV?', 'Yes. When you open it you are offered FFmpeg (12 MB), which turns it into an MP4. Then you can download it like that or choose another format.']
+    ]
+  },
+  'video-frames': {
+    steps: [
+      'Open the video and pause it at the moment you want.',
+      'Fine-tune with the previous and next frame buttons, and add it. Or ask for one every few seconds.',
+      'Choose the format and download them, as a ZIP if there are several.'
+    ],
+    faq: [
+      ['What quality do they have?', 'The full size of the video. PNG loses nothing; JPG and WebP take up less space.'],
+      ['Why is it blurry?', 'If the camera or the scene moves, every frame has some motion blur. Try the ones next to it: there is usually a sharper one.']
+    ]
+  },
+  'video-gif': {
+    steps: [
+      'Open the video and mark a short section.',
+      'Choose the width, the frames per second and the colors.',
+      'Create the GIF, see how it looks and how much it takes up, and download it.'
+    ],
+    faq: [
+      ['How do I make it smaller?', 'Shorten the section and lower the width, which weigh the most. Then try 10 frames per second and 128 colors.'],
+      ['Why do the colors look worse?', 'A GIF allows 256 colors per frame. It shows in gradients and dark scenes, and hardly at all in screen recordings and drawings.'],
+      ['Can a GIF have sound?', 'No, the format does not support it. If you need it, trim the video and share it as a video.']
+    ]
+  },
+  'video-audio': {
+    steps: [
+      'Open the video.',
+      'Leave it whole or mark the section you want.',
+      'Choose MP3, WAV or the original format, and download it.'
+    ],
+    faq: [
+      ['Which format should I choose?', 'The original if you do not want to lose anything, MP3 if it has to open anywhere, and WAV if you are going to edit it.'],
+      ['Which MP3 quality is enough?', 'For speech, 128 kbit/s will do. For music, 192 or more. Going above what the video had does not improve the sound.']
+    ]
+  },
+  'video-mute': {
+    steps: [
+      'Open the video.',
+      'Check in the preview, which is already silent, that it makes sense without sound.',
+      'Download it without audio, or apply it and carry on with another task.'
+    ],
+    faq: [
+      ['Does the picture lose quality?', 'No. It is copied as it is and only the sound is left out, which is why it takes so little time.'],
+      ['Can the sound be recovered later?', 'Not from the new file: the audio is removed, not muted. Keep the original if you will need it.']
     ]
   }
 };

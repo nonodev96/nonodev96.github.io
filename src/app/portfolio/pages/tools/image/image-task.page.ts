@@ -115,6 +115,7 @@ interface Preview_t {
   styleUrls: [
     '../shared/tools.scss',
     '../shared/editor.scss',
+    '../shared/media.scss',
     './image-task.page.scss'
   ],
   host: {

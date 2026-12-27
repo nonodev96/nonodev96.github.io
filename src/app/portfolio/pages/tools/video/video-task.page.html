@@ -1,0 +1,289 @@
+@let t = ui();
+
+<nn-tool-shell tool="video" [section]="section()">
+  <div class="tool" [class.is-over]="dragOver()" (dragover)="onDragOver($event)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
+    <input #files id="video-files" class="s-sr-only" type="file" tabindex="-1" aria-hidden="true" accept="video/*,.mkv,.mov,.avi,.wmv,.flv,.vob" (change)="onFiles(files)">
+
+    @if (!item()) {
+      <div class="drop">
+        <p class="drop__title">{{ t.drop }}</p>
+        <p class="s-muted">{{ t.dropHelp }}</p>
+        <button type="button" class="s-btn" [disabled]="busy()" (click)="files.click()">{{ t.choose }}</button>
+      </div>
+    } @else {
+      <div class="options">
+        <button type="button" class="option" [disabled]="busy()" (click)="files.click()">{{ t.change }}</button>
+        <button type="button" class="option" [disabled]="busy()" (click)="close()">{{ t.close }}</button>
+      </div>
+    }
+
+    @if (!item()) {
+      <div class="messages">
+        <p class="note" role="status">{{ status() }}</p>
+        @if (progress() !== null) {
+          <progress class="progress" max="1" [value]="progress()" [attr.aria-label]="t.working"></progress>
+          <button type="button" class="option" (click)="cancel()">{{ t.cancel }}</button>
+        }
+        <p class="note note--error" role="alert">{{ error() }}</p>
+      </div>
+      <ng-container [ngTemplateOutlet]="ffmpeg" />
+    }
+
+    @if (item(); as v) {
+      <div class="work--media">
+        <section class="viewer" [attr.aria-label]="t.preview">
+          <div class="screen">
+            @if (unplayable()) {
+              <canvas #still role="img" [attr.aria-label]="v.name"></canvas>
+            } @else {
+              <video #video controls playsinline preload="auto" [src]="v.url" [muted]="task === 'mute' || task === 'gif'" [attr.aria-label]="v.name"
+                     (play)="onPlay()" (seeked)="onSeeked(video)" (loadedmetadata)="video.videoWidth || unplayable.set(true)" (error)="unplayable.set(true)"></video>
+            }
+          </div>
+          <nn-video-timeline [duration]="v.info.duration" [time]="time()" [thumbs]="thumbs()" [range]="usesRange() ? range() : null" [marks]="task === 'frames' && every() === null ? shotTimes() : []"
+                             [startLabel]="t.range.start" [endLabel]="t.range.end" (seek)="seek($event)" (rangeChange)="onRange($event)"></nn-video-timeline>
+          <p class="note">{{ v.name }} · {{ v.info.width }} × {{ v.info.height }} px · {{ formatTime(v.info.duration, 0) }} · {{ bytes(v.blob.size) }}{{ v.info.audioCodec ? '' : ' · ' + t.silent }}</p>
+        </section>
+
+        <section class="controls" [attr.aria-label]="t.options">
+          <ng-container [ngTemplateOutlet]="ffmpeg" />
+          @if (noAudio()) {
+            <p class="note note--error">{{ t.noAudio }}</p>
+          }
+
+          @if (task === 'frames') {
+            <div>
+              <span class="label" id="video-frames-mode">{{ t.frames.mode }}</span>
+              <div class="options" role="group" aria-labelledby="video-frames-mode">
+                <button type="button" class="option" [class.is-active]="every() === null" [attr.aria-pressed]="every() === null" (click)="every.set(null)">{{ t.frames.modes.pick }}</button>
+                <button type="button" class="option" [class.is-active]="every() !== null" [attr.aria-pressed]="every() !== null" (click)="every.set(every() ?? 1)">{{ t.frames.modes.every }}</button>
+              </div>
+            </div>
+          }
+
+          @if (usesRange()) {
+            <div class="range-fields">
+              <h2 class="label">{{ t.range.title }}</h2>
+              <div class="pair">
+                <div>
+                  <label class="label" for="video-start">{{ t.range.start }}</label>
+                  <input #start id="video-start" class="input" type="text" inputmode="decimal" autocomplete="off" aria-describedby="video-range-help" [value]="formatTime(range().start)" (change)="onTime('start', start)">
+                  <button type="button" class="mini" (click)="setEdge('start', time())">{{ t.range.startHere }}</button>
+                </div>
+                <div>
+                  <label class="label" for="video-end">{{ t.range.end }}</label>
+                  <input #end id="video-end" class="input" type="text" inputmode="decimal" autocomplete="off" aria-describedby="video-range-help" [value]="formatTime(range().end)" (change)="onTime('end', end)">
+                  <button type="button" class="mini" (click)="setEdge('end', time())">{{ t.range.endHere }}</button>
+                </div>
+              </div>
+              <p class="total">{{ t.range.length(formatTime(length())) }}</p>
+              <div class="options">
+                @if (!unplayable()) {
+                  <button type="button" class="mini" (click)="playRange()">{{ t.range.play }}</button>
+                }
+                <button type="button" class="mini" (click)="wholeVideo()">{{ t.range.all }}</button>
+              </div>
+              <p class="note" id="video-range-help">{{ t.range.help }}</p>
+            </div>
+          }
+
+          @switch (task) {
+            @case ('trim') {
+              <div>
+                <span class="label" id="video-cut">{{ t.trim.mode }}</span>
+                <div class="options" role="group" aria-labelledby="video-cut">
+                  <button type="button" class="option" [class.is-active]="!exact()" [attr.aria-pressed]="!exact()" (click)="exact.set(false)">{{ t.trim.modes.fast }}</button>
+                  <button type="button" class="option" [class.is-active]="exact()" [attr.aria-pressed]="exact()" (click)="exact.set(true)">{{ t.trim.modes.exact }}</button>
+                </div>
+              </div>
+              <p class="note">{{ exact() ? t.trim.exact : t.trim.fast }}</p>
+              @let from = keyFrame();
+              @if (!exact() && from !== null && range().start - from > 0.005) {
+                <p role="status">{{ t.trim.keyFrame(formatTime(from)) }}</p>
+              }
+            }
+            @case ('frames') {
+              @if (every() === null) {
+                <div class="options">
+                  <button type="button" class="option" [attr.aria-label]="t.frames.previous" [title]="t.frames.previous" (click)="step(-1)"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                  <button type="button" class="option" [attr.aria-label]="t.frames.next" [title]="t.frames.next" (click)="step(1)"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                  <button type="button" class="option" [disabled]="busy() || noDecode()" (click)="addShot()">{{ t.frames.add }}</button>
+                </div>
+                <p>{{ formatTime(time()) }}</p>
+                @if (shots().length) {
+                  <ul class="shots" [attr.aria-label]="t.frames.list">
+                    @for (shot of shots(); track shot.time) {
+                      <li>
+                        <button type="button" class="shots__open" [attr.aria-label]="formatTime(shot.time)" (click)="seek(shot.time)"><img [src]="shot.thumb" alt=""><span>{{ formatTime(shot.time) }}</span></button>
+                        <button type="button" class="shots__remove" [attr.aria-label]="t.frames.remove + ' ' + formatTime(shot.time)" (click)="removeShot(shot)"><i class="bi bi-x" aria-hidden="true"></i></button>
+                      </li>
+                    }
+                  </ul>
+                }
+                <p class="note">{{ t.frames.pickHelp }}</p>
+              } @else {
+                <div>
+                  <label class="label" for="video-every">{{ t.frames.every }}</label>
+                  <input #seconds id="video-every" class="input" type="number" min="0.1" step="0.1" [value]="every()" (input)="setEvery(seconds.valueAsNumber)">
+                </div>
+                @if (tooManyFrames()) {
+                  <p class="note note--error" role="status">{{ t.frames.tooMany(maxFrames) }}</p>
+                } @else {
+                  <p role="status">{{ t.frames.count(frameTimes().length) }}</p>
+                }
+              }
+            }
+            @case ('gif') {
+              <div class="pair">
+                <div>
+                  <label class="label" for="video-gif-width">{{ t.gif.width }}</label>
+                  <select #gifWidth id="video-gif-width" class="input" (change)="setGif({ width: +gifWidth.value })">
+                    @for (width of gifWidths; track width) {
+                      <option [value]="width" [selected]="gif().width === width">{{ width }} px</option>
+                    }
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="video-gif-colors">{{ t.gif.colors }}</label>
+                  <select #gifColor id="video-gif-colors" class="input" (change)="setGif({ colors: +gifColor.value })">
+                    @for (colors of gifColors; track colors) {
+                      <option [value]="colors" [selected]="gif().colors === colors">{{ colors }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+              <div>
+                <span class="label" id="video-gif-rate">{{ t.gif.frameRate }}</span>
+                <div class="options" role="group" aria-labelledby="video-gif-rate">
+                  @for (rate of gifRates; track rate) {
+                    <button type="button" class="option" [class.is-active]="gif().frameRate === rate" [attr.aria-pressed]="gif().frameRate === rate" (click)="setGif({ frameRate: rate })">{{ rate }}</button>
+                  }
+                </div>
+              </div>
+              <label class="check"><input type="checkbox" [checked]="gif().loop" (change)="setGif({ loop: !gif().loop })">{{ t.gif.loop }}</label>
+              @if (gifTooLong()) {
+                <p class="note note--error" role="status">{{ t.gif.tooLong(maxGif) }}</p>
+              }
+              <p class="note">{{ t.gif.help }}</p>
+            }
+            @case ('audio') {
+              <div>
+                <span class="label" id="video-audio-format">{{ t.audio.format }}</span>
+                <div class="options" role="group" aria-labelledby="video-audio-format">
+                  @for (format of audioFormats; track format) {
+                    <button type="button" class="option" [class.is-active]="audioFormat() === format" [attr.aria-pressed]="audioFormat() === format" (click)="audioFormat.set(format)">{{ t.audio.formats[format] }}</button>
+                  }
+                </div>
+              </div>
+              @if (audioFormat() === 'mp3') {
+                <div>
+                  <label class="label" for="video-bitrate">{{ t.audio.bitrate }}</label>
+                  <select #rate id="video-bitrate" class="input" (change)="bitrate.set(+rate.value)">
+                    @for (value of bitrates; track value) {
+                      <option [value]="value" [selected]="bitrate() === value">{{ value }}</option>
+                    }
+                  </select>
+                </div>
+              }
+              <p class="note">{{ t.audio.notes[audioFormat()] }}</p>
+            }
+            @case ('convert') {
+              <div>
+                <span class="label" id="video-container">{{ t.convert.format }}</span>
+                <div class="options" role="group" aria-labelledby="video-container">
+                  @for (format of containers; track format) {
+                    <button type="button" class="option" [class.is-active]="container() === format" [attr.aria-pressed]="container() === format" (click)="container.set(format)">{{ t.convert.formats[format] }}</button>
+                  }
+                </div>
+              </div>
+              <p>{{ t.convert.notes[container()] }}</p>
+              <p class="note">{{ copies() ? t.convert.copy : t.convert.encode }}</p>
+            }
+            @case ('mute') {
+              <p>{{ t.mute.help }}</p>
+            }
+          }
+        </section>
+      </div>
+
+      <section class="export stack" aria-labelledby="video-export">
+        <h2 id="video-export">{{ t.download }}</h2>
+        <div class="save">
+          @if (task === 'frames') {
+            <div>
+              <span class="label" id="video-frame-format">{{ t.frames.format }}</span>
+              <div class="options" role="group" aria-labelledby="video-frame-format">
+                @for (type of frameTypes; track type) {
+                  <button type="button" class="option" [class.is-active]="frameType() === type" [attr.aria-pressed]="frameType() === type" (click)="frameType.set(type)">{{ frameTypeLabel(type) }}</button>
+                }
+              </div>
+              <p class="note">{{ t.frames.size(v.info.width, v.info.height) }}</p>
+            </div>
+            @if (frameType() !== 'image/png') {
+              <div class="slider">
+                <div class="slider__head"><label class="label" for="video-quality">{{ t.frames.quality }}</label><span>{{ quality() }}</span></div>
+                <input #frameQuality id="video-quality" class="range" type="range" min="10" max="100" [value]="quality()" (input)="quality.set(frameQuality.valueAsNumber)">
+              </div>
+            }
+          }
+          <div>
+            <label class="label" for="video-name">{{ t.names.label }}</label>
+            <input #name id="video-name" class="input" type="text" maxlength="100" autocomplete="off" [placeholder]="t.names.placeholder" [value]="newName()" aria-describedby="video-name-help" (input)="newName.set(name.value)">
+            <p class="note" id="video-name-help">{{ t.names.result }} {{ sample() }}</p>
+          </div>
+        </div>
+        @if (task === 'trim' || task === 'convert' || task === 'mute') {
+          <p class="note">{{ t.privacyNote }}</p>
+        }
+
+        <div class="s-actions">
+          @if (task === 'gif') {
+            <button type="button" class="s-btn" [class.s-btn--outline]="gifResult()" [disabled]="blocked()" (click)="createGif()">{{ t.gif.create }}</button>
+            @if (gifResult()) {
+              <button type="button" class="s-btn" (click)="downloadGif()"
+                      data-analytics-event="file_download" data-analytics-file-name="editor.gif" data-analytics-file-extension="gif">{{ t.download }}</button>
+            }
+          } @else {
+            @let kind = task === 'frames' ? 'image' : task === 'audio' ? 'audio' : task === 'convert' ? container() : v.info.container;
+            <button type="button" class="s-btn" [disabled]="blocked()" (click)="download()"
+                    data-analytics-event="file_download" [attr.data-analytics-file-name]="'editor.' + kind" [attr.data-analytics-file-extension]="kind">{{ task === 'frames' && frameTimes().length > 1 && !tooManyFrames() ? t.downloadAll(frameTimes().length) : t.download }}</button>
+          }
+          @if (task === 'trim' || task === 'convert' || task === 'mute') {
+            <button type="button" class="s-btn s-btn--outline" [disabled]="blocked()" (click)="carryOn()">{{ t.carryOn }}</button>
+          }
+          @if (progress() !== null) {
+            <button type="button" class="option" (click)="cancel()">{{ t.cancel }}</button>
+          }
+        </div>
+
+        <div class="messages">
+          <p role="status">{{ status() }}</p>
+          @if (progress(); as value) {
+            <progress class="progress" max="1" [value]="value" [attr.aria-label]="t.working"></progress>
+          }
+          <p class="note note--error" role="alert">{{ error() }}</p>
+        </div>
+
+        @if (gifResult(); as result) {
+          <figure class="result">
+            <img [src]="result.url" [alt]="t.gif.result">
+            <figcaption class="note">{{ result.summary }}</figcaption>
+          </figure>
+        }
+      </section>
+    }
+  </div>
+
+  <ng-template #ffmpeg>
+    @if (offerFfmpeg()) {
+      <div class="ffmpeg">
+        <p>{{ unopened() ? t.ffmpeg.open : item()?.info?.decodable ? t.ffmpeg.retry : t.ffmpeg.read }}</p>
+        <button type="button" class="s-btn" [disabled]="busy()" (click)="loadFfmpeg()">{{ t.ffmpeg.load }}</button>
+        @if (store.ffmpeg() === 'loading') {
+          <progress class="progress" [attr.aria-label]="t.ffmpeg.loading"></progress>
+        }
+        <p class="note">{{ t.ffmpeg.help }} <a href="/assets/ffmpeg/LICENSE.txt" target="_blank" rel="noopener">{{ t.ffmpeg.licence }}</a> · <a href="https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.13.0" target="_blank" rel="noopener">{{ t.ffmpeg.source }}</a></p>
+      </div>
+    }
+  </ng-template>
+</nn-tool-shell>

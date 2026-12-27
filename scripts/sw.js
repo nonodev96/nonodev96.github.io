@@ -12,7 +12,7 @@ const VERSION = '__VERSION__';
 const SHELL = '/404.html';
 /** Lo que se guarda al instalarse. */
 const CORE = [/* __CORE__ */];
-/** El resto de lo que usan los editores de PDF y de imágenes. */
+/** El resto de lo que usan los editores de PDF, imágenes y vídeo. */
 const TOOLS = [/* __TOOLS__ */];
 /** Primera carpeta de las páginas de esta web. El dominio tiene más proyectos. */
 const SECTIONS = new Set([/* __SECTIONS__ */]);

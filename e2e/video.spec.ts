@@ -141,6 +141,28 @@ for (const [format, extension, codecs] of [
   });
 }
 
+test('vídeo: comprime a un nivel y hasta un tamaño', async ({ page }) => {
+  await open(page, 'comprimir', 'e2e/archivos/detalle.webm');
+  const before = (await readFile('e2e/archivos/detalle.webm')).length;
+  await expect(page.getByText(/Ocupará unos .* 640 × 480 px/)).toBeVisible();
+  const { name, data } = await save(page);
+  expect(name).toBe('detalle-comprimido.mp4');
+  expect(data.length).toBeLessThan(before);
+
+  await page.getByRole('button', { name: 'Hasta un tamaño' }).click();
+  await page.locator('#video-megabytes').fill('0.1');
+  await page.locator('#video-side').selectOption('360');
+  await expect(page.getByText('480 × 360 px.')).toBeVisible();
+  const small = await save(page);
+  expect(small.data.length).toBeLessThan(100_000);
+  const duration = await durationOf(page, small.data, 'video/mp4');
+  expect(duration).toBeGreaterThan(2.9);
+  expect(duration).toBeLessThan(3.15);
+
+  await page.locator('#video-megabytes').fill('5');
+  await expect(page.getByText('El vídeo ya ocupa menos que eso.')).toBeVisible();
+});
+
 test('vídeo: quita el audio sin tocar la imagen', async ({ page }) => {
   await open(page, 'quitar-audio');
   const { name, data } = await save(page);

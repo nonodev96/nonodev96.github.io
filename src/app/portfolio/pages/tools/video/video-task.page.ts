@@ -18,6 +18,7 @@ import { encode } from '../image/canvas';
 import { downloadBlob } from '../shared/download';
 import { ToolShellComponent } from '../shared/tool-shell.component';
 import { zipFiles } from '../shared/zip';
+import { type Goal_t, LEVELS, type Level_t, SIDES, planAgain, planFor } from './compress';
 import { formatTime, parseTime } from './time';
 import { VideoEditorStore } from './video-editor.store';
 import { VideoTimelineComponent } from './video-timeline.component';
@@ -27,6 +28,7 @@ import {
   type AudioFormat_t,
   CONTAINERS,
   type Container_t,
+  type Encoding_t,
   type Job_t,
   type MediaFile_t,
   type Range_t,
@@ -36,6 +38,8 @@ import {
 } from './video.types';
 
 const THUMBS = 12;
+/** Veces que se intenta llegar al tamaño pedido. */
+const TRIES = 4;
 /** Más fotogramas en un ZIP no caben en la memoria de un móvil. */
 const MAX_FRAMES = 300;
 const MAX_GIF_SECONDS = 60;
@@ -52,7 +56,11 @@ type FrameType_t = keyof typeof FRAME_TYPES;
 /** Lo que hacen tanto media.ts como ffmpeg.ts. */
 type FileTools_t = Pick<
   typeof import('./media'),
-  'convertVideo' | 'extractAudio' | 'muteVideo' | 'trimVideo'
+  | 'compressVideo'
+  | 'convertVideo'
+  | 'extractAudio'
+  | 'muteVideo'
+  | 'trimVideo'
 >;
 
 interface Shot_t {
@@ -122,6 +130,33 @@ export class VideoTaskPage {
   /** Por dónde empezará de verdad el corte rápido. */
   readonly keyFrame = signal<number | null>(null);
 
+  readonly levels = LEVELS;
+  /** Null si lo que se pide es un tamaño. */
+  readonly level = signal<Level_t | null>('medium');
+  /** Lo que puede ocupar, en MB. */
+  readonly megabytes = signal(1);
+  /** Lo máximo que puede medir el lado corto; null si no se elige. */
+  readonly side = signal<number | null>(null);
+  /** Solo las resoluciones más pequeñas que la suya. */
+  readonly sides = computed(() => {
+    const { width = 0, height = 0 } = this.item()?.info ?? {};
+    return SIDES.filter((side) => side < Math.min(width, height));
+  });
+  private readonly goal = computed<Goal_t>(() => {
+    const level = this.level();
+    return level ? { level } : { bytes: this.megabytes() * 1e6 };
+  });
+  readonly plan = computed(() => {
+    const item = this.item();
+    if (!item) return null;
+    return planFor(item.info, item.blob.size, this.goal(), this.side());
+  });
+  /** Ya ocupa menos de lo que se pide. */
+  readonly fits = computed(() => {
+    const size = this.item()?.blob.size ?? 0;
+    return this.level() === null && size <= this.megabytes() * 1e6;
+  });
+
   readonly containers = CONTAINERS;
   readonly container = signal<Container_t>('mp4');
   /** La imagen sirve tal cual para el formato elegido. */
@@ -184,7 +219,7 @@ export class VideoTaskPage {
 
   readonly usesRange = computed(() => {
     if (this.task === 'frames') return this.every() !== null;
-    return this.task !== 'mute' && this.task !== 'convert';
+    return this.task === 'trim' || this.task === 'gif' || this.task === 'audio';
   });
   /**
    * Con qué leer los fotogramas: los códecs del navegador o, si no bastan, FFmpeg.
@@ -201,6 +236,7 @@ export class VideoTaskPage {
       !this.frameTools() &&
       (this.task === 'frames' ||
         this.task === 'gif' ||
+        this.task === 'compress' ||
         (this.task === 'convert' && !this.copies()) ||
         (this.task === 'trim' && this.exact()))
   );
@@ -226,6 +262,8 @@ export class VideoTaskPage {
       this.busy() ||
       this.noDecode() ||
       this.noAudio() ||
+      (this.task === 'compress' &&
+        (this.fits() || !!this.plan()?.impossible)) ||
       (this.task === 'frames' && this.tooManyFrames()) ||
       (this.task === 'gif' && this.gifTooLong())
   );
@@ -239,7 +277,9 @@ export class VideoTaskPage {
     const container =
       this.task === 'convert'
         ? this.container()
-        : (this.item()?.info.container ?? 'mp4');
+        : this.task === 'compress'
+          ? 'mp4'
+          : (this.item()?.info.container ?? 'mp4');
     if (this.task === 'gif') return `${this.baseName()}.gif`;
     if (this.task !== 'audio') return `${this.baseName()}.${container}`;
     // La extensión del original depende de su códec y se sabe al sacarlo.
@@ -261,6 +301,12 @@ export class VideoTaskPage {
       const item = this.item();
       this.shots.set([]);
       this.tryFfmpeg.set(false);
+      this.side.set(null);
+      // De partida, la mitad, con un decimal si es pequeño.
+      const half = (item?.blob.size ?? 0) / 2e6;
+      this.megabytes.set(
+        half > 10 ? Math.round(half) : Math.max(0.1, Math.round(half * 10) / 10)
+      );
       // Lo que ya es un MP4 normal se quiere en otro formato.
       if (this.task === 'convert') {
         const { container, videoCodec } = item?.info ?? {};
@@ -671,13 +717,15 @@ export class VideoTaskPage {
   }
 
   private async apply(
-    { convertVideo, extractAudio, muteVideo, trimVideo }: FileTools_t,
+    tools: FileTools_t,
     job: Job_t
   ): Promise<MediaFile_t> {
+    const { convertVideo, extractAudio, muteVideo, trimVideo } = tools;
     const item = this.item();
     if (!item) throw new VideoToolError('export');
     const { blob, info } = item;
     const { start, end } = this.range();
+    if (this.task === 'compress') return this.compress(tools, job);
     if (this.task === 'convert') {
       return convertVideo(blob, info, this.container(), job);
     }
@@ -695,6 +743,33 @@ export class VideoTaskPage {
     const { keyFrameBefore } = await import('./media');
     const from = exact ? start : await keyFrameBefore(blob, start);
     return trimVideo(blob, info, { start: from, end, exact }, job);
+  }
+
+  private async compress(
+    { compressVideo }: FileTools_t,
+    job: Job_t
+  ): Promise<MediaFile_t> {
+    const item = this.item();
+    let plan: Encoding_t | null = this.plan();
+    if (!item || !plan) throw new VideoToolError('export');
+    const goal = this.goal();
+    // Los códecs no clavan el tamaño: si se pasa, se repite con menos.
+    for (let i = 0; i < TRIES; i++) {
+      const file = await compressVideo(item.blob, item.info, plan, job);
+      const { size } = file.blob;
+      if ('level' in goal) {
+        if (size < item.blob.size) return file;
+        throw new VideoToolError('larger');
+      }
+      if (size <= goal.bytes) return file;
+      this.status.set(this.ui().compress.adjusting);
+      plan = planAgain(item.info, plan, size, goal.bytes, this.side());
+    }
+    throw new VideoToolError('target');
+  }
+
+  setMegabytes(value: number): void {
+    if (value > 0) this.megabytes.set(value);
   }
 
   async download(): Promise<void> {

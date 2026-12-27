@@ -34,6 +34,7 @@ import {
   type Audio_t,
   COMMON_CODECS,
   type Container_t,
+  type Encoding_t,
   type FramesAt_t,
   type Gif_t,
   type Job_t,
@@ -247,6 +248,55 @@ export function trimVideo(
   }));
 }
 
+/** No todos los navegadores saben codificar AAC, y sin él un MP4 no suena en Apple. */
+async function prepareAac(): Promise<void> {
+  if (await canEncodeAudio('aac')) return;
+  const { registerAacEncoder } = await import('@mediabunny/aac-encoder');
+  registerAacEncoder();
+}
+
+/** Lo vuelve a codificar en MP4 para que ocupe menos. */
+export function compressVideo(
+  blob: Blob,
+  { audioCodec }: VideoInfo_t,
+  { width, height, videoBitrate, audioBitrate }: Encoding_t,
+  job: Job_t
+): Promise<MediaFile_t> {
+  return withInput(blob, async (input) => {
+    const options: Options_t = {
+      video: {
+        codec: 'avc',
+        width,
+        height,
+        fit: 'fill',
+        forceTranscode: true,
+        quality: new Quality({ bitrate: videoBitrate })
+      }
+    };
+    const track = await input.getPrimaryAudioTrack();
+    if (track) {
+      await prepareAac();
+      options.audio = {
+        codec: 'aac',
+        forceTranscode: true,
+        numberOfChannels: Math.min(2, await track.getNumberOfChannels()),
+        quality: new Quality({ bitrate: audioBitrate })
+      };
+    }
+    return {
+      blob: await convert(
+        input,
+        FORMATS.mp4(),
+        audioCodec ? ['video', 'audio'] : ['video'],
+        // Las demás pistas de sonido solo harían que ocupara más.
+        { ...options, tracks: 'primary' },
+        job
+      ),
+      extension: 'mp4'
+    };
+  });
+}
+
 /** Cambia de formato. Lo que se abre bien en el nuevo se copia tal cual. */
 export function convertVideo(
   blob: Blob,
@@ -270,10 +320,7 @@ export function convertVideo(
     }
     if (common && audioCodec && !common.audio.includes(audioCodec)) {
       const codec = common.audio[0] as AudioCodec;
-      if (codec === 'aac' && !(await canEncodeAudio('aac'))) {
-        const encoder = await import('@mediabunny/aac-encoder');
-        encoder.registerAacEncoder();
-      }
+      if (codec === 'aac') await prepareAac();
       options.audio = { codec };
     }
     return {

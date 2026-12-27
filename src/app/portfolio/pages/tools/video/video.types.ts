@@ -4,6 +4,8 @@ export type VideoErrorCode_t =
   | 'codec'
   | 'noAudio'
   | 'download'
+  | 'larger'
+  | 'target'
   | 'export';
 
 export class VideoToolError extends Error {
@@ -117,6 +119,15 @@ export type FramesAt_t = (
   signal: AbortSignal,
   width?: number
 ) => Promise<void>;
+
+/** Medidas y bits por segundo de un vídeo nuevo. */
+export interface Encoding_t {
+  width: number;
+  height: number;
+  videoBitrate: number;
+  /** Cero si no tiene sonido. */
+  audioBitrate: number;
+}
 
 export interface MediaFile_t {
   blob: Blob;

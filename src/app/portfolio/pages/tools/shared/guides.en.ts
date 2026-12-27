@@ -373,6 +373,18 @@ export const GUIDES_EN: Guides_t = {
       ['Why does the fast cut start a little earlier?', 'Because the frame you chose is stored as a difference from the ones before it. The cut starts on the previous key frame so that it displays properly.']
     ]
   },
+  'video-compress': {
+    steps: [
+      'Open the video.',
+      'Choose how much to compress it, or “Down to a size” if it has to fit a limit.',
+      'Lower the resolution if you want it even smaller, and download it.'
+    ],
+    faq: [
+      ['How do I get it ready to send by email or chat?', 'Choose “Down to a size” and type the limit you were given, in MB. If it comes out slightly too big, it is adjusted automatically.'],
+      ['Is the quality loss noticeable?', 'With “A little”, hardly. With “A lot” or a very small size, yes: a lower resolution helps, because each pixel keeps more detail.'],
+      ['How long does it take?', 'It depends on your device and on the length of the video, because all of it has to be encoded again. You can see the progress and cancel.']
+    ]
+  },
   'video-convert': {
     steps: [
       'Open the video.',

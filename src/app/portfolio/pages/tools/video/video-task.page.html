@@ -187,6 +187,47 @@
               }
               <p class="note">{{ t.audio.notes[audioFormat()] }}</p>
             }
+            @case ('compress') {
+              <div>
+                <span class="label" id="video-level">{{ t.compress.level }}</span>
+                <div class="options" role="group" aria-labelledby="video-level">
+                  @for (value of levels; track value) {
+                    <button type="button" class="option" [class.is-active]="level() === value" [attr.aria-pressed]="level() === value" (click)="level.set(value)">{{ t.compress.levels[value] }}</button>
+                  }
+                  <button type="button" class="option" [class.is-active]="level() === null" [attr.aria-pressed]="level() === null" (click)="level.set(null)">{{ t.compress.bySize }}</button>
+                </div>
+              </div>
+              @if (level() === null) {
+                <div>
+                  <label class="label" for="video-megabytes">{{ t.compress.megabytes }}</label>
+                  <input #size id="video-megabytes" class="input" type="number" min="0.1" step="any" inputmode="decimal" [value]="megabytes()" (input)="setMegabytes(size.valueAsNumber)">
+                </div>
+              }
+              @if (sides().length) {
+                <div>
+                  <label class="label" for="video-side">{{ t.compress.side }}</label>
+                  <select #shortSide id="video-side" class="input" (change)="side.set(+shortSide.value || null)">
+                    <option value="" [selected]="side() === null">{{ level() === null ? t.compress.auto : t.compress.same(v.info.width, v.info.height) }}</option>
+                    @for (value of sides(); track value) {
+                      <option [value]="value" [selected]="side() === value">{{ value }}p</option>
+                    }
+                  </select>
+                </div>
+              }
+              @if (plan(); as p) {
+                @if (fits()) {
+                  <p class="note note--error" role="status">{{ t.compress.fits }}</p>
+                } @else if (p.impossible) {
+                  <p class="note note--error" role="status">{{ t.compress.impossible }}</p>
+                } @else {
+                  <p role="status">{{ level() === null ? t.compress.max(bytes(megabytes() * 1e6)) : t.compress.about(bytes(p.bytes)) }} {{ p.width }} × {{ p.height }} px.</p>
+                  @if (p.blurry) {
+                    <p class="note">{{ t.compress.blurry }}</p>
+                  }
+                }
+              }
+              <p class="note">{{ t.compress.help }}</p>
+            }
             @case ('convert') {
               <div>
                 <span class="label" id="video-container">{{ t.convert.format }}</span>
@@ -232,7 +273,7 @@
             <p class="note" id="video-name-help">{{ t.names.result }} {{ sample() }}</p>
           </div>
         </div>
-        @if (task === 'trim' || task === 'convert' || task === 'mute') {
+        @if (task !== 'frames' && task !== 'gif' && task !== 'audio') {
           <p class="note">{{ t.privacyNote }}</p>
         }
 
@@ -244,11 +285,11 @@
                       data-analytics-event="file_download" data-analytics-file-name="editor.gif" data-analytics-file-extension="gif">{{ t.download }}</button>
             }
           } @else {
-            @let kind = task === 'frames' ? 'image' : task === 'audio' ? 'audio' : task === 'convert' ? container() : v.info.container;
+            @let kind = task === 'frames' ? 'image' : task === 'audio' ? 'audio' : task === 'convert' ? container() : task === 'compress' ? 'mp4' : v.info.container;
             <button type="button" class="s-btn" [disabled]="blocked()" (click)="download()"
                     data-analytics-event="file_download" [attr.data-analytics-file-name]="'editor.' + kind" [attr.data-analytics-file-extension]="kind">{{ task === 'frames' && frameTimes().length > 1 && !tooManyFrames() ? t.downloadAll(frameTimes().length) : t.download }}</button>
           }
-          @if (task === 'trim' || task === 'convert' || task === 'mute') {
+          @if (task !== 'frames' && task !== 'gif' && task !== 'audio') {
             <button type="button" class="s-btn s-btn--outline" [disabled]="blocked()" (click)="carryOn()">{{ t.carryOn }}</button>
           }
           @if (progress() !== null) {

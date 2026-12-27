@@ -9,6 +9,7 @@ import {
   type Audio_t,
   COMMON_CODECS,
   type Container_t,
+  type Encoding_t,
   type Job_t,
   type MediaFile_t,
   type Range_t,
@@ -277,6 +278,24 @@ export function trimVideo(
   ];
   const extension = exact && container === 'webm' ? 'mp4' : container;
   return save(blob, extension, args, range.end - range.start, job);
+}
+
+/** Como compressVideo de media.ts. */
+export function compressVideo(
+  blob: Blob,
+  { duration, hdr }: VideoInfo_t,
+  { width, height, videoBitrate, audioBitrate }: Encoding_t,
+  job: Job_t
+): Promise<MediaFile_t> {
+  const filters = `scale=${width}:${height}${hdr ? `,${TO_SDR}` : ''}`;
+  const args = [
+    ...['-i', INPUT, '-map', '0:v:0', '-map', '0:a:0?', '-vf', filters],
+    ...['-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p'],
+    ...['-b:v', `${videoBitrate}`, '-maxrate', `${videoBitrate * 2}`],
+    ...['-bufsize', `${videoBitrate * 4}`],
+    ...['-c:a', 'aac', '-ac', '2', '-b:a', `${audioBitrate || 128e3}`]
+  ];
+  return save(blob, 'mp4', args, duration, job);
 }
 
 /** Como convertVideo de media.ts. */

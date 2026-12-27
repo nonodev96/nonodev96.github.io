@@ -373,6 +373,18 @@ export const GUIDES_ES: Guides_t = {
       ['¿Por qué el corte rápido empieza un poco antes?', 'Porque el fotograma que has elegido se guarda como diferencia con los anteriores. Se empieza en el fotograma clave previo para que se vea bien.']
     ]
   },
+  'video-compress': {
+    steps: [
+      'Abre el vídeo.',
+      'Elige cuánto comprimirlo, o «Hasta un tamaño» si tiene que caber en un límite.',
+      'Baja la resolución si quieres que ocupe todavía menos, y descárgalo.'
+    ],
+    faq: [
+      ['¿Cómo lo dejo listo para enviarlo por correo o por chat?', 'Elige «Hasta un tamaño» y escribe el límite que te pongan, en MB. Si al comprimir se pasa un poco, se ajusta solo.'],
+      ['¿Se nota la pérdida de calidad?', 'Con «Poco», casi nada. Con «Mucho» o con un tamaño muy pequeño, sí: ayuda bajar la resolución, porque cada píxel conserva más detalle.'],
+      ['¿Cuánto tarda?', 'Depende del equipo y de lo que dure el vídeo, porque hay que volver a codificarlo entero. Puedes ver el progreso y cancelar.']
+    ]
+  },
   'video-convert': {
     steps: [
       'Abre el vídeo.',

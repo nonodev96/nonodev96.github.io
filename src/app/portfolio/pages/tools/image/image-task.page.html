@@ -87,7 +87,7 @@
         }
       }
 
-      <div class="work--image">
+      <div class="work--media">
         <section [attr.aria-label]="t.preview">
           @if (shown(); as image) {
             <nn-image-frame [image]="image" [label]="item.name" [boxes]="comparing() ? [] : boxes()" [selected]="selected()" [help]="boxes().length ? 'image-box-help' : ''"

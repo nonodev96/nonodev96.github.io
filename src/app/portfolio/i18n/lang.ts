@@ -23,7 +23,8 @@ export const TOOL_KEYS = [
   'contrast',
   'encoder',
   'pdf',
-  'image'
+  'image',
+  'video'
 ] as const;
 
 export type ToolKey_t = (typeof TOOL_KEYS)[number];
@@ -90,7 +91,8 @@ export const TOOL_PATHS: Record<Lang_t, Record<ToolKey_t, string>> = {
     contrast: 'contraste-colores',
     encoder: 'codificador-base64-url',
     pdf: 'editor-pdf',
-    image: 'editor-imagenes'
+    image: 'editor-imagenes',
+    video: 'editor-video'
   },
   en: {
     pomodoro: 'pomodoro',
@@ -99,7 +101,8 @@ export const TOOL_PATHS: Record<Lang_t, Record<ToolKey_t, string>> = {
     contrast: 'color-contrast',
     encoder: 'base64-url-encoder',
     pdf: 'pdf-editor',
-    image: 'image-editor'
+    image: 'image-editor',
+    video: 'video-editor'
   }
 };
 
@@ -203,6 +206,29 @@ export const IMAGE_TASK_PATHS: Record<Lang_t, Record<ImageTask_t, string>> = {
   }
 };
 
+/** Tareas del editor de vídeo, en el orden en que se listan. */
+export const VIDEO_TASKS = ['trim', 'frames', 'gif', 'audio', 'mute'] as const;
+
+export type VideoTask_t = (typeof VIDEO_TASKS)[number];
+
+/** Ruta de cada tarea por idioma, dentro de la herramienta `video`. */
+export const VIDEO_TASK_PATHS: Record<Lang_t, Record<VideoTask_t, string>> = {
+  es: {
+    trim: 'recortar',
+    frames: 'extraer-fotogramas',
+    gif: 'video-a-gif',
+    audio: 'extraer-audio',
+    mute: 'quitar-audio'
+  },
+  en: {
+    trim: 'trim',
+    frames: 'extract-frames',
+    gif: 'video-to-gif',
+    audio: 'extract-audio',
+    mute: 'remove-audio'
+  }
+};
+
 /** Prefijo de URL de cada idioma. */
 export const LANG_PREFIX: Record<Lang_t, string> = { es: '', en: '/en' };
 
@@ -225,6 +251,11 @@ export function pdfTaskPath(lang: Lang_t, task: PdfTask_t): string {
 /** URL absoluta (desde la raíz) de una tarea del editor de imágenes. */
 export function imageTaskPath(lang: Lang_t, task: ImageTask_t): string {
   return `${toolPath(lang, 'image')}/${IMAGE_TASK_PATHS[lang][task]}`;
+}
+
+/** URL absoluta (desde la raíz) de una tarea del editor de vídeo. */
+export function videoTaskPath(lang: Lang_t, task: VideoTask_t): string {
+  return `${toolPath(lang, 'video')}/${VIDEO_TASK_PATHS[lang][task]}`;
 }
 
 /**
@@ -271,6 +302,12 @@ export function translateUrl(url: string, to: Lang_t): string {
         (k) => IMAGE_TASK_PATHS[from][k] === tail[1]
       );
       if (task) return imageTaskPath(to, task);
+    }
+    if (tool === 'video') {
+      const task = VIDEO_TASKS.find(
+        (k) => VIDEO_TASK_PATHS[from][k] === tail[1]
+      );
+      if (task) return videoTaskPath(to, task);
     }
     return tool ? toolPath(to, tool) : pagePath(to, 'tools');
   }

@@ -1,0 +1,61 @@
+// Vista previa y opciones, una junto a otra, en los editores de imágenes y de
+// vídeo. Va después de editor.scss.
+.work--media {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 3rem;
+  align-items: start;
+}
+
+.loading {
+  min-height: 20rem;
+  background: var(--swiss-rule);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  .note {
+    margin: 0;
+  }
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.slider {
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875rem;
+  }
+}
+
+.total {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+
+  > * {
+    flex: 1 1 16rem;
+    max-width: 28rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .work--media {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}

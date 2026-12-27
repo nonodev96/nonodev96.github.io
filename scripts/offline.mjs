@@ -15,7 +15,7 @@ const SHELL = '404.html';
 const LIGHT = ['pomodoro', 'generador-qr', 'generador-contrasenas', 'contraste-colores', 'codificador-base64-url'];
 
 /**
- * Lo que los editores de PDF y de imágenes piden desde el código. Los mapas de
+ * Lo que los editores de PDF, imágenes y vídeo piden desde el código. Los mapas de
  * caracteres de pdf.js, que casi ningún PDF necesita, se guardan al usarlos.
  */
 const ASSETS = [

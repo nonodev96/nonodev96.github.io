@@ -35,7 +35,8 @@ const CATEGORIES: Record<ToolKey_t, string> = {
   contrast: 'DesignApplication',
   encoder: 'DeveloperApplication',
   pdf: 'BusinessApplication',
-  image: 'MultimediaApplication'
+  image: 'MultimediaApplication',
+  video: 'MultimediaApplication'
 };
 
 /** Marco común de una herramienta: título, metadatos y enlace al listado. */

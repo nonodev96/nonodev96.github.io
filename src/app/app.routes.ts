@@ -9,7 +9,9 @@ import {
   PAGE_PATHS,
   PDF_TASKS,
   PDF_TASK_PATHS,
-  TOOL_PATHS
+  TOOL_PATHS,
+  VIDEO_TASKS,
+  VIDEO_TASK_PATHS
 } from '@app/portfolio/i18n/lang';
 import { findTalkDeck } from '@app/portfolio/slides/talks';
 import { PortfolioLayoutComponent } from '@app/portfolio/layout/portfolio-layout.component';
@@ -160,6 +162,21 @@ function portfolioRoutes(lang: Lang_t): Route {
         loadComponent: () =>
           import('@app/portfolio/pages/tools/image/image-task.page').then(
             (m) => m.ImageTaskPage
+          )
+      })),
+      {
+        path: `${path.tools}/${tool.video}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/video/video-home.page').then(
+            (m) => m.VideoHomePage
+          )
+      },
+      ...VIDEO_TASKS.map((task) => ({
+        path: `${path.tools}/${tool.video}/${VIDEO_TASK_PATHS[lang][task]}`,
+        data: { task },
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/video/video-task.page').then(
+            (m) => m.VideoTaskPage
           )
       })),
       {

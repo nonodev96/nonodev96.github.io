@@ -27,6 +27,7 @@
             "inlineStyleLanguage": "scss",
             "allowedCommonJsDependencies": [
               "front-matter",
+              "gifenc",
               "emoji-toolkit",
               "pako",
               "upng-js"
@@ -40,7 +41,8 @@
               { "glob": "tfjs-backend-wasm?(-simd).wasm", "input": "node_modules/@tensorflow/tfjs-backend-wasm/dist", "output": "/assets/tfjs" },
               { "glob": "*.wasm", "input": "node_modules/@jsquash/webp/codec/enc", "output": "/assets/webp" },
               { "glob": "avif_enc.wasm", "input": "node_modules/@jsquash/avif/codec/enc", "output": "/assets/avif" },
-              { "glob": "{libheif-bundle.mjs,LICENSE}", "input": "node_modules/libheif-js/libheif-wasm", "output": "/assets/heif" }
+              { "glob": "{libheif-bundle.mjs,LICENSE}", "input": "node_modules/libheif-js/libheif-wasm", "output": "/assets/heif" },
+              { "glob": "{COPYING,LICENSE}", "input": "node_modules/@mediabunny/mp3-encoder/licenses/lame", "output": "/assets/lame" }
             ],
             "styles": [
               "src/scss/icons.scss",

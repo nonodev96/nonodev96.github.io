@@ -2,7 +2,7 @@
   "id": "/en/tools/",
   "name": "Tools | nonodev96",
   "short_name": "nonodev96",
-  "description": "Tools by Antonio Mudarra Machuca that work in the browser: Pomodoro, PDF files, images, QR codes and passwords.",
+  "description": "Tools by Antonio Mudarra Machuca that work in the browser: Pomodoro, PDF files, images, video, QR codes and passwords.",
   "lang": "en",
   "start_url": "/en/tools/",
   "scope": "/",
@@ -48,6 +48,10 @@
     {
       "name": "QR codes",
       "url": "/en/tools/qr-generator/"
+    },
+    {
+      "name": "Video editor",
+      "url": "/en/tools/video-editor/"
     }
   ]
 }

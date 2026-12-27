@@ -6,10 +6,12 @@ import {
   PDF_TASKS,
   type PageKey_t,
   TOOL_KEYS,
+  VIDEO_TASKS,
   imageTaskPath,
   pagePath,
   pdfTaskPath,
-  toolPath
+  toolPath,
+  videoTaskPath
 } from '@app/portfolio/i18n/lang';
 import { TALK_DECKS } from '@app/portfolio/slides/talks';
 import listArticles from '../assets/blog/list-articles.json';
@@ -55,6 +57,12 @@ export const serverRoutes: ServerRoute[] = [
     ...IMAGE_TASKS.map(
       (task): ServerRoute => ({
         path: imageTaskPath(lang, task).slice(1),
+        renderMode: RenderMode.Prerender
+      })
+    ),
+    ...VIDEO_TASKS.map(
+      (task): ServerRoute => ({
+        path: videoTaskPath(lang, task).slice(1),
         renderMode: RenderMode.Prerender
       })
     ),

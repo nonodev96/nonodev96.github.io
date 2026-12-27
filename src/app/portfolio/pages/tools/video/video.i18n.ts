@@ -30,8 +30,19 @@ const es = {
   preview: 'Vista previa',
   options: 'Opciones',
   silent: 'sin sonido',
-  noDecode:
-    'Este navegador no sabe leer los fotogramas de este vídeo. Prueba con otro navegador o con un vídeo en MP4 (H.264).',
+  /** FFmpeg es la alternativa cuando no bastan los códecs del navegador. */
+  ffmpeg: {
+    read: 'Este navegador no sabe leer la imagen de este vídeo, pero FFmpeg sí.',
+    open: 'FFmpeg abre muchos más formatos, como AVI, WMV o FLV. Pasa el vídeo a MP4 para poder usarlo aquí.',
+    retry: 'Con FFmpeg puede que sí funcione.',
+    load: 'Descargar FFmpeg (12 MB)',
+    loading: 'Descargando FFmpeg…',
+    ready: 'FFmpeg está listo.',
+    converting: 'Pasando el vídeo a MP4…',
+    help: 'Trabaja en tu dispositivo, así que el vídeo sigue sin subirse a ningún sitio. Es bastante más lento. Es software libre:',
+    licence: 'licencia GPL',
+    source: 'código fuente'
+  },
   range: {
     title: 'Tramo',
     start: 'Inicio',
@@ -109,11 +120,12 @@ const es = {
   downloadAll: (n: number) => `Descargar los ${n} en ZIP`,
   carryOn: 'Aplicar y seguir con otra tarea',
   errors: {
-    unreadable: 'No es un vídeo que se pueda abrir. Funcionan los MP4, MOV, WebM y MKV.',
+    unreadable: 'No es un vídeo que se pueda abrir. Funcionan los MP4, MOV, WebM y MKV, y otros con FFmpeg.',
     noVideo: 'Este archivo no tiene imagen, solo sonido.',
     noAudio: 'Este vídeo no tiene sonido.',
+    download: 'No se ha podido descargar FFmpeg. Comprueba la conexión y vuelve a probar.',
     codec:
-      'Este navegador no sabe leer o guardar el formato de este vídeo. Prueba con otro navegador o con otra opción.',
+      'Este navegador no sabe leer o guardar el formato de este vídeo.',
     export:
       'No se ha podido completar. Si el vídeo es muy grande, puede que falte memoria: prueba con un tramo más corto.'
   } satisfies Record<VideoErrorCode_t, string>,
@@ -174,8 +186,18 @@ const en: VideoUi_t = {
   preview: 'Preview',
   options: 'Options',
   silent: 'no sound',
-  noDecode:
-    'This browser cannot read the frames of this video. Try another browser or an MP4 (H.264) video.',
+  ffmpeg: {
+    read: 'This browser cannot read the picture of this video, but FFmpeg can.',
+    open: 'FFmpeg opens many more formats, such as AVI, WMV or FLV. It turns the video into an MP4 so you can use it here.',
+    retry: 'It may work with FFmpeg.',
+    load: 'Download FFmpeg (12 MB)',
+    loading: 'Downloading FFmpeg…',
+    ready: 'FFmpeg is ready.',
+    converting: 'Turning the video into an MP4…',
+    help: 'It works on your device, so the video is still not uploaded anywhere. It is considerably slower. It is free software:',
+    licence: 'GPL licence',
+    source: 'source code'
+  },
   range: {
     title: 'Section',
     start: 'Start',
@@ -248,11 +270,12 @@ const en: VideoUi_t = {
   downloadAll: (n) => `Download all ${n} as ZIP`,
   carryOn: 'Apply and continue with another task',
   errors: {
-    unreadable: 'This is not a video that can be opened. MP4, MOV, WebM and MKV work.',
+    unreadable: 'This is not a video that can be opened. MP4, MOV, WebM and MKV work, and others with FFmpeg.',
     noVideo: 'This file has no picture, only sound.',
     noAudio: 'This video has no sound.',
+    download: 'FFmpeg could not be downloaded. Check your connection and try again.',
     codec:
-      'This browser cannot read or save the format of this video. Try another browser or another option.',
+      'This browser cannot read or save the format of this video.',
     export:
       'It could not be completed. If the video is very large, there may not be enough memory: try a shorter section.'
   },

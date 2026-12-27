@@ -92,7 +92,7 @@ export const GUIDES_ES: Guides_t = {
       'Descarga el resultado, o sigue con el vídeo recortado o sin sonido en otra tarea.'
     ],
     faq: [
-      ['¿Qué formatos admite?', 'MP4, MOV, WebM y MKV. Los MP4 con H.264, los más habituales, funcionan en todos los navegadores actuales. Los HEVC de algunos móviles dependen del navegador y del equipo.'],
+      ['¿Qué formatos admite?', 'MP4, MOV, WebM y MKV. Los MP4 con H.264, los más habituales, funcionan en todos los navegadores actuales. Si tu navegador no sabe leer un vídeo, como los HEVC de algunos móviles, o es de otro formato, como AVI, se puede descargar FFmpeg (12 MB) desde la propia página.'],
       ['¿Hay límite de tamaño?', 'No hay uno fijo, pero el resultado se prepara en la memoria del dispositivo. Con vídeos de más de 1 GB, mejor en un ordenador y con tramos cortos.'],
       ['¿Se sube mi vídeo a algún sitio?', 'No. Lo procesa tu navegador, y también funciona sin conexión si ya has usado la herramienta.']
     ]

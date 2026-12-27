@@ -2,7 +2,7 @@
 
 <nn-tool-shell tool="video" [section]="section()">
   <div class="tool" [class.is-over]="dragOver()" (dragover)="onDragOver($event)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
-    <input #files id="video-files" class="s-sr-only" type="file" tabindex="-1" aria-hidden="true" accept="video/*,.mkv,.mov" (change)="onFiles(files)">
+    <input #files id="video-files" class="s-sr-only" type="file" tabindex="-1" aria-hidden="true" accept="video/*,.mkv,.mov,.avi,.wmv,.flv,.vob" (change)="onFiles(files)">
 
     @if (!item()) {
       <div class="drop">
@@ -20,8 +20,13 @@
     @if (!item()) {
       <div class="messages">
         <p class="note" role="status">{{ status() }}</p>
+        @if (progress() !== null) {
+          <progress class="progress" max="1" [value]="progress()" [attr.aria-label]="t.working"></progress>
+          <button type="button" class="option" (click)="cancel()">{{ t.cancel }}</button>
+        }
         <p class="note note--error" role="alert">{{ error() }}</p>
       </div>
+      <ng-container [ngTemplateOutlet]="ffmpeg" />
     }
 
     @if (item(); as v) {
@@ -32,7 +37,7 @@
               <canvas #still role="img" [attr.aria-label]="v.name"></canvas>
             } @else {
               <video #video controls playsinline preload="auto" [src]="v.url" [muted]="task === 'mute' || task === 'gif'" [attr.aria-label]="v.name"
-                     (play)="onPlay()" (seeked)="onSeeked(video)" (error)="unplayable.set(true)"></video>
+                     (play)="onPlay()" (seeked)="onSeeked(video)" (loadedmetadata)="video.videoWidth || unplayable.set(true)" (error)="unplayable.set(true)"></video>
             }
           </div>
           <nn-video-timeline [duration]="v.info.duration" [time]="time()" [thumbs]="thumbs()" [range]="usesRange() ? range() : null" [marks]="task === 'frames' && every() === null ? shotTimes() : []"
@@ -41,9 +46,7 @@
         </section>
 
         <section class="controls" [attr.aria-label]="t.options">
-          @if (noDecode()) {
-            <p class="note note--error">{{ t.noDecode }}</p>
-          }
+          <ng-container [ngTemplateOutlet]="ffmpeg" />
           @if (noAudio()) {
             <p class="note note--error">{{ t.noAudio }}</p>
           }
@@ -258,4 +261,17 @@
       </section>
     }
   </div>
+
+  <ng-template #ffmpeg>
+    @if (offerFfmpeg()) {
+      <div class="ffmpeg">
+        <p>{{ unopened() ? t.ffmpeg.open : item()?.info?.decodable ? t.ffmpeg.retry : t.ffmpeg.read }}</p>
+        <button type="button" class="s-btn" [disabled]="busy()" (click)="loadFfmpeg()">{{ t.ffmpeg.load }}</button>
+        @if (store.ffmpeg() === 'loading') {
+          <progress class="progress" [attr.aria-label]="t.ffmpeg.loading"></progress>
+        }
+        <p class="note">{{ t.ffmpeg.help }} <a href="/assets/ffmpeg/LICENSE.txt" target="_blank" rel="noopener">{{ t.ffmpeg.licence }}</a> · <a href="https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.13.0" target="_blank" rel="noopener">{{ t.ffmpeg.source }}</a></p>
+      </div>
+    }
+  </ng-template>
 </nn-tool-shell>

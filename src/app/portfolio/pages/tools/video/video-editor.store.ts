@@ -1,6 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 
-import type { VideoItem_t } from './video.types';
+import type { Job_t, VideoItem_t } from './video.types';
 
 /**
  * El vídeo abierto. Vive fuera de la página para que no se pierda al pasar de una
@@ -9,6 +9,8 @@ import type { VideoItem_t } from './video.types';
 @Injectable({ providedIn: 'root' })
 export class VideoEditorStore {
   readonly item = signal<VideoItem_t | null>(null);
+  /** FFmpeg, para lo que el navegador no sabe hacer: se descarga si se pide. */
+  readonly ffmpeg = signal<'off' | 'loading' | 'ready'>('off');
   /** Ya ha pasado por una tarea. */
   readonly edited = computed(() => {
     const item = this.item();
@@ -17,6 +19,26 @@ export class VideoEditorStore {
 
   async open(file: File): Promise<void> {
     await this.set(file.name.replace(/\.[^.]+$/, ''), file, file);
+  }
+
+  /** Abre con FFmpeg un formato que el navegador no conoce, pasándolo a MP4. */
+  async openWithFfmpeg(file: File, job: Job_t): Promise<void> {
+    const { toMp4 } = await import('./ffmpeg');
+    const blob = await toMp4(file, job);
+    await this.set(file.name.replace(/\.[^.]+$/, ''), blob, blob);
+  }
+
+  async loadFfmpeg(): Promise<void> {
+    if (this.ffmpeg() !== 'off') return;
+    this.ffmpeg.set('loading');
+    try {
+      const { load } = await import('./ffmpeg');
+      await load();
+      this.ffmpeg.set('ready');
+    } catch (error) {
+      this.ffmpeg.set('off');
+      throw error;
+    }
   }
 
   /** Deja el resultado de una tarea como punto de partida de la siguiente. */

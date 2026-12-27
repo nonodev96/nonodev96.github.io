@@ -10,14 +10,21 @@ const VIDEO = 'e2e/archivos/video.webm';
 const RED = [255, 0, 0];
 const GREEN = [0, 255, 0];
 
-async function open(page: Page, task: string) {
+/** El mismo vídeo en formatos que Chromium no sabe leer. */
+const HEVC = 'e2e/archivos/hevc.mp4';
+const AVI = 'e2e/archivos/antiguo.avi';
+
+async function open(page: Page, task: string, file = VIDEO) {
   await page.goto(`/herramientas/editor-video/${task}/`);
-  await page.locator('#video-files').setInputFiles(VIDEO);
-  await expect(page.locator('video')).toBeVisible();
+  await page.locator('#video-files').setInputFiles(file);
+  await expect(page.locator('.viewer')).toBeVisible();
 }
 
+const loadFfmpeg = (page: Page) =>
+  page.getByRole('button', { name: 'Descargar FFmpeg' }).click();
+
 const save = (page: Page) =>
-  downloaded(page, () => page.getByRole('button', { name: /^Descargar/ }).click());
+  downloaded(page, () => page.getByRole('button', { name: /^Descargar(?! FFmpeg)/ }).click());
 
 /** Escribe un tiempo del tramo. */
 async function setTime(page: Page, id: string, time: string) {
@@ -132,4 +139,49 @@ test('vídeo: avisa si el archivo no es un vídeo', async ({ page }) => {
     buffer: Buffer.from('esto no es un vídeo')
   });
   await expect(page.getByRole('alert')).toContainText('No es un vídeo que se pueda abrir');
+});
+
+test('vídeo: FFmpeg lee los fotogramas que el navegador no sabe, y solo si se pide', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await open(page, 'extraer-fotogramas', HEVC);
+  await expect(page.getByRole('button', { name: /^Descargar(?! FFmpeg)/ })).toBeDisabled();
+  expect(requests.filter((url) => url.includes('/assets/ffmpeg/'))).toEqual([]);
+  await loadFfmpeg(page);
+  await expect(page.locator('.strip img')).toHaveCount(12);
+  await page.getByRole('button', { name: 'Cada cierto tiempo' }).click();
+  await setTime(page, '#video-start', '1');
+  await setTime(page, '#video-end', '2');
+  const { name, data } = await save(page);
+  expect(name).toMatch(/\.png$/);
+  const { width, height, pixels } = await readImage(page, data, 'image/png');
+  expect([width, height]).toEqual([160, 120]);
+  expectColor(pixels, GREEN);
+});
+
+test('vídeo: FFmpeg hace el corte exacto de un HEVC', async ({ page }) => {
+  await open(page, 'recortar', HEVC);
+  await page.getByRole('button', { name: 'Exacto' }).click();
+  await loadFfmpeg(page);
+  await setTime(page, '#video-start', '1.5');
+  await setTime(page, '#video-end', '2.5');
+  const { name, data } = await save(page);
+  expect(name).toBe('hevc-recortado.mp4');
+  // Ya es H.264.
+  expect(data.includes('avc1')).toBe(true);
+});
+
+test('vídeo: FFmpeg da los fotogramas para el GIF de un HEVC', async ({ page }) => {
+  await open(page, 'video-a-gif', HEVC);
+  await loadFfmpeg(page);
+  await page.getByRole('button', { name: 'Crear GIF' }).click();
+  await expect(page.locator('.result figcaption')).toContainText('160 × 120 px, 30 fotogramas');
+});
+
+test('vídeo: FFmpeg abre un AVI', async ({ page }) => {
+  await page.goto('/herramientas/editor-video/extraer-fotogramas/');
+  await page.locator('#video-files').setInputFiles(AVI);
+  await expect(page.getByRole('alert')).toContainText('No es un vídeo que se pueda abrir');
+  await loadFfmpeg(page);
+  await expect(page.locator('.viewer')).toContainText('antiguo · 160 × 120 px · 0:03');
 });

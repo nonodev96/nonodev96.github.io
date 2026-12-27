@@ -31,6 +31,7 @@ import { GifWriter } from './gif';
 import {
   type Audio_t,
   type Container_t,
+  type FramesAt_t,
   type Gif_t,
   type Job_t,
   type MediaFile_t,
@@ -95,6 +96,7 @@ export function inspect(blob: Blob): Promise<VideoInfo_t> {
         height: await track.getDisplayHeight(),
         frameRate: stats.averagePacketRate || 30,
         decodable: await canDecode(track),
+        hdr: await track.hasHighDynamicRange(),
         audioCodec: audio && ((await audio.getCodec()) ?? 'unknown')
       };
     } catch (error) {
@@ -139,6 +141,7 @@ export function filmstrip(
 /** Un fotograma por cada instante, al ancho pedido o al suyo. */
 export function framesAt(
   blob: Blob,
+  _info: VideoInfo_t,
   times: number[],
   onFrame: (canvas: HTMLCanvasElement, i: number) => unknown,
   signal: AbortSignal,
@@ -320,13 +323,14 @@ export function extractAudio(
 
 export async function makeGif(
   blob: Blob,
-  { width: videoWidth, height: videoHeight }: VideoInfo_t,
+  info: VideoInfo_t,
   { start, end, width, frameRate, colors, loop }: Gif_t,
-  { signal, onProgress }: Job_t
+  { signal, onProgress }: Job_t,
+  read: FramesAt_t
 ): Promise<Blob> {
   const count = Math.max(1, Math.round((end - start) * frameRate));
   const times = Array.from({ length: count }, (_, i) => start + i / frameRate);
-  const height = Math.max(1, Math.round((width * videoHeight) / videoWidth));
+  const height = Math.max(1, Math.round((width * info.height) / info.width));
   const writer = new GifWriter();
   // La duración va en centésimas: se reparte para que no se desvíe.
   const mark = (i: number) => Math.round((i * 100) / frameRate);
@@ -337,8 +341,9 @@ export async function makeGif(
   try {
     if (!context) throw new VideoToolError('export');
     await writer.start({ width, height, colors, loop });
-    await framesAt(
+    await read(
       blob,
+      info,
       times,
       async (frame, i) => {
         // Un GIF no tiene transparencias a medias: va sobre blanco.

@@ -92,7 +92,7 @@ export const GUIDES_EN: Guides_t = {
       'Download the result, or take the trimmed or silent video on to another task.'
     ],
     faq: [
-      ['Which formats does it support?', 'MP4, MOV, WebM and MKV. MP4 files with H.264, the most common ones, work in every current browser. The HEVC videos from some phones depend on the browser and the device.'],
+      ['Which formats does it support?', 'MP4, MOV, WebM and MKV. MP4 files with H.264, the most common ones, work in every current browser. If your browser cannot read a video, such as the HEVC ones from some phones, or it has another format, such as AVI, you can download FFmpeg (12 MB) from the page itself.'],
       ['Is there a size limit?', 'There is no fixed one, but the result is prepared in the memory of your device. For videos over 1 GB, use a computer and short sections.'],
       ['Is my video uploaded anywhere?', 'No. Your browser processes it, and it also works offline once you have used the tool.']
     ]

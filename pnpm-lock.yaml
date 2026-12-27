@@ -38,6 +38,12 @@ importers:
       '@angular/ssr':
         specifier: ^22.3.2
         version: 22.3.2(aa1a29a7cda7cd910f7d4fce78253092)
+      '@ffmpeg/core':
+        specifier: ^0.13.0
+        version: 0.13.0
+      '@ffmpeg/ffmpeg':
+        specifier: ^0.13.0
+        version: 0.13.0(@ffmpeg/core@0.13.0)
       '@jsquash/avif':
         specifier: ^2.1.1
         version: 2.1.1
@@ -876,6 +882,23 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@ffmpeg/core@0.13.0':
+    resolution: {integrity: sha512-X1UxYeEXkfL26KLzw6sRw/fOq42rtNDHGyue1sX8gOTGVe5QHTaEgvD7Tu/fgQdoCqONrVHLaV2DZeK8xGJdPQ==}
+    engines: {node: '>=22'}
+
+  '@ffmpeg/ffmpeg@0.13.0':
+    resolution: {integrity: sha512-u/Oni6b2l3MuG11V+ymCrnqfNNyX3XdL5zL3E0/NkrE4wMINiiRipwDp8OroNmI4GqXnATX0gGpTNd0k+/ZcEw==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@ffmpeg/core': ^0.13.0
+    peerDependenciesMeta:
+      '@ffmpeg/core':
+        optional: true
+
+  '@ffmpeg/types@0.13.0':
+    resolution: {integrity: sha512-gPZQ3ZOEjyhHuV7LSl80rKYXWaYUtAEVDitUjbpZfkBuLRHN/kciNJK9istk7OsloZYEUxmk30gRir9X5sVBTQ==}
+    engines: {node: '>=22'}
 
   '@harperfast/extended-iterable@1.0.7':
     resolution: {integrity: sha512-e2q9txmNwrRWx1Ftatl5HJrayT/EmMISTHVN2kYnNjvc3Yg8ckl+bW5Y5gKTUGTmL6lzVQ2z/jKwXB0E2ZYNnw==}
@@ -5291,6 +5314,16 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@ffmpeg/core@0.13.0': {}
+
+  '@ffmpeg/ffmpeg@0.13.0(@ffmpeg/core@0.13.0)':
+    dependencies:
+      '@ffmpeg/types': 0.13.0
+    optionalDependencies:
+      '@ffmpeg/core': 0.13.0
+
+  '@ffmpeg/types@0.13.0': {}
 
   '@harperfast/extended-iterable@1.0.7':
     optional: true

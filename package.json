@@ -24,6 +24,8 @@
     "@angular/platform-server": "^22.3.4",
     "@angular/router": "^22.3.4",
     "@angular/ssr": "^22.3.2",
+    "@ffmpeg/core": "^0.13.0",
+    "@ffmpeg/ffmpeg": "^0.13.0",
     "@jsquash/avif": "^2.1.1",
     "@jsquash/webp": "^1.5.0",
     "@mediabunny/mp3-encoder": "^1.66.8",

@@ -3,6 +3,7 @@ export type VideoErrorCode_t =
   | 'noVideo'
   | 'codec'
   | 'noAudio'
+  | 'download'
   | 'export';
 
 export class VideoToolError extends Error {
@@ -25,6 +26,8 @@ export interface VideoInfo_t {
   frameRate: number;
   /** El navegador puede leer sus fotogramas. */
   decodable: boolean;
+  /** Grabado en HDR, con más brillo y color de los que enseña una pantalla normal. */
+  hdr: boolean;
   /** Códec del sonido; null si no tiene. */
   audioCodec: string | null;
 }
@@ -73,6 +76,16 @@ export interface Job_t {
   /** De 0 a 1. */
   onProgress: (value: number) => void;
 }
+
+/** Da un fotograma por cada instante, al ancho pedido o al suyo. */
+export type FramesAt_t = (
+  blob: Blob,
+  info: VideoInfo_t,
+  times: number[],
+  onFrame: (canvas: HTMLCanvasElement, i: number) => unknown,
+  signal: AbortSignal,
+  width?: number
+) => Promise<void>;
 
 export interface MediaFile_t {
   blob: Blob;

@@ -9,6 +9,7 @@ import {
   signal,
   viewChild
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
@@ -45,6 +46,12 @@ const FRAME_TYPES = {
 };
 type FrameType_t = keyof typeof FRAME_TYPES;
 
+/** Lo que hacen tanto media.ts como ffmpeg.ts. */
+type FileTools_t = Pick<
+  typeof import('./media'),
+  'extractAudio' | 'muteVideo' | 'trimVideo'
+>;
+
 interface Shot_t {
   time: number;
   /** Miniatura. */
@@ -54,7 +61,7 @@ interface Shot_t {
 /** Una tarea del editor de vídeo. Todas comparten el vídeo abierto. */
 @Component({
   selector: 'nn-tool-video-task',
-  imports: [ToolShellComponent, VideoTimelineComponent],
+  imports: [NgTemplateOutlet, ToolShellComponent, VideoTimelineComponent],
   templateUrl: './video-task.page.html',
   styleUrls: [
     '../shared/tools.scss',
@@ -168,14 +175,32 @@ export class VideoTaskPage {
     if (this.task === 'frames') return this.every() !== null;
     return this.task !== 'mute';
   });
-  /** Hace falta leer los fotogramas y este navegador no sabe. */
-  readonly noDecode = computed(() => {
-    const item = this.item();
-    return (
-      !!item &&
-      !item.info.decodable &&
-      (this.task === 'frames' || this.task === 'gif')
-    );
+  /**
+   * Con qué leer los fotogramas: los códecs del navegador o, si no bastan, FFmpeg.
+   * Es null mientras no se descargue.
+   */
+  private readonly frameTools = computed(() => {
+    if (this.item()?.info.decodable) return () => import('./media');
+    return this.store.ffmpeg() === 'ready' ? () => import('./ffmpeg') : null;
+  });
+  /** Hace falta leer los fotogramas y todavía no hay con qué. */
+  readonly noDecode = computed(
+    () =>
+      !!this.item() &&
+      !this.frameTools() &&
+      (this.task === 'frames' ||
+        this.task === 'gif' ||
+        (this.task === 'trim' && this.exact()))
+  );
+  /** Algo ha fallado por el formato, y con FFmpeg puede que salga. */
+  private readonly tryFfmpeg = signal(false);
+  /** El archivo que el navegador no ha sabido abrir. */
+  readonly unopened = signal<File | null>(null);
+  readonly offerFfmpeg = computed(() => {
+    if (this.store.ffmpeg() === 'ready') return false;
+    if (this.unopened() || this.tryFfmpeg()) return true;
+    const seesFrames = this.task !== 'audio' && this.task !== 'mute';
+    return !!this.item() && !this.frameTools() && seesFrames;
   });
   readonly noAudio = computed(() => {
     const item = this.item();
@@ -210,35 +235,44 @@ export class VideoTaskPage {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
-      this.job?.abort();
+      this.cancel();
       cancelAnimationFrame(this.ticking);
       this.clearGif();
     });
 
     // Un vídeo nuevo, o el mismo tras aplicarle una tarea.
-    effect((onCleanup) => {
+    effect(() => {
       const item = this.item();
-      const abort = new AbortController();
-      onCleanup(() => abort.abort());
-      this.thumbs.set([]);
       this.shots.set([]);
+      this.tryFfmpeg.set(false);
       this.unplayable.set(false);
       this.time.set(0);
       if (!item) return;
-      const { duration, decodable } = item.info;
+      const { duration } = item.info;
       const end =
         this.task === 'gif' ? Math.min(GIF_SECONDS, duration) : duration;
       this.range.set({ start: 0, end });
-      if (!decodable) return;
+    });
+
+    // La tira de miniaturas, también cuando llega FFmpeg.
+    effect((onCleanup) => {
+      const item = this.item();
+      const tools = this.frameTools();
+      const abort = new AbortController();
+      onCleanup(() => abort.abort());
+      this.thumbs.set([]);
+      if (!item || !tools) return;
       const add = (url: string) => {
         if (!abort.signal.aborted) this.thumbs.update((list) => [...list, url]);
       };
       // Sin miniaturas la tira queda vacía, pero se puede usar igual.
-      import('./media')
+      tools()
         .then(({ filmstrip }) =>
           filmstrip(item.blob, item.info, THUMBS, add, abort.signal)
         )
-        .catch((error) => console.warn(error));
+        .catch((error) => {
+          if (!abort.signal.aborted) console.warn(error);
+        });
     });
 
     if (this.task === 'trim') {
@@ -275,18 +309,25 @@ export class VideoTaskPage {
       const item = this.item();
       const canvas = this.still()?.nativeElement;
       const time = this.time();
-      if (!item?.info.decodable || !canvas || !this.unplayable()) return;
+      const tools = this.frameTools();
+      if (!item || !tools || !canvas || !this.unplayable()) return;
       const abort = new AbortController();
       const timer = setTimeout(async () => {
-        const { framesAt } = await import('./media');
+        const { framesAt } = await tools();
         const paint = (frame: HTMLCanvasElement) => {
           canvas.width = frame.width;
           canvas.height = frame.height;
           canvas.getContext('2d')?.drawImage(frame, 0, 0);
         };
-        await framesAt(item.blob, [time], paint, abort.signal).catch((error) =>
-          console.warn(error)
-        );
+        await framesAt(
+          item.blob,
+          item.info,
+          [time],
+          paint,
+          abort.signal
+        ).catch((error) => {
+          if (!abort.signal.aborted) console.warn(error);
+        });
       }, 60);
       onCleanup(() => {
         abort.abort();
@@ -318,18 +359,51 @@ export class VideoTaskPage {
 
   private async open(file: File | undefined): Promise<void> {
     if (!file || this.busy() || !this.confirmLoss()) return;
+    this.unopened.set(null);
     this.start(this.ui().loading);
+    let unreadable = false;
     try {
       await this.store.open(file);
     } catch (error) {
-      this.fail(error);
+      unreadable =
+        error instanceof VideoToolError && error.code === 'unreadable';
+      if (!unreadable || this.store.ffmpeg() !== 'ready') this.fail(error);
     }
     this.finish();
+    if (!unreadable) return;
+    if (this.store.ffmpeg() === 'ready') await this.convert(file);
+    else this.unopened.set(file);
+  }
+
+  /** Abre con FFmpeg lo que no conoce el navegador. */
+  private convert(file: File): Promise<void> {
+    return this.run(async (job) => {
+      this.status.set(this.ui().ffmpeg.converting);
+      await this.store.openWithFfmpeg(file, job);
+      return '';
+    });
+  }
+
+  async loadFfmpeg(): Promise<void> {
+    if (this.busy()) return;
+    this.start(this.ui().ffmpeg.loading);
+    try {
+      await this.store.loadFfmpeg();
+    } catch (error) {
+      this.fail(error);
+      this.finish();
+      return;
+    }
+    this.finish(this.ui().ffmpeg.ready);
+    const file = this.unopened();
+    this.unopened.set(null);
+    if (file) await this.convert(file);
   }
 
   close(): void {
     if (!this.confirmLoss()) return;
     this.store.clear();
+    this.unopened.set(null);
     this.status.set('');
     this.error.set('');
   }
@@ -439,12 +513,13 @@ export class VideoTaskPage {
 
   async addShot(): Promise<void> {
     const item = this.item();
+    const tools = this.frameTools();
     const time = this.time();
-    if (!item || this.busy() || this.shotTimes().includes(time)) return;
+    if (!item || !tools || this.busy() || this.shotTimes().includes(time)) return;
     this.video()?.nativeElement.pause();
     this.start('');
     try {
-      const { framesAt } = await import('./media');
+      const { framesAt } = await tools();
       const signal = new AbortController().signal;
       const add = (canvas: HTMLCanvasElement) => {
         const shot = { time, thumb: canvas.toDataURL('image/jpeg', 0.8) };
@@ -452,7 +527,7 @@ export class VideoTaskPage {
           [...shots, shot].sort((a, b) => a.time - b.time)
         );
       };
-      await framesAt(item.blob, [time], add, signal, 240);
+      await framesAt(item.blob, item.info, [time], add, signal, 240);
     } catch (error) {
       this.fail(error);
     }
@@ -478,7 +553,10 @@ export class VideoTaskPage {
   }
 
   private async saveFrames(job: Job_t): Promise<string> {
-    const { framesAt } = await import('./media');
+    const item = this.item();
+    const tools = this.frameTools();
+    if (!item || !tools) throw new VideoToolError('codec');
+    const { framesAt } = await tools();
     const times = this.frameTimes();
     const type = this.frameType();
     const options = { type, quality: this.quality(), colors: null };
@@ -488,7 +566,7 @@ export class VideoTaskPage {
       files.push({ name: this.frameName(times[i]), blob });
       job.onProgress((i + 1) / times.length);
     };
-    await framesAt(this.blob(), times, save, job.signal);
+    await framesAt(item.blob, item.info, times, save, job.signal);
     job.signal.throwIfAborted();
     if (!files.length) throw new VideoToolError('export');
     let [{ name, blob }] = files;
@@ -516,13 +594,15 @@ export class VideoTaskPage {
   async createGif(): Promise<void> {
     await this.run(async (job) => {
       const item = this.item();
-      if (!item) return '';
+      const tools = this.frameTools();
+      if (!item || !tools) return '';
       const { makeGif } = await import('./media');
+      const { framesAt } = await tools();
       const { info } = item;
       const options = { ...this.gif(), ...this.range() };
       // Ampliar solo haría que pesara más.
       options.width = Math.min(options.width, info.width);
-      const blob = await makeGif(item.blob, info, options, job);
+      const blob = await makeGif(item.blob, info, options, job, framesAt);
       const height = Math.round((options.width * info.height) / info.width);
       const count = Math.round(this.length() * options.frameRate);
       const summary = this.ui().gif.summary(options.width, height, count);
@@ -554,11 +634,26 @@ export class VideoTaskPage {
 
   /** Aplica la tarea, en las que dan un único archivo. */
   private async process(job: Job_t): Promise<MediaFile_t> {
+    const media = await import('./media');
+    try {
+      return await this.apply(media, job);
+    } catch (error) {
+      const codec = error instanceof VideoToolError && error.code === 'codec';
+      if (!codec) throw error;
+      if (this.store.ffmpeg() !== 'ready') {
+        this.tryFfmpeg.set(true);
+        throw error;
+      }
+      return this.apply(await import('./ffmpeg'), job);
+    }
+  }
+
+  private async apply(
+    { extractAudio, muteVideo, trimVideo }: FileTools_t,
+    job: Job_t
+  ): Promise<MediaFile_t> {
     const item = this.item();
     if (!item) throw new VideoToolError('export');
-    const { extractAudio, keyFrameBefore, muteVideo, trimVideo } = await import(
-      './media'
-    );
     const { blob, info } = item;
     const { start, end } = this.range();
     if (this.task === 'mute') return muteVideo(blob, info, job);
@@ -572,6 +667,7 @@ export class VideoTaskPage {
       return extractAudio(blob, options, job);
     }
     const exact = this.exact();
+    const { keyFrameBefore } = await import('./media');
     const from = exact ? start : await keyFrameBefore(blob, start);
     return trimVideo(blob, info, { start: from, end, exact }, job);
   }
@@ -603,7 +699,12 @@ export class VideoTaskPage {
   }
 
   cancel(): void {
-    this.job?.abort();
+    if (!this.job) return;
+    this.job.abort();
+    // FFmpeg no atiende a nada hasta que acaba: hay que cortarlo en seco.
+    if (this.store.ffmpeg() === 'ready') {
+      void import('./ffmpeg').then(({ stop }) => stop());
+    }
   }
 
   /** Un trabajo largo, con su progreso. Devuelve lo que se dice al acabar. */

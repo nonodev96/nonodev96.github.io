@@ -207,7 +207,14 @@ export const IMAGE_TASK_PATHS: Record<Lang_t, Record<ImageTask_t, string>> = {
 };
 
 /** Tareas del editor de vídeo, en el orden en que se listan. */
-export const VIDEO_TASKS = ['trim', 'frames', 'gif', 'audio', 'mute'] as const;
+export const VIDEO_TASKS = [
+  'trim',
+  'convert',
+  'frames',
+  'gif',
+  'audio',
+  'mute'
+] as const;
 
 export type VideoTask_t = (typeof VIDEO_TASKS)[number];
 
@@ -215,6 +222,7 @@ export type VideoTask_t = (typeof VIDEO_TASKS)[number];
 export const VIDEO_TASK_PATHS: Record<Lang_t, Record<VideoTask_t, string>> = {
   es: {
     trim: 'recortar',
+    convert: 'convertir',
     frames: 'extraer-fotogramas',
     gif: 'video-a-gif',
     audio: 'extraer-audio',
@@ -222,6 +230,7 @@ export const VIDEO_TASK_PATHS: Record<Lang_t, Record<VideoTask_t, string>> = {
   },
   en: {
     trim: 'trim',
+    convert: 'convert',
     frames: 'extract-frames',
     gif: 'video-to-gif',
     audio: 'extract-audio',

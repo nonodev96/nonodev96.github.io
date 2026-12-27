@@ -1,5 +1,5 @@
 import type { Lang_t, VideoTask_t } from '@app/portfolio/i18n/lang';
-import type { AudioFormat_t, VideoErrorCode_t } from './video.types';
+import type { AudioFormat_t, Container_t, VideoErrorCode_t } from './video.types';
 
 interface TaskMeta_t {
   title: string;
@@ -60,6 +60,18 @@ const es = {
     fast: 'No pierde calidad y tarda muy poco, pero solo puede empezar en un fotograma clave.',
     exact: 'Empieza en el instante justo. Vuelve a codificar la imagen, así que tarda más.',
     keyFrame: (time: string) => `Empezará en ${time}, el fotograma clave anterior.`
+  },
+  convert: {
+    format: 'Formato nuevo',
+    formats: { mp4: 'MP4', mov: 'MOV', webm: 'WebM', mkv: 'MKV' } satisfies Record<Container_t, string>,
+    notes: {
+      mp4: 'Se abre en cualquier sitio: móviles, televisores, redes sociales…',
+      mov: 'El de Apple, para editarlo en iMovie o Final Cut.',
+      webm: 'Pensado para páginas web.',
+      mkv: 'Admite cualquier vídeo sin tocarlo, pero no todos los reproductores lo abren.'
+    } satisfies Record<Container_t, string>,
+    copy: 'La imagen de este vídeo se copia tal cual, sin perder calidad.',
+    encode: 'Hay que volver a codificar la imagen, así que tarda más y puede cambiar lo que ocupa.'
   },
   frames: {
     mode: 'Qué fotogramas',
@@ -135,6 +147,12 @@ const es = {
       lead: 'Quédate con un tramo: marca dónde empieza y dónde acaba.',
       description:
         'Recorta la duración de un vídeo MP4, MOV, WebM o MKV en el navegador, sin perder calidad, gratis, sin registro y sin subir el archivo.'
+    },
+    convert: {
+      title: 'Convertir vídeo',
+      lead: 'Pásalo a MP4, MOV, WebM o MKV.',
+      description:
+        'Convierte un vídeo a MP4, MOV, WebM o MKV en el navegador, también HEVC, AVI o WMV, gratis, sin registro y sin subir el archivo.'
     },
     frames: {
       title: 'Extraer fotogramas',
@@ -216,6 +234,18 @@ const en: VideoUi_t = {
     exact: 'It starts at the exact moment. The picture is encoded again, so it takes longer.',
     keyFrame: (time) => `It will start at ${time}, the previous key frame.`
   },
+  convert: {
+    format: 'New format',
+    formats: { mp4: 'MP4', mov: 'MOV', webm: 'WebM', mkv: 'MKV' },
+    notes: {
+      mp4: 'It opens anywhere: phones, TVs, social networks…',
+      mov: 'Apple’s format, to edit it in iMovie or Final Cut.',
+      webm: 'Made for web pages.',
+      mkv: 'It takes any video untouched, but not every player opens it.'
+    },
+    copy: 'The picture of this video is copied as it is, with no quality loss.',
+    encode: 'The picture has to be encoded again, so it takes longer and the file size may change.'
+  },
   frames: {
     mode: 'Which frames',
     modes: { pick: 'The ones I choose', every: 'At regular intervals' },
@@ -285,6 +315,12 @@ const en: VideoUi_t = {
       lead: 'Keep one section: mark where it starts and where it ends.',
       description:
         'Trim the length of an MP4, MOV, WebM or MKV video in your browser with no quality loss, free, with no sign-up and without uploading the file.'
+    },
+    convert: {
+      title: 'Convert video',
+      lead: 'Turn it into an MP4, MOV, WebM or MKV.',
+      description:
+        'Convert a video to MP4, MOV, WebM or MKV in your browser, HEVC, AVI and WMV included, free, with no sign-up and without uploading the file.'
     },
     frames: {
       title: 'Extract frames',

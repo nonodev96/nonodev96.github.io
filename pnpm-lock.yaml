@@ -50,6 +50,9 @@ importers:
       '@jsquash/webp':
         specifier: ^1.5.0
         version: 1.5.0
+      '@mediabunny/aac-encoder':
+        specifier: ^1.66.8
+        version: 1.66.8(mediabunny@1.66.8)
       '@mediabunny/mp3-encoder':
         specifier: ^1.66.8
         version: 1.66.8(mediabunny@1.66.8)
@@ -1166,6 +1169,11 @@ packages:
     resolution: {integrity: sha512-UP0dMDLQ9z8V7VcasGsd9zvHdwwsYT2tQ7u37h5sGzoyLB+S3UHPEzj9lssH7JqF/U8kB3IwJGkYwLTOkoEzNw==}
     cpu: [x64]
     os: [win32]
+
+  '@mediabunny/aac-encoder@1.66.8':
+    resolution: {integrity: sha512-5hmiSA0KRHbQh8K+xvVBIjzfLQUckiNPpv8Kw9DQ7tbj0xZlTHsx9VMblF11afxnHjcsYdIHQRh+MV5djPbFCA==}
+    peerDependencies:
+      mediabunny: ^1.0.0
 
   '@mediabunny/mp3-encoder@1.66.8':
     resolution: {integrity: sha512-tXxbuLebApXCMSiimv+1L0Qvrm8bvoEmlfSIRzMGsMeUDLp6bSJZGhf/T0Jcdzm/Z3iXY+qtkiRgSusHCQCbaA==}
@@ -5563,6 +5571,10 @@ snapshots:
 
   '@lmdb/lmdb-win32-x64@3.5.9':
     optional: true
+
+  '@mediabunny/aac-encoder@1.66.8(mediabunny@1.66.8)':
+    dependencies:
+      mediabunny: 1.66.8
 
   '@mediabunny/mp3-encoder@1.66.8(mediabunny@1.66.8)':
     dependencies:

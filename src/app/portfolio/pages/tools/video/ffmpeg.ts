@@ -7,12 +7,15 @@ import { type FFFSType, FFmpeg } from '@ffmpeg/ffmpeg';
 
 import {
   type Audio_t,
+  COMMON_CODECS,
+  type Container_t,
   type Job_t,
   type MediaFile_t,
   type Range_t,
   type Trim_t,
   type VideoInfo_t,
-  VideoToolError
+  VideoToolError,
+  copiesVideo
 } from './video.types';
 
 /**
@@ -215,6 +218,7 @@ export function filmstrip(
 /* ----------------------------------------------------------------- archivos */
 
 const MIME: Partial<Record<string, string>> = {
+  webm: 'video/webm',
   mov: 'video/quicktime',
   mkv: 'video/x-matroska',
   mp3: 'audio/mpeg',
@@ -230,6 +234,12 @@ const H264 = [
   ...['-pix_fmt', 'yuv420p']
 ];
 const EVEN = 'scale=trunc(iw/2)*2:trunc(ih/2)*2';
+/** VP8 se codifica bastante más rápido que VP9, que aquí tardaría demasiado. */
+const VP8 = [
+  ...['-c:v', 'libvpx', '-deadline', 'realtime', '-cpu-used', '5'],
+  ...['-crf', '10', '-b:v', '6M', '-pix_fmt', 'yuv420p']
+];
+const OPUS = ['-c:a', 'libopus', '-b:a', '160k'];
 const AAC = ['-c:a', 'aac', '-b:a', '192k'];
 
 const between = ({ start, end }: Range_t) => [
@@ -267,6 +277,29 @@ export function trimVideo(
   ];
   const extension = exact && container === 'webm' ? 'mp4' : container;
   return save(blob, extension, args, range.end - range.start, job);
+}
+
+/** Como convertVideo de media.ts. */
+export function convertVideo(
+  blob: Blob,
+  info: VideoInfo_t,
+  to: Container_t,
+  job: Job_t
+): Promise<MediaFile_t> {
+  const { audioCodec, duration, hdr } = info;
+  const common = COMMON_CODECS[to];
+  const filters = hdr ? `${TO_SDR},${EVEN}` : EVEN;
+  const [video, audio] = to === 'webm' ? [VP8, OPUS] : [H264, AAC];
+  const args = [
+    ...['-i', INPUT, '-map', '0:v:0', '-map', '0:a:0?'],
+    ...(copiesVideo(info, to)
+      ? ['-c:v', 'copy']
+      : ['-vf', filters, ...video]),
+    ...(!common || common.audio.includes(audioCodec ?? '')
+      ? ['-c:a', 'copy']
+      : audio)
+  ];
+  return save(blob, to, args, duration, job);
 }
 
 /** Como muteVideo de media.ts. */

@@ -24,12 +24,15 @@ import {
   UnsupportedInputFormatError,
   WavOutputFormat,
   WebMOutputFormat,
-  canEncodeAudio
+  type VideoCodec,
+  canEncodeAudio,
+  getFirstEncodableVideoCodec
 } from 'mediabunny';
 
 import { GifWriter } from './gif';
 import {
   type Audio_t,
+  COMMON_CODECS,
   type Container_t,
   type FramesAt_t,
   type Gif_t,
@@ -37,10 +40,11 @@ import {
   type MediaFile_t,
   type Trim_t,
   type VideoInfo_t,
-  VideoToolError
+  VideoToolError,
+  copiesVideo
 } from './video.types';
 
-const CONTAINERS: Record<Container_t, () => OutputFormat> = {
+const FORMATS: Record<Container_t, () => OutputFormat> = {
   mp4: () => new Mp4OutputFormat(),
   mov: () => new MovOutputFormat(),
   webm: () => new WebMOutputFormat(),
@@ -94,9 +98,11 @@ export function inspect(blob: Blob): Promise<VideoInfo_t> {
         duration: await input.computeDuration(),
         width: await track.getDisplayWidth(),
         height: await track.getDisplayHeight(),
+        rotated: (await track.getRotation()) !== 0,
         frameRate: stats.averagePacketRate || 30,
         decodable: await canDecode(track),
         hdr: await track.hasHighDynamicRange(),
+        videoCodec: await track.getCodec(),
         audioCodec: audio && ((await audio.getCodec()) ?? 'unknown')
       };
     } catch (error) {
@@ -224,7 +230,7 @@ export function trimVideo(
   return withInput(blob, async (input) => ({
     blob: await convert(
       input,
-      CONTAINERS[container](),
+      FORMATS[container](),
       audioCodec && audioCodec !== 'unknown' ? ['video', 'audio'] : ['video'],
       {
         trim: { start, end },
@@ -241,6 +247,48 @@ export function trimVideo(
   }));
 }
 
+/** Cambia de formato. Lo que se abre bien en el nuevo se copia tal cual. */
+export function convertVideo(
+  blob: Blob,
+  info: VideoInfo_t,
+  to: Container_t,
+  job: Job_t
+): Promise<MediaFile_t> {
+  return withInput(blob, async (input) => {
+    const { width, height, audioCodec } = info;
+    const options: Options_t = {};
+    const common = COMMON_CODECS[to];
+    if (!copiesVideo(info, to)) {
+      // Con H.264 las medidas tienen que ser pares.
+      const size = { width: width + (width % 2), height: height + (height % 2) };
+      const codec = await getFirstEncodableVideoCodec(
+        (common?.video ?? ['avc', 'vp9', 'vp8']) as VideoCodec[],
+        size
+      );
+      if (!codec) throw new VideoToolError('codec');
+      options.video = { codec, ...size, fit: 'fill' };
+    }
+    if (common && audioCodec && !common.audio.includes(audioCodec)) {
+      const codec = common.audio[0] as AudioCodec;
+      if (codec === 'aac' && !(await canEncodeAudio('aac'))) {
+        const encoder = await import('@mediabunny/aac-encoder');
+        encoder.registerAacEncoder();
+      }
+      options.audio = { codec };
+    }
+    return {
+      blob: await convert(
+        input,
+        FORMATS[to](),
+        audioCodec ? ['video', 'audio'] : ['video'],
+        options,
+        job
+      ),
+      extension: to
+    };
+  });
+}
+
 export function muteVideo(
   blob: Blob,
   { container }: VideoInfo_t,
@@ -249,7 +297,7 @@ export function muteVideo(
   return withInput(blob, async (input) => ({
     blob: await convert(
       input,
-      CONTAINERS[container](),
+      FORMATS[container](),
       ['video'],
       { copy: { mode: 'forced' }, audio: { discard: true } },
       job

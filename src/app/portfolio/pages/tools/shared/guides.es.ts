@@ -373,6 +373,18 @@ export const GUIDES_ES: Guides_t = {
       ['¿Por qué el corte rápido empieza un poco antes?', 'Porque el fotograma que has elegido se guarda como diferencia con los anteriores. Se empieza en el fotograma clave previo para que se vea bien.']
     ]
   },
+  'video-convert': {
+    steps: [
+      'Abre el vídeo.',
+      'Elige el formato nuevo.',
+      'Descárgalo, o aplícalo y sigue con otra tarea.'
+    ],
+    faq: [
+      ['¿Qué formato elijo?', 'MP4, salvo que te pidan otro: es el que se abre en más sitios.'],
+      ['¿Pierde calidad?', 'Si la imagen sirve para el formato nuevo, se copia tal cual y no pierde nada. Si no, se vuelve a codificar con calidad alta y la diferencia apenas se nota. La página te dice cuál de los dos casos es.'],
+      ['¿Puedo convertir un AVI o un WMV?', 'Sí. Al abrirlo se ofrece descargar FFmpeg (12 MB), que lo pasa a MP4. Después puedes descargarlo así o elegir otro formato.']
+    ]
+  },
   'video-frames': {
     steps: [
       'Abre el vídeo y páralo en el instante que quieras.',

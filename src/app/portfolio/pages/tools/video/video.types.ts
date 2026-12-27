@@ -13,7 +13,23 @@ export class VideoToolError extends Error {
 }
 
 /** Contenedores en los que se puede guardar un vídeo. */
-export type Container_t = 'mp4' | 'mov' | 'webm' | 'mkv';
+export const CONTAINERS = ['mp4', 'mov', 'webm', 'mkv'] as const;
+export type Container_t = (typeof CONTAINERS)[number];
+
+/**
+ * Los códecs que se abren sin problemas en cada formato. MP4 y MOV admiten más, como
+ * HEVC, pero quien convierte a MP4 busca que funcione en cualquier sitio. En
+ * Matroska cabe todo.
+ */
+export const COMMON_CODECS: Record<
+  Container_t,
+  { video: string[]; audio: string[] } | null
+> = {
+  mp4: { video: ['avc'], audio: ['aac', 'mp3'] },
+  mov: { video: ['avc'], audio: ['aac', 'mp3'] },
+  webm: { video: ['vp9', 'vp8', 'av1'], audio: ['opus', 'vorbis'] },
+  mkv: null
+};
 
 export interface VideoInfo_t {
   container: Container_t;
@@ -22,14 +38,29 @@ export interface VideoInfo_t {
   /** Medidas con las que se ve, ya girado. */
   width: number;
   height: number;
+  /** Se guardó tumbado, con el aviso de girarlo al verlo. */
+  rotated: boolean;
   /** Fotogramas por segundo, de media. */
   frameRate: number;
   /** El navegador puede leer sus fotogramas. */
   decodable: boolean;
   /** Grabado en HDR, con más brillo y color de los que enseña una pantalla normal. */
   hdr: boolean;
+  /** Códec de la imagen; null si no se conoce. */
+  videoCodec: string | null;
   /** Códec del sonido; null si no tiene. */
   audioCodec: string | null;
+}
+
+/** La imagen sirve para ese formato sin volver a codificarla. */
+export function copiesVideo(
+  { videoCodec, rotated }: VideoInfo_t,
+  to: Container_t
+): boolean {
+  // WebM y MKV no guardan el giro de forma que lo entiendan los reproductores.
+  if (rotated && (to === 'webm' || to === 'mkv')) return false;
+  const common = COMMON_CODECS[to];
+  return !common || common.video.includes(videoCodec ?? '');
 }
 
 export interface VideoItem_t {

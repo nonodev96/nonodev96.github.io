@@ -187,6 +187,18 @@
               }
               <p class="note">{{ t.audio.notes[audioFormat()] }}</p>
             }
+            @case ('convert') {
+              <div>
+                <span class="label" id="video-container">{{ t.convert.format }}</span>
+                <div class="options" role="group" aria-labelledby="video-container">
+                  @for (format of containers; track format) {
+                    <button type="button" class="option" [class.is-active]="container() === format" [attr.aria-pressed]="container() === format" (click)="container.set(format)">{{ t.convert.formats[format] }}</button>
+                  }
+                </div>
+              </div>
+              <p>{{ t.convert.notes[container()] }}</p>
+              <p class="note">{{ copies() ? t.convert.copy : t.convert.encode }}</p>
+            }
             @case ('mute') {
               <p>{{ t.mute.help }}</p>
             }
@@ -220,7 +232,7 @@
             <p class="note" id="video-name-help">{{ t.names.result }} {{ sample() }}</p>
           </div>
         </div>
-        @if (task === 'trim' || task === 'mute') {
+        @if (task === 'trim' || task === 'convert' || task === 'mute') {
           <p class="note">{{ t.privacyNote }}</p>
         }
 
@@ -232,11 +244,11 @@
                       data-analytics-event="file_download" data-analytics-file-name="editor.gif" data-analytics-file-extension="gif">{{ t.download }}</button>
             }
           } @else {
-            @let kind = task === 'frames' ? 'image' : task === 'audio' ? 'audio' : v.info.container;
+            @let kind = task === 'frames' ? 'image' : task === 'audio' ? 'audio' : task === 'convert' ? container() : v.info.container;
             <button type="button" class="s-btn" [disabled]="blocked()" (click)="download()"
                     data-analytics-event="file_download" [attr.data-analytics-file-name]="'editor.' + kind" [attr.data-analytics-file-extension]="kind">{{ task === 'frames' && frameTimes().length > 1 && !tooManyFrames() ? t.downloadAll(frameTimes().length) : t.download }}</button>
           }
-          @if (task === 'trim' || task === 'mute') {
+          @if (task === 'trim' || task === 'convert' || task === 'mute') {
             <button type="button" class="s-btn s-btn--outline" [disabled]="blocked()" (click)="carryOn()">{{ t.carryOn }}</button>
           }
           @if (progress() !== null) {

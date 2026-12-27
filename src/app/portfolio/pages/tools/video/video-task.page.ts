@@ -25,11 +25,14 @@ import { VIDEO_UI } from './video.i18n';
 import {
   AUDIO_FORMATS,
   type AudioFormat_t,
+  CONTAINERS,
+  type Container_t,
   type Job_t,
   type MediaFile_t,
   type Range_t,
   type VideoErrorCode_t,
-  VideoToolError
+  VideoToolError,
+  copiesVideo
 } from './video.types';
 
 const THUMBS = 12;
@@ -49,7 +52,7 @@ type FrameType_t = keyof typeof FRAME_TYPES;
 /** Lo que hacen tanto media.ts como ffmpeg.ts. */
 type FileTools_t = Pick<
   typeof import('./media'),
-  'extractAudio' | 'muteVideo' | 'trimVideo'
+  'convertVideo' | 'extractAudio' | 'muteVideo' | 'trimVideo'
 >;
 
 interface Shot_t {
@@ -119,6 +122,14 @@ export class VideoTaskPage {
   /** Por dónde empezará de verdad el corte rápido. */
   readonly keyFrame = signal<number | null>(null);
 
+  readonly containers = CONTAINERS;
+  readonly container = signal<Container_t>('mp4');
+  /** La imagen sirve tal cual para el formato elegido. */
+  readonly copies = computed(() => {
+    const item = this.item();
+    return !!item && copiesVideo(item.info, this.container());
+  });
+
   readonly every = signal<number | null>(null);
   readonly shots = signal<Shot_t[]>([]);
   readonly shotTimes = computed(() => this.shots().map(({ time }) => time));
@@ -173,7 +184,7 @@ export class VideoTaskPage {
 
   readonly usesRange = computed(() => {
     if (this.task === 'frames') return this.every() !== null;
-    return this.task !== 'mute';
+    return this.task !== 'mute' && this.task !== 'convert';
   });
   /**
    * Con qué leer los fotogramas: los códecs del navegador o, si no bastan, FFmpeg.
@@ -190,6 +201,7 @@ export class VideoTaskPage {
       !this.frameTools() &&
       (this.task === 'frames' ||
         this.task === 'gif' ||
+        (this.task === 'convert' && !this.copies()) ||
         (this.task === 'trim' && this.exact()))
   );
   /** Algo ha fallado por el formato, y con FFmpeg puede que salga. */
@@ -199,8 +211,9 @@ export class VideoTaskPage {
   readonly offerFfmpeg = computed(() => {
     if (this.store.ffmpeg() === 'ready') return false;
     if (this.unopened() || this.tryFfmpeg()) return true;
-    const seesFrames = this.task !== 'audio' && this.task !== 'mute';
-    return !!this.item() && !this.frameTools() && seesFrames;
+    if (this.noDecode()) return true;
+    // Para saber por dónde cortar hay que ver la imagen.
+    return !!this.item() && !this.frameTools() && this.task === 'trim';
   });
   readonly noAudio = computed(() => {
     const item = this.item();
@@ -223,7 +236,10 @@ export class VideoTaskPage {
         ? `${this.baseName()}.zip`
         : this.frameName(times[0]);
     }
-    const container = this.item()?.info.container ?? 'mp4';
+    const container =
+      this.task === 'convert'
+        ? this.container()
+        : (this.item()?.info.container ?? 'mp4');
     if (this.task === 'gif') return `${this.baseName()}.gif`;
     if (this.task !== 'audio') return `${this.baseName()}.${container}`;
     // La extensión del original depende de su códec y se sabe al sacarlo.
@@ -245,6 +261,12 @@ export class VideoTaskPage {
       const item = this.item();
       this.shots.set([]);
       this.tryFfmpeg.set(false);
+      // Lo que ya es un MP4 normal se quiere en otro formato.
+      if (this.task === 'convert') {
+        const { container, videoCodec } = item?.info ?? {};
+        const done = container === 'mp4' && videoCodec === 'avc';
+        this.container.set(done ? 'webm' : 'mp4');
+      }
       this.unplayable.set(false);
       this.time.set(0);
       if (!item) return;
@@ -649,13 +671,16 @@ export class VideoTaskPage {
   }
 
   private async apply(
-    { extractAudio, muteVideo, trimVideo }: FileTools_t,
+    { convertVideo, extractAudio, muteVideo, trimVideo }: FileTools_t,
     job: Job_t
   ): Promise<MediaFile_t> {
     const item = this.item();
     if (!item) throw new VideoToolError('export');
     const { blob, info } = item;
     const { start, end } = this.range();
+    if (this.task === 'convert') {
+      return convertVideo(blob, info, this.container(), job);
+    }
     if (this.task === 'mute') return muteVideo(blob, info, job);
     if (this.task === 'audio') {
       const options = {

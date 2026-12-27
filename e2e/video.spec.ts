@@ -122,6 +122,25 @@ for (const [format, extension, signature] of [
   });
 }
 
+for (const [format, extension, codecs] of [
+  ['MP4', 'mp4', ['avc1', 'mp4a']],
+  ['MOV', 'mov', ['avc1', 'mp4a']],
+  // Son los que ya tiene: se copian.
+  ['MKV', 'mkv', ['V_VP', 'A_OPUS']]
+] as const) {
+  test(`vídeo: convierte a ${format}`, async ({ page }) => {
+    await open(page, 'convertir');
+    await page.getByRole('button', { name: format, exact: true }).click();
+    const { name, data } = await save(page);
+    expect(name).toBe(`video.${extension}`);
+    for (const codec of codecs) expect(data.includes(codec)).toBe(true);
+    // El resultado se vuelve a abrir y dura lo mismo.
+    await page.getByRole('button', { name: 'Aplicar y seguir' }).click();
+    await page.getByRole('link', { name: 'Recortar vídeo' }).click();
+    await expect(page.locator('.viewer')).toContainText('160 × 120 px · 0:03');
+  });
+}
+
 test('vídeo: quita el audio sin tocar la imagen', async ({ page }) => {
   await open(page, 'quitar-audio');
   const { name, data } = await save(page);
@@ -169,6 +188,17 @@ test('vídeo: FFmpeg hace el corte exacto de un HEVC', async ({ page }) => {
   expect(name).toBe('hevc-recortado.mp4');
   // Ya es H.264.
   expect(data.includes('avc1')).toBe(true);
+});
+
+test('vídeo: FFmpeg convierte un HEVC a WebM', async ({ page }) => {
+  await open(page, 'convertir', HEVC);
+  await page.getByRole('button', { name: 'WebM', exact: true }).click();
+  await loadFfmpeg(page);
+  const { name, data } = await save(page);
+  expect(name).toBe('hevc.webm');
+  const duration = await durationOf(page, data, 'video/webm');
+  expect(duration).toBeGreaterThan(2.9);
+  expect(duration).toBeLessThan(3.15);
 });
 
 test('vídeo: FFmpeg da los fotogramas para el GIF de un HEVC', async ({ page }) => {

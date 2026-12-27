@@ -28,6 +28,7 @@
     "@ffmpeg/ffmpeg": "^0.13.0",
     "@jsquash/avif": "^2.1.1",
     "@jsquash/webp": "^1.5.0",
+    "@mediabunny/aac-encoder": "^1.66.8",
     "@mediabunny/mp3-encoder": "^1.66.8",
     "@pdf-lib/fontkit": "1.1.1",
     "@tensorflow/tfjs-backend-wasm": "4.22.0",

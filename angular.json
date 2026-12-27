@@ -43,6 +43,7 @@
               { "glob": "avif_enc.wasm", "input": "node_modules/@jsquash/avif/codec/enc", "output": "/assets/avif" },
               { "glob": "{libheif-bundle.mjs,LICENSE}", "input": "node_modules/libheif-js/libheif-wasm", "output": "/assets/heif" },
               { "glob": "{COPYING,LICENSE}", "input": "node_modules/@mediabunny/mp3-encoder/licenses/lame", "output": "/assets/lame" },
+              { "glob": "*", "input": "node_modules/@mediabunny/aac-encoder/licenses/ffmpeg", "output": "/assets/aac" },
               { "glob": "ffmpeg-core.{js,wasm}", "input": "node_modules/@ffmpeg/core/dist/esm", "output": "/assets/ffmpeg" }
             ],
             "styles": [

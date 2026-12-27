@@ -373,6 +373,18 @@ export const GUIDES_EN: Guides_t = {
       ['Why does the fast cut start a little earlier?', 'Because the frame you chose is stored as a difference from the ones before it. The cut starts on the previous key frame so that it displays properly.']
     ]
   },
+  'video-convert': {
+    steps: [
+      'Open the video.',
+      'Choose the new format.',
+      'Download it, or apply it and carry on with another task.'
+    ],
+    faq: [
+      ['Which format should I choose?', 'MP4, unless you were asked for another one: it opens in more places than any other.'],
+      ['Does it lose quality?', 'If the picture suits the new format, it is copied as it is and nothing is lost. Otherwise it is encoded again in high quality and the difference is hard to notice. The page tells you which of the two applies.'],
+      ['Can I convert an AVI or a WMV?', 'Yes. When you open it you are offered FFmpeg (12 MB), which turns it into an MP4. Then you can download it like that or choose another format.']
+    ]
+  },
   'video-frames': {
     steps: [
       'Open the video and pause it at the moment you want.',

@@ -68,9 +68,9 @@ const es = {
     },
     video: {
       title: 'Editor de vídeo',
-      lead: 'Recorta un vídeo, saca fotogramas, pásalo a GIF o quédate con el audio. No sale del navegador.',
+      lead: 'Recorta un vídeo, conviértelo a otro formato o a GIF, saca fotogramas o quédate con el audio. No sale del navegador.',
       description:
-        'Editor de vídeo gratuito y sin registro: recorta la duración, extrae fotogramas y audio, crea GIF y quita el sonido sin subir el archivo.'
+        'Editor de vídeo gratuito y sin registro: recorta, convierte a MP4 o WebM, extrae fotogramas y audio, crea GIF y quita el sonido sin subir el archivo.'
     }
   } satisfies Record<ToolKey_t, ToolMeta_t>,
   qr: {
@@ -252,9 +252,9 @@ const en: ToolsUi_t = {
     },
     video: {
       title: 'Video editor',
-      lead: 'Trim a video, grab frames, turn it into a GIF or keep just the audio. It never leaves the browser.',
+      lead: 'Trim a video, convert it to another format or a GIF, grab frames or keep just the audio. It never leaves the browser.',
       description:
-        'Free video editor, no sign-up: trim the length, extract frames and audio, make GIFs and remove the sound without uploading your file.'
+        'Free video editor, no sign-up: trim, convert to MP4 or WebM, extract frames and audio, make GIFs and remove the sound without uploading your file.'
     }
   },
   qr: {

@@ -2,7 +2,7 @@
 
 <nn-tool-shell tool="video" [section]="section()">
   <div class="tool" [class.is-over]="dragOver()" (dragover)="onDragOver($event)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
-    <input #files id="video-files" class="s-sr-only" type="file" tabindex="-1" aria-hidden="true" accept="video/*,.mkv,.mov,.avi,.wmv,.flv,.vob" (change)="onFiles(files)">
+    <input #files id="video-files" class="s-sr-only" type="file" tabindex="-1" aria-hidden="true" [accept]="accept" (change)="onFiles(files)">
 
     @if (!item()) {
       <div class="drop">

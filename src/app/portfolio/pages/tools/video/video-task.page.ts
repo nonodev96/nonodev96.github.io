@@ -40,6 +40,12 @@ import {
 const THUMBS = 12;
 /** Veces que se intenta llegar al tamaño pedido. */
 const TRIES = 4;
+/** Lo que abre FFmpeg y muchos sistemas no reconocen como vídeo. */
+const ACCEPT = [
+  ...['video/*', '.mkv', '.mov', '.avi', '.divx', '.wmv', '.asf', '.flv', '.f4v'],
+  ...['.vob', '.mpg', '.mpeg', '.m2ts', '.mts', '.ts', '.ogv', '.3gp', '.dv'],
+  ...['.mxf', '.rm', '.rmvb', '.gif']
+].join();
 /** Más fotogramas en un ZIP no caben en la memoria de un móvil. */
 const MAX_FRAMES = 300;
 const MAX_GIF_SECONDS = 60;
@@ -97,6 +103,7 @@ export class VideoTaskPage {
     guide: `video-${this.task}` as const
   }));
   readonly item = this.store.item;
+  readonly accept = ACCEPT;
 
   readonly status = signal('');
   readonly error = signal('');

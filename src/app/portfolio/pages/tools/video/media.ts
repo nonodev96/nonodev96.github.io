@@ -107,7 +107,12 @@ export function inspect(blob: Blob): Promise<VideoInfo_t> {
         audioCodec: audio && ((await audio.getCodec()) ?? 'unknown')
       };
     } catch (error) {
-      if (error instanceof VideoToolError) throw error;
+      if (error instanceof VideoToolError) {
+        // En OGV, MPG y M2TS, Mediabunny se salta la imagen si no conoce su códec.
+        // Solo es seguro que no hay si el archivo es de sonido.
+        const isAudio = blob.type.startsWith('audio/');
+        throw isAudio ? error : new VideoToolError('unreadable');
+      }
       if (!(error instanceof UnsupportedInputFormatError)) console.warn(error);
       throw new VideoToolError('unreadable');
     }

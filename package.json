@@ -68,8 +68,8 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@angular-eslint/builder": "22.8.0",
-    "@angular-eslint/schematics": "22.8.0",
+    "@angular-eslint/builder": "22.9.0",
+    "@angular-eslint/schematics": "22.9.0",
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
@@ -82,7 +82,7 @@
     "angular-eslint": "^22.8.0",
     "eslint": "^10.17.0",
     "parse5": "8.1.1",
-    "typescript": "~6.0.3",
+    "typescript": "~7.1.2",
     "typescript-eslint": "^8.76.0"
   },
   "pnpm": {

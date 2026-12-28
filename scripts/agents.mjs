@@ -91,7 +91,7 @@ ${routes
 }
 
 const SKILL_DESCRIPTION =
-  'Find and read the articles, talks, projects and CV of Antonio Mudarra Machuca (nonodev96), and point people to the free in-browser tools of the site (PDF editor, image editor, video editor, JSON and CSV tools, regex tester, JWT decoder, code to image, QR codes, passwords, color contrast, encoders, Pomodoro, file sharing between nearby devices). Use it when someone asks about the author, about adversarial machine learning articles in Spanish or English, or for one of those tools.';
+  'Find and read the articles, talks, projects and CV of Antonio Mudarra Machuca (nonodev96), and point people to the free in-browser tools of the site (PDF editor, image editor, video editor, JSON and CSV tools, regex tester, JWT decoder, code to image, Git history of a file, QR codes, passwords, color contrast, encoders, Pomodoro, file sharing between nearby devices). Use it when someone asks about the author, about adversarial machine learning articles in Spanish or English, or for one of those tools.';
 
 const skillMd = (siteUrl) => `---
 name: nonodev96
@@ -116,7 +116,7 @@ To read many articles at once, use the feeds, which carry the full text:
 
 ## Tools
 
-The tools at ${siteUrl}/en/tools/ need a browser. Files are processed on the person's device and are not uploaded, so send the person the link to the right tool instead of asking for the file.
+The tools at ${siteUrl}/en/tools/ need a browser. Files are processed on the person's device and are not uploaded (Git history reads its file straight from GitHub), so send the person the link to the right tool instead of asking for the file.
 
 In a browser with WebMCP, every page registers \`search_site\` and \`open_page\`.
 `;

@@ -1,0 +1,111 @@
+@let t = ui();
+<nn-tool-shell tool="code" [section]="section()">
+  <form class="open" (submit)="submit($event)"
+        toolname="show_git_history" tooldescription="Show the commit history of one file hosted on GitHub, with the changes of each version, and return its latest commits." toolautosubmit>
+    <div class="address">
+      <label class="label" for="history-url">{{ t.input }}</label>
+      <input #field id="history-url" name="url" class="input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" required
+             aria-describedby="history-help history-error" [attr.aria-invalid]="error() ? true : null" [value]="address()" (input)="address.set(field.value)"
+             toolparamdescription="Address of the file on GitHub, such as https://github.com/owner/repo/blob/main/README.md">
+    </div>
+    <button type="submit" class="s-btn" [disabled]="opening()">{{ opening() ? t.opening : t.open }}</button>
+  </form>
+  <p class="note" id="history-help">{{ t.help }}</p>
+  <p class="note note--error" id="history-error" role="alert">{{ error() }}</p>
+
+  <details class="token">
+    <summary>{{ t.tokenTitle }}</summary>
+    <p class="note">{{ t.tokenHelp }}</p>
+    <label class="label" for="history-token">{{ t.token }}</label>
+    <input #secret id="history-token" class="input input--mono" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="history-token-note"
+           [value]="token()" (input)="setToken(secret.value)">
+    <p class="note" id="history-token-note">{{ t.tokenNote }}</p>
+    <a class="s-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">{{ t.tokenLink }}</a>
+  </details>
+
+  @if (commit(); as current) {
+    <section class="history" aria-labelledby="history-title">
+      <h2 id="history-title"><code>{{ file()?.path }}</code></h2>
+      <p class="note">{{ t.count(commits().length, hasMore()) }} {{ t.keys }}</p>
+
+      <div #strip class="strip">
+        @if (hasMore()) {
+          <button type="button" class="mini more" [disabled]="loadingMore()" (click)="more()">{{ loadingMore() ? t.opening : t.more }}</button>
+        }
+        <fieldset class="fieldset commits">
+          <legend class="s-sr-only">{{ t.commits }}</legend>
+          @for (item of timeline(); track item.sha) {
+            <label class="commit" [class.is-active]="item === current">
+              <input type="radio" name="history-commit" class="s-sr-only" [value]="item.sha" [checked]="item === current" (change)="select(item)">
+              <span class="commit-title">{{ item.title }}</span>
+              <span class="commit-author">
+                @if (item.avatar) {
+                  <img [src]="item.avatar" alt="" width="20" height="20" loading="lazy" referrerpolicy="no-referrer">
+                }
+                <span>{{ item.author }}</span>
+              </span>
+              <time [attr.datetime]="item.date.toISOString()">{{ day(item.date) }}</time>
+            </label>
+          }
+        </fieldset>
+      </div>
+
+      <div class="bar">
+        <div class="steps">
+          <button type="button" class="mini" [disabled]="!canGoOlder()" (click)="step(1)">← {{ t.older }}</button>
+          <button type="button" class="mini" [disabled]="index() === 0" (click)="step(-1)">{{ t.newer }} →</button>
+        </div>
+        <label class="check">
+          <input type="checkbox" [checked]="changesOnly()" (change)="changesOnly.set($any($event.target).checked)">
+          {{ t.changesOnly }}
+        </label>
+      </div>
+
+      <div class="detail">
+        <h3>{{ current.title }}</h3>
+        @if (current.body) {
+          <p class="message">{{ current.body }}</p>
+        }
+        <p class="note">
+          {{ t.by(current.author, moment(current.date)) }}
+          <a class="sha" [href]="current.url" target="_blank" rel="noopener" data-analytics-event="commit_open" [attr.aria-label]="t.onGithub(current.sha.slice(0, 7))">{{ current.sha.slice(0, 7) }}</a>
+        </p>
+        <p class="summary" role="status">
+          @if (loading()) {
+            {{ t.loading }}
+          } @else if (view(); as v) {
+            @if (v.gone) { {{ t.gone }} }
+            @else if (v.first) { {{ t.first }} }
+            @if (v.added || v.removed) {
+              <span class="plus">+{{ v.added }}</span>&ngsp;<span class="minus">−{{ v.removed }}</span>
+              <span class="s-sr-only">{{ t.summary(v.added, v.removed) }}</span>
+            } @else if (!v.gone) { {{ t.same }} }
+          }
+        </p>
+        <p class="note note--error" role="alert">{{ versionError() }}</p>
+      </div>
+
+      @if (view(); as v) {
+        <div #code class="code" tabindex="0" role="region" [attr.aria-label]="t.code" [attr.aria-busy]="loading()">
+          <div class="lines">
+            @for (item of items(); track item.id) {
+              @if ('hidden' in item) {
+                <div class="row gap">{{ t.hidden(item.hidden) }}</div>
+              } @else {
+                <div class="row" [class.is-added]="item.kind === 'added'" [class.is-removed]="item.kind === 'removed'" [class.is-new]="item.isNew"><span class="num">{{ item.line }}</span><span class="sign">{{ item.kind === 'added' ? '+' : item.kind === 'removed' ? '−' : ' ' }}</span>@for (piece of item.pieces; track $index) {<span [style.color]="colors()[piece.ink]">{{ piece.text }}</span>}</div>
+              }
+            }
+          </div>
+        </div>
+      }
+
+      <div class="s-actions">
+        <nn-copy-button [text]="view()?.text ?? ''"></nn-copy-button>
+        <button type="button" class="s-btn s-btn--outline" (click)="copyLink()">{{ linkCopied() ? t.linkCopied : t.link }}</button>
+      </div>
+      @if (quota(); as q) {
+        <p class="note">{{ t.quota(q.left, q.total) }}</p>
+      }
+    </section>
+  }
+</nn-tool-shell>

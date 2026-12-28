@@ -77,9 +77,9 @@ const es = {
     code: {
       title: 'Code Studio',
       seoTitle: 'Code Studio: herramientas para programar',
-      lead: 'Herramientas para programar: JSON, CSV, expresiones regulares, tokens JWT y capturas de código. Tus datos no salen del navegador.',
+      lead: 'Herramientas para programar: JSON, CSV, expresiones regulares, tokens JWT, capturas de código e historial de Git. Lo que pegas o abres no sale del navegador.',
       description:
-        'Herramientas para programadores, gratis y sin registro: formatea JSON, explora CSV con gráficos, prueba regex, lee JWT y convierte código en imagen.'
+        'Herramientas para programadores, gratis y sin registro: formatea JSON, explora CSV, prueba regex, lee JWT, convierte código en imagen y mira el historial de Git.'
     },
     share: {
       title: 'Compartir archivos',
@@ -361,9 +361,9 @@ const en: ToolsUi_t = {
     code: {
       title: 'Code Studio',
       seoTitle: 'Code Studio: tools for developers',
-      lead: 'Tools for developers: JSON, CSV, regular expressions, JWT tokens and code screenshots. Your data never leaves the browser.',
+      lead: 'Tools for developers: JSON, CSV, regular expressions, JWT tokens, code screenshots and Git history. What you paste or open never leaves the browser.',
       description:
-        'Free developer tools, no sign-up: format and compare JSON, explore CSV files with charts, test regex, decode JWT and turn code into images.'
+        'Free developer tools, no sign-up: format JSON, explore CSV files, test regex, decode JWT, turn code into images and browse Git history.'
     },
     share: {
       title: 'Share files',

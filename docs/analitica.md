@@ -79,6 +79,7 @@ Todos van al `dataLayer`. GTM los reenvía a GA4 con el mismo nombre, salvo
 | `filter_select` | Filtros de charlas y temas del blog. | `filter_type`, `filter_value`, `link_location` |
 | `search` | Búsqueda en el blog o en toda la web (1,2 s después de dejar de escribir). | `search_term`, `search_results`, `blog_topic` |
 | `code_copy` | Botón "Copiar" de un bloque de código o copia seleccionando. | `copy_method`, `code_language` |
+| `commit_open` | Enlace a un commit en «Historial de Git». Sin su dirección, que puede ser de un repositorio privado. | `link_location` |
 | `page_not_found` | Post que no existe. La página 404 llega como `page_type = not_found`. | `page_path` |
 | `exception` | Error de JavaScript de la propia web. | `description`, `fatal` |
 | `web_vitals` | LCP, INP, CLS, FCP y TTFB de visitantes reales. | `metric_name`, `metric_value`, `metric_rating`, `metric_id`, `debug_target` (selector del elemento culpable), `lcp_resource_ms`, `lcp_render_delay_ms`, `inp_interaction_type`, `inp_input_delay_ms`, `inp_processing_ms`, `inp_presentation_ms` |

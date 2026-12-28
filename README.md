@@ -32,7 +32,7 @@ Mi portfolio, mi blog y un puñado de herramientas que funcionan en el navegador
 Tus archivos no se suben a ningún servidor.
 
 - **Archivos**: [PDF](https://nonodev96.github.io/herramientas/editor-pdf/), [imágenes](https://nonodev96.github.io/herramientas/editor-imagenes/), [vídeo](https://nonodev96.github.io/herramientas/editor-video/) y [compartir entre dispositivos](https://nonodev96.github.io/herramientas/compartir-archivos/)
-- **Programar**: [Code Studio](https://nonodev96.github.io/herramientas/code-studio/) (JSON, CSV, regex, JWT y código a imagen) y [codificador](https://nonodev96.github.io/herramientas/codificador-base64-url/)
+- **Programar**: [Code Studio](https://nonodev96.github.io/herramientas/code-studio/) (JSON, CSV, regex, JWT, código a imagen e historial de Git) y [codificador](https://nonodev96.github.io/herramientas/codificador-base64-url/)
 - **Día a día**: [Pomodoro](https://nonodev96.github.io/herramientas/pomodoro/), [códigos QR](https://nonodev96.github.io/herramientas/generador-qr/), [contraseñas](https://nonodev96.github.io/herramientas/generador-contrasenas/) y [contraste de colores](https://nonodev96.github.io/herramientas/contraste-colores/)
 
 ## En local

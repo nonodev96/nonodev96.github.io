@@ -12,6 +12,10 @@
   --swiss-line: #d1d5db;
   --swiss-hover: #1f2937;
   --swiss-error: #b91c1c;
+  // Líneas añadidas y quitadas de un archivo.
+  --swiss-added: #dafbe1;
+  --swiss-added-ink: #116329;
+  --swiss-removed: #ffebe9;
 }
 
 :root {
@@ -30,6 +34,9 @@
     --swiss-line: #4b5058;
     --swiss-hover: #d1d5db;
     --swiss-error: #fca5a5;
+    --swiss-added: #12361f;
+    --swiss-added-ink: #7ee787;
+    --swiss-removed: #4a1d1d;
   }
 
   &:has(.swiss) {

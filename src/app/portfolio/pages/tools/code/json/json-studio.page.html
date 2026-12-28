@@ -1,0 +1,106 @@
+@let t = ui();
+<nn-tool-shell tool="code" [section]="section()">
+  <div class="options tabs" role="group" [attr.aria-label]="t.view">
+    @for (v of views; track v) {
+      <button type="button" class="option" [class.is-active]="view() === v" [attr.aria-pressed]="view() === v" (click)="view.set(v)">{{ t.views[v] }}</button>
+    }
+  </div>
+
+  <div class="s-grid">
+    <div class="s-col-6">
+      <nn-text-source fieldId="json-input" [label]="t.input" accept=".json,.geojson,.webmanifest,.txt,application/json"
+                      language="json" [error]="error(parsed())" [mark]="mark(parsed())" [(value)]="text"></nn-text-source>
+      <p class="note" role="status">{{ summary() }}</p>
+      @if (duplicates(); as paths) {
+        <p class="note note--error">{{ t.duplicates(paths) }}</p>
+      }
+    </div>
+
+    <div class="s-col-6">
+      @switch (view()) {
+        @case ('format') {
+          <nn-text-result fieldId="json-output" language="json" [label]="t.output" [text]="formatted()" fileName="json.json"></nn-text-result>
+          <div class="settings">
+            <span class="label" id="json-indent">{{ t.indent }}</span>
+            <div class="options" role="group" aria-labelledby="json-indent">
+              @for (i of indents; track i) {
+                <button type="button" class="option" [class.is-active]="indent() === i" [attr.aria-pressed]="indent() === i" (click)="indent.set(i)">{{ t.indents[i] }}</button>
+              }
+            </div>
+            <label class="check">
+              <input type="checkbox" [checked]="sort()" (change)="sort.set($any($event.target).checked)">
+              {{ t.sort }}
+            </label>
+          </div>
+        }
+        @case ('tree') {
+          <div class="head"><label class="label" for="json-query">{{ t.query }}</label></div>
+          <input id="json-query" class="input input--mono" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 aria-describedby="json-query-help" [attr.aria-invalid]="matches() === null ? true : null"
+                 [value]="query()" (input)="query.set($any($event.target).value)">
+          <p class="note" id="json-query-help">{{ t.queryHelp }}</p>
+          <p class="note" role="status" [class.note--error]="matches() === null">{{ found() }}</p>
+          @if (matches()?.length) {
+            <div class="found">
+              <nn-text-result fieldId="json-found" language="json" [label]="t.output" [text]="foundText()" fileName="json.json"></nn-text-result>
+            </div>
+          }
+          @if (parsed().root; as root) {
+            <nn-json-tree class="tree" [root]="root" (picked)="query.set($event)"></nn-json-tree>
+          }
+        }
+        @case ('compare') {
+          <nn-text-source fieldId="json-other" [label]="t.other" accept=".json,.geojson,.webmanifest,.txt,application/json"
+                          language="json" [error]="error(other())" [mark]="mark(other())" [(value)]="otherText"></nn-text-source>
+        }
+        @case ('convert') {
+          <nn-text-result fieldId="json-converted" [language]="target() === 'csv' ? 'plaintext' : target()" [label]="t.targets[target()]" [text]="converted().text" [fileName]="'json.' + extensions[target()]"></nn-text-result>
+          <div class="settings">
+            <span class="label" id="json-target">{{ t.target }}</span>
+            <div class="options" role="group" aria-labelledby="json-target">
+              @for (kind of targets; track kind) {
+                <button type="button" class="option" [class.is-active]="target() === kind" [attr.aria-pressed]="target() === kind" (click)="target.set(kind)">{{ t.targets[kind] }}</button>
+              }
+            </div>
+            @if (target() === 'csv') {
+              <p class="note">{{ t.csvHelp }}</p>
+            }
+            <p class="note note--error" role="status">{{ converted().failed ? t.convertError : '' }}</p>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  @if (view() === 'compare') {
+    <div class="block">
+      <h2>{{ t.changes }}</h2>
+      @if (changes(); as list) {
+        <p role="status">{{ list.length ? t.summary(count('added'), count('removed'), count('changed')) : t.same }}</p>
+        @if (list.length) {
+          <div class="scroll changes" tabindex="0" role="region" [attr.aria-label]="t.changes">
+            <table class="table">
+              <thead>
+                <tr><th scope="col">{{ t.change }}</th><th scope="col">{{ t.path }}</th><th scope="col">{{ t.before }}</th><th scope="col">{{ t.after }}</th></tr>
+              </thead>
+              <tbody>
+                @for (change of list.slice(0, limit()); track $index) {
+                  <tr>
+                    <td>{{ t.kinds[change.kind] }}</td>
+                    <td><code>{{ change.path }}</code></td>
+                    <td><code>{{ short(change.before) }}</code></td>
+                    <td><code>{{ short(change.after) }}</code></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (list.length > limit()) {
+            <button type="button" class="mini" (click)="limit.set(limit() + 200)">{{ t.more }}</button>
+          }
+        }
+      }
+      <p class="note">{{ t.compareHelp }}</p>
+    </div>
+  }
+</nn-tool-shell>

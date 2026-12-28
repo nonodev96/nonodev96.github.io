@@ -24,7 +24,8 @@ export const TOOL_KEYS = [
   'encoder',
   'pdf',
   'image',
-  'video'
+  'video',
+  'code'
 ] as const;
 
 export type ToolKey_t = (typeof TOOL_KEYS)[number];
@@ -92,7 +93,8 @@ export const TOOL_PATHS: Record<Lang_t, Record<ToolKey_t, string>> = {
     encoder: 'codificador-base64-url',
     pdf: 'editor-pdf',
     image: 'editor-imagenes',
-    video: 'editor-video'
+    video: 'editor-video',
+    code: 'code-studio'
   },
   en: {
     pomodoro: 'pomodoro',
@@ -102,7 +104,8 @@ export const TOOL_PATHS: Record<Lang_t, Record<ToolKey_t, string>> = {
     encoder: 'base64-url-encoder',
     pdf: 'pdf-editor',
     image: 'image-editor',
-    video: 'video-editor'
+    video: 'video-editor',
+    code: 'code-studio'
   }
 };
 
@@ -241,6 +244,29 @@ export const VIDEO_TASK_PATHS: Record<Lang_t, Record<VideoTask_t, string>> = {
   }
 };
 
+/** Herramientas de Code Studio, en el orden en que se listan. */
+export const CODE_TASKS = ['json', 'csv', 'regex', 'jwt', 'image'] as const;
+
+export type CodeTask_t = (typeof CODE_TASKS)[number];
+
+/** Ruta de cada una por idioma, dentro de la herramienta `code`. */
+export const CODE_TASK_PATHS: Record<Lang_t, Record<CodeTask_t, string>> = {
+  es: {
+    json: 'json-studio',
+    csv: 'csv-studio',
+    regex: 'probador-regex',
+    jwt: 'lector-jwt',
+    image: 'codigo-a-imagen'
+  },
+  en: {
+    json: 'json-studio',
+    csv: 'csv-studio',
+    regex: 'regex-tester',
+    jwt: 'jwt-decoder',
+    image: 'code-to-image'
+  }
+};
+
 /** Prefijo de URL de cada idioma. */
 export const LANG_PREFIX: Record<Lang_t, string> = { es: '', en: '/en' };
 
@@ -268,6 +294,11 @@ export function imageTaskPath(lang: Lang_t, task: ImageTask_t): string {
 /** URL absoluta (desde la raíz) de una tarea del editor de vídeo. */
 export function videoTaskPath(lang: Lang_t, task: VideoTask_t): string {
   return `${toolPath(lang, 'video')}/${VIDEO_TASK_PATHS[lang][task]}`;
+}
+
+/** URL absoluta (desde la raíz) de una herramienta de Code Studio. */
+export function codeTaskPath(lang: Lang_t, task: CodeTask_t): string {
+  return `${toolPath(lang, 'code')}/${CODE_TASK_PATHS[lang][task]}`;
 }
 
 /**
@@ -320,6 +351,10 @@ export function translateUrl(url: string, to: Lang_t): string {
         (k) => VIDEO_TASK_PATHS[from][k] === tail[1]
       );
       if (task) return videoTaskPath(to, task);
+    }
+    if (tool === 'code') {
+      const task = CODE_TASKS.find((k) => CODE_TASK_PATHS[from][k] === tail[1]);
+      if (task) return codeTaskPath(to, task);
     }
     return tool ? toolPath(to, tool) : pagePath(to, 'tools');
   }

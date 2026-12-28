@@ -48,7 +48,7 @@ export async function registerSiteTools(
   await registerTool(document, {
     name: 'search_site',
     description:
-      'Search the pages of this website: blog articles, talks, projects, CV and online tools (PDF, image and video editors, QR codes, passwords, Pomodoro...). Returns title, URL and description of each match. Pages exist in Spanish and in English (under /en/).',
+      'Search the pages of this website: blog articles, talks, projects, CV and online tools (PDF, image and video editors, JSON, CSV, regex, QR codes, passwords, Pomodoro...). Returns title, URL and description of each match. Pages exist in Spanish and in English (under /en/).',
     inputSchema: {
       type: 'object',
       properties: {

@@ -15,7 +15,7 @@ const SHELL = '404.html';
 const LIGHT = ['pomodoro', 'generador-qr', 'generador-contrasenas', 'contraste-colores', 'codificador-base64-url'];
 
 /**
- * Lo que los editores de PDF, imágenes y vídeo piden desde el código. Los mapas de
+ * Lo que los editores y Code Studio piden desde el código. Los mapas de
  * caracteres de pdf.js, que casi ningún PDF necesita, se guardan al usarlos.
  */
 const ASSETS = [
@@ -23,7 +23,9 @@ const ASSETS = [
   'assets/pdfjs/{standard_fonts,wasm}/*',
   'assets/{avif,webp,heif,tfjs}/*.{wasm,mjs}',
   'assets/models/u2netp/*',
-  'assets/fonts/**/*.woff2'
+  'assets/fonts/**/*.woff2',
+  // Los colores de las capturas de código y los estilos de su editor.
+  '{prism.js,monaco.css}'
 ];
 
 const FILE_RE = /(?<=["'`/])[\w-]+-[\w-]{8}\.(?:js|css)(?=["'`])/g;

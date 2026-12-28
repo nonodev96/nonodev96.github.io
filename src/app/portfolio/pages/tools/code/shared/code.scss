@@ -1,0 +1,107 @@
+// Piezas comunes de Code Studio. Van después de tools.scss.
+.tabs {
+  margin-bottom: 2.5rem;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  // Lo mismo con botones que sin ellos, para que las dos columnas queden a la par.
+  min-height: 2.25rem;
+  margin-bottom: 0.5rem;
+
+  .label {
+    margin: 0;
+  }
+}
+
+.mini {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--swiss-ink);
+  border-radius: 0;
+  background: var(--swiss-bg);
+  color: var(--swiss-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--swiss-soft);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+
+textarea.input {
+  min-height: 24rem;
+  font-family: var(--swiss-mono);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.input--mono {
+  font-family: var(--swiss-mono);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.5rem 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.block {
+  margin-top: 3rem;
+
+  > h2 {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+  }
+}
+
+code {
+  font-family: var(--swiss-mono);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+// Las tablas anchas se desplazan dentro de su caja, no con la página.
+.scroll {
+  overflow: auto;
+  border: 1px solid var(--swiss-line);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th,
+  td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--swiss-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--swiss-paper);
+    white-space: nowrap;
+  }
+
+  .is-number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}

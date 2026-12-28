@@ -3,6 +3,8 @@ import type { AlgorithmKey_t } from './encoder/encoder';
 
 interface ToolMeta_t {
   title: string;
+  /** Para buscadores, si el título no dice bastante por sí solo. */
+  seoTitle?: string;
   /** Resumen visible en el listado y bajo el título. */
   lead: string;
   /** Descripción para buscadores. */
@@ -15,7 +17,7 @@ const es = {
   title: 'Herramientas',
   lead: 'Utilidades pequeñas para el día a día. Funcionan en tu navegador: lo que escribes no se envía a ningún servidor.',
   description:
-    'Herramientas gratuitas de Antonio Mudarra que funcionan en el navegador: Pomodoro, códigos QR, contraseñas, contraste, codificador y editores de PDF, imágenes y vídeo.',
+    'Herramientas gratuitas de Antonio Mudarra que funcionan en el navegador: Pomodoro, códigos QR, contraseñas, contraste, JSON, CSV y editores de PDF, imágenes y vídeo.',
   listTitle: 'Listado de herramientas',
   back: 'Todas las herramientas',
   copy: 'Copiar',
@@ -71,8 +73,15 @@ const es = {
       lead: 'Recorta un vídeo, comprímelo, conviértelo a otro formato o a GIF, saca fotogramas o quédate con el audio. No sale del navegador.',
       description:
         'Editor de vídeo gratuito y sin registro: recorta, comprime, convierte a MP4 o WebM, saca fotogramas y audio y crea GIF sin subir el archivo.'
+    },
+    code: {
+      title: 'Code Studio',
+      seoTitle: 'Code Studio: herramientas para programar',
+      lead: 'Herramientas para programar: JSON, CSV, expresiones regulares, tokens JWT y capturas de código. Tus datos no salen del navegador.',
+      description:
+        'Herramientas para programadores, gratis y sin registro: formatea JSON, explora CSV con gráficos, prueba regex, lee JWT y convierte código en imagen.'
     }
-  } satisfies Record<ToolKey_t, ToolMeta_t>,
+  } as Record<ToolKey_t, ToolMeta_t>,
   qr: {
     type: 'Contenido',
     types: { text: 'Enlace o texto', wifi: 'WiFi' },
@@ -199,7 +208,7 @@ const en: ToolsUi_t = {
   title: 'Tools',
   lead: 'Small everyday utilities. They run in your browser: nothing you type is sent to a server.',
   description:
-    'Free tools by Antonio Mudarra that run in your browser: Pomodoro timer, QR codes, passwords, color contrast, text encoder, and PDF, image and video editors.',
+    'Free tools by Antonio Mudarra that run in your browser: Pomodoro timer, QR codes, passwords, color contrast, JSON, CSV, and PDF, image and video editors.',
   listTitle: 'Tool list',
   back: 'All tools',
   copy: 'Copy',
@@ -255,6 +264,13 @@ const en: ToolsUi_t = {
       lead: 'Trim a video, compress it, convert it to another format or a GIF, grab frames or keep just the audio. It never leaves the browser.',
       description:
         'Free video editor, no sign-up: trim, compress, convert to MP4 or WebM, extract frames and audio and make GIFs without uploading your file.'
+    },
+    code: {
+      title: 'Code Studio',
+      seoTitle: 'Code Studio: tools for developers',
+      lead: 'Tools for developers: JSON, CSV, regular expressions, JWT tokens and code screenshots. Your data never leaves the browser.',
+      description:
+        'Free developer tools, no sign-up: format and compare JSON, explore CSV files with charts, test regex, decode JWT and turn code into images.'
     }
   },
   qr: {

@@ -1,6 +1,7 @@
 import type { Route, Routes, UrlSegment } from '@angular/router';
 
 import {
+  CODE_TASK_PATHS,
   CV_SECTIONS,
   IMAGE_TASKS,
   IMAGE_TASK_PATHS,
@@ -24,6 +25,7 @@ import { PortfolioLayoutComponent } from '@app/portfolio/layout/portfolio-layout
 function portfolioRoutes(lang: Lang_t): Route {
   const path = PAGE_PATHS[lang];
   const tool = TOOL_PATHS[lang];
+  const code = CODE_TASK_PATHS[lang];
   return {
     path: LANG_PREFIX[lang].slice(1),
     component: PortfolioLayoutComponent,
@@ -179,6 +181,48 @@ function portfolioRoutes(lang: Lang_t): Route {
             (m) => m.VideoTaskPage
           )
       })),
+      {
+        path: `${path.tools}/${tool.code}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/code/code-home.page').then(
+            (m) => m.CodeHomePage
+          )
+      },
+      {
+        path: `${path.tools}/${tool.code}/${code.json}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/code/json/json-studio.page').then(
+            (m) => m.JsonStudioPage
+          )
+      },
+      {
+        path: `${path.tools}/${tool.code}/${code.csv}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/code/csv/csv-studio.page').then(
+            (m) => m.CsvStudioPage
+          )
+      },
+      {
+        path: `${path.tools}/${tool.code}/${code.regex}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/code/regex/regex.page').then(
+            (m) => m.RegexPage
+          )
+      },
+      {
+        path: `${path.tools}/${tool.code}/${code.jwt}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/code/jwt/jwt.page').then(
+            (m) => m.JwtPage
+          )
+      },
+      {
+        path: `${path.tools}/${tool.code}/${code.image}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/code/image/code-image.page').then(
+            (m) => m.CodeImagePage
+          )
+      },
       {
         path: '**',
         loadComponent: () =>

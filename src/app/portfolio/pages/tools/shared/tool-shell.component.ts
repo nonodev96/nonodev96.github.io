@@ -18,6 +18,8 @@ import { ToolGuideComponent } from './tool-guide.component';
 
 export interface ToolSection_t {
   title: string;
+  /** Para buscadores, si el título no dice bastante por sí solo. */
+  seoTitle?: string;
   lead: string;
   description: string;
   path: string;
@@ -36,7 +38,8 @@ const CATEGORIES: Record<ToolKey_t, string> = {
   encoder: 'DeveloperApplication',
   pdf: 'BusinessApplication',
   image: 'MultimediaApplication',
-  video: 'MultimediaApplication'
+  video: 'MultimediaApplication',
+  code: 'DeveloperApplication'
 };
 
 /** Marco común de una herramienta: título, metadatos y enlace al listado. */
@@ -95,10 +98,10 @@ export class ToolShellComponent implements OnInit {
   ngOnInit(): void {
     const section = this.section();
     const item = this.ui().items[this.tool()];
-    const { title, description } = section ?? item;
+    const { title, seoTitle = title, description } = section ?? item;
     const path = this.i18n.toolPath(this.tool());
     const seo: Seo_t = {
-      title,
+      title: seoTitle,
       description,
       path: section?.path ?? path,
       image: ogImagePath(path),

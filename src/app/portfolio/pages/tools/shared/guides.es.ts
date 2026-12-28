@@ -160,6 +160,7 @@ export const GUIDES_ES: Guides_t = {
     ],
     faq: [
       ['¿JPG o PNG?', 'JPG para páginas con fotos, porque ocupa menos. PNG para texto, tablas y dibujos, que quedan más nítidos.'],
+      ['¿Cómo hago que quepa una línea muy larga?', 'Elige un ancho fijo, como 80 caracteres: las líneas que no caben se parten, y todas tus capturas quedan igual de anchas.'],
       ['¿Qué resolución elijo?', '96 ppp para verla en pantalla, 150 ppp para compartirla con buena lectura y 300 ppp para imprimirla.']
     ]
   },
@@ -440,6 +441,77 @@ export const GUIDES_ES: Guides_t = {
     faq: [
       ['¿Pierde calidad la imagen?', 'No. Se copia tal cual y solo se deja fuera el sonido, por eso tarda tan poco.'],
       ['¿Se puede recuperar el sonido después?', 'No desde el archivo nuevo: el audio no se silencia, se elimina. Conserva el original si lo vas a necesitar.']
+    ]
+  },
+  code: {
+    steps: [
+      'Elige la herramienta: JSON, CSV, regex, JWT o código a imagen.',
+      'Pega tu texto, abre un archivo o arrástralo encima. Hay un ejemplo para probar.',
+      'Mira el resultado, que cambia al escribir, y cópialo o descárgalo.'
+    ],
+    faq: [
+      ['¿Se envían mis datos a algún servidor?', 'No. Todo se hace en tu navegador, así que puedes usarlo con datos de trabajo. Al cerrar la página no queda nada guardado.'],
+      ['¿Hay límite de tamaño?', 'Se abren archivos de hasta 100 MB, según la memoria del dispositivo. Los textos largos no se enseñan enteros, pero se usan completos.'],
+      ['¿Funciona sin conexión?', 'Sí, lo que ya hayas usado. Si instalas la web como aplicación, se guardan todas las herramientas.']
+    ]
+  },
+  'code-json': {
+    steps: [
+      'Pega el JSON o abre un archivo. Si tiene un error, verás la línea y el motivo.',
+      'Elige qué hacer: formatearlo, explorarlo en árbol, compararlo con otro o convertirlo.',
+      'Copia el resultado o descárgalo.'
+    ],
+    faq: [
+      ['¿Cambia mis números o el orden de las claves?', 'No. Los identificadores largos conservan todas sus cifras y las claves siguen donde estaban, salvo que pidas ordenarlas.'],
+      ['¿Qué rutas entiende el buscador?', 'Las habituales de JSONPath: $.a.b, [0], [-1] para el último, [*] para todos y ..clave para buscar en cualquier nivel. No admite filtros.'],
+      ['¿Cómo hace los tipos de TypeScript?', 'Mira todos los elementos de cada lista: si una clave falta en alguno, la marca como opcional, y si tiene valores de varios tipos, los une.']
+    ]
+  },
+  'code-csv': {
+    steps: [
+      'Abre un CSV o pega los datos. El separador se detecta solo.',
+      'Limpia lo que sobre, busca y ordena pulsando el nombre de una columna.',
+      'Haz un gráfico o descarga la tabla en CSV, TSV o JSON.'
+    ],
+    faq: [
+      ['¿Entiende los decimales con coma?', 'Sí. Cada columna se lee entera antes de decidir si 1.234,5 y 1,234.5 llevan coma decimal o de millares.'],
+      ['¿Se ven bien las tildes de un CSV de Excel?', 'Sí, aunque no esté en UTF-8. Y los que se descargan de aquí llevan la marca que Excel necesita para enseñarlas bien.'],
+      ['¿Puedo abrir archivos .xlsx?', 'No. En Excel o en Hojas de cálculo, guarda antes la hoja como CSV.']
+    ]
+  },
+  'code-regex': {
+    steps: [
+      'Escribe la expresión, sin las barras, y marca las opciones.',
+      'Pega el texto de prueba: las coincidencias salen marcadas y sus grupos, en la tabla.',
+      'Si quieres sustituir, escribe por qué y copia el resultado.'
+    ],
+    faq: [
+      ['¿Sirve para Python, Java o PHP?', 'Usa las reglas de JavaScript. Lo básico es igual en todos, pero cambian detalles: en Python, por ejemplo, un grupo con nombre es (?P<nombre>…).'],
+      ['¿Por qué dice que tarda demasiado?', 'Hay expresiones, como (a+)+$, que prueban millones de caminos antes de rendirse. A los dos segundos se para. En un servidor, eso mismo puede dejarlo bloqueado.']
+    ]
+  },
+  'code-jwt': {
+    steps: [
+      'Pega el token. Si lleva «Bearer» delante, no hace falta quitarlo.',
+      'Mira su contenido y si sigue en vigor.',
+      'Para saber si es auténtico, escribe la clave y comprueba la firma.'
+    ],
+    faq: [
+      ['¿Es seguro pegar aquí un token?', 'No sale del navegador ni se guarda. Aun así, un token en vigor es como una contraseña: no lo compartas ni lo dejes en una captura.'],
+      ['¿Leerlo significa que es válido?', 'No. El contenido de un JWT lo puede leer y escribir cualquiera; lo que demuestra quién lo hizo es la firma.'],
+      ['¿Qué firmas comprueba?', 'HS256, HS384 y HS512 con la clave secreta, y las familias RS, PS y ES con la clave pública en PEM (BEGIN PUBLIC KEY), JWK o JWKS.']
+    ]
+  },
+  'code-image': {
+    steps: [
+      'Pega el código o abre un archivo. Si solo quieres unas líneas, selecciónalas.',
+      'Elige el tema, el fondo y el margen.',
+      'Descarga la imagen en PNG o cópiala para pegarla donde quieras.'
+    ],
+    faq: [
+      ['¿Cómo hago que quepa una línea muy larga?', 'Elige un ancho fijo, como 80 caracteres: las líneas que no caben se parten, y todas tus capturas quedan igual de anchas.'],
+      ['¿Qué resolución elijo?', '2× se ve nítida en casi cualquier pantalla. Usa 3× para proyectarla o imprimirla.'],
+      ['¿Se puede leer el código con un lector de pantalla?', 'En una imagen, no. Al publicarla, pon el código en el texto alternativo o junto a ella, y así también se podrá copiar.']
     ]
   }
 };

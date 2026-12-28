@@ -49,7 +49,9 @@ const durationOf = (page: Page, data: Buffer, type: string) =>
 
 function expectColor(pixels: Buffer, color: number[]) {
   // Al comprimir, los colores no quedan exactos.
-  color.forEach((value, i) => expect(Math.abs(pixels[i] - value)).toBeLessThan(40));
+  color.forEach((value, i) => {
+    expect(Math.abs(pixels[i] - value)).toBeLessThan(40);
+  });
 }
 
 test('vídeo: el corte rápido empieza en el fotograma clave anterior', async ({ page }) => {
@@ -91,6 +93,7 @@ test('vídeo: saca el fotograma que se ve y uno cada segundo', async ({ page }) 
   await expect(page.getByText('Saldrán 3 imágenes.')).toBeVisible();
   const zip = await save(page);
   expect(zip.name).toBe('video-fotogramas.zip');
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: es la firma de cada archivo del ZIP.
   expect(zip.data.toString('latin1').match(/PK\x01\x02/g)).toHaveLength(3);
 });
 

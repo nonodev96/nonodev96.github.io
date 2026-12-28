@@ -22,6 +22,7 @@ $icons: (
 
 .bi::before {
   display: inline-block;
+  // biome-ignore lint/a11y/useGenericFontNames: ninguna otra fuente tiene los iconos.
   font-family: bootstrap-icons !important;
   font-style: normal;
   font-weight: normal !important;

@@ -8,6 +8,7 @@
  *  - Lo demás se guarda al usarlo.
  *  - Con la web instalada como app, OfflineService pide guardarlo todo.
  */
+// biome-ignore lint/correctness/noUnusedVariables: al cambiar, el navegador instala el nuevo.
 const VERSION = '__VERSION__';
 const SHELL = '/404.html';
 /** Lo que se guarda al instalarse. */

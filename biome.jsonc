@@ -1,0 +1,71 @@
+// Reparto con ESLint, para que ninguno contradiga al otro:
+//  - Biome da formato a todo, menos al HTML, y ordena los import.
+//  - ESLint revisa src/**/*.ts y las plantillas, con las reglas de Angular.
+//  - Biome revisa lo que ESLint no mira: estilos, scripts, pruebas y JSON.
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    // Sin HTML: Biome no entiende las plantillas de Angular y descoloca los
+    // bloques @if, @for y @switch.
+    "includes": [
+      "**/*.ts",
+      "**/*.js",
+      "**/*.mjs",
+      "**/*.json",
+      "**/*.jsonc",
+      "**/*.css",
+      "**/*.scss",
+      // Generados por otras herramientas.
+      "!src/assets/models",
+      "!docs/gtm-contenedor.json"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "trailingCommas": "none"
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "linter": {
+    // El TypeScript de Angular es de ESLint. Aquí, además, useImportType
+    // rompería la inyección de dependencias.
+    "includes": ["**", "!src/**/*.ts"],
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noImportantStyles": "off",
+        // TypeScript pide los corchetes en process.env['X'].
+        "useLiteralKeys": "off"
+      },
+      "correctness": {
+        // ::ng-deep es de Angular.
+        "noUnknownPseudoElement": {
+          "level": "error",
+          "options": {
+            "ignore": ["ng-deep"]
+          }
+        }
+      },
+      "style": {
+        "noDescendingSpecificity": "off",
+        "noNonNullAssertion": "off"
+      }
+    }
+  }
+}

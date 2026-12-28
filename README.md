@@ -2,10 +2,11 @@
 
 ---
 
-Code style: **angular-eslint**
+Code style: **angular-eslint** (Angular) y **Biome** (formato, y revisión de estilos, scripts y pruebas)
 
 ```bash
 pnpm lint-fix
+pnpm format        # da formato y ordena los import; pnpm format-check solo lo comprueba
 ```
 
 ## Idiomas

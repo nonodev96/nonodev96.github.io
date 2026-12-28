@@ -7,13 +7,7 @@ export type Lang_t = 'es' | 'en';
 export const LANGS: readonly Lang_t[] = ['es', 'en'];
 
 export type PageKey_t =
-  | 'home'
-  | 'projects'
-  | 'workshops'
-  | 'blog'
-  | 'cv'
-  | 'tools'
-  | 'search';
+  'home' | 'projects' | 'workshops' | 'blog' | 'cv' | 'tools' | 'search';
 
 /** Herramientas de /herramientas, en el orden en que se listan. */
 export const TOOL_KEYS = [

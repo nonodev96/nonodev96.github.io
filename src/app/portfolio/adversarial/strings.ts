@@ -3,7 +3,8 @@ const es = {
   play: 'Reproducir',
   pause: 'Pausa',
   reset: 'Reiniciar',
-  noWebgl: 'Tu navegador no puede mostrar esta animación (WebGL no disponible).',
+  noWebgl:
+    'Tu navegador no puede mostrar esta animación (WebGL no disponible).',
 
   evasion: {
     classes: ['perro', 'gato', 'zorro'],
@@ -85,13 +86,13 @@ const es = {
     },
     notes: {
       none: 'Cada entrada atacada (roja y deformada) provoca una respuesta equivocada.',
-      detector: 'Las entradas sospechosas se disuelven antes de llegar al modelo.',
+      detector:
+        'Las entradas sospechosas se disuelven antes de llegar al modelo.',
       preprocessor:
         'La limpieza deshace la mayoría de los ataques antes de que el modelo los vea.',
       trainer:
         'El modelo aprendió con ejemplos atacados y resiste la mayoría de ellos.',
-      transformer:
-        'El modelo original se sustituye por una versión reforzada.',
+      transformer: 'El modelo original se sustituye por una versión reforzada.',
       postprocessor:
         'La respuesta pierde los detalles que la rodean. No evita los errores: dificulta que alguien aprenda del modelo.'
     }

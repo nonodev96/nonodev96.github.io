@@ -1,9 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  type OnInit,
   computed,
-  inject
+  inject,
+  type OnInit
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ContactButtonComponent } from '@app/portfolio/components/contact-button/contact-button.component';

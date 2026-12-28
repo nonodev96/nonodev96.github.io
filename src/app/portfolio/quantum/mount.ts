@@ -6,10 +6,7 @@ import type { STRINGS } from './strings';
 import type { MountWidget } from './widgets';
 
 export type QuantumConfig =
-  | BlochConfig
-  | CircuitConfig
-  | EntanglementConfig
-  | InterferenceConfig;
+  BlochConfig | CircuitConfig | EntanglementConfig | InterferenceConfig;
 
 /** Monta la animación que pide cada bloque. Va aparte porque arrastra Three.js. */
 export const mountQuantum =

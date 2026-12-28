@@ -5,6 +5,4 @@ export type CodecRequest_t =
   | { kind: 'heic'; bytes: ArrayBuffer };
 
 export type CodecResponse_t =
-  | { bytes: ArrayBuffer }
-  | { pixels: ImageData }
-  | { error: string };
+  { bytes: ArrayBuffer } | { pixels: ImageData } | { error: string };

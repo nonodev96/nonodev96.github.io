@@ -2,11 +2,11 @@ import * as THREE from 'three';
 
 import { COLORS } from '../quantum/three-kit';
 import {
-  Beads,
-  type Example,
   answerPoint,
+  Beads,
   choices,
   duration,
+  type Example,
   exploreTerrain,
   gaussian,
   learn,
@@ -17,7 +17,7 @@ import {
   toolbar
 } from './scene-kit';
 import type { Strings } from './strings';
-import { Terrain, place } from './terrain';
+import { place, Terrain } from './terrain';
 
 type Mode = 'clean' | 'degrade' | 'backdoor';
 

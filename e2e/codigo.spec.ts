@@ -6,27 +6,40 @@ import { downloaded, expect, readImage, test } from './test';
 // herramienta con el campo de texto. El editor se prueba en editor.spec.ts.
 test.use({ isMobile: true, hasTouch: true });
 
-const open = (page: Page, tool: string) => page.goto(`/herramientas/code-studio/${tool}/`);
-const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
+const open = (page: Page, tool: string) =>
+  page.goto(`/herramientas/code-studio/${tool}/`);
+const press = (page: Page, name: string) =>
+  page.getByRole('button', { name, exact: true }).click();
 
-test('Code Studio: la portada lleva a cada herramienta y se cambia de idioma', async ({ page }) => {
+test('Code Studio: la portada lleva a cada herramienta y se cambia de idioma', async ({
+  page
+}) => {
   await page.goto('/herramientas/');
   await page.getByRole('link', { name: /Code Studio/ }).click();
   await expect(page.locator('.card')).toHaveCount(5);
   await page.locator('.card', { hasText: 'Lector de JWT' }).click();
   await expect(page).toHaveURL(/\/code-studio\/lector-jwt\/$/);
-  await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href', /\/en\/tools\/code-studio\/jwt-decoder\/$/);
+  await expect(page.locator('link[hreflang=en]')).toHaveAttribute(
+    'href',
+    /\/en\/tools\/code-studio\/jwt-decoder\/$/
+  );
 });
 
-test('JSON: formatea sin tocar los números ni el orden y dice dónde falla', async ({ page }) => {
+test('JSON: formatea sin tocar los números ni el orden y dice dónde falla', async ({
+  page
+}) => {
   await open(page, 'json-studio');
   const input = page.locator('#json-input');
   const output = page.locator('#json-output');
   await input.fill('{"b":12345678901234567890,"2":1.0,"1":"\\u00f1"}');
-  await expect(output).toHaveValue('{\n  "b": 12345678901234567890,\n  "2": 1.0,\n  "1": "\\u00f1"\n}');
+  await expect(output).toHaveValue(
+    '{\n  "b": 12345678901234567890,\n  "2": 1.0,\n  "1": "\\u00f1"\n}'
+  );
   await page.getByLabel('Ordenar las claves').check();
   await press(page, 'Minificar');
-  await expect(output).toHaveValue('{"1":"\\u00f1","2":1.0,"b":12345678901234567890}');
+  await expect(output).toHaveValue(
+    '{"1":"\\u00f1","2":1.0,"b":12345678901234567890}'
+  );
   const error = page.locator('#json-input-error');
   for (const [text, message] of [
     ['{\n  "a": 1,\n}', 'Línea 2, columna 9: sobra la coma'],
@@ -47,7 +60,9 @@ test('JSON: formatea sin tocar los números ni el orden y dice dónde falla', as
 test('JSON: explora, compara y convierte', async ({ page }) => {
   await open(page, 'json-studio');
   const input = page.locator('#json-input');
-  await input.fill('{"libros":[{"id":1,"autor":{"nombre":"Ana"}},{"id":2,"nota":null}]}');
+  await input.fill(
+    '{"libros":[{"id":1,"autor":{"nombre":"Ana"}},{"id":2,"nota":null}]}'
+  );
 
   await press(page, 'Explorar');
   await page.locator('#json-query').fill('..nombre');
@@ -58,29 +73,42 @@ test('JSON: explora, compara y convierte', async ({ page }) => {
   await expect(page.getByText('La ruta no está bien escrita')).toBeVisible();
   await press(page, 'Desplegar todo');
   await page.getByRole('button', { name: 'nombre', exact: true }).click();
-  await expect(page.locator('#json-query')).toHaveValue('$.libros[0].autor.nombre');
+  await expect(page.locator('#json-query')).toHaveValue(
+    '$.libros[0].autor.nombre'
+  );
 
   await press(page, 'Comparar');
-  await page.locator('#json-other').fill('{"libros":[{"autor":{"nombre":"Eva"},"id":1.0},{"id":2}],"n":1}');
-  await expect(page.getByText('1 añadido, 1 quitado y 1 cambiado.')).toBeVisible();
+  await page
+    .locator('#json-other')
+    .fill('{"libros":[{"autor":{"nombre":"Eva"},"id":1.0},{"id":2}],"n":1}');
+  await expect(
+    page.getByText('1 añadido, 1 quitado y 1 cambiado.')
+  ).toBeVisible();
   await expect(page.locator('.changes tbody tr')).toHaveCount(3);
 
   await press(page, 'Convertir');
   const converted = page.locator('#json-converted');
-  await expect(converted).toHaveValue('libros:\n  - id: 1\n    autor:\n      nombre: Ana\n  - id: 2\n    nota: null\n');
+  await expect(converted).toHaveValue(
+    'libros:\n  - id: 1\n    autor:\n      nombre: Ana\n  - id: 2\n    nota: null\n'
+  );
   await press(page, 'CSV');
   await expect(converted).toHaveValue(/^libros\r?\n/);
   await press(page, 'TypeScript');
-  await expect(converted).toHaveValue(/id: number;\n {2}autor\?: Autor;\n {2}nota\?: null;/);
+  await expect(converted).toHaveValue(
+    /id: number;\n {2}autor\?: Autor;\n {2}nota\?: null;/
+  );
   await input.fill('[{"a":1,"b":{"c":"x, y"}},{"a":2}]');
   await press(page, 'CSV');
   await expect(converted).toHaveValue(/^a,b\.c\r?\n1,"x, y"\r?\n2,\r?\n$/);
 });
 
-test('CSV: detecta el formato, limpia, ordena, busca y descarga', async ({ page }) => {
+test('CSV: detecta el formato, limpia, ordena, busca y descarga', async ({
+  page
+}) => {
   await open(page, 'csv-studio');
   // Como lo guarda Excel en español: punto y coma, coma decimal y Windows-1252.
-  const csv = 'ciudad;precio;nota\r\nJaén;1.250,5;"a; ""b"""\r\nÚbeda;9,75;\r\nÚbeda;9,75;\r\nBaeza;30; x \r\n';
+  const csv =
+    'ciudad;precio;nota\r\nJaén;1.250,5;"a; ""b"""\r\nÚbeda;9,75;\r\nÚbeda;9,75;\r\nBaeza;30; x \r\n';
   await page.locator('input[type=file]').setInputFiles({
     name: 'ventas.csv',
     mimeType: 'text/csv',
@@ -88,13 +116,21 @@ test('CSV: detecta el formato, limpia, ordena, busca y descarga', async ({ page 
   });
   const cells = page.locator('.grid tbody tr');
   await expect(cells).toHaveCount(4);
-  await expect(cells.first().locator('td')).toHaveText(['Jaén', '1.250,5', 'a; "b"']);
+  await expect(cells.first().locator('td')).toHaveText([
+    'Jaén',
+    '1.250,5',
+    'a; "b"'
+  ]);
   await press(page, 'Quitar filas repetidas');
   await expect(page.getByText('1 fila quitada.')).toBeVisible();
   await press(page, 'Quitar espacios de más');
   await expect(page.getByText('1 celda cambiada.')).toBeVisible();
   await page.getByRole('button', { name: 'Ordenar por precio' }).click();
-  await expect(cells.locator('td:first-child')).toHaveText(['Úbeda', 'Baeza', 'Jaén']);
+  await expect(cells.locator('td:first-child')).toHaveText([
+    'Úbeda',
+    'Baeza',
+    'Jaén'
+  ]);
 
   const { name, data } = await downloaded(page, () => press(page, 'json'));
   expect(name).toBe('ventas.json');
@@ -107,21 +143,25 @@ test('CSV: detecta el formato, limpia, ordena, busca y descarga', async ({ page 
   await page.locator('#csv-search').fill('ubeda');
   await expect(cells).toHaveCount(1);
   const file = await downloaded(page, () => press(page, 'csv'));
-  expect(file.data.toString()).toBe('\uFEFFciudad;precio;nota\r\nÚbeda;9,75;\r\n');
+  expect(file.data.toString()).toBe(
+    '\uFEFFciudad;precio;nota\r\nÚbeda;9,75;\r\n'
+  );
   await press(page, 'Deshacer');
   await press(page, 'Deshacer');
   await expect(page.getByText('2 de 4 filas')).toBeVisible();
 
   await page.locator('#csv-search').fill('');
   await press(page, 'Columnas');
-  await expect(page.locator('tbody tr', { hasText: 'precio' }).locator('td')).toHaveText([
-    'Número', '4', '3', '9,75', '1250,5', '325', '1300'
-  ]);
+  await expect(
+    page.locator('tbody tr', { hasText: 'precio' }).locator('td')
+  ).toHaveText(['Número', '4', '3', '9,75', '1250,5', '325', '1300']);
 });
 
 test('CSV: hace gráficos y los descarga', async ({ page }) => {
   await open(page, 'csv-studio');
-  await page.locator('#csv-input').fill('mes,ciudad,ventas\n1,Jaén,10\n2,Jaén,5\n2,Baeza,40\n');
+  await page
+    .locator('#csv-input')
+    .fill('mes,ciudad,ventas\n1,Jaén,10\n2,Jaén,5\n2,Baeza,40\n');
   await press(page, 'Gráfico');
   const chart = page.locator('.echart svg');
   await expect(chart).toContainText('Baeza');
@@ -133,10 +173,14 @@ test('CSV: hace gráficos y los descarga', async ({ page }) => {
     await expect(chart).toBeVisible();
   }
   const png = await downloaded(page, () => press(page, 'PNG'));
-  expect((await readImage(page, png.data, 'image/png')).width).toBeGreaterThan(400);
+  expect((await readImage(page, png.data, 'image/png')).width).toBeGreaterThan(
+    400
+  );
 });
 
-test('regex: marca, separa los grupos, sustituye y corta lo que se atasca', async ({ page }) => {
+test('regex: marca, separa los grupos, sustituye y corta lo que se atasca', async ({
+  page
+}) => {
   await open(page, 'probador-regex');
   await page.locator('#regex-pattern').fill('(?<letra>[a-z])(\\d)?');
   await page.locator('#regex-text').fill('a1 b C2');
@@ -162,20 +206,40 @@ test('regex: marca, separa los grupos, sustituye y corta lo que se atasca', asyn
 const signed = (page: Page, alg: 'ES256' | 'RS256') =>
   page.evaluate(async (name) => {
     const url = (bytes: Uint8Array) =>
-      btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    const text = (value: object) => url(new TextEncoder().encode(JSON.stringify(value)));
+      btoa(String.fromCharCode(...bytes))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+    const text = (value: object) =>
+      url(new TextEncoder().encode(JSON.stringify(value)));
     const algorithm =
       name === 'ES256'
         ? { name: 'ECDSA', namedCurve: 'P-256', hash: 'SHA-256' }
-        : { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) };
-    const keys = (await crypto.subtle.generateKey(algorithm, true, ['sign', 'verify'])) as CryptoKeyPair;
+        : {
+            name: 'RSASSA-PKCS1-v1_5',
+            hash: 'SHA-256',
+            modulusLength: 2048,
+            publicExponent: new Uint8Array([1, 0, 1])
+          };
+    const keys = (await crypto.subtle.generateKey(algorithm, true, [
+      'sign',
+      'verify'
+    ])) as CryptoKeyPair;
     const data = `${text({ alg: name })}.${text({ sub: 'ñ', exp: 1000 })}`;
-    const signature = await crypto.subtle.sign(algorithm, keys.privateKey, new TextEncoder().encode(data));
-    const spki = new Uint8Array(await crypto.subtle.exportKey('spki', keys.publicKey));
+    const signature = await crypto.subtle.sign(
+      algorithm,
+      keys.privateKey,
+      new TextEncoder().encode(data)
+    );
+    const spki = new Uint8Array(
+      await crypto.subtle.exportKey('spki', keys.publicKey)
+    );
     return {
       token: `${data}.${url(new Uint8Array(signature))}`,
       pem: `-----BEGIN PUBLIC KEY-----\n${btoa(String.fromCharCode(...spki))}\n-----END PUBLIC KEY-----`,
-      jwk: JSON.stringify({ keys: [await crypto.subtle.exportKey('jwk', keys.publicKey)] })
+      jwk: JSON.stringify({
+        keys: [await crypto.subtle.exportKey('jwk', keys.publicKey)]
+      })
     };
   }, alg);
 
@@ -203,7 +267,9 @@ test('JWT: lee el token, sus fechas y comprueba la firma', async ({ page }) => {
   await expect(page.locator('#jwt-input-error')).toContainText('tres partes');
 });
 
-test('código a imagen: colorea, cambia de tamaño y descarga el PNG', async ({ page }) => {
+test('código a imagen: colorea, cambia de tamaño y descarga el PNG', async ({
+  page
+}) => {
   await open(page, 'codigo-a-imagen');
   const size = page.locator('.result .note');
   await expect(size).toHaveText(/^\d+ × \d+ px$/);
@@ -218,14 +284,17 @@ test('código a imagen: colorea, cambia de tamaño y descarga el PNG', async ({ 
   // El color de las palabras clave del tema oscuro: SQL se ha descargado y coloreado.
   const keyword = [0xc5, 0x86, 0xc0];
   await expect(async () => {
-    const { name, data } = await downloaded(page, () => press(page, 'Descargar PNG'));
+    const { name, data } = await downloaded(page, () =>
+      press(page, 'Descargar PNG')
+    );
     expect(name).toBe('consulta.sql.png');
     const { width, height, pixels } = await readImage(page, data, 'image/png');
     await expect(size).toHaveText(`${width} × ${height} px`);
     expect(pixels[3]).toBe(0);
     let found = false;
     for (let i = 0; i < pixels.length; i += 4) {
-      if (keyword.every((value, j) => Math.abs(pixels[i + j] - value) < 6)) found = true;
+      if (keyword.every((value, j) => Math.abs(pixels[i + j] - value) < 6))
+        found = true;
     }
     expect(found).toBe(true);
   }).toPass();
@@ -236,9 +305,13 @@ test('código a imagen: colorea, cambia de tamaño y descarga el PNG', async ({ 
   await expect(size).toHaveText(/ × 149 px$/);
   await page.locator('#image-columns').selectOption('60');
   await expect(size).toHaveText(/ × 174 px$/);
-  await code.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(9, 20));
+  await code.evaluate((field: HTMLTextAreaElement) =>
+    field.setSelectionRange(9, 20)
+  );
   await expect(page.getByText('Se captura solo la línea 2.')).toBeVisible();
   await expect(size).toHaveText(/ × 124 px$/);
   await code.fill('');
-  await expect(page.getByRole('button', { name: 'Descargar PNG' })).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: 'Descargar PNG' })
+  ).toBeDisabled();
 });

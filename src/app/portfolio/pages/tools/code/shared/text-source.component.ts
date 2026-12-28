@@ -12,7 +12,12 @@ import {
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { CODE_UI } from '../code.i18n';
 import { CodeEditorComponent, type Mark_t } from './code-editor.component';
-import { MAX_EDITABLE, TextFileError, type TextFileError_t, readTextFile } from './text-file';
+import {
+  MAX_EDITABLE,
+  readTextFile,
+  TextFileError,
+  type TextFileError_t
+} from './text-file';
 
 /** Dónde se escribe, se pega, se abre o se suelta el texto de una herramienta. */
 @Component({
@@ -68,7 +73,11 @@ export class TextSourceComponent {
   private readonly fileError = signal<TextFileError_t | null>(null);
   readonly tooLong = computed(() => this.value().length > MAX_EDITABLE);
   readonly big = computed(() =>
-    this.ui().big((this.value().length / 1e6).toLocaleString(this.i18n.lang(), { maximumFractionDigits: 1 }))
+    this.ui().big(
+      (this.value().length / 1e6).toLocaleString(this.i18n.lang(), {
+        maximumFractionDigits: 1
+      })
+    )
   );
   readonly message = computed(() => {
     const code = this.fileError();
@@ -103,7 +112,9 @@ export class TextSourceComponent {
       this.opened.emit(file.name);
       this.value.set(text);
     } catch (error) {
-      this.fileError.set(error instanceof TextFileError ? error.code : 'binary');
+      this.fileError.set(
+        error instanceof TextFileError ? error.code : 'binary'
+      );
     }
   }
 }

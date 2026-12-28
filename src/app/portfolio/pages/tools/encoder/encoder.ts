@@ -162,10 +162,7 @@ function encodeAscii85(text: string): string {
 
 /** Admite los delimitadores `<~` y `~>` de Adobe. */
 function decodeAscii85(text: string): string {
-  const input = text
-    .replace(/\s/g, '')
-    .replace(/^<~/, '')
-    .replace(/~>$/, '');
+  const input = text.replace(/\s/g, '').replace(/^<~/, '').replace(/~>$/, '');
   const bytes: number[] = [];
   let i = 0;
   while (i < input.length) {
@@ -231,7 +228,7 @@ const HTML_ESCAPES: Record<string, string> = {
   '<': '&lt;',
   '>': '&gt;',
   '"': '&quot;',
-  '\'': '&#39;'
+  "'": '&#39;'
 };
 
 /** El navegador resuelve las entidades, así que valen todas las de HTML. */
@@ -259,7 +256,7 @@ const ESCAPES: Record<string, string> = {
   '0': '\0',
   '\\': '\\',
   '"': '"',
-  '\'': '\'',
+  "'": "'",
   '/': '/'
 };
 
@@ -306,7 +303,7 @@ const MORSE: Record<string, string> = Object.fromEntries(
     '0----- 1.---- 2..--- 3...-- 4....- 5..... 6-.... 7--... 8---.. 9----. ' +
     ',--..-- ?..--.. ¿..-.- !-.-.-- ¡--...- /-..-. (-.--. )-.--.- &.-... ' +
     ':---... ;-.-.-. =-...- +.-.-. _..--.- ".-..-. $...-..- @.--.-. ' +
-    '\'.----. ..-.-.- --....-'
+    "'.----. ..-.-.- --....-"
   )
     .split(' ')
     .map((entry) => [entry[0], entry.slice(1)])

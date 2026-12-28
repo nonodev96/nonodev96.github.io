@@ -1,11 +1,10 @@
-import { inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { inject } from '@angular/core';
 import type { ResolveFn, Routes } from '@angular/router';
-import matter from 'front-matter';
-import { firstValueFrom } from 'rxjs';
-
 import type { Lang_t } from '@app/portfolio/i18n/lang';
 import { findTalkDeck } from '@app/portfolio/slides/talks';
+import matter from 'front-matter';
+import { firstValueFrom } from 'rxjs';
 import { TalkPage } from './talk.page';
 
 export interface LoadedTalk_t {

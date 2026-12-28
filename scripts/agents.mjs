@@ -28,12 +28,19 @@ function* walk(node) {
 /** Título y descripción de una página ya pre-renderizada. */
 async function readMeta(file) {
   const nodes = [...walk(parse(await readFile(file, 'utf8')))];
-  const title = nodes.find((n) => n.nodeName === 'title' && n.parentNode.nodeName === 'head');
-  const description = nodes.find((n) => n.nodeName === 'meta' && attr(n, 'name') === 'description');
+  const title = nodes.find(
+    (n) => n.nodeName === 'title' && n.parentNode.nodeName === 'head'
+  );
+  const description = nodes.find(
+    (n) => n.nodeName === 'meta' && attr(n, 'name') === 'description'
+  );
   const clean = (text) => text.replace(/\s+/g, ' ').trim();
   return {
     // Los corchetes romperían el enlace de Markdown.
-    title: clean(title.childNodes[0].value.split(' | ')[0]).replace(/[[\]]/g, ''),
+    title: clean(title.childNodes[0].value.split(' | ')[0]).replace(
+      /[[\]]/g,
+      ''
+    ),
     description: clean(attr(description, 'content'))
   };
 }
@@ -49,7 +56,9 @@ async function llmsTxt(root, routes, pageUrl, siteUrl) {
   const lines = new Map(
     await Promise.all(
       routes.map(async (route) => {
-        const { title, description } = await readMeta(join(root, route, 'index.html'));
+        const { title, description } = await readMeta(
+          join(root, route, 'index.html')
+        );
         return [route, `- [${title}](${pageUrl(route)}): ${description}`];
       })
     )
@@ -59,7 +68,8 @@ async function llmsTxt(root, routes, pageUrl, siteUrl) {
   const blocks = SECTIONS.map(([name, matches], i) => {
     const later = SECTIONS.slice(i + 1);
     const own = spanish.filter(
-      (route) => matches(route) && !(i === 0 && later.some(([, other]) => other(route)))
+      (route) =>
+        matches(route) && !(i === 0 && later.some(([, other]) => other(route)))
     );
     return `## ${name}\n\n${own.map((route) => lines.get(route)).join('\n')}`;
   });
@@ -73,7 +83,10 @@ ${blocks.join('\n\n')}
 
 ## Optional
 
-${routes.filter(isEnglish).map((route) => lines.get(route)).join('\n')}
+${routes
+  .filter(isEnglish)
+  .map((route) => lines.get(route))
+  .join('\n')}
 `;
 }
 
@@ -169,7 +182,10 @@ function articleMarkdown(post, url) {
   const body = post.body
     .replace(WIDGET_RE, (_, json) => {
       const { title, caption } = JSON.parse(json);
-      const label = post.contentLang === 'en' ? 'Interactive animation' : 'Animación interactiva';
+      const label =
+        post.contentLang === 'en'
+          ? 'Interactive animation'
+          : 'Animación interactiva';
       const text = [title, caption].filter(Boolean).join('. ');
       return `> ${label}: ${text.replace(/\s+/g, ' ')}`;
     })
@@ -185,7 +201,9 @@ function articleMarkdown(post, url) {
     language: post.contentLang,
     url
   };
-  const front = Object.entries(meta).map(([key, value]) => `${key}: ${JSON.stringify(value)}`);
+  const front = Object.entries(meta).map(
+    ([key, value]) => `${key}: ${JSON.stringify(value)}`
+  );
   return `---\n${front.join('\n')}\n---\n\n# ${post.title}\n\n${body.trim()}\n`;
 }
 
@@ -199,7 +217,10 @@ export async function writeArticleCopies(root, posts, pageUrl) {
       const page = join(dir, 'index.html');
       const html = await readFile(page, 'utf8');
       const link = `<link rel="alternate" type="text/markdown" href="${url}index.md">`;
-      await writeFile(page, html.replace('</head>', () => `${link}\n</head>`));
+      await writeFile(
+        page,
+        html.replace('</head>', () => `${link}\n</head>`)
+      );
     })
   );
 }

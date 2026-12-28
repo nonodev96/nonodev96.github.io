@@ -1,6 +1,10 @@
 import type { Lang_t, VideoTask_t } from '@app/portfolio/i18n/lang';
 import type { Level_t } from './compress';
-import type { AudioFormat_t, Container_t, VideoErrorCode_t } from './video.types';
+import type {
+  AudioFormat_t,
+  Container_t,
+  VideoErrorCode_t
+} from './video.types';
 
 interface TaskMeta_t {
   title: string;
@@ -16,7 +20,8 @@ const es = {
   openHelp: 'Elige qué hacer con él, o ciérralo para empezar con otro.',
   restore: 'Volver al original',
   drop: 'Arrastra aquí tu vídeo o elígelo',
-  dropHelp: 'MP4, MOV, WebM o MKV. Se queda en tu dispositivo: no se sube a ningún servidor.',
+  dropHelp:
+    'MP4, MOV, WebM o MKV. Se queda en tu dispositivo: no se sube a ningún servidor.',
   choose: 'Elegir vídeo',
   change: 'Abrir otro vídeo',
   close: 'Cerrar el vídeo',
@@ -59,12 +64,18 @@ const es = {
     mode: 'Tipo de corte',
     modes: { fast: 'Rápido', exact: 'Exacto' },
     fast: 'No pierde calidad y tarda muy poco, pero solo puede empezar en un fotograma clave.',
-    exact: 'Empieza en el instante justo. Vuelve a codificar la imagen, así que tarda más.',
-    keyFrame: (time: string) => `Empezará en ${time}, el fotograma clave anterior.`
+    exact:
+      'Empieza en el instante justo. Vuelve a codificar la imagen, así que tarda más.',
+    keyFrame: (time: string) =>
+      `Empezará en ${time}, el fotograma clave anterior.`
   },
   compress: {
     level: 'Cuánto comprimir',
-    levels: { light: 'Poco', medium: 'Medio', strong: 'Mucho' } satisfies Record<Level_t, string>,
+    levels: {
+      light: 'Poco',
+      medium: 'Medio',
+      strong: 'Mucho'
+    } satisfies Record<Level_t, string>,
     bySize: 'Hasta un tamaño',
     megabytes: 'Tamaño máximo (MB)',
     side: 'Resolución',
@@ -73,14 +84,21 @@ const es = {
     about: (size: string) => `Ocupará unos ${size}, a`,
     max: (size: string) => `Ocupará ${size} como máximo, a`,
     fits: 'El vídeo ya ocupa menos que eso.',
-    impossible: 'El vídeo es demasiado largo para ese tamaño. Pide más MB o recórtalo antes.',
-    blurry: 'Es poco espacio para tantos píxeles y puede verse borroso. Mejor con menos resolución.',
+    impossible:
+      'El vídeo es demasiado largo para ese tamaño. Pide más MB o recórtalo antes.',
+    blurry:
+      'Es poco espacio para tantos píxeles y puede verse borroso. Mejor con menos resolución.',
     help: 'Se guarda en MP4 (H.264). Comprimir quita calidad, así que conserva el original.',
     adjusting: 'Ha salido un poco grande. Ajustando el tamaño…'
   },
   convert: {
     format: 'Formato nuevo',
-    formats: { mp4: 'MP4', mov: 'MOV', webm: 'WebM', mkv: 'MKV' } satisfies Record<Container_t, string>,
+    formats: {
+      mp4: 'MP4',
+      mov: 'MOV',
+      webm: 'WebM',
+      mkv: 'MKV'
+    } satisfies Record<Container_t, string>,
     notes: {
       mp4: 'Se abre en cualquier sitio: móviles, televisores, redes sociales…',
       mov: 'El de Apple, para editarlo en iMovie o Final Cut.',
@@ -88,7 +106,8 @@ const es = {
       mkv: 'Admite cualquier vídeo sin tocarlo, pero no todos los reproductores lo abren.'
     } satisfies Record<Container_t, string>,
     copy: 'La imagen de este vídeo se copia tal cual, sin perder calidad.',
-    encode: 'Hay que volver a codificar la imagen, así que tarda más y puede cambiar lo que ocupa.'
+    encode:
+      'Hay que volver a codificar la imagen, así que tarda más y puede cambiar lo que ocupa.'
   },
   frames: {
     mode: 'Qué fotogramas',
@@ -101,11 +120,14 @@ const es = {
     pickHelp:
       'Para el vídeo donde quieras y añade el fotograma. Si no añades ninguno, se descarga el que se ve.',
     every: 'Segundos entre fotogramas',
-    count: (n: number) => (n === 1 ? 'Saldrá 1 imagen.' : `Saldrán ${n} imágenes.`),
-    tooMany: (max: number) => `Son demasiadas: el máximo es ${max}. Separa más los fotogramas o acorta el tramo.`,
+    count: (n: number) =>
+      n === 1 ? 'Saldrá 1 imagen.' : `Saldrán ${n} imágenes.`,
+    tooMany: (max: number) =>
+      `Son demasiadas: el máximo es ${max}. Separa más los fotogramas o acorta el tramo.`,
     format: 'Formato',
     quality: 'Calidad',
-    size: (w: number, h: number) => `Se guardan a ${w} × ${h} px, el tamaño del vídeo.`
+    size: (w: number, h: number) =>
+      `Se guardan a ${w} × ${h} px, el tamaño del vídeo.`
   },
   gif: {
     width: 'Ancho',
@@ -116,7 +138,8 @@ const es = {
     result: 'GIF creado',
     help: 'Los GIF pesan mucho. Para que ocupe menos: tramo corto, menos ancho y menos fotogramas.',
     tooLong: (max: number) => `Elige un tramo de ${max} segundos como máximo.`,
-    summary: (w: number, h: number, n: number) => `${w} × ${h} px, ${n} fotogramas.`
+    summary: (w: number, h: number, n: number) =>
+      `${w} × ${h} px, ${n} fotogramas.`
   },
   audio: {
     format: 'Formato',
@@ -144,19 +167,27 @@ const es = {
     result: 'Se guardará como:'
   },
   /** Lo que se añade al nombre del archivo, sin tildes por si acaso. */
-  suffix: { trim: 'recortado', compress: 'comprimido', mute: 'sin-audio', frames: 'fotogramas' },
+  suffix: {
+    trim: 'recortado',
+    compress: 'comprimido',
+    mute: 'sin-audio',
+    frames: 'fotogramas'
+  },
   download: 'Descargar',
   downloadAll: (n: number) => `Descargar los ${n} en ZIP`,
   carryOn: 'Aplicar y seguir con otra tarea',
   errors: {
-    unreadable: 'No es un vídeo que se pueda abrir. Funcionan los MP4, MOV, WebM y MKV, y otros con FFmpeg.',
+    unreadable:
+      'No es un vídeo que se pueda abrir. Funcionan los MP4, MOV, WebM y MKV, y otros con FFmpeg.',
     noVideo: 'Este archivo no tiene imagen, solo sonido.',
     noAudio: 'Este vídeo no tiene sonido.',
-    larger: 'Este vídeo ya está muy comprimido y así no ocuparía menos. Prueba con más compresión o menos resolución.',
-    target: 'No se ha podido dejar en ese tamaño. Pide más MB, baja la resolución o recorta el vídeo antes.',
-    download: 'No se ha podido descargar FFmpeg. Comprueba la conexión y vuelve a probar.',
-    codec:
-      'Este navegador no sabe leer o guardar el formato de este vídeo.',
+    larger:
+      'Este vídeo ya está muy comprimido y así no ocuparía menos. Prueba con más compresión o menos resolución.',
+    target:
+      'No se ha podido dejar en ese tamaño. Pide más MB, baja la resolución o recorta el vídeo antes.',
+    download:
+      'No se ha podido descargar FFmpeg. Comprueba la conexión y vuelve a probar.',
+    codec: 'Este navegador no sabe leer o guardar el formato de este vídeo.',
     export:
       'No se ha podido completar. Si el vídeo es muy grande, puede que falte memoria: prueba con un tramo más corto.'
   } satisfies Record<VideoErrorCode_t, string>,
@@ -214,7 +245,8 @@ const en: VideoUi_t = {
   openHelp: 'Choose what to do with it, or close it to start with another one.',
   restore: 'Back to the original',
   drop: 'Drop your video here or choose it',
-  dropHelp: 'MP4, MOV, WebM or MKV. It stays on your device: nothing is uploaded to a server.',
+  dropHelp:
+    'MP4, MOV, WebM or MKV. It stays on your device: nothing is uploaded to a server.',
   choose: 'Choose video',
   change: 'Open another video',
   close: 'Close the video',
@@ -256,7 +288,8 @@ const en: VideoUi_t = {
     mode: 'Type of cut',
     modes: { fast: 'Fast', exact: 'Exact' },
     fast: 'It loses no quality and takes very little time, but it can only start on a key frame.',
-    exact: 'It starts at the exact moment. The picture is encoded again, so it takes longer.',
+    exact:
+      'It starts at the exact moment. The picture is encoded again, so it takes longer.',
     keyFrame: (time) => `It will start at ${time}, the previous key frame.`
   },
   compress: {
@@ -270,8 +303,10 @@ const en: VideoUi_t = {
     about: (size) => `It will take up about ${size}, at`,
     max: (size) => `It will take up ${size} at most, at`,
     fits: 'The video already takes up less than that.',
-    impossible: 'The video is too long for that size. Allow more MB or trim it first.',
-    blurry: 'That is little space for so many pixels and it may look blurry. A lower resolution works better.',
+    impossible:
+      'The video is too long for that size. Allow more MB or trim it first.',
+    blurry:
+      'That is little space for so many pixels and it may look blurry. A lower resolution works better.',
     help: 'It is saved as MP4 (H.264). Compressing loses quality, so keep the original.',
     adjusting: 'It came out slightly too big. Adjusting the size…'
   },
@@ -285,7 +320,8 @@ const en: VideoUi_t = {
       mkv: 'It takes any video untouched, but not every player opens it.'
     },
     copy: 'The picture of this video is copied as it is, with no quality loss.',
-    encode: 'The picture has to be encoded again, so it takes longer and the file size may change.'
+    encode:
+      'The picture has to be encoded again, so it takes longer and the file size may change.'
   },
   frames: {
     mode: 'Which frames',
@@ -298,8 +334,10 @@ const en: VideoUi_t = {
     pickHelp:
       'Pause the video wherever you want and add the frame. If you add none, the one on screen is downloaded.',
     every: 'Seconds between frames',
-    count: (n) => (n === 1 ? 'You will get 1 image.' : `You will get ${n} images.`),
-    tooMany: (max) => `That is too many: the maximum is ${max}. Space the frames further apart or shorten the section.`,
+    count: (n) =>
+      n === 1 ? 'You will get 1 image.' : `You will get ${n} images.`,
+    tooMany: (max) =>
+      `That is too many: the maximum is ${max}. Space the frames further apart or shorten the section.`,
     format: 'Format',
     quality: 'Quality',
     size: (w, h) => `They are saved at ${w} × ${h} px, the size of the video.`
@@ -336,19 +374,27 @@ const en: VideoUi_t = {
     placeholder: 'The one it has',
     result: 'It will be saved as:'
   },
-  suffix: { trim: 'trimmed', compress: 'compressed', mute: 'no-audio', frames: 'frames' },
+  suffix: {
+    trim: 'trimmed',
+    compress: 'compressed',
+    mute: 'no-audio',
+    frames: 'frames'
+  },
   download: 'Download',
   downloadAll: (n) => `Download all ${n} as ZIP`,
   carryOn: 'Apply and continue with another task',
   errors: {
-    unreadable: 'This is not a video that can be opened. MP4, MOV, WebM and MKV work, and others with FFmpeg.',
+    unreadable:
+      'This is not a video that can be opened. MP4, MOV, WebM and MKV work, and others with FFmpeg.',
     noVideo: 'This file has no picture, only sound.',
     noAudio: 'This video has no sound.',
-    larger: 'This video is already very compressed and would not get smaller this way. Try more compression or a lower resolution.',
-    target: 'It could not be brought down to that size. Allow more MB, lower the resolution or trim the video first.',
-    download: 'FFmpeg could not be downloaded. Check your connection and try again.',
-    codec:
-      'This browser cannot read or save the format of this video.',
+    larger:
+      'This video is already very compressed and would not get smaller this way. Try more compression or a lower resolution.',
+    target:
+      'It could not be brought down to that size. Allow more MB, lower the resolution or trim the video first.',
+    download:
+      'FFmpeg could not be downloaded. Check your connection and try again.',
+    codec: 'This browser cannot read or save the format of this video.',
     export:
       'It could not be completed. If the video is very large, there may not be enough memory: try a shorter section.'
   },

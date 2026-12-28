@@ -8,5 +8,4 @@ export interface MaskRequest_t {
 }
 
 export type MaskResponse_t =
-  | { id: number; mask: ImageData }
-  | { id: number; error: string };
+  { id: number; mask: ImageData } | { id: number; error: string };

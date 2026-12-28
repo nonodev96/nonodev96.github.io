@@ -1,7 +1,7 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  afterNextRender,
   inject
 } from '@angular/core';
 import { RouterOutlet } from '@angular/router';

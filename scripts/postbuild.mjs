@@ -26,8 +26,8 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import fm from 'front-matter';
 import { Resvg } from '@resvg/resvg-js';
+import fm from 'front-matter';
 import ts from 'typescript';
 import { writeAgentFiles, writeArticleCopies } from './agents.mjs';
 import { writeCsp } from './csp.mjs';
@@ -50,41 +50,88 @@ const HANDLE = 'nonodev96';
 
 /** Igual que absoluteUrl() de SeoService: GitHub Pages sirve las carpetas con barra final. */
 const pageUrl = (path) =>
-  path === '/' ? `${SITE_URL}/` : encodeURI(`${SITE_URL}${path.replace(/\/+$/, '')}/`);
+  path === '/'
+    ? `${SITE_URL}/`
+    : encodeURI(`${SITE_URL}${path.replace(/\/+$/, '')}/`);
 
 /** Igual que ogImagePath() de SeoService. */
 const ogFile = (path) => `og/${path.replace(/^\/+|\/+$/g, '') || 'home'}.png`;
 
 /** Texto de la imagen de vista previa de las páginas que no son entradas. */
 const PAGES = {
-  '/': { eyebrow: 'Portfolio', title: 'Ingeniero de Software Full-Stack, Cloud & IA' },
+  '/': {
+    eyebrow: 'Portfolio',
+    title: 'Ingeniero de Software Full-Stack, Cloud & IA'
+  },
   '/proyectos': { eyebrow: '01 Proyectos', title: 'Proyectos' },
   '/charlas': { eyebrow: '02 Charlas', title: 'Charlas y talleres' },
-  '/blog': { eyebrow: '03 Blog', title: 'Notas sobre IA, seguridad y desarrollo' },
+  '/blog': {
+    eyebrow: '03 Blog',
+    title: 'Notas sobre IA, seguridad y desarrollo'
+  },
   '/cv': { eyebrow: '04 CV', title: 'Curriculum vitae' },
   '/herramientas': { eyebrow: '05 Herramientas', title: 'Herramientas' },
-  '/herramientas/pomodoro': { eyebrow: 'Herramientas', title: 'Temporizador Pomodoro' },
-  '/herramientas/generador-qr': { eyebrow: 'Herramientas', title: 'Generador de códigos QR' },
-  '/herramientas/generador-contrasenas': { eyebrow: 'Herramientas', title: 'Generador de contraseñas' },
-  '/herramientas/contraste-colores': { eyebrow: 'Herramientas', title: 'Contraste de colores' },
-  '/herramientas/codificador-base64-url': { eyebrow: 'Herramientas', title: 'Codificador, cifrados y hashes' },
-  '/herramientas/editor-pdf': { eyebrow: 'Herramientas', title: 'Editor de PDF' },
-  '/herramientas/editor-imagenes': { eyebrow: 'Herramientas', title: 'Editor de imágenes' },
-  '/herramientas/editor-video': { eyebrow: 'Herramientas', title: 'Editor de vídeo' },
-  '/herramientas/code-studio': { eyebrow: 'Herramientas', title: 'Code Studio' },
+  '/herramientas/pomodoro': {
+    eyebrow: 'Herramientas',
+    title: 'Temporizador Pomodoro'
+  },
+  '/herramientas/generador-qr': {
+    eyebrow: 'Herramientas',
+    title: 'Generador de códigos QR'
+  },
+  '/herramientas/generador-contrasenas': {
+    eyebrow: 'Herramientas',
+    title: 'Generador de contraseñas'
+  },
+  '/herramientas/contraste-colores': {
+    eyebrow: 'Herramientas',
+    title: 'Contraste de colores'
+  },
+  '/herramientas/codificador-base64-url': {
+    eyebrow: 'Herramientas',
+    title: 'Codificador, cifrados y hashes'
+  },
+  '/herramientas/editor-pdf': {
+    eyebrow: 'Herramientas',
+    title: 'Editor de PDF'
+  },
+  '/herramientas/editor-imagenes': {
+    eyebrow: 'Herramientas',
+    title: 'Editor de imágenes'
+  },
+  '/herramientas/editor-video': {
+    eyebrow: 'Herramientas',
+    title: 'Editor de vídeo'
+  },
+  '/herramientas/code-studio': {
+    eyebrow: 'Herramientas',
+    title: 'Code Studio'
+  },
   '/buscar': { eyebrow: 'Buscador', title: 'Buscar en la web' },
-  '/en': { eyebrow: 'Portfolio', title: 'Full-Stack, Cloud & AI Software Engineer' },
+  '/en': {
+    eyebrow: 'Portfolio',
+    title: 'Full-Stack, Cloud & AI Software Engineer'
+  },
   '/en/projects': { eyebrow: '01 Projects', title: 'Projects' },
   '/en/talks': { eyebrow: '02 Talks', title: 'Talks and workshops' },
-  '/en/blog': { eyebrow: '03 Blog', title: 'Notes on AI, security and development' },
+  '/en/blog': {
+    eyebrow: '03 Blog',
+    title: 'Notes on AI, security and development'
+  },
   '/en/cv': { eyebrow: '04 CV', title: 'Curriculum vitae' },
   '/en/tools': { eyebrow: '05 Tools', title: 'Tools' },
   '/en/search': { eyebrow: 'Site search', title: 'Search this website' },
   '/en/tools/pomodoro': { eyebrow: 'Tools', title: 'Pomodoro timer' },
   '/en/tools/qr-generator': { eyebrow: 'Tools', title: 'QR code generator' },
-  '/en/tools/password-generator': { eyebrow: 'Tools', title: 'Password generator' },
+  '/en/tools/password-generator': {
+    eyebrow: 'Tools',
+    title: 'Password generator'
+  },
   '/en/tools/color-contrast': { eyebrow: 'Tools', title: 'Color contrast' },
-  '/en/tools/base64-url-encoder': { eyebrow: 'Tools', title: 'Encoder, ciphers and hashes' },
+  '/en/tools/base64-url-encoder': {
+    eyebrow: 'Tools',
+    title: 'Encoder, ciphers and hashes'
+  },
   '/en/tools/pdf-editor': { eyebrow: 'Tools', title: 'PDF editor' },
   '/en/tools/image-editor': { eyebrow: 'Tools', title: 'Image editor' },
   '/en/tools/video-editor': { eyebrow: 'Tools', title: 'Video editor' },
@@ -101,9 +148,15 @@ const escapeXml = (s) =>
 
 /** Importa un módulo TypeScript de la web. `replace` cambia las rutas de sus import. */
 async function importTs(file, replace = {}) {
-  const { outputText } = ts.transpileModule(await readFile(join(PORTFOLIO, file), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 }
-  });
+  const { outputText } = ts.transpileModule(
+    await readFile(join(PORTFOLIO, file), 'utf8'),
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.ESNext,
+        target: ts.ScriptTarget.ES2022
+      }
+    }
+  );
   const code = Object.entries(replace).reduce(
     (text, [from, to]) => text.replaceAll(`'${from}'`, `'${to}'`),
     outputText
@@ -119,10 +172,14 @@ function readingMinutes(markdown) {
   const countWords = (text) =>
     text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
   let code = 0;
-  const prose = markdown.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, (block) => {
-    if (!/^\S+\s*(quantum|adversarial|echarts)\b/.test(block)) code += countWords(block);
-    return ' ';
-  });
+  const prose = markdown.replace(
+    /^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm,
+    (block) => {
+      if (!/^\S+\s*(quantum|adversarial|echarts)\b/.test(block))
+        code += countWords(block);
+      return ' ';
+    }
+  );
   return Math.max(1, Math.round(countWords(prose) / 200 + code / 100));
 }
 
@@ -131,13 +188,19 @@ function readingMinutes(markdown) {
  * una entrada no tiene versión .en.md, la página inglesa muestra la española.
  */
 async function readPosts() {
-  const list = JSON.parse(await readFile(join(BLOG_DIR, 'list-articles.json'), 'utf8'));
+  const list = JSON.parse(
+    await readFile(join(BLOG_DIR, 'list-articles.json'), 'utf8')
+  );
   const posts = [];
   for (const item of list.data) {
     for (const lang of ['es', 'en']) {
-      const file = lang === 'en' && item.filename_en ? item.filename_en : item.filename;
-      const { attributes: a, body } = fm(await readFile(join(BLOG_DIR, file), 'utf8'));
-      const date = (a.chips ?? []).find((c) => c.icon?.includes('calendar'))?.label ?? '';
+      const file =
+        lang === 'en' && item.filename_en ? item.filename_en : item.filename;
+      const { attributes: a, body } = fm(
+        await readFile(join(BLOG_DIR, file), 'utf8')
+      );
+      const date =
+        (a.chips ?? []).find((c) => c.icon?.includes('calendar'))?.label ?? '';
       posts.push({
         lang,
         // Idioma del texto: el español si la entrada no está traducida.
@@ -160,14 +223,17 @@ async function readPosts() {
 
 /** Presentaciones propias (/charlas/slug y /en/talks/slug). */
 async function readTalks() {
-  const list = JSON.parse(await readFile(join(TALKS_DIR, 'list-talks.json'), 'utf8'));
+  const list = JSON.parse(
+    await readFile(join(TALKS_DIR, 'list-talks.json'), 'utf8')
+  );
   const talks = [];
   for (const item of list.data) {
     for (const lang of ['es', 'en']) {
       const file = (lang === 'en' && item.filename_en) || item.filename;
       const { attributes } = fm(await readFile(join(TALKS_DIR, file), 'utf8'));
       talks.push({
-        path: lang === 'en' ? `/en/talks/${item.slug}` : `/charlas/${item.slug}`,
+        path:
+          lang === 'en' ? `/en/talks/${item.slug}` : `/charlas/${item.slug}`,
         eyebrow: lang === 'en' ? 'Talks' : 'Charlas',
         title: attributes.title,
         translated: Boolean(item.filename_en)
@@ -182,10 +248,16 @@ async function readTalks() {
  * presentación en esta web o, si no la tienen, a su material.
  */
 async function readWorkshops() {
-  const list = JSON.parse(await readFile(join(TALKS_DIR, 'list-talks.json'), 'utf8'));
-  const translated = new Set(list.data.filter((t) => t.filename_en).map((t) => t.slug));
+  const list = JSON.parse(
+    await readFile(join(TALKS_DIR, 'list-talks.json'), 'utf8')
+  );
+  const translated = new Set(
+    list.data.filter((t) => t.filename_en).map((t) => t.slug)
+  );
   const es = await importTs('portfolio.data.ts');
-  const en = await importTs('portfolio.data.en.ts', { './portfolio.data': es.url });
+  const en = await importTs('portfolio.data.en.ts', {
+    './portfolio.data': es.url
+  });
   const kinds = {
     es: { Charla: 'Charla', Taller: 'Taller' },
     en: { Charla: 'Talk', Taller: 'Workshop' }
@@ -195,17 +267,25 @@ async function readWorkshops() {
       .map((w) => {
         const own = w.slides?.startsWith('/');
         return {
-          url: own ? pageUrl(w.slides) : w.links[0]?.url ?? w.slides ?? w.video,
+          url: own
+            ? pageUrl(w.slides)
+            : (w.links[0]?.url ?? w.slides ?? w.video),
           title: w.title,
           summary: w.description,
           date: w.date ?? '',
           // El material está en español, salvo las presentaciones traducidas.
-          contentLang: own && translated.has(w.slides.split('/').filter(Boolean).pop()) ? lang : 'es',
+          contentLang:
+            own && translated.has(w.slides.split('/').filter(Boolean).pop())
+              ? lang
+              : 'es',
           categories: [kinds[lang][w.kind], ...w.topics]
         };
       })
       .sort((a, b) => b.date.localeCompare(a.date));
-  return { es: read('es', es.module.WORKSHOPS), en: read('en', en.module.WORKSHOPS) };
+  return {
+    es: read('es', es.module.WORKSHOPS),
+    en: read('en', en.module.WORKSHOPS)
+  };
 }
 
 /* --------------------------------------------------------- sitemap, robots */
@@ -250,12 +330,17 @@ async function writeSitemap(prerendered, posts, talks) {
   const { langFromUrl, translateUrl } = (await importTs('i18n/lang.ts')).module;
   // Sin traducción, la página bajo /en tiene su canónica en la española.
   const untranslated = new Set(
-    [...posts, ...talks].filter((p) => !p.translated && p.path.startsWith('/en/')).map((p) => p.path)
+    [...posts, ...talks]
+      .filter((p) => !p.translated && p.path.startsWith('/en/'))
+      .map((p) => p.path)
   );
   const routes = prerendered.filter((route) => !untranslated.has(route));
   const all = new Set(routes);
   const byPath = new Map(posts.map((p) => [p.path, p]));
-  const lastPost = posts.map((p) => p.updated).sort().pop();
+  const lastPost = posts
+    .map((p) => p.updated)
+    .sort()
+    .pop();
   const urls = routes.map((route) => {
     const post = byPath.get(route);
     const isIndex = ['/', '/blog', '/en', '/en/blog'].includes(route);
@@ -265,7 +350,11 @@ async function writeSitemap(prerendered, posts, talks) {
     const en = translateUrl(es, 'en');
     const alternates =
       all.has(es) && all.has(en) && (route === es || route === en)
-        ? [['es', es], ['en', en], ['x-default', es]].map(
+        ? [
+            ['es', es],
+            ['en', en],
+            ['x-default', es]
+          ].map(
             ([lang, path]) =>
               `    <xhtml:link rel="alternate" hreflang="${lang}" href="${escapeXml(pageUrl(path))}"/>`
           )
@@ -361,7 +450,8 @@ async function addReaderContent(posts) {
   return images.size;
 }
 
-const cdata = (html) => `<![CDATA[${html.replaceAll(']]>', ']]]]><![CDATA[>')}]]>`;
+const cdata = (html) =>
+  `<![CDATA[${html.replaceAll(']]>', ']]]]><![CDATA[>')}]]>`;
 
 /** Escribe un RSS 2.0. Los elementos van ya ordenados, del más nuevo al más antiguo. */
 async function writeRss(feed, lang, items) {
@@ -375,10 +465,16 @@ async function writeRss(feed, lang, items) {
       `      <dc:creator>${escapeXml(AUTHOR)}</dc:creator>`,
       `      <dc:language>${item.contentLang}</dc:language>`,
       `      <description>${escapeXml(item.summary)}</description>`,
-      ...item.categories.map((c) => `      <category>${escapeXml(c)}</category>`),
+      ...item.categories.map(
+        (c) => `      <category>${escapeXml(c)}</category>`
+      ),
       // Con miniatura propia, el lector no pone de portada el primer gráfico.
-      ...(item.image ? [`      <media:thumbnail url="${escapeXml(item.image)}" />`] : []),
-      ...(item.content ? [`      <content:encoded>${cdata(item.content)}</content:encoded>`] : []),
+      ...(item.image
+        ? [`      <media:thumbnail url="${escapeXml(item.image)}" />`]
+        : []),
+      ...(item.content
+        ? [`      <content:encoded>${cdata(item.content)}</content:encoded>`]
+        : []),
       '    </item>'
     ].join('\n')
   );
@@ -455,11 +551,18 @@ function ogSvg({ eyebrow, title }) {
 }
 
 async function writeOgImages(posts, talks) {
-  const fontFiles = ['DMMono-Regular.ttf', 'DMMono-Medium.ttf'].map((f) => join(FONTS, f));
-  const cards = Object.entries(PAGES).map(([path, card]) => ({ path, ...card }));
+  const fontFiles = ['DMMono-Regular.ttf', 'DMMono-Medium.ttf'].map((f) =>
+    join(FONTS, f)
+  );
+  const cards = Object.entries(PAGES).map(([path, card]) => ({
+    path,
+    ...card
+  }));
   cards.push(...talks);
   for (const p of posts) {
-    const meta = ['Blog', p.date, `${p.readingMinutes} min`].filter(Boolean).join(', ');
+    const meta = ['Blog', p.date, `${p.readingMinutes} min`]
+      .filter(Boolean)
+      .join(', ');
     cards.push({ path: p.path, eyebrow: meta, title: p.title });
   }
   for (const card of cards) {
@@ -492,7 +595,9 @@ Canonical: ${SITE_URL}/.well-known/security.txt
 
 /* -------------------------------------------------------------------- main */
 
-const { routes } = JSON.parse(await readFile(join(DIST, 'prerendered-routes.json'), 'utf8'));
+const { routes } = JSON.parse(
+  await readFile(join(DIST, 'prerendered-routes.json'), 'utf8')
+);
 const prerendered = Object.keys(routes).sort();
 const redirects = await writeRedirects(prerendered);
 const posts = await readPosts();
@@ -522,7 +627,10 @@ const images = await writeOgImages(posts, talks);
 const shell = join(BROWSER, 'index.csr.html');
 await writeFile(
   join(BROWSER, '404.html'),
-  (await readFile(shell, 'utf8')).replace('</title>', '</title>\n  <meta name="robots" content="noindex">')
+  (await readFile(shell, 'utf8')).replace(
+    '</title>',
+    '</title>\n  <meta name="robots" content="noindex">'
+  )
 );
 await rm(shell);
 await writeAgentFiles(BROWSER, urls, pageUrl, SITE_URL);

@@ -10,8 +10,8 @@ import { RouterLink } from '@angular/router';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { PDF_TASKS } from '@app/portfolio/i18n/lang';
 import { ToolShellComponent } from '../shared/tool-shell.component';
-import { PdfEditorStore } from './pdf-editor.store';
 import { PDF_UI } from './pdf.i18n';
+import { PdfEditorStore } from './pdf-editor.store';
 import { PDF_GROUPS, PDF_TASK_SETUP, type PdfGroup_t } from './tasks';
 
 /** Portada del editor de PDF: qué quieres hacer, filtrable por grupos. */

@@ -1,21 +1,21 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  type OnInit,
-  DestroyRef,
   computed,
+  DestroyRef,
   effect,
   inject,
+  type OnInit,
   signal
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map } from 'rxjs';
 import { type BlogEntry_t, injectBlogEntries } from '@app/portfolio/blog-posts';
-import { SeoService } from '@app/services/seo/seo.service';
-import { AnalyticsService } from '@app/services/analytics/analytics.service';
-import { answerAgent } from '@app/services/webmcp/form-answer';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { AnalyticsService } from '@app/services/analytics/analytics.service';
+import { SeoService } from '@app/services/seo/seo.service';
+import { answerAgent } from '@app/services/webmcp/form-answer';
+import { map } from 'rxjs';
 
 const normalize = (s: string) =>
   s

@@ -30,7 +30,8 @@ export function buckets(
   for (let i = 0; ; i++) {
     const from = range === 'year' ? new Date(y, i, 1) : new Date(y, m, d + i);
     if (from >= end) break;
-    const to = range === 'year' ? new Date(y, i + 1, 1) : new Date(y, m, d + i + 1);
+    const to =
+      range === 'year' ? new Date(y, i + 1, 1) : new Date(y, m, d + i + 1);
     result.push({ start: from, seconds: total(between(entries, from, to)) });
   }
   return result;

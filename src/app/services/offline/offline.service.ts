@@ -1,8 +1,8 @@
 import {
+  afterNextRender,
   DOCUMENT,
   Injectable,
   Injector,
-  afterNextRender,
   inject,
   isDevMode
 } from '@angular/core';

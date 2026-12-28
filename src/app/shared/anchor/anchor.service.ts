@@ -1,5 +1,5 @@
-import { Injectable, inject } from '@angular/core';
 import { LocationStrategy } from '@angular/common';
+import { Injectable, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 @Injectable({ providedIn: 'root' })

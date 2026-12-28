@@ -187,7 +187,9 @@ export class EncoderPage {
     const { encode, decode, digest } = ALGORITHMS[key];
     const run = decoding ? decode : (digest ?? encode);
     if (!run) {
-      return { error: `${key} does not support ${decoding ? 'decode' : 'encode'}.` };
+      return {
+        error: `${key} does not support ${decoding ? 'decode' : 'encode'}.`
+      };
     }
     const text = String(input.text ?? '');
     this.key.set(key);

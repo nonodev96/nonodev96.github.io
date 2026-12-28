@@ -6,7 +6,7 @@ import {
   input,
   signal
 } from '@angular/core';
-import type { PDFPageProxy, PageViewport } from 'pdfjs-dist';
+import type { PageViewport, PDFPageProxy } from 'pdfjs-dist';
 
 import { PdfEditorStore } from './pdf-editor.store';
 

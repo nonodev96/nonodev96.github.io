@@ -12,7 +12,13 @@ const TEMPLATE = join(dirname(fileURLToPath(import.meta.url)), 'sw.js');
 const SHELL = '404.html';
 
 /** Las que se guardan enteras en la primera visita, por lo poco que ocupan. */
-const LIGHT = ['pomodoro', 'generador-qr', 'generador-contrasenas', 'contraste-colores', 'codificador-base64-url'];
+const LIGHT = [
+  'pomodoro',
+  'generador-qr',
+  'generador-contrasenas',
+  'contraste-colores',
+  'codificador-base64-url'
+];
 
 /**
  * Lo que los editores y Code Studio piden desde el código. Los mapas de
@@ -46,7 +52,7 @@ async function filesOf(root, page) {
     // main importa bajo demanda todas las páginas: de ahí solo sigue lo fijo.
     const imports = file.startsWith('main-')
       ? [...code.matchAll(STATIC_RE)].map(([, name]) => name)
-      : code.match(FILE_RE) ?? [];
+      : (code.match(FILE_RE) ?? []);
     queue.push(...imports);
   }
   return found;
@@ -60,7 +66,8 @@ export async function writeServiceWorker(root, routes) {
   };
   // Las páginas en inglés usan los mismos archivos.
   const tools = routes.filter((route) => /^\/herramientas(\/|$)/.test(route));
-  const isLight = (route) => route === '/herramientas' || LIGHT.includes(route.split('/')[2]);
+  const isLight = (route) =>
+    route === '/herramientas' || LIGHT.includes(route.split('/')[2]);
   const pageOf = (route) => join(route, 'index.html');
 
   const core = await collect([SHELL, ...tools.filter(isLight).map(pageOf)]);
@@ -68,14 +75,18 @@ export async function writeServiceWorker(root, routes) {
   const assets = [];
   for (const pattern of ASSETS) {
     const files = await Array.fromAsync(glob(pattern, { cwd: root }));
-    if (!files.length) throw new Error(`offline: no hay archivos en ${pattern}`);
+    if (!files.length)
+      throw new Error(`offline: no hay archivos en ${pattern}`);
     assets.push(...files);
   }
-  const toUrls = (files) => [...files].map((file) => encodeURI(`/${file}`)).sort();
+  const toUrls = (files) =>
+    [...files].map((file) => encodeURI(`/${file}`)).sort();
   const values = {
     CORE: toUrls([SHELL, ...core]),
     TOOLS: toUrls([...[...all].filter((file) => !core.has(file)), ...assets]),
-    SECTIONS: [...new Set(routes.map((route) => encodeURI(route).split('/')[1]))].sort()
+    SECTIONS: [
+      ...new Set(routes.map((route) => encodeURI(route).split('/')[1]))
+    ].sort()
   };
   // La versión cambia con cualquier archivo, también con el HTML de arranque.
   const version = createHash('sha256')
@@ -85,7 +96,9 @@ export async function writeServiceWorker(root, routes) {
     .slice(0, 12);
   let code = (await readFile(TEMPLATE, 'utf8')).replace('__VERSION__', version);
   for (const [name, list] of Object.entries(values)) {
-    code = code.replace(`/* __${name}__ */`, () => list.map((item) => JSON.stringify(item)).join(', '));
+    code = code.replace(`/* __${name}__ */`, () =>
+      list.map((item) => JSON.stringify(item)).join(', ')
+    );
   }
   await writeFile(join(root, 'sw.js'), code);
   return values.CORE.length + values.TOOLS.length;

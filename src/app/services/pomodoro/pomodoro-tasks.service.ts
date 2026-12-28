@@ -1,4 +1,4 @@
-import { Injectable, computed } from '@angular/core';
+import { computed, Injectable } from '@angular/core';
 
 import { int, isRecord, persisted, text } from './persisted';
 
@@ -50,7 +50,13 @@ export class PomodoroTasksService {
     () => this.tasks().find((t) => t.id === this.list.value().activeId) ?? null
   );
   readonly projects = computed(() =>
-    [...new Set(this.tasks().map((t) => t.project).filter(Boolean))].sort()
+    [
+      ...new Set(
+        this.tasks()
+          .map((t) => t.project)
+          .filter(Boolean)
+      )
+    ].sort()
   );
 
   load(): void {

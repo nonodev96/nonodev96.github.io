@@ -1,12 +1,6 @@
 import * as THREE from 'three';
 
-import {
-  COLORS,
-  Stage,
-  button,
-  el,
-  reduceMotion
-} from '../quantum/three-kit';
+import { button, COLORS, el, reduceMotion, Stage } from '../quantum/three-kit';
 import { HALF, type Terrain, type TerrainPoint } from './terrain';
 
 /** Duración de una animación, o 0 si el usuario prefiere menos movimiento. */

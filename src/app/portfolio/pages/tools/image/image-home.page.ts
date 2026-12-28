@@ -9,8 +9,8 @@ import { RouterLink } from '@angular/router';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { IMAGE_TASKS } from '@app/portfolio/i18n/lang';
 import { ToolShellComponent } from '../shared/tool-shell.component';
-import { ImageEditorStore } from './image-editor.store';
 import { IMAGE_UI } from './image.i18n';
+import { ImageEditorStore } from './image-editor.store';
 
 /** Portada del editor de imágenes: qué quieres hacer. */
 @Component({

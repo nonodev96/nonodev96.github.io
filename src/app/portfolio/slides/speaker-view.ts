@@ -55,5 +55,6 @@ function trust(view: TrustedWindow_t): void {
   });
   const { document } = view;
   const write = document.write;
-  document.write = (html: string) => write.call(document, page.createHTML(html));
+  document.write = (html: string) =>
+    write.call(document, page.createHTML(html));
 }

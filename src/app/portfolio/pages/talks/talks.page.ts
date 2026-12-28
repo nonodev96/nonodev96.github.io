@@ -1,9 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  type OnInit,
   computed,
   inject,
+  type OnInit,
   signal
 } from '@angular/core';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';

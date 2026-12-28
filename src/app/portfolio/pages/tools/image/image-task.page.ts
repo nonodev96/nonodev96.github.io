@@ -1,10 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  afterNextRender,
   computed,
+  DestroyRef,
   effect,
   inject,
   signal,
@@ -21,8 +21,8 @@ import { ToolShellComponent } from '../shared/tool-shell.component';
 import { zipFiles } from '../shared/zip';
 import { BackgroundRemover } from './background';
 import {
-  type EncodeOptions_t,
   decode,
+  type EncodeOptions_t,
   encode,
   fitWithin,
   scaleTo,
@@ -37,31 +37,31 @@ import {
   resizedSize,
   toPixels
 } from './effects';
-import { ImageEditorStore, type Result_t } from './image-editor.store';
-import { type Box_t, ImageFrameComponent } from './image-frame.component';
 import { IMAGE_UI } from './image.i18n';
 import {
   type Area_t,
   FONTS,
   type Font_t,
-  INITIAL_SETTINGS,
   type ImageErrorCode_t,
   type ImageItem_t,
   ImageToolError,
+  INITIAL_SETTINGS,
   type Mark_t,
   OUTPUT_TYPES,
-  type OutputType_t,
   type Output_t,
+  type OutputType_t,
   type Rect_t,
   type Resize_t,
   type Rotate_t,
   type Settings_t
 } from './image.types';
+import { ImageEditorStore, type Result_t } from './image-editor.store';
+import { type Box_t, ImageFrameComponent } from './image-frame.component';
 import { type HiddenData_t, readHiddenData, stripHiddenData } from './metadata';
 import {
+  logoToUrl,
   PRESET_KEYS,
   type Preset_t,
-  logoToUrl,
   presets,
   urlToLogo
 } from './presets';
@@ -506,7 +506,7 @@ export class ImageTaskPage {
 
   private settingsOf(item: ImageItem_t | undefined): Settings_t {
     const { shared, own, linked } = this.state();
-    return linked || !item ? shared : own[item.id] ?? INITIAL_SETTINGS;
+    return linked || !item ? shared : (own[item.id] ?? INITIAL_SETTINGS);
   }
 
   private change(next: (state: State_t) => State_t, tag = ''): void {

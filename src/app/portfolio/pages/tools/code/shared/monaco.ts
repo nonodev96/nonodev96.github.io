@@ -44,7 +44,10 @@ import 'monaco-editor/languages/definitions/yaml/register';
 // basta con los colores: los errores los da json/json.ts.
 languages.register({ id: 'json' });
 languages.setLanguageConfiguration('json', {
-  brackets: [['{', '}'], ['[', ']']],
+  brackets: [
+    ['{', '}'],
+    ['[', ']']
+  ],
   autoClosingPairs: [
     { open: '{', close: '}' },
     { open: '[', close: ']' },

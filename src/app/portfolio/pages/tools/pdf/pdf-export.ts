@@ -1,4 +1,8 @@
 import {
+  concatTransformationMatrix,
+  decodePDFRawStream,
+  degrees,
+  drawObject,
   PDFAcroButton,
   PDFArray,
   PDFButton,
@@ -19,21 +23,17 @@ import {
   PDFSignature,
   PDFStream,
   PDFTextField,
-  StandardFonts,
-  concatTransformationMatrix,
-  decodePDFRawStream,
-  degrees,
-  drawObject,
   popGraphicsState,
   pushGraphicsState,
-  rgb
+  rgb,
+  StandardFonts
 } from 'pdf-lib';
 
 import {
-  type Decor_t,
-  type TextMark_t,
   cropArea,
+  type Decor_t,
   pageMarks,
+  type TextMark_t,
   viewToPdf
 } from './marks';
 import {
@@ -137,7 +137,7 @@ export async function buildPdf(input: ExportInput_t): Promise<Uint8Array> {
   );
   const baseId = input.fresh
     ? ''
-    : complete.find((id) => hasForm(docs.get(id))) ?? complete[0];
+    : (complete.find((id) => hasForm(docs.get(id))) ?? complete[0]);
   const output = docs.get(baseId) ?? (await PDFDocument.create());
 
   const placed = new Map<string, PDFPage>();
@@ -411,7 +411,7 @@ async function fillForm(
     )
     .map((field) =>
       field instanceof PDFTextField
-        ? field.getText() ?? ''
+        ? (field.getText() ?? '')
         : field instanceof PDFDropdown || field instanceof PDFOptionList
           ? field.getOptions().join('')
           : ''
@@ -665,7 +665,7 @@ export async function readMetadata(bytes: Uint8Array): Promise<PdfMetadata_t> {
   const read = (get: () => string | Date | undefined): string => {
     try {
       const value = get();
-      return value instanceof Date ? value.toISOString() : value ?? '';
+      return value instanceof Date ? value.toISOString() : (value ?? '');
     } catch {
       return ''; // Valor con un tipo que no toca o fecha imposible.
     }

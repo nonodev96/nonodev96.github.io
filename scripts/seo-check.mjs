@@ -15,7 +15,11 @@ const ROOT = process.argv[2] ?? 'dist/nonodev96/browser';
 const SITE_URL = 'https://nonodev96.github.io';
 
 /** Otros repositorios publicados bajo el mismo dominio: no están en esta carpeta. */
-const OTHER_SITES = ['/arbol-genealogico/', '/handsign-multilingual/', '/fastapi-alcazaba/'];
+const OTHER_SITES = [
+  '/arbol-genealogico/',
+  '/handsign-multilingual/',
+  '/fastapi-alcazaba/'
+];
 
 const TITLE = { min: 15, max: 75 };
 const DESCRIPTION = { min: 70, max: 175 };
@@ -39,9 +43,16 @@ const textOf = (node) =>
 
 /** Palabras de la página, sin código de scripts, estilos ni dibujos. */
 function countWords(node) {
-  if (['script', 'style', 'svg', 'head', 'nav', 'footer'].includes(node.nodeName)) return 0;
-  if (node.nodeName === '#text') return node.value.split(/\s+/).filter(Boolean).length;
-  return (node.childNodes ?? []).reduce((sum, child) => sum + countWords(child), 0);
+  if (
+    ['script', 'style', 'svg', 'head', 'nav', 'footer'].includes(node.nodeName)
+  )
+    return 0;
+  if (node.nodeName === '#text')
+    return node.value.split(/\s+/).filter(Boolean).length;
+  return (node.childNodes ?? []).reduce(
+    (sum, child) => sum + countWords(child),
+    0
+  );
 }
 
 async function readPage(file) {
@@ -50,7 +61,10 @@ async function readPage(file) {
   const nodes = [...walk(document)];
   const tags = (name) => nodes.filter((n) => n.nodeName === name);
   const metas = new Map(
-    tags('meta').map((m) => [attr(m, 'name') ?? attr(m, 'property') ?? attr(m, 'http-equiv'), attr(m, 'content')])
+    tags('meta').map((m) => [
+      attr(m, 'name') ?? attr(m, 'property') ?? attr(m, 'http-equiv'),
+      attr(m, 'content')
+    ])
   );
   const links = tags('link');
   return {
@@ -59,10 +73,16 @@ async function readPage(file) {
     tags,
     lang: attr(tags('html')[0], 'lang'),
     // El <title> de un SVG no cuenta.
-    title: textOf(tags('title').find((t) => t.parentNode.nodeName === 'head') ?? {}).trim(),
-    canonical: links.filter((l) => attr(l, 'rel') === 'canonical').map((l) => attr(l, 'href')),
+    title: textOf(
+      tags('title').find((t) => t.parentNode.nodeName === 'head') ?? {}
+    ).trim(),
+    canonical: links
+      .filter((l) => attr(l, 'rel') === 'canonical')
+      .map((l) => attr(l, 'href')),
     alternates: new Map(
-      links.filter((l) => attr(l, 'hreflang')).map((l) => [attr(l, 'hreflang'), attr(l, 'href')])
+      links
+        .filter((l) => attr(l, 'hreflang'))
+        .map((l) => [attr(l, 'hreflang'), attr(l, 'href')])
     ),
     ids: new Set(nodes.map((n) => attr(n, 'id')).filter(Boolean)),
     words: countWords(document),
@@ -94,12 +114,18 @@ for (const page of pages.values()) {
   const { path, metas } = page;
   const description = metas.get('description') ?? '';
 
-  if (page.lang !== (path.startsWith('/en/') ? 'en' : 'es')) fail(path, `lang="${page.lang}"`);
+  if (page.lang !== (path.startsWith('/en/') ? 'en' : 'es'))
+    fail(path, `lang="${page.lang}"`);
 
-  if (page.canonical.length !== 1) fail(path, `${page.canonical.length} canónicas`);
+  if (page.canonical.length !== 1)
+    fail(path, `${page.canonical.length} canónicas`);
   else if (page.canonical[0] !== urlOf(path)) {
     const target = pages.get(pathOf(page.canonical[0]));
-    if (!path.startsWith('/en/') || !target || target.canonical[0] !== page.canonical[0]) {
+    if (
+      !path.startsWith('/en/') ||
+      !target ||
+      target.canonical[0] !== page.canonical[0]
+    ) {
       fail(path, `canónica incorrecta: ${page.canonical[0]}`);
     }
     duplicates.add(path);
@@ -110,7 +136,10 @@ for (const page of pages.values()) {
     ['description', description, DESCRIPTION]
   ]) {
     if (text.length < min || text.length > max) {
-      fail(path, `${key} de ${text.length} caracteres (entre ${min} y ${max}): ${text}`);
+      fail(
+        path,
+        `${key} de ${text.length} caracteres (entre ${min} y ${max}): ${text}`
+      );
     }
     if (duplicates.has(path)) continue;
     const other = unique[key].get(text);
@@ -118,25 +147,41 @@ for (const page of pages.values()) {
     unique[key].set(text, path);
   }
 
-  if (/noindex/.test(metas.get('robots') ?? '')) fail(path, 'noindex en una página pública');
+  if (/noindex/.test(metas.get('robots') ?? ''))
+    fail(path, 'noindex en una página pública');
 
-  for (const key of ['og:title', 'og:description', 'og:url', 'og:type', 'og:image', 'og:locale', 'twitter:card']) {
+  for (const key of [
+    'og:title',
+    'og:description',
+    'og:url',
+    'og:type',
+    'og:image',
+    'og:locale',
+    'twitter:card'
+  ]) {
     if (!metas.get(key)) fail(path, `falta ${key}`);
   }
-  if (metas.get('og:url') !== page.canonical[0]) fail(path, 'og:url no coincide con la canónica');
-  if (metas.get('og:image') && !existsSync(join(ROOT, pathOf(metas.get('og:image'))))) {
+  if (metas.get('og:url') !== page.canonical[0])
+    fail(path, 'og:url no coincide con la canónica');
+  if (
+    metas.get('og:image') &&
+    !existsSync(join(ROOT, pathOf(metas.get('og:image'))))
+  ) {
     fail(path, `no existe la imagen ${metas.get('og:image')}`);
   }
 
   const h1 = page.tags('h1');
   if (h1.length !== 1) fail(path, `${h1.length} etiquetas h1`);
-  if (page.words < MIN_WORDS) fail(path, `solo ${page.words} palabras en el HTML`);
+  if (page.words < MIN_WORDS)
+    fail(path, `solo ${page.words} palabras en el HTML`);
 
   // Las dos versiones de una página tienen que apuntarse la una a la otra.
   for (const [lang, href] of page.alternates) {
     const other = pages.get(pathOf(href));
-    if (!other) fail(path, `hreflang ${lang} a una página que no existe: ${href}`);
-    else if (other.alternates.get(page.lang) !== urlOf(path)) fail(path, `hreflang ${lang} sin vuelta: ${href}`);
+    if (!other)
+      fail(path, `hreflang ${lang} a una página que no existe: ${href}`);
+    else if (other.alternates.get(page.lang) !== urlOf(path))
+      fail(path, `hreflang ${lang} sin vuelta: ${href}`);
   }
 
   checkJsonLd(page);
@@ -144,7 +189,10 @@ for (const page of pages.values()) {
   for (const img of page.tags('img')) {
     const src = attr(img, 'src') ?? '';
     if (attr(img, 'alt') === undefined) fail(path, `imagen sin alt: ${src}`);
-    if (src.startsWith('/assets/') && !(attr(img, 'width') && attr(img, 'height'))) {
+    if (
+      src.startsWith('/assets/') &&
+      !(attr(img, 'width') && attr(img, 'height'))
+    ) {
       fail(path, `imagen sin width y height: ${src}`);
     }
   }
@@ -158,18 +206,35 @@ function checkJsonLd({ path, jsonLd, canonical, title }) {
     WebSite: ['name', 'url'],
     WebPage: ['name', 'description', 'url', 'inLanguage'],
     ProfilePage: ['url', 'mainEntity'],
-    BlogPosting: ['headline', 'image', 'datePublished', 'dateModified', 'author', 'url'],
-    WebApplication: ['name', 'description', 'url', 'inLanguage', 'applicationCategory', 'operatingSystem', 'offers'],
+    BlogPosting: [
+      'headline',
+      'image',
+      'datePublished',
+      'dateModified',
+      'author',
+      'url'
+    ],
+    WebApplication: [
+      'name',
+      'description',
+      'url',
+      'inLanguage',
+      'applicationCategory',
+      'operatingSystem',
+      'offers'
+    ],
     BreadcrumbList: ['itemListElement']
   };
-  if (jsonLd.length !== 1) return fail(path, `${jsonLd.length} bloques JSON-LD`);
+  if (jsonLd.length !== 1)
+    return fail(path, `${jsonLd.length} bloques JSON-LD`);
   let data;
   try {
     data = JSON.parse(jsonLd[0]);
   } catch (error) {
     return fail(path, `JSON-LD roto: ${error.message}`);
   }
-  if (data['@context'] !== 'https://schema.org') fail(path, 'JSON-LD sin @context');
+  if (data['@context'] !== 'https://schema.org')
+    fail(path, 'JSON-LD sin @context');
   const nodes = data['@graph'] ?? [];
   for (const node of nodes) {
     const keys = required[node['@type']];
@@ -179,13 +244,21 @@ function checkJsonLd({ path, jsonLd, canonical, title }) {
     }
   }
   const main = nodes[0] ?? {};
-  if (main.url !== canonical[0]) fail(path, 'la url del JSON-LD no es la canónica');
-  if (main.headline && !title.startsWith(main.headline)) fail(path, 'el headline no es el título');
-  for (const { position, name, item } of nodes.find((n) => n['@type'] === 'BreadcrumbList')?.itemListElement ?? []) {
-    if (!position || !name || !pages.has(pathOf(item))) fail(path, `miga de pan incorrecta: ${name} ${item}`);
+  if (main.url !== canonical[0])
+    fail(path, 'la url del JSON-LD no es la canónica');
+  if (main.headline && !title.startsWith(main.headline))
+    fail(path, 'el headline no es el título');
+  for (const { position, name, item } of nodes.find(
+    (n) => n['@type'] === 'BreadcrumbList'
+  )?.itemListElement ?? []) {
+    if (!position || !name || !pages.has(pathOf(item)))
+      fail(path, `miga de pan incorrecta: ${name} ${item}`);
   }
-  for (const [, url] of jsonLd[0].matchAll(/"(?:url|item|image|mainEntityOfPage)":"([^"]*)"/g)) {
-    if (!url.startsWith('https://')) fail(path, `URL relativa en el JSON-LD: ${url}`);
+  for (const [, url] of jsonLd[0].matchAll(
+    /"(?:url|item|image|mainEntityOfPage)":"([^"]*)"/g
+  )) {
+    if (!url.startsWith('https://'))
+      fail(path, `URL relativa en el JSON-LD: ${url}`);
   }
 }
 
@@ -199,7 +272,8 @@ async function checkLink(page, href) {
   const target = pages.get(path);
   if (target) {
     const id = decodeURIComponent(url.hash.slice(1));
-    if (id && !target.ids.has(id)) fail(page.path, `enlace a un ancla que no existe: ${href}`);
+    if (id && !target.ids.has(id))
+      fail(page.path, `enlace a un ancla que no existe: ${href}`);
     return;
   }
   if (redirects.has(path) || pages.has(`${path}/`)) {
@@ -212,25 +286,41 @@ async function checkLink(page, href) {
 /* ------------------------------------------------- sitemap, robots, 404 y demás */
 
 for (const [path, url] of redirects) {
-  if (!pages.has(pathOf(url))) fail(path, `redirige a una página que no existe: ${url}`);
+  if (!pages.has(pathOf(url)))
+    fail(path, `redirige a una página que no existe: ${url}`);
 }
 
 const sitemap = await readFile(join(ROOT, 'sitemap.xml'), 'utf8');
-const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
-const expected = [...pages.keys()].filter((path) => !duplicates.has(path)).map(urlOf);
-for (const url of listed) if (!expected.includes(url)) fail('/sitemap.xml', `sobra ${url}`);
-for (const url of expected) if (!listed.includes(url)) fail('/sitemap.xml', `falta ${url}`);
-if (new Set(listed).size !== listed.length) fail('/sitemap.xml', 'direcciones repetidas');
+const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+  ([, url]) => url
+);
+const expected = [...pages.keys()]
+  .filter((path) => !duplicates.has(path))
+  .map(urlOf);
+for (const url of listed)
+  if (!expected.includes(url)) fail('/sitemap.xml', `sobra ${url}`);
+for (const url of expected)
+  if (!listed.includes(url)) fail('/sitemap.xml', `falta ${url}`);
+if (new Set(listed).size !== listed.length)
+  fail('/sitemap.xml', 'direcciones repetidas');
 for (const [, date] of sitemap.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)) {
-  if (!(Date.parse(date) <= Date.now() + 864e5)) fail('/sitemap.xml', `lastmod incorrecto: ${date}`);
+  if (!(Date.parse(date) <= Date.now() + 864e5))
+    fail('/sitemap.xml', `lastmod incorrecto: ${date}`);
 }
 
 const robots = await readFile(join(ROOT, 'robots.txt'), 'utf8');
-if (!robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`)) fail('/robots.txt', 'no enlaza el sitemap');
-if (!/^Content-Signal: \S/m.test(robots)) fail('/robots.txt', 'sin Content-Signal');
-if (/^Disallow:\s*\/\s*$/m.test(robots)) fail('/robots.txt', 'bloquea toda la web');
+if (!robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`))
+  fail('/robots.txt', 'no enlaza el sitemap');
+if (!/^Content-Signal: \S/m.test(robots))
+  fail('/robots.txt', 'sin Content-Signal');
+if (/^Disallow:\s*\/\s*$/m.test(robots))
+  fail('/robots.txt', 'bloquea toda la web');
 
-if (!/<meta name="robots" content="noindex">/.test(await readFile(join(ROOT, '404.html'), 'utf8'))) {
+if (
+  !/<meta name="robots" content="noindex">/.test(
+    await readFile(join(ROOT, '404.html'), 'utf8')
+  )
+) {
   fail('/404.html', 'sin noindex');
 }
 
@@ -239,39 +329,53 @@ if (!/<meta name="robots" content="noindex">/.test(await readFile(join(ROOT, '40
 const publicFile = (url) => existsSync(join(ROOT, pathOf(url)));
 const llms = await readFile(join(ROOT, 'llms.txt'), 'utf8');
 if (!llms.startsWith('# ')) fail('/llms.txt', 'no empieza por un H1');
-const indexed = [...llms.matchAll(/^- \[.+?\]\((\S+?)\): \S/gm)].map(([, url]) => url);
-for (const url of expected) if (!indexed.includes(url)) fail('/llms.txt', `falta ${url}`);
-for (const url of indexed) if (!expected.includes(url)) fail('/llms.txt', `sobra ${url}`);
+const indexed = [...llms.matchAll(/^- \[.+?\]\((\S+?)\): \S/gm)].map(
+  ([, url]) => url
+);
+for (const url of expected)
+  if (!indexed.includes(url)) fail('/llms.txt', `falta ${url}`);
+for (const url of indexed)
+  if (!expected.includes(url)) fail('/llms.txt', `sobra ${url}`);
 
 for (const name of ['ai-catalog', 'ard']) {
   const path = `/.well-known/${name}.json`;
   const { entries } = JSON.parse(await readFile(join(ROOT, path), 'utf8'));
-  for (const { url } of entries) if (!publicFile(url)) fail(path, `no existe ${url}`);
+  for (const { url } of entries)
+    if (!publicFile(url)) fail(path, `no existe ${url}`);
 }
 const skillIndex = '/.well-known/agent-skills/index.json';
-for (const { url, digest } of JSON.parse(await readFile(join(ROOT, skillIndex), 'utf8')).skills) {
+for (const { url, digest } of JSON.parse(
+  await readFile(join(ROOT, skillIndex), 'utf8')
+).skills) {
   const skill = await readFile(join(ROOT, url)).catch(() => '');
   const hash = createHash('sha256').update(skill).digest('hex');
-  if (digest !== `sha256:${hash}`) fail(skillIndex, `la huella no es la de ${url}`);
+  if (digest !== `sha256:${hash}`)
+    fail(skillIndex, `la huella no es la de ${url}`);
 }
 
 for (const lang of ['es', 'en']) {
   const file = `search-${lang}.json`;
   const found = JSON.parse(await readFile(join(ROOT, file), 'utf8'));
-  for (const { path, text } of found) if (!pages.has(`${path}/`.replace('//', '/')) || !text) fail(`/${file}`, `página vacía: ${path}`);
+  for (const { path, text } of found)
+    if (!pages.has(`${path}/`.replace('//', '/')) || !text)
+      fail(`/${file}`, `página vacía: ${path}`);
 }
 for (const path of pages.keys()) {
-  if (/^(\/en)?\/blog\/./.test(path) && !publicFile(`${path}index.md`)) fail(path, 'sin copia en Markdown');
+  if (/^(\/en)?\/blog\/./.test(path) && !publicFile(`${path}index.md`))
+    fail(path, 'sin copia en Markdown');
 }
 
 for (const { path, metas } of pages.values()) {
-  if (!metas.get('Content-Security-Policy')?.includes("'strict-dynamic'")) fail(path, 'sin CSP');
+  if (!metas.get('Content-Security-Policy')?.includes("'strict-dynamic'"))
+    fail(path, 'sin CSP');
 }
 
 /* -------------------------------------------------------------------- informe */
 
 if (errors.length) {
-  console.error(`seo-check: ${errors.length} errores\n- ${errors.join('\n- ')}`);
+  console.error(
+    `seo-check: ${errors.length} errores\n- ${errors.join('\n- ')}`
+  );
   process.exit(1);
 }
 console.log(

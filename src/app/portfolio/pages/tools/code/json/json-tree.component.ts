@@ -10,7 +10,12 @@ import {
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { CODE_UI } from '../code.i18n';
-import { type JsonMatch_t, type JsonNode_t, childrenOf, formatJson } from './json';
+import {
+  childrenOf,
+  formatJson,
+  type JsonMatch_t,
+  type JsonNode_t
+} from './json';
 
 /** Filas que se pintan de una vez. */
 const PAGE = 500;
@@ -79,7 +84,10 @@ export class JsonTreeComponent {
   readonly page = PAGE;
 
   /** Al cambiar el JSON se vuelve a empezar. `except` son los que están al revés. */
-  private readonly folds = linkedSignal<JsonNode_t, { levels: number; except: Set<string> }>({
+  private readonly folds = linkedSignal<
+    JsonNode_t,
+    { levels: number; except: Set<string> }
+  >({
     source: this.root,
     computation: () => ({ levels: OPEN_LEVELS, except: new Set() })
   });
@@ -90,15 +98,28 @@ export class JsonTreeComponent {
     const limit = this.limit();
     const list: Row_t[] = [];
     /** Devuelve false cuando no cabe más. */
-    const visit = (match: JsonMatch_t & { key: string }, depth: number, id: string): boolean => {
+    const visit = (
+      match: JsonMatch_t & { key: string },
+      depth: number,
+      id: string
+    ): boolean => {
       if (list.length === limit) return false;
       const { node } = match;
       const size =
-        node.type === 'object' ? node.entries.length : node.type === 'array' ? node.items.length : 0;
+        node.type === 'object'
+          ? node.entries.length
+          : node.type === 'array'
+            ? node.items.length
+            : 0;
       const open = size > 0 && depth < levels !== except.has(id);
       list.push({ ...match, id, depth, open, size });
       // Las claves repetidas tienen la misma ruta: la posición las distingue.
-      return !open || childrenOf(match).every((child, i) => visit(child, depth + 1, `${id}/${i}`));
+      return (
+        !open ||
+        childrenOf(match).every((child, i) =>
+          visit(child, depth + 1, `${id}/${i}`)
+        )
+      );
     };
     const more = !visit({ key: '$', path: '$', node: this.root() }, 0, '');
     return { list, more };
@@ -122,8 +143,10 @@ export class JsonTreeComponent {
   }
 
   describe(node: JsonNode_t): string {
-    if (node.type === 'object') return `{ ${this.ui().keys(node.entries.length)} }`;
-    if (node.type === 'array') return `[ ${this.ui().items(node.items.length)} ]`;
+    if (node.type === 'object')
+      return `{ ${this.ui().keys(node.entries.length)} }`;
+    if (node.type === 'array')
+      return `[ ${this.ui().items(node.items.length)} ]`;
     const text = formatJson(node, '');
     return text.length > 300 ? `${text.slice(0, 300)}…` : text;
   }

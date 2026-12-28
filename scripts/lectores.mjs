@@ -29,12 +29,31 @@ import Prism from 'prismjs';
 
 const require = createRequire(import.meta.url);
 require('prismjs/components/index.js')([
-  'bash', 'docker', 'ini', 'json', 'latex', 'markdown', 'python', 'toml', 'typescript', 'yaml'
+  'bash',
+  'docker',
+  'ini',
+  'json',
+  'latex',
+  'markdown',
+  'python',
+  'toml',
+  'typescript',
+  'yaml'
 ]);
 
 const TEXTS = {
-  es: { widget: 'Animación interactiva', open: 'Verla en la web', chart: 'Gráfico', diagram: 'Diagrama' },
-  en: { widget: 'Interactive animation', open: 'View it on the website', chart: 'Chart', diagram: 'Diagram' }
+  es: {
+    widget: 'Animación interactiva',
+    open: 'Verla en la web',
+    chart: 'Gráfico',
+    diagram: 'Diagrama'
+  },
+  en: {
+    widget: 'Interactive animation',
+    open: 'View it on the website',
+    chart: 'Chart',
+    diagram: 'Diagram'
+  }
 };
 
 /* -------------------------------------------------------------------- DOM */
@@ -43,9 +62,12 @@ const attr = (node, name) => node.attrs?.find((a) => a.name === name)?.value;
 const setAttr = (node, name, value) => {
   node.attrs = [...node.attrs.filter((a) => a.name !== name), { name, value }];
 };
-const hasClass = (node, name) => (attr(node, 'class') ?? '').split(/\s+/).includes(name);
+const hasClass = (node, name) =>
+  (attr(node, 'class') ?? '').split(/\s+/).includes(name);
 const textOf = (node) =>
-  node.nodeName === '#text' ? node.value : (node.childNodes ?? []).map(textOf).join('');
+  node.nodeName === '#text'
+    ? node.value
+    : (node.childNodes ?? []).map(textOf).join('');
 
 /** Todos los nodos que cumplen `test`, en el orden del documento. */
 function findAll(node, test, found = []) {
@@ -56,7 +78,8 @@ function findAll(node, test, found = []) {
   return found;
 }
 const byClass = (root, name) => findAll(root, (n) => hasClass(n, name));
-const byTag = (root, ...names) => findAll(root, (n) => names.includes(n.nodeName));
+const byTag = (root, ...names) =>
+  findAll(root, (n) => names.includes(n.nodeName));
 
 /** Cambia un nodo por los de un trozo de HTML. */
 function replaceWith(node, html) {
@@ -84,7 +107,8 @@ const escapeHtml = (text) =>
 function splitPage(page) {
   const start = page.indexOf('>', page.indexOf('<nn-article-markdown')) + 1;
   const end = page.lastIndexOf('</nn-article-markdown>');
-  if (!start || end < start) throw new Error('lectores: la página no tiene artículo');
+  if (!start || end < start)
+    throw new Error('lectores: la página no tiene artículo');
   return [page.slice(0, start), page.slice(start, end), page.slice(end)];
 }
 
@@ -94,11 +118,15 @@ const codeLanguage = (pre) => {
   const code = pre.childNodes.find((n) => n.nodeName === 'code');
   return /language-(\S+)/.exec((code && attr(code, 'class')) ?? '')?.[1] ?? '';
 };
-const imageName = (source) => createHash('sha1').update(source).digest('hex').slice(0, 12);
+const imageName = (source) =>
+  createHash('sha1').update(source).digest('hex').slice(0, 12);
 
 /** Un diagrama horizontal, puesto en vertical para que se lea en el móvil. */
 const verticalDiagram = (source) => {
-  const vertical = source.replace(/^(\s*(?:graph|flowchart)\s+)(?:LR|RL)\b/, '$1TB');
+  const vertical = source.replace(
+    /^(\s*(?:graph|flowchart)\s+)(?:LR|RL)\b/,
+    '$1TB'
+  );
   return vertical === source ? null : vertical;
 };
 
@@ -108,7 +136,10 @@ function drawingsOf(root) {
     ['medium', 'narrow'].flatMap((size) => {
       const svg = byClass(figure, `echart__${size}`)[0];
       if (!svg) return [];
-      const source = serialize({ nodeName: '#document-fragment', childNodes: [svg] });
+      const source = serialize({
+        nodeName: '#document-fragment',
+        childNodes: [svg]
+      });
       return [{ name: imageName(source), type: 'svg', source }];
     })
   );
@@ -154,7 +185,9 @@ async function drawInBrowser(jobs) {
     out.dataset.name = job.name;
     try {
       const code =
-        job.type === 'svg' ? job.source : (await window.mermaid.render(`d${i}`, job.source)).svg;
+        job.type === 'svg'
+          ? job.source
+          : (await window.mermaid.render(`d${i}`, job.source)).svg;
       const box = document.createElement('div');
       box.innerHTML = code;
       const svg = box.querySelector('svg');
@@ -212,7 +245,9 @@ function runChrome(chrome, page, profile) {
 }
 
 const warn = (message) =>
-  console.warn(`${process.env.GITHUB_ACTIONS ? '::warning::' : ''}lectores: ${message}`);
+  console.warn(
+    `${process.env.GITHUB_ACTIONS ? '::warning::' : ''}lectores: ${message}`
+  );
 
 /**
  * Dibuja en `dir` los gráficos y diagramas de los artículos. Devuelve, por
@@ -221,19 +256,25 @@ const warn = (message) =>
 export async function drawImages(pages, dir) {
   const jobs = new Map();
   for (const page of pages) {
-    for (const job of drawingsOf(parseFragment(splitPage(page)[1]))) jobs.set(job.name, job);
+    for (const job of drawingsOf(parseFragment(splitPage(page)[1])))
+      jobs.set(job.name, job);
   }
   const images = new Map();
   if (!jobs.size) return images;
   const chrome = chromePath();
   if (!chrome) {
-    warn('no encuentro Chrome (CHROME_PATH); el RSS sale sin imágenes de gráficos ni diagramas');
+    warn(
+      'no encuentro Chrome (CHROME_PATH); el RSS sale sin imágenes de gráficos ni diagramas'
+    );
     return images;
   }
 
   const work = await mkdtemp(join(tmpdir(), 'lectores-'));
   try {
-    const script = join(require.resolve('mermaid/package.json'), '../dist/mermaid.min.js');
+    const script = join(
+      require.resolve('mermaid/package.json'),
+      '../dist/mermaid.min.js'
+    );
     const data = JSON.stringify([...jobs.values()]).replace(/</g, '\\u003c');
     const file = join(work, 'index.html');
     await writeFile(
@@ -249,10 +290,17 @@ export async function drawImages(pages, dir) {
         warn(`no se pudo dibujar ${name}: ${attr(pre, 'data-error')}`);
         continue;
       }
-      await writeFile(join(dir, `${name}.png`), Buffer.from(textOf(pre), 'base64'));
-      images.set(name, { width: attr(pre, 'data-width'), height: attr(pre, 'data-height') });
+      await writeFile(
+        join(dir, `${name}.png`),
+        Buffer.from(textOf(pre), 'base64')
+      );
+      images.set(name, {
+        width: attr(pre, 'data-width'),
+        height: attr(pre, 'data-height')
+      });
     }
-    if (images.size < jobs.size) warn(`dibujadas ${images.size} de ${jobs.size} imágenes`);
+    if (images.size < jobs.size)
+      warn(`dibujadas ${images.size} de ${jobs.size} imágenes`);
   } catch (error) {
     warn(error.message);
   } finally {
@@ -281,8 +329,12 @@ function replacements(root, context, attrs = '') {
   const t = TEXTS[context.lang];
   const found = [];
   for (const figure of byClass(root, 'echart')) {
-    const [wide, narrow] = drawingsOf({ childNodes: [figure] }).map((d) => d.name);
-    const label = attr(byClass(figure, 'echart__static')[0] ?? figure, 'aria-label') || t.chart;
+    const [wide, narrow] = drawingsOf({ childNodes: [figure] }).map(
+      (d) => d.name
+    );
+    const label =
+      attr(byClass(figure, 'echart__static')[0] ?? figure, 'aria-label') ||
+      t.chart;
     const html = wide && imageHtml(context, wide, narrow, label, attrs);
     const original = byClass(figure, 'echart__box')[0];
     if (html && original) found.push({ original, html });
@@ -298,7 +350,8 @@ function replacements(root, context, attrs = '') {
         t.diagram,
         attrs
       );
-      if (html) found.push({ original: pre, html: `<figure${attrs}>${html}</figure>` });
+      if (html)
+        found.push({ original: pre, html: `<figure${attrs}>${html}</figure>` });
     } else if (language === 'quantum' || language === 'adversarial') {
       const { title = '', caption = '' } = JSON.parse(textOf(pre));
       found.push({
@@ -314,7 +367,16 @@ function replacements(root, context, attrs = '') {
 
 /** Etiquetas de MathML que pierden su sentido si solo se lee el texto. */
 const STRUCTURE = [
-  'mfrac', 'msup', 'msub', 'msubsup', 'msqrt', 'mroot', 'munder', 'mover', 'munderover', 'mtable'
+  'mfrac',
+  'msup',
+  'msub',
+  'msubsup',
+  'msqrt',
+  'mroot',
+  'munder',
+  'mover',
+  'munderover',
+  'mtable'
 ];
 
 /**
@@ -337,7 +399,19 @@ const ALPHABETS = {
 /** Letras que Unicode ya tenía en otro sitio y dejó como huecos en esos alfabetos. */
 const LETTER_HOLES = {
   italic: { h: 'ℎ' },
-  script: { B: 'ℬ', E: 'ℰ', F: 'ℱ', H: 'ℋ', I: 'ℐ', L: 'ℒ', M: 'ℳ', R: 'ℛ', e: 'ℯ', g: 'ℊ', o: 'ℴ' },
+  script: {
+    B: 'ℬ',
+    E: 'ℰ',
+    F: 'ℱ',
+    H: 'ℋ',
+    I: 'ℐ',
+    L: 'ℒ',
+    M: 'ℳ',
+    R: 'ℛ',
+    e: 'ℯ',
+    g: 'ℊ',
+    o: 'ℴ'
+  },
   fraktur: { C: 'ℭ', H: 'ℌ', I: 'ℑ', R: 'ℜ', Z: 'ℨ' },
   'double-struck': { C: 'ℂ', H: 'ℍ', N: 'ℕ', P: 'ℙ', Q: 'ℚ', R: 'ℝ', Z: 'ℤ' }
 };
@@ -350,7 +424,9 @@ function mathLetters(text, variant) {
     if (hole) return hole;
     const group = char >= 'a' ? 1 : char >= 'A' ? 0 : 2;
     return starts[group]
-      ? String.fromCodePoint(starts[group] + char.charCodeAt(0) - 'Aa0'.charCodeAt(group))
+      ? String.fromCodePoint(
+          starts[group] + char.charCodeAt(0) - 'Aa0'.charCodeAt(group)
+        )
       : char;
   });
 }
@@ -359,10 +435,17 @@ function mathLetters(text, variant) {
 function formula(katex) {
   const math = byTag(katex, 'math')[0];
   if (!math) return null;
-  const latex = textOf(byTag(math, 'annotation')[0] ?? { childNodes: [] }).trim();
+  const latex = textOf(
+    byTag(math, 'annotation')[0] ?? { childNodes: [] }
+  ).trim();
   const semantics = byTag(math, 'semantics')[0];
-  const body = semantics ? semantics.childNodes.filter((n) => n.nodeName !== 'annotation') : [];
-  for (const node of findAll(math, (n) => attr(n, 'mathvariant') in ALPHABETS)) {
+  const body = semantics
+    ? semantics.childNodes.filter((n) => n.nodeName !== 'annotation')
+    : [];
+  for (const node of findAll(
+    math,
+    (n) => attr(n, 'mathvariant') in ALPHABETS
+  )) {
     for (const text of findAll(node, (n) => n.nodeName === '#text')) {
       text.value = mathLetters(text.value, attr(node, 'mathvariant'));
     }
@@ -383,18 +466,43 @@ function formula(katex) {
 /** Los colores de src/scss/prism-theme.scss que se distinguen del texto. */
 const CODE_TEXT = '#9cdcfe';
 const CODE_COLORS = {
-  comment: '#6a9955', prolog: '#6a9955', doctype: '#6a9955', cdata: '#6a9955',
-  tag: '#569cd6', boolean: '#569cd6', section: '#569cd6', header: '#569cd6',
-  number: '#b5cea8', function: '#dcdcaa', 'function-name': '#dcdcaa',
-  constant: '#51b6c4', symbol: '#51b6c4', property: '#51b6c4',
-  builtin: '#4ec9b0', 'class-name': '#4ec9b0',
-  keyword: '#c586c0', selector: '#c586c0', atrule: '#c586c0', important: '#c586c0',
-  string: '#ce9169', char: '#ce9169', 'attr-value': '#ce9169', 'triple-quoted-string': '#ce9169',
-  'template-string': '#ce9169', url: '#67cdcc', regex: '#d16969',
-  operator: '#d4d4d4', punctuation: '#d4d4d4'
+  comment: '#6a9955',
+  prolog: '#6a9955',
+  doctype: '#6a9955',
+  cdata: '#6a9955',
+  tag: '#569cd6',
+  boolean: '#569cd6',
+  section: '#569cd6',
+  header: '#569cd6',
+  number: '#b5cea8',
+  function: '#dcdcaa',
+  'function-name': '#dcdcaa',
+  constant: '#51b6c4',
+  symbol: '#51b6c4',
+  property: '#51b6c4',
+  builtin: '#4ec9b0',
+  'class-name': '#4ec9b0',
+  keyword: '#c586c0',
+  selector: '#c586c0',
+  atrule: '#c586c0',
+  important: '#c586c0',
+  string: '#ce9169',
+  char: '#ce9169',
+  'attr-value': '#ce9169',
+  'triple-quoted-string': '#ce9169',
+  'template-string': '#ce9169',
+  url: '#67cdcc',
+  regex: '#d16969',
+  operator: '#d4d4d4',
+  punctuation: '#d4d4d4'
 };
 const LANGUAGE_COLORS = {
-  yaml: { atrule: '#569cd6', key: '#569cd6', tag: '#4ec9b0', important: '#4ec9b0' }
+  yaml: {
+    atrule: '#569cd6',
+    key: '#569cd6',
+    tag: '#4ec9b0',
+    important: '#4ec9b0'
+  }
 };
 
 /** HTML de un código con el color de cada token en la propia etiqueta. */
@@ -409,7 +517,9 @@ function colorCode(code, language) {
     const own = names.map((name) => colors[name]).find(Boolean);
     const html = paint(token.content, own ?? color);
     // !important: los lectores quitan los colores que no lo llevan.
-    return own && own !== color ? `<span style="color:${own} !important">${html}</span>` : html;
+    return own && own !== color
+      ? `<span style="color:${own} !important">${html}</span>`
+      : html;
   };
   return paint(Prism.tokenize(code, grammar), CODE_TEXT);
 }
@@ -422,7 +532,8 @@ const codeHtml = (code, language) =>
 /** El artículo completo para el RSS. `context`: lang, url, siteUrl, images, imagesUrl. */
 export function feedHtml(page, context) {
   const root = parseFragment(splitPage(page)[1]);
-  for (const { original, html } of replacements(root, context)) replaceWith(original, html);
+  for (const { original, html } of replacements(root, context))
+    replaceWith(original, html);
 
   // Los gráficos de los que no hay imagen se quedan con un solo dibujo.
   for (const drawing of byClass(root, 'echart__static')) {
@@ -431,7 +542,9 @@ export function feedHtml(page, context) {
   for (const katex of byClass(root, 'katex')) {
     const math = formula(katex);
     if (!math) continue;
-    const outer = hasClass(katex.parentNode, 'katex-display') ? katex.parentNode : katex;
+    const outer = hasClass(katex.parentNode, 'katex-display')
+      ? katex.parentNode
+      : katex;
     const text = escapeHtml(math.text);
     // Una fórmula larga dentro de un párrafo no se parte: se desplaza.
     const scroll =
@@ -447,17 +560,25 @@ export function feedHtml(page, context) {
   }
   for (const title of byClass(root, 'code-block__title')) {
     const [file] = title.childNodes.filter((n) => n.nodeName === 'span');
-    replaceWith(title, `<p><strong>${escapeHtml(textOf(file ?? title))}</strong></p>`);
+    replaceWith(
+      title,
+      `<p><strong>${escapeHtml(textOf(file ?? title))}</strong></p>`
+    );
   }
   for (const pre of byTag(root, 'pre')) {
-    replaceWith(pre, codeHtml(textOf(pre).replace(/\n$/, ''), codeLanguage(pre)));
+    replaceWith(
+      pre,
+      codeHtml(textOf(pre).replace(/\n$/, ''), codeLanguage(pre))
+    );
   }
   for (const input of byTag(root, 'input')) {
     replaceWith(input, attr(input, 'checked') === undefined ? '☐' : '☑');
   }
 
   const absolute = (url) =>
-    url.startsWith('#') ? `${context.url}${url}` : new URL(url, `${context.siteUrl}/`).href;
+    url.startsWith('#')
+      ? `${context.url}${url}`
+      : new URL(url, `${context.siteUrl}/`).href;
   for (const node of findAll(root, (n) => n.attrs)) {
     for (const name of ['href', 'src']) {
       const value = attr(node, name);
@@ -473,7 +594,8 @@ export function feedHtml(page, context) {
     );
   }
   // Emojis escritos como :nombre:, salvo en el código.
-  const inCode = (n) => n && (['code', 'pre', 'math'].includes(n.nodeName) || inCode(n.parentNode));
+  const inCode = (n) =>
+    n && (['code', 'pre', 'math'].includes(n.nodeName) || inCode(n.parentNode));
   for (const text of findAll(root, (n) => n.nodeName === '#text')) {
     if (!inCode(text)) text.value = joypixels.shortnameToUnicode(text.value);
   }
@@ -484,7 +606,11 @@ export function feedHtml(page, context) {
 export function markPage(page, context) {
   const [before, article, after] = splitPage(page);
   const root = parseFragment(article);
-  for (const { original, html } of replacements(root, context, ' class="solo-lector"')) {
+  for (const { original, html } of replacements(
+    root,
+    context,
+    ' class="solo-lector"'
+  )) {
     setAttr(original, 'hidden', '');
     insertAfter(original, html);
   }
@@ -493,10 +619,12 @@ export function markPage(page, context) {
     if (!math) continue;
     if (math.display) setAttr(katex, 'class', 'katex display');
     setAttr(katex, 'data-latex', math.text);
-    for (const html of byClass(katex, 'katex-html')) setAttr(html, 'hidden', '');
+    for (const html of byClass(katex, 'katex-html'))
+      setAttr(html, 'hidden', '');
   }
   // El lenguaje se pegaría al nombre del fichero: «compose.ymlyaml».
-  for (const language of byClass(root, 'code-block__lang')) setAttr(language, 'hidden', '');
+  for (const language of byClass(root, 'code-block__lang'))
+    setAttr(language, 'hidden', '');
   // «Volver al blog» no es parte del texto.
   const head = before.replace(/<a [^>]*class="[^"]* back"/, '$& hidden');
   return head + serialize(root) + after;

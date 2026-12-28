@@ -88,7 +88,11 @@ const es = {
     text: 'Enlace o texto',
     ssid: 'Nombre de la red (SSID)',
     security: 'Seguridad',
-    securities: { WPA: 'WPA / WPA2 / WPA3', WEP: 'WEP', nopass: 'Sin contraseña' },
+    securities: {
+      WPA: 'WPA / WPA2 / WPA3',
+      WEP: 'WEP',
+      nopass: 'Sin contraseña'
+    },
     password: 'Contraseña',
     hidden: 'La red está oculta',
     ecc: 'Corrección de errores',
@@ -98,16 +102,20 @@ const es = {
       Q: 'Alta (25 %)',
       H: 'Máxima (30 %)'
     },
-    eccHelp: 'Cuanto más alta, más se puede tapar o dañar el código sin que deje de leerse.',
+    eccHelp:
+      'Cuanto más alta, más se puede tapar o dañar el código sin que deje de leerse.',
     dark: 'Color del código',
     light: 'Color del fondo',
     download: 'Descargar',
     alt: 'Código QR generado',
     empty: 'Escribe algo para generar el código.',
     emptyWifi: 'Escribe el nombre de la red para generar el código.',
-    tooLong: 'El contenido es demasiado largo para un código QR. Acórtalo o baja la corrección de errores.',
-    lowContrast: 'Hay poco contraste entre los colores: algunos lectores no podrán leerlo.',
-    inverted: 'El código es más claro que el fondo: algunos lectores no podrán leerlo.'
+    tooLong:
+      'El contenido es demasiado largo para un código QR. Acórtalo o baja la corrección de errores.',
+    lowContrast:
+      'Hay poco contraste entre los colores: algunos lectores no podrán leerlo.',
+    inverted:
+      'El código es más claro que el fondo: algunos lectores no podrán leerlo.'
   },
   password: {
     result: 'Contraseña',
@@ -193,10 +201,13 @@ const es = {
     moreLink: 'Abrir CyberChef',
     sample: '¡Hola, mundo!',
     error: {
-      encode: 'El texto contiene caracteres que no se pueden representar con este algoritmo.',
-      decode: 'La entrada no es válida para este algoritmo o no contiene texto UTF-8.',
+      encode:
+        'El texto contiene caracteres que no se pueden representar con este algoritmo.',
+      decode:
+        'La entrada no es válida para este algoritmo o no contiene texto UTF-8.',
       key: 'Escribe una clave. En Vigenère debe tener alguna letra de la A a la Z.',
-      tooLong: 'El texto es demasiado largo para Base58: el máximo es de unos 5000 caracteres.'
+      tooLong:
+        'El texto es demasiado largo para Base58: el máximo es de unos 5000 caracteres.'
     }
   }
 };
@@ -289,16 +300,20 @@ const en: ToolsUi_t = {
       Q: 'High (25%)',
       H: 'Highest (30%)'
     },
-    eccHelp: 'The higher it is, the more of the code can be covered or damaged and still scan.',
+    eccHelp:
+      'The higher it is, the more of the code can be covered or damaged and still scan.',
     dark: 'Code color',
     light: 'Background color',
     download: 'Download',
     alt: 'Generated QR code',
     empty: 'Type something to generate the code.',
     emptyWifi: 'Type the network name to generate the code.',
-    tooLong: 'The content is too long for a QR code. Shorten it or lower the error correction.',
-    lowContrast: 'The colors have little contrast: some readers will not be able to scan it.',
-    inverted: 'The code is lighter than the background: some readers will not be able to scan it.'
+    tooLong:
+      'The content is too long for a QR code. Shorten it or lower the error correction.',
+    lowContrast:
+      'The colors have little contrast: some readers will not be able to scan it.',
+    inverted:
+      'The code is lighter than the background: some readers will not be able to scan it.'
   },
   password: {
     result: 'Password',
@@ -384,10 +399,13 @@ const en: ToolsUi_t = {
     moreLink: 'Open CyberChef',
     sample: 'Hello, world!',
     error: {
-      encode: 'The text contains characters that this algorithm cannot represent.',
-      decode: 'The input is not valid for this algorithm or does not contain UTF-8 text.',
+      encode:
+        'The text contains characters that this algorithm cannot represent.',
+      decode:
+        'The input is not valid for this algorithm or does not contain UTF-8 text.',
       key: 'Enter a key. For Vigenère it needs at least one letter from A to Z.',
-      tooLong: 'The text is too long for Base58: the maximum is about 5000 characters.'
+      tooLong:
+        'The text is too long for Base58: the maximum is about 5000 characters.'
     }
   }
 };

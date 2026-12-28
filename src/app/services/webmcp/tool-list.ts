@@ -14,7 +14,10 @@ export interface ListedTool_t {
   inputSchema: object;
 }
 
-const color = { type: 'string', description: 'Hex color, for example #4b5563.' };
+const color = {
+  type: 'string',
+  description: 'Hex color, for example #4b5563.'
+};
 
 /**
  * Las herramientas de /herramientas que puede usar un agente desde cualquier
@@ -40,7 +43,10 @@ export const TOOL_LIST: ListedTool_t[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        text: { type: 'string', description: 'Text or URL to store in the code.' },
+        text: {
+          type: 'string',
+          description: 'Text or URL to store in the code.'
+        },
         errorCorrection: {
           type: 'string',
           enum: ['L', 'M', 'Q', 'H'] satisfies QrEcc_t[],
@@ -67,7 +73,8 @@ export const TOOL_LIST: ListedTool_t[] = [
         },
         avoidAmbiguous: {
           type: 'boolean',
-          description: 'Leave out characters that look alike, such as l, 1, O and 0.'
+          description:
+            'Leave out characters that look alike, such as l, 1, O and 0.'
         }
       }
     }
@@ -87,7 +94,10 @@ export const TOOL_LIST: ListedTool_t[] = [
         },
         direction: { type: 'string', enum: ['encode', 'decode'] },
         key: { type: 'string', description: 'Key for vigenere, xor and hmac.' },
-        shift: { type: 'integer', description: 'Shift for caesar, 3 by default.' }
+        shift: {
+          type: 'integer',
+          description: 'Shift for caesar, 3 by default.'
+        }
       },
       required: ['text', 'algorithm']
     }

@@ -1,8 +1,12 @@
-import { ChangeDetectionStrategy, Component, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { MarkdownComponent } from 'ngx-markdown';
-
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  PLATFORM_ID
+} from '@angular/core';
 import { canCopy, loadPrism } from '@shared/prism/load-prism';
+import { MarkdownComponent } from 'ngx-markdown';
 
 /**
  * El MarkdownComponent de ngx-markdown, que en la primera carga aprovecha el HTML

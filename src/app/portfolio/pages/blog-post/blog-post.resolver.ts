@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { PLATFORM_ID, inject } from '@angular/core';
+import { inject, PLATFORM_ID } from '@angular/core';
 import { type ResolveFn, Router } from '@angular/router';
 
 import type { Post_t } from '@app/models/Posts';
@@ -20,7 +20,9 @@ export type LoadedPost_t = Post_t & {
  * usa; al navegar dentro de la web los espera la página, que mientras muestra
  * «cargando». Devuelve null si la entrada no existe.
  */
-export const blogPostResolver: ResolveFn<LoadedPost_t | null> = async (route) => {
+export const blogPostResolver: ResolveFn<LoadedPost_t | null> = async (
+  route
+) => {
   const blog = inject(BlogService);
   const lang = route.data['lang'] === 'en' ? 'en' : 'es';
   const firstLoad =

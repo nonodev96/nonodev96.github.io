@@ -1,7 +1,7 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  afterNextRender,
   computed,
   inject,
   signal
@@ -84,34 +84,39 @@ export class PasswordPage {
   constructor() {
     // Nunca al pre-renderizar: quedaría la misma contraseña escrita en el HTML.
     afterNextRender(() => this.generate());
-    pageTool('generate_password', (input: {
-      length?: number;
-      characters?: string[];
-      avoidAmbiguous?: boolean;
-    }) => {
-      const length = Math.round(Number(input.length ?? this.length()));
-      if (!(length >= 8 && length <= 64)) {
-        return { error: 'length must be between 8 and 64.' };
+    pageTool(
+      'generate_password',
+      (input: {
+        length?: number;
+        characters?: string[];
+        avoidAmbiguous?: boolean;
+      }) => {
+        const length = Math.round(Number(input.length ?? this.length()));
+        if (!(length >= 8 && length <= 64)) {
+          return { error: 'length must be between 8 and 64.' };
+        }
+        const sets = this.allSets.filter(
+          (set) => !input.characters || input.characters.includes(set)
+        );
+        if (!sets.length) {
+          return {
+            error: `characters must be some of: ${this.allSets.join(', ')}.`
+          };
+        }
+        this.length.set(length);
+        this.sets.set(sets);
+        this.avoidAmbiguous.set(Boolean(input.avoidAmbiguous));
+        this.generate();
+        // La contraseña no sale de la página: el agente no la necesita.
+        return {
+          generated: true,
+          length,
+          characters: sets,
+          entropyBits: this.entropy(),
+          strength: this.strength()
+        };
       }
-      const sets = this.allSets.filter(
-        (set) => !input.characters || input.characters.includes(set)
-      );
-      if (!sets.length) {
-        return { error: `characters must be some of: ${this.allSets.join(', ')}.` };
-      }
-      this.length.set(length);
-      this.sets.set(sets);
-      this.avoidAmbiguous.set(Boolean(input.avoidAmbiguous));
-      this.generate();
-      // La contraseña no sale de la página: el agente no la necesita.
-      return {
-        generated: true,
-        length,
-        characters: sets,
-        entropyBits: this.entropy(),
-        strength: this.strength()
-      };
-    });
+    );
   }
 
   generate(): void {
@@ -125,7 +130,9 @@ export class PasswordPage {
 
   toggle(set: CharSet_t): void {
     this.sets.update((sets) =>
-      this.allSets.filter((s) => (s === set ? !sets.includes(s) : sets.includes(s)))
+      this.allSets.filter((s) =>
+        s === set ? !sets.includes(s) : sets.includes(s)
+      )
     );
     this.generate();
   }

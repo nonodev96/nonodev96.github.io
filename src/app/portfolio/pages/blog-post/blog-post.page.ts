@@ -1,22 +1,24 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  DOCUMENT,
   DestroyRef,
+  DOCUMENT,
   ElementRef,
-  type OnInit,
-  PLATFORM_ID,
-  PendingTasks,
   inject,
+  type OnInit,
+  PendingTasks,
+  PLATFORM_ID,
   signal
 } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import type { MarkdownComponent } from 'ngx-markdown';
-
-import { type Seo_t, SeoService } from '@app/services/seo/seo.service';
-import { AnalyticsService } from '@app/services/analytics/analytics.service';
-import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import {
+  type BlogEntry_t,
+  injectBlogEntries,
+  postDate,
+  readingMinutes,
+  relatedEntries
+} from '@app/portfolio/blog-posts';
 import {
   type ChartBlock,
   extractCharts
@@ -27,17 +29,14 @@ import {
   renderCharts,
   staticDrawing
 } from '@app/portfolio/charts/render-charts';
-import {
-  type BlogEntry_t,
-  injectBlogEntries,
-  postDate,
-  readingMinutes,
-  relatedEntries
-} from '@app/portfolio/blog-posts';
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { AnalyticsService } from '@app/services/analytics/analytics.service';
+import { type Seo_t, SeoService } from '@app/services/seo/seo.service';
 import { MARKDOWN_PROVIDERS } from '@shared/markdown.providers';
+import type { MarkdownComponent } from 'ngx-markdown';
 import { ArticleMarkdownComponent } from './article-markdown.component';
-import { CommentsComponent } from './comments.component';
 import type { LoadedPost_t } from './blog-post.resolver';
+import { CommentsComponent } from './comments.component';
 import { emojiReady, loadEmoji, renderDiagrams } from './post-plugins';
 
 /** Fórmulas $...$ o $$...$$, que pinta KaTeX. */
@@ -96,7 +95,9 @@ export class PortfolioBlogPostPage implements OnInit {
   async onMarkdownReady(): Promise<void> {
     if (!this.isBrowser) return;
     this.disposeWidgets();
-    const root = this.host.nativeElement.querySelector<HTMLElement>('nn-article-markdown');
+    const root = this.host.nativeElement.querySelector<HTMLElement>(
+      'nn-article-markdown'
+    );
     if (!root) return;
     const disposeScroll = this.makeScrollablesFocusable(root);
     const lang = this.i18n.lang();
@@ -112,7 +113,9 @@ export class PortfolioBlogPostPage implements OnInit {
     const [disposeQuantum, disposeAdversarial] = await Promise.all([
       // Three.js solo se descarga al acercarse a la primera animación.
       root.querySelector('code.language-quantum')
-        ? import('@app/portfolio/quantum').then((m) => m.renderQuantum(root, lang))
+        ? import('@app/portfolio/quantum').then((m) =>
+            m.renderQuantum(root, lang)
+          )
         : () => {},
       root.querySelector('code.language-adversarial')
         ? import('@app/portfolio/adversarial').then((m) =>

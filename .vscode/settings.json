@@ -1,14 +1,14 @@
 {
-	"editor.inlayHints.enabled": "on",
-	"editor.codeActionsOnSave": {
-		"source.fixAll.eslint": "always",
-		"source.organizeImports.biome": "always"
-	},
-	"editor.defaultFormatter": "biomejs.biome",
-	"editor.formatOnSave": true,
-	// Biome no entiende las plantillas de Angular.
-	"[html]": {
-		"editor.formatOnSave": false
-	},
-	"typescript.inlayHints.parameterTypes.enabled": true
+  "editor.inlayHints.enabled": "on",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "always",
+    "source.organizeImports.biome": "always"
+  },
+  "editor.defaultFormatter": "biomejs.biome",
+  "editor.formatOnSave": true,
+  // Biome no entiende las plantillas de Angular.
+  "[html]": {
+    "editor.formatOnSave": false
+  },
+  "typescript.inlayHints.parameterTypes.enabled": true
 }

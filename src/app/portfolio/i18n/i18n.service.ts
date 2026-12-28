@@ -1,26 +1,25 @@
 import { DOCUMENT } from '@angular/common';
-import { Injectable, computed, inject, signal } from '@angular/core';
-
+import { computed, Injectable, inject, signal } from '@angular/core';
+import { absoluteUrl } from '@app/services/seo/urls';
 import { CONTENT } from './content';
 import {
   type CodeTask_t,
+  codeTaskPath,
   type ImageTask_t,
+  imageTaskPath,
   LANGS,
   type Lang_t,
   type PageKey_t,
   type PdfTask_t,
-  type ToolKey_t,
-  type VideoTask_t,
-  codeTaskPath,
-  imageTaskPath,
   pagePath,
   pdfTaskPath,
+  type ToolKey_t,
   toolPath,
   translateUrl,
+  type VideoTask_t,
   videoTaskPath
 } from './lang';
 import { UI } from './ui';
-import { absoluteUrl } from '@app/services/seo/urls';
 
 /** Idioma activo del portfolio, sus textos y sus rutas. */
 @Injectable({ providedIn: 'root' })
@@ -40,7 +39,10 @@ export class I18nService {
     // El de la app instalada, con sus textos y su página de inicio en cada idioma.
     this.document.head
       .querySelector('link[rel="manifest"]')
-      ?.setAttribute('href', lang === 'en' ? 'site.en.webmanifest' : 'site.webmanifest');
+      ?.setAttribute(
+        'href',
+        lang === 'en' ? 'site.en.webmanifest' : 'site.webmanifest'
+      );
   }
 
   /** Ruta de una página en el idioma activo. */

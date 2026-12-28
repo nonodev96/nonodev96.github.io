@@ -15,8 +15,8 @@ import {
   type NumberPosition_t,
   type WatermarkOptions_t
 } from './marks';
-import { PdfEditorStore } from './pdf-editor.store';
 import { PDF_UI } from './pdf.i18n';
+import { PdfEditorStore } from './pdf-editor.store';
 
 const MM = 72 / 25.4;
 export const NO_MARGINS: Margins_t = { top: 0, right: 0, bottom: 0, left: 0 };

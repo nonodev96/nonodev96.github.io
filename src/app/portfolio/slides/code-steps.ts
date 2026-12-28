@@ -74,7 +74,8 @@ export function codeSteps(): RevealPlugin {
     // Va después del plugin de Markdown y antes de que Reveal.js cuente los pasos.
     init(deck: RevealApi) {
       const root = deck.getSlidesElement();
-      for (const code of root?.querySelectorAll<HTMLElement>('pre code') ?? []) {
+      for (const code of root?.querySelectorAll<HTMLElement>('pre code') ??
+        []) {
         highlight(code);
         const value = code.getAttribute('data-line-numbers');
         // Al imprimir no hay pasos: se ve todo el código.
@@ -90,7 +91,12 @@ export function codeSteps(): RevealPlugin {
         blocks.set(code, { steps, marks });
       }
       update();
-      for (const event of ['ready', 'slidechanged', 'fragmentshown', 'fragmenthidden']) {
+      for (const event of [
+        'ready',
+        'slidechanged',
+        'fragmentshown',
+        'fragmenthidden'
+      ]) {
         deck.on(event, update);
       }
     }

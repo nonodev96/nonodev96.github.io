@@ -1,30 +1,30 @@
 import * as THREE from 'three';
 
 import {
-  type C,
-  type Op,
-  type State,
-  type Step,
   applyStep,
+  type C,
   cAbs,
   cAdd,
   cArg,
   contributions,
   cx,
   fromBits,
-  ket
+  ket,
+  type Op,
+  type State,
+  type Step
 } from './quantum-math';
 import type { Strings } from './strings';
 import {
   Arrow2D,
-  COLORS,
-  Stage,
   button,
+  COLORS,
   ease,
   el,
   labelPlane,
   phaseColor,
   reduceMotion,
+  Stage,
   setLabel
 } from './three-kit';
 

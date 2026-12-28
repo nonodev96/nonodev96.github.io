@@ -31,11 +31,16 @@ const TYPES = {
   '.woff2': 'font/woff2',
   '.wasm': 'application/wasm'
 };
-const COMPRESSED = /^(text|application\/(json|xml|manifest|wasm)|image\/svg|font\/ttf)/;
+const COMPRESSED =
+  /^(text|application\/(json|xml|manifest|wasm)|image\/svg|font\/ttf)/;
 
 /** Servidor local que se comporta como GitHub Pages. */
 export function serve(root, port = 0) {
-  const isDir = (path) => stat(path).then((s) => s.isDirectory(), () => false);
+  const isDir = (path) =>
+    stat(path).then(
+      (s) => s.isDirectory(),
+      () => false
+    );
   const server = createServer(async (req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost');
     let file = join(root, normalize(decodeURIComponent(pathname)));
@@ -55,11 +60,16 @@ export function serve(root, port = 0) {
     }
     const type = TYPES[extname(file)] ?? 'application/octet-stream';
     const headers = { 'content-type': type, 'cache-control': 'max-age=600' };
-    if (COMPRESSED.test(type) && req.headers['accept-encoding']?.includes('gzip')) {
+    if (
+      COMPRESSED.test(type) &&
+      req.headers['accept-encoding']?.includes('gzip')
+    ) {
       body = await compress(body);
       headers['content-encoding'] = 'gzip';
     }
-    res.writeHead(status, { ...headers, 'content-length': body.length }).end(body);
+    res
+      .writeHead(status, { ...headers, 'content-length': body.length })
+      .end(body);
   });
   return new Promise((resolve) => {
     server.listen(port, '127.0.0.1', () => resolve(server));
@@ -67,7 +77,8 @@ export function serve(root, port = 0) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const [root = 'dist/nonodev96/browser', port = '4300'] = process.argv.slice(2);
+  const [root = 'dist/nonodev96/browser', port = '4300'] =
+    process.argv.slice(2);
   await serve(root, Number(port));
   console.log(`http://127.0.0.1:${port}`);
 }

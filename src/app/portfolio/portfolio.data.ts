@@ -328,7 +328,8 @@ export const EDUCATION = [
     title: 'Máster en Seguridad Informática',
     school: 'Universidad de Jaén',
     note: 'Premio al mejor TFM y mejor expediente',
-    project: 'TFM: RNA-SI, redes neuronales aplicadas a la seguridad informática (GANs, IA generativa y aprendizaje adversario).',
+    project:
+      'TFM: RNA-SI, redes neuronales aplicadas a la seguridad informática (GANs, IA generativa y aprendizaje adversario).',
     dates: '2023 - 2024'
   },
   {

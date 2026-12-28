@@ -1,4 +1,4 @@
-import { GIFEncoder, applyPalette, quantize } from 'gifenc';
+import { applyPalette, GIFEncoder, quantize } from 'gifenc';
 
 import type { GifRequest_t, GifResponse_t } from './gif.types';
 

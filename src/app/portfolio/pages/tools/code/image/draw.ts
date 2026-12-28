@@ -47,19 +47,32 @@ const BUTTONS = ['#ff5f57', '#febc2e', '#28c840'];
 
 /** Los navegadores no pasan de aquí; Safari en el móvil, ni de 16 millones. */
 const MAX_SIDE = 16_384;
-const MAX_PIXELS = /iP(?:hone|ad|od)/.test(globalThis.navigator?.userAgent ?? '')
+const MAX_PIXELS = /iP(?:hone|ad|od)/.test(
+  globalThis.navigator?.userAgent ?? ''
+)
   ? 16_000_000
   : 100_000_000;
 
 /** La letra se descarga al usarla en la página: hay que pedirla antes de dibujar. */
-export const loadFont = (): Promise<unknown> => document.fonts.load(FONT).catch(() => {});
+export const loadFont = (): Promise<unknown> =>
+  document.fonts.load(FONT).catch(() => {});
 
 /** Dibuja la captura. Devuelve su tamaño, o null si no cabe en una imagen. */
 export function drawShot(
   canvas: HTMLCanvasElement,
   shot: Shot_t
 ): { width: number; height: number } | null {
-  const { rows, theme, backdrop, padding, title, window, firstNumber, columns, scale } = shot;
+  const {
+    rows,
+    theme,
+    backdrop,
+    padding,
+    title,
+    window,
+    firstNumber,
+    columns,
+    scale
+  } = shot;
   const context = canvas.getContext('2d');
   if (!context) return null;
   const colors = THEMES[theme];
@@ -70,20 +83,31 @@ export function drawShot(
     firstNumber === null || line === null ? '' : String(firstNumber + line)
   );
   const longest = Math.max(...numbers.map((number) => number.length));
-  const gutter = longest ? context.measureText('0'.repeat(longest)).width + 24 : 0;
+  const gutter = longest
+    ? context.measureText('0'.repeat(longest)).width + 24
+    : 0;
   const widest = rows.reduce(
     (max, { pieces }) =>
-      Math.max(max, context.measureText(pieces.map(({ text }) => text).join('')).width),
+      Math.max(
+        max,
+        context.measureText(pieces.map(({ text }) => text).join('')).width
+      ),
     columns * context.measureText('0').width
   );
   context.font = TITLE_FONT;
-  const titleWidth = title ? context.measureText(title).width + (window ? 160 : 0) : 0;
+  const titleWidth = title
+    ? context.measureText(title).width + (window ? 160 : 0)
+    : 0;
 
-  const boxWidth = Math.ceil(Math.max(320, gutter + widest, titleWidth) + INNER * 2);
-  const boxHeight = rows.length * LINE + INNER * (hasBar ? 1.25 : 2) + (hasBar ? BAR : 0);
+  const boxWidth = Math.ceil(
+    Math.max(320, gutter + widest, titleWidth) + INNER * 2
+  );
+  const boxHeight =
+    rows.length * LINE + INNER * (hasBar ? 1.25 : 2) + (hasBar ? BAR : 0);
   const width = Math.round((boxWidth + padding * 2) * scale);
   const height = Math.round((boxHeight + padding * 2) * scale);
-  if (Math.max(width, height) > MAX_SIDE || width * height > MAX_PIXELS) return null;
+  if (Math.max(width, height) > MAX_SIDE || width * height > MAX_PIXELS)
+    return null;
 
   // Al cambiar el tamaño el lienzo se borra y olvida la letra y la escala.
   canvas.width = width;
@@ -95,7 +119,12 @@ export function drawShot(
     context.fillStyle = shot.color;
     context.fillRect(0, 0, width / scale, height / scale);
   } else if (stops) {
-    const fill = context.createLinearGradient(0, 0, width / scale, height / scale);
+    const fill = context.createLinearGradient(
+      0,
+      0,
+      width / scale,
+      height / scale
+    );
     stops.forEach((color, i) => fill.addColorStop(i, color));
     context.fillStyle = fill;
     context.fillRect(0, 0, width / scale, height / scale);
@@ -110,7 +139,13 @@ export function drawShot(
   }
   context.fillStyle = colors.background;
   context.beginPath();
-  context.roundRect(padding, padding, boxWidth, boxHeight, shot.rounded ? RADIUS : 0);
+  context.roundRect(
+    padding,
+    padding,
+    boxWidth,
+    boxHeight,
+    shot.rounded ? RADIUS : 0
+  );
   context.fill();
   context.restore();
 
@@ -119,7 +154,13 @@ export function drawShot(
     BUTTONS.forEach((color, i) => {
       context.fillStyle = color;
       context.beginPath();
-      context.arc(padding + INNER + i * 20, padding + BAR / 2, 6, 0, Math.PI * 2);
+      context.arc(
+        padding + INNER + i * 20,
+        padding + BAR / 2,
+        6,
+        0,
+        Math.PI * 2
+      );
       context.fill();
     });
   }

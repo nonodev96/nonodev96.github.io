@@ -71,7 +71,7 @@ const MONACO: Record<string, string> = {
 };
 
 export const monacoLanguage = (language: Language_t | null): string =>
-  language ? MONACO[language] ?? language : 'plaintext';
+  language ? (MONACO[language] ?? language) : 'plaintext';
 
 export type Language_t = keyof typeof LANGUAGES;
 export const LANGUAGE_KEYS = Object.keys(LANGUAGES) as Language_t[];
@@ -92,13 +92,21 @@ const SYNONYMS: Record<string, Language_t> = {
 export function languageOf(fileName: string): Language_t | null {
   const extension = fileName.toLowerCase().split('.').at(-1) ?? '';
   return (
-    LANGUAGE_KEYS.find((key) => LANGUAGES[key][1] === extension) ?? SYNONYMS[extension] ?? null
+    LANGUAGE_KEYS.find((key) => LANGUAGES[key][1] === extension) ??
+    SYNONYMS[extension] ??
+    null
   );
 }
 
 /** El código en líneas, cada una a trozos de un color. Sin Prism, de un solo color. */
-export async function colorize(code: string, language: Language_t | null): Promise<Piece_t[][]> {
-  const text = code.replace(/\r\n?/g, '\n').replace(/\t/g, '  ').replace(/\s+$/, '');
+export async function colorize(
+  code: string,
+  language: Language_t | null
+): Promise<Piece_t[][]> {
+  const text = code
+    .replace(/\r\n?/g, '\n')
+    .replace(/\t/g, '  ')
+    .replace(/\s+$/, '');
   let stream: PrismStream_t = text;
   if (language) {
     await loadPrism();
@@ -134,9 +142,13 @@ export function selectedLines(
   [start, end]: [number, number]
 ): { from: number; to: number } | null {
   if (start === end) return null;
-  const lineAt = (offset: number) => code.slice(0, offset).split('\n').length - 1;
+  const lineAt = (offset: number) =>
+    code.slice(0, offset).split('\n').length - 1;
   // Si acaba al principio de una línea, esa no cuenta.
-  return { from: lineAt(start), to: lineAt(code[end - 1] === '\n' ? end - 1 : end) };
+  return {
+    from: lineAt(start),
+    to: lineAt(code[end - 1] === '\n' ? end - 1 : end)
+  };
 }
 
 export interface Row_t {
@@ -183,7 +195,10 @@ export function layoutRows(
     for (let line: number | null = first + i; ; line = null) {
       const own = textOf(rest);
       const room = line === null ? columns - margin : columns;
-      const pad = line === null ? [{ text: ' '.repeat(margin), ink: 'text' as const }] : [];
+      const pad =
+        line === null
+          ? [{ text: ' '.repeat(margin), ink: 'text' as const }]
+          : [];
       if (!columns || own.length <= room) {
         rows.push({ pieces: [...pad, ...rest], line });
         return rows;

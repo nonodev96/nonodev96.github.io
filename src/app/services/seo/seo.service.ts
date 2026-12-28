@@ -4,7 +4,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { LANGS, translateUrl } from '@app/portfolio/i18n/lang';
 import { AnalyticsService } from '@app/services/analytics/analytics.service';
-import { SITE_URL, absoluteUrl, ogImagePath } from './urls';
+import { absoluteUrl, ogImagePath, SITE_URL } from './urls';
 
 export { ogImagePath } from './urls';
 

@@ -1,23 +1,28 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   type ElementRef,
-  afterRenderEffect,
-  computed,
   inject,
   input,
   linkedSignal,
   signal,
   viewChild
 } from '@angular/core';
-import type { ECharts } from 'echarts/core';
-
 import { loadEcharts } from '@app/portfolio/charts/render-charts';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import type { ECharts } from 'echarts/core';
 import { downloadBlob } from '../../shared/download';
 import { CODE_UI } from '../code.i18n';
-import { AGGREGATES, type Aggregate_t, CHART_KINDS, type ChartKind_t, buildChart } from './chart';
+import {
+  AGGREGATES,
+  type Aggregate_t,
+  buildChart,
+  CHART_KINDS,
+  type ChartKind_t
+} from './chart';
 import type { Column_t, Table_t } from './csv';
 
 /** Lo que se elige se guarda por el nombre de la columna, que aguanta la limpieza. */
@@ -107,11 +112,19 @@ export class CsvChartComponent {
   readonly xName = signal<Choice_t>(null);
   readonly yName = signal<Choice_t>(null);
 
-  readonly numeric = computed(() => this.columns().filter(({ type }) => type === 'number'));
-  readonly aggregate = linkedSignal<Aggregate_t>(() => (this.numeric().length ? 'sum' : 'count'));
-  readonly grouped = computed(() => !['scatter', 'histogram'].includes(this.kind()));
+  readonly numeric = computed(() =>
+    this.columns().filter(({ type }) => type === 'number')
+  );
+  readonly aggregate = linkedSignal<Aggregate_t>(() =>
+    this.numeric().length ? 'sum' : 'count'
+  );
+  readonly grouped = computed(
+    () => !['scatter', 'histogram'].includes(this.kind())
+  );
   readonly xOptions = computed(() =>
-    this.grouped() ? this.columns().filter(({ type }) => type !== 'empty') : this.numeric()
+    this.grouped()
+      ? this.columns().filter(({ type }) => type !== 'empty')
+      : this.numeric()
   );
   readonly aggregateOptions = computed(() => {
     if (!this.numeric().length) return ['count'] as const;
@@ -125,17 +138,24 @@ export class CsvChartComponent {
     const kind = this.kind();
     const options = this.xOptions();
     const numeric = this.numeric();
-    const named = (list: Column_t[], name: Choice_t) => list.find((column) => column.name === name);
+    const named = (list: Column_t[], name: Choice_t) =>
+      list.find((column) => column.name === name);
     // Para agrupar, mejor una columna con pocos valores que se repitan.
     const guess = this.grouped()
-      ? options.find(({ type, unique, filled }) => type === 'text' && unique < filled) ??
-        options.find(({ type }) => type !== 'number')
+      ? (options.find(
+          ({ type, unique, filled }) => type === 'text' && unique < filled
+        ) ?? options.find(({ type }) => type !== 'number'))
       : undefined;
     const x = named(options, this.xName()) ?? guess ?? options[0];
     if (!x) return null;
-    const y = named(numeric, this.yName()) ?? numeric.find(({ index }) => index !== x.index) ?? numeric[0] ?? null;
+    const y =
+      named(numeric, this.yName()) ??
+      numeric.find(({ index }) => index !== x.index) ??
+      numeric[0] ??
+      null;
     const chosen = this.aggregate();
-    const aggregate = this.aggregateOptions().find((item) => item === chosen) ?? 'count';
+    const aggregate =
+      this.aggregateOptions().find((item) => item === chosen) ?? 'count';
     const labels = {
       rows: t.count,
       other: t.other,
@@ -169,7 +189,10 @@ export class CsvChartComponent {
       if (live && chart) {
         live.resize();
         live.setOption(
-          { animation: !matchMedia('(prefers-reduced-motion: reduce)').matches, ...chart.option },
+          {
+            animation: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+            ...chart.option
+          },
           { notMerge: true }
         );
       } else if (chart && !loading) {
@@ -179,7 +202,9 @@ export class CsvChartComponent {
             if (destroyed) return;
             const box = this.box().nativeElement;
             const instance = createChart(box, this.i18n.lang());
-            resizer = new ResizeObserver(() => box.clientWidth && instance.resize());
+            resizer = new ResizeObserver(
+              () => box.clientWidth && instance.resize()
+            );
             resizer.observe(box);
             this.live.set(instance);
           },

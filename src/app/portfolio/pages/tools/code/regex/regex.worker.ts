@@ -1,11 +1,27 @@
 /// <reference lib="webworker" />
-import type { RegexMatch_t, RegexRequest_t, RegexResult_t } from './regex.types';
+import type {
+  RegexMatch_t,
+  RegexRequest_t,
+  RegexResult_t
+} from './regex.types';
 
 /** Más no se pueden leer, y pintarlas todas bloquearía la página. */
 const MAX_MATCHES = 1000;
 
-function run({ id, pattern, flags, text, replacement }: RegexRequest_t): RegexResult_t {
-  const result: RegexResult_t = { id, matches: [], total: 0, replaced: '', error: null };
+function run({
+  id,
+  pattern,
+  flags,
+  text,
+  replacement
+}: RegexRequest_t): RegexResult_t {
+  const result: RegexResult_t = {
+    id,
+    matches: [],
+    total: 0,
+    replaced: '',
+    error: null
+  };
   let regex: RegExp;
   try {
     regex = new RegExp(pattern, flags);
@@ -48,4 +64,6 @@ function groupNames(pattern: string): string[] {
   return names;
 }
 
-addEventListener('message', ({ data }: MessageEvent<RegexRequest_t>) => postMessage(run(data)));
+addEventListener('message', ({ data }: MessageEvent<RegexRequest_t>) =>
+  postMessage(run(data))
+);

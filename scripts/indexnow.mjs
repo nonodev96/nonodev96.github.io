@@ -30,10 +30,17 @@ async function main() {
   if (!response.ok) throw new Error(`sitemap publicado: ${response.status}`);
   const before = readSitemap(await response.text());
   const after = readSitemap(await readFile(NEW_SITEMAP, 'utf8'));
-  const changed = [...after].filter(([url, date]) => !before.has(url) || before.get(url) !== date);
+  const changed = [...after].filter(
+    ([url, date]) => !before.has(url) || before.get(url) !== date
+  );
   const removed = [...before.keys()].filter((url) => !after.has(url));
   const urlList = [...changed.map(([url]) => url), ...removed];
-  const body = { host: HOST, key: INDEXNOW_KEY, keyLocation: `https://${HOST}/${INDEXNOW_KEY}.txt`, urlList };
+  const body = {
+    host: HOST,
+    key: INDEXNOW_KEY,
+    keyLocation: `https://${HOST}/${INDEXNOW_KEY}.txt`,
+    urlList
+  };
   console.log(JSON.stringify(body));
 }
 

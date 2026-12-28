@@ -1,10 +1,10 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  computed,
   DOCUMENT,
   Injectable,
-  PLATFORM_ID,
-  computed,
   inject,
+  PLATFORM_ID,
   signal
 } from '@angular/core';
 

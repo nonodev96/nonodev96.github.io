@@ -12,17 +12,17 @@ import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { ToolShellComponent } from '../../shared/tool-shell.component';
 import { CODE_UI } from '../code.i18n';
 import { writeCsv } from '../csv/csv';
-import { codeSection } from '../shared/code-section';
 import type { Mark_t } from '../shared/code-editor.component';
+import { codeSection } from '../shared/code-section';
 import { TextResultComponent } from '../shared/text-result.component';
 import { TextSourceComponent } from '../shared/text-source.component';
 import { toRows, toTypeScript, toYaml } from './convert';
 import {
+  diffJson,
+  formatJson,
   type JsonChange_t,
   JsonError,
   type JsonNode_t,
-  diffJson,
-  formatJson,
   jsonStats,
   parseJson,
   queryJson
@@ -33,7 +33,12 @@ type View_t = 'format' | 'tree' | 'compare' | 'convert';
 type Indent_t = 'two' | 'four' | 'tab' | 'none';
 type Target_t = 'yaml' | 'csv' | 'typescript';
 
-const INDENTS: Record<Indent_t, string> = { two: '  ', four: '    ', tab: '\t', none: '' };
+const INDENTS: Record<Indent_t, string> = {
+  two: '  ',
+  four: '    ',
+  tab: '\t',
+  none: ''
+};
 
 interface Parsed_t {
   root: JsonNode_t | null;
@@ -53,7 +58,12 @@ function parse(text: string): Parsed_t {
 
 @Component({
   selector: 'nn-tool-json',
-  imports: [ToolShellComponent, TextSourceComponent, TextResultComponent, JsonTreeComponent],
+  imports: [
+    ToolShellComponent,
+    TextSourceComponent,
+    TextResultComponent,
+    JsonTreeComponent
+  ],
   templateUrl: './json-studio.page.html',
   styleUrls: ['../../shared/tools.scss', '../shared/code.scss'],
   styles: `
@@ -73,7 +83,11 @@ export class JsonStudioPage {
   readonly views: View_t[] = ['format', 'tree', 'compare', 'convert'];
   readonly indents: Indent_t[] = ['two', 'four', 'tab', 'none'];
   readonly targets: Target_t[] = ['yaml', 'csv', 'typescript'];
-  readonly extensions: Record<Target_t, string> = { yaml: 'yaml', csv: 'csv', typescript: 'ts' };
+  readonly extensions: Record<Target_t, string> = {
+    yaml: 'yaml',
+    csv: 'csv',
+    typescript: 'ts'
+  };
 
   readonly view = signal<View_t>('format');
   readonly text = signal(this.ui().sample);
@@ -107,7 +121,9 @@ export class JsonStudioPage {
   /** null si la ruta está mal escrita; undefined si no se busca nada. */
   readonly matches = computed(() => {
     const { root } = this.parsed();
-    return root && this.query().trim() ? queryJson(root, this.query()) : undefined;
+    return root && this.query().trim()
+      ? queryJson(root, this.query())
+      : undefined;
   });
   readonly found = computed(() => {
     const matches = this.matches();
@@ -117,7 +133,10 @@ export class JsonStudioPage {
   readonly foundText = computed(() => {
     const items = (this.matches() ?? []).map(({ node }) => node);
     if (!items.length) return '';
-    return formatJson(items.length === 1 ? items[0] : { type: 'array', items }, '  ');
+    return formatJson(
+      items.length === 1 ? items[0] : { type: 'array', items },
+      '  '
+    );
   });
 
   readonly changes = computed<JsonChange_t[] | null>(() => {
@@ -125,7 +144,10 @@ export class JsonStudioPage {
     const after = this.other().root;
     return before && after && diffJson(before, after);
   });
-  readonly limit = linkedSignal({ source: this.changes, computation: () => 200 });
+  readonly limit = linkedSignal({
+    source: this.changes,
+    computation: () => 200
+  });
 
   readonly converted = signal({ text: '', failed: false });
 
@@ -147,7 +169,10 @@ export class JsonStudioPage {
     });
   }
 
-  private async convert(root: JsonNode_t | null, target: Target_t): Promise<string> {
+  private async convert(
+    root: JsonNode_t | null,
+    target: Target_t
+  ): Promise<string> {
     if (!root) return '';
     if (target === 'csv') return writeCsv(toRows(root), ',');
     return target === 'yaml' ? toYaml(root) : toTypeScript(root);
@@ -155,7 +180,9 @@ export class JsonStudioPage {
 
   error({ error }: Parsed_t): string {
     const t = this.ui();
-    return error ? t.errorAt(t.errors[error.code], error.line, error.column) : '';
+    return error
+      ? t.errorAt(t.errors[error.code], error.line, error.column)
+      : '';
   }
 
   mark({ error }: Parsed_t): Mark_t | null {
@@ -165,7 +192,8 @@ export class JsonStudioPage {
   }
 
   count(kind: JsonChange_t['kind']): number {
-    return (this.changes() ?? []).filter((change) => change.kind === kind).length;
+    return (this.changes() ?? []).filter((change) => change.kind === kind)
+      .length;
   }
 
   short(node: JsonNode_t | undefined): string {

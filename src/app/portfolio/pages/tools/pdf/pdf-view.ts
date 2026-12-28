@@ -1,7 +1,7 @@
 import {
   GlobalWorkerOptions,
-  type PDFDocumentProxy,
   getDocument,
+  type PDFDocumentProxy,
   version
 } from 'pdfjs-dist/legacy/build/pdf.mjs';
 

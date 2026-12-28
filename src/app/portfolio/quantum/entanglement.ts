@@ -1,18 +1,18 @@
 import * as THREE from 'three';
 
-import { type State, applyStep, blochVector, cx, sample } from './quantum-math';
+import { applyStep, blochVector, cx, type State, sample } from './quantum-math';
 import type { Strings } from './strings';
 import {
   Arrow3D,
-  COLORS,
-  Stage,
   blochSphere,
   blochToScene,
   button,
+  COLORS,
   ease,
   el,
   labelSprite,
-  reduceMotion
+  reduceMotion,
+  Stage
 } from './three-kit';
 
 type StateKey = 'phi+' | 'psi+' | 'ghz' | 'product';

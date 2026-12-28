@@ -1,0 +1,164 @@
+@let t = ui();
+
+<ng-template #qr>
+  @if (matrix(); as m) {
+    <svg class="code" role="img" shape-rendering="crispEdges" [attr.aria-label]="t.qrAlt" [attr.viewBox]="'0 0 ' + m.length + ' ' + m.length">
+      <rect width="100%" height="100%" fill="#ffffff"></rect>
+      <path [attr.d]="path()" fill="#000000"></path>
+    </svg>
+  }
+</ng-template>
+
+<nn-tool-shell tool="share">
+  <div role="status" id="share-error">
+    @if (error(); as code) {
+      <p class="note note--error">{{ t.errors[code] }}</p>
+    }
+  </div>
+
+  @switch (phase()) {
+    @case ('idle') {
+      <span class="label" id="share-mode">{{ t.mode }}</span>
+      <div class="options" role="group" aria-labelledby="share-mode">
+        @for (key of modes; track key) {
+          <button type="button" class="option" [class.is-active]="mode() === key" [attr.aria-pressed]="mode() === key" (click)="setMode(key)">{{ t.modes[key] }}</button>
+        }
+      </div>
+      <p class="note mode">{{ t.modeHelp[mode()] }}</p>
+      <div class="s-grid">
+        <div class="s-col-6">
+          <h2>{{ t.first }}</h2>
+          <p>{{ mode() === 'qr' ? t.offerHelp : t.roomHelp }}</p>
+          <div class="s-actions">
+            <button type="button" class="s-btn" (click)="mode() === 'qr' ? offer() : createRoom()">{{ mode() === 'qr' ? t.offer : t.createRoom }}</button>
+          </div>
+        </div>
+        <div class="s-col-6">
+          <h2>{{ t.second }}</h2>
+          @if (mode() === 'qr') {
+            <p>{{ t.scanHelp }}</p>
+            <div class="s-actions">
+              <button type="button" class="s-btn s-btn--outline" (click)="phase.set('scan')">{{ t.scan }}</button>
+            </div>
+          } @else {
+            <label class="label" for="share-code">{{ t.code }}</label>
+            <input #room id="share-code" class="input key-input" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                   placeholder="ABCD-2345" aria-describedby="share-error" [attr.aria-invalid]="error() === 'format' ? true : null"
+                   (keydown.enter)="joinRoom(room.value)">
+            <div class="s-actions">
+              <button type="button" class="s-btn s-btn--outline" (click)="joinRoom(room.value)">{{ t.join }}</button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+    @case ('scan') {
+      <h2>{{ t.scanTitle }}</h2>
+      <nn-qr-scanner [label]="t.camera" [blockedText]="t.noCamera" (scanned)="scanned($event)"></nn-qr-scanner>
+      <div class="s-actions">
+        <button type="button" class="s-btn s-btn--outline" (click)="leave()">{{ t.cancel }}</button>
+      </div>
+    }
+    @case ('offer') {
+      <div class="s-grid">
+        <div class="s-col-6">
+          @if (scanning()) {
+            <nn-qr-scanner [label]="t.camera" [blockedText]="t.noCamera" (scanned)="accept($event)"></nn-qr-scanner>
+          } @else {
+            <ng-container [ngTemplateOutlet]="qr"></ng-container>
+          }
+        </div>
+        <div class="s-col-6">
+          @if (scanning()) {
+            <h2>{{ t.replyTitle }}</h2>
+            <p>{{ t.replyHelp }}</p>
+            <div class="s-actions">
+              <button type="button" class="s-btn s-btn--outline" (click)="scanning.set(false)">{{ t.backToCode }}</button>
+              <button type="button" class="s-btn s-btn--outline" (click)="leave()">{{ t.cancel }}</button>
+            </div>
+          } @else {
+            <h2>{{ t.showTitle }}</h2>
+            <p>{{ t.showHelp }}</p>
+            <div class="s-actions">
+              <button type="button" class="s-btn" (click)="scanning.set(true)">{{ t.next }}</button>
+              <nn-copy-button [text]="shown()"></nn-copy-button>
+              <button type="button" class="s-btn s-btn--outline" (click)="leave()">{{ t.cancel }}</button>
+            </div>
+          }
+          <div class="paste">
+            <label class="label" for="share-reply">{{ t.paste }}</label>
+            <input id="share-reply" class="input" type="text" autocomplete="off" spellcheck="false" aria-describedby="share-error"
+                   [value]="typed()" (input)="typed.set($any($event.target).value); accept(typed())">
+          </div>
+        </div>
+      </div>
+    }
+    @case ('answer') {
+      <div class="s-grid">
+        <div class="s-col-6"><ng-container [ngTemplateOutlet]="qr"></ng-container></div>
+        <div class="s-col-6">
+          <h2>{{ t.answerTitle }}</h2>
+          <p>{{ t.answerHelp }}</p>
+          <div class="s-actions">
+            <nn-copy-button [text]="shown()"></nn-copy-button>
+            <button type="button" class="s-btn s-btn--outline" (click)="leave()">{{ t.cancel }}</button>
+          </div>
+        </div>
+      </div>
+    }
+    @case ('room') {
+      <div class="s-grid">
+        <div class="s-col-6"><ng-container [ngTemplateOutlet]="qr"></ng-container></div>
+        <div class="s-col-6">
+          <h2>{{ t.roomTitle }}</h2>
+          <p>{{ t.roomShowHelp }}</p>
+          <span class="label">{{ t.code }}</span>
+          <p class="key">{{ shownCode() }}</p>
+          <div class="s-actions">
+            <nn-copy-button [text]="shown()"></nn-copy-button>
+            <button type="button" class="s-btn s-btn--outline" (click)="leave()">{{ t.cancel }}</button>
+          </div>
+        </div>
+      </div>
+    }
+    @case ('connected') {
+      <div class="bar">
+        <p role="status">{{ t.connected }}</p>
+        <button type="button" class="option" (click)="leave()">{{ t.disconnect }}</button>
+      </div>
+      <div class="drop" [class.is-over]="over()" (dragover)="$event.preventDefault(); over.set(true)"
+           (dragleave)="over.set(false)" (drop)="drop($event)">
+        <p>{{ t.drop }}</p>
+        <button type="button" class="s-btn" (click)="files.click()">{{ t.choose }}</button>
+        <input #files id="share-files" type="file" multiple hidden (change)="pick(files)">
+      </div>
+    }
+    @default {
+      <p role="status">{{ t.busy }}</p>
+      <div class="s-actions">
+        <button type="button" class="s-btn s-btn--outline" (click)="leave()">{{ t.cancel }}</button>
+      </div>
+    }
+  }
+
+  @if (items().length) {
+    <ul class="files" [attr.aria-label]="t.list">
+      @for (item of items(); track item.key) {
+        <li class="file">
+          <div class="file__text">
+            <strong>{{ item.name }}</strong>
+            <p class="note" [class.note--error]="item.state() === 'failed'">
+              {{ size(item.size) }} · {{ item.sent ? t.sent[item.state()] : t.received[item.state()] }}
+            </p>
+            @if (item.state() === 'moving') {
+              <progress [attr.aria-label]="item.name" [max]="item.size" [value]="item.bytes()"></progress>
+            }
+          </div>
+          @if (item.blob) {
+            <button type="button" class="option" (click)="save(item)">{{ t.save }}<span class="s-sr-only">: {{ item.name }}</span></button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</nn-tool-shell>

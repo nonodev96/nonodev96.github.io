@@ -99,6 +99,15 @@
       window.nnOpenComments = true;
     })();
   </script>
+  <!-- Los enlaces de «Compartir archivos» llevan tras la # con qué conectarse. Se
+       aparta antes de que lo vea Google Tag Manager; lo usa share.page.ts. -->
+  <script>
+    (function () {
+      if (!/^#(sala|oferta)=/.test(location.hash)) return;
+      window.nnShareHash = location.hash;
+      history.replaceState(null, '', location.pathname + location.search);
+    })();
+  </script>
   <!-- Consentimiento (Google Consent Mode v2) + Google Tag Manager -->
   <script>
     window.dataLayer = window.dataLayer || [];

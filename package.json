@@ -42,6 +42,7 @@
     "fflate": "^0.8.4",
     "front-matter": "^4.0.2",
     "gifenc": "^1.0.3",
+    "jsqr": "1.4.0",
     "katex": "^0.19.1",
     "libheif-js": "^1.23.7",
     "marked": "^18.4.2",
@@ -53,6 +54,7 @@
     "ngx-markdown": "^22.1.1",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
+    "peerjs": "1.5.5",
     "prismjs": "^1.29.0",
     "reveal.js": "6.0.2",
     "rxjs": "~7.8.0",
@@ -77,7 +79,6 @@
     "@types/upng-js": "^2.1.5",
     "angular-eslint": "^22.8.0",
     "eslint": "^10.17.0",
-    "jsqr": "1.4.0",
     "parse5": "8.1.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0"

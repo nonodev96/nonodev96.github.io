@@ -512,5 +512,18 @@ export const GUIDES_EN: Guides_t = {
       ['Which resolution should I pick?', '2× looks sharp on almost any screen. Use 3× to project or print it.'],
       ['Can a screen reader read the code?', 'Not in an image. When you publish it, put the code in the alternative text or next to it, so it can be copied too.']
     ]
+  },
+  share: {
+    steps: [
+      'On the first device, press “Show my code” and scan it with the second one.',
+      'The second one shows another code: scan it with the first and they are connected.',
+      'Choose files on either device and press “Save” on the one that receives them.'
+    ],
+    faq: [
+      ['Do the files go through a server?', 'No, not in either mode. They travel encrypted from one device to the other over WebRTC. “QR only” does not use a server to connect them either: the codes carry everything needed.'],
+      ['When should I use PeerJS?', 'When the first device has no camera or you would rather scan just once. In exchange, the public PeerJS server puts the two devices in touch.'],
+      ['Why won’t they connect?', 'Usually they are not on the same network, or it is a guest or company WiFi that isolates devices. An active VPN can also prevent it.'],
+      ['Is there a size limit?', 'No fixed one, but the file stays in the browser until you save it: on a phone, one of several gigabytes may fail.']
+    ]
   }
 };

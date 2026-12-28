@@ -72,6 +72,7 @@ const PAGES = {
   '/herramientas/editor-imagenes': { eyebrow: 'Herramientas', title: 'Editor de imágenes' },
   '/herramientas/editor-video': { eyebrow: 'Herramientas', title: 'Editor de vídeo' },
   '/herramientas/code-studio': { eyebrow: 'Herramientas', title: 'Code Studio' },
+  '/herramientas/compartir-archivos': { eyebrow: 'Herramientas', title: 'Compartir archivos' },
   '/buscar': { eyebrow: 'Buscador', title: 'Buscar en la web' },
   '/en': { eyebrow: 'Portfolio', title: 'Full-Stack, Cloud & AI Software Engineer' },
   '/en/projects': { eyebrow: '01 Projects', title: 'Projects' },
@@ -88,7 +89,8 @@ const PAGES = {
   '/en/tools/pdf-editor': { eyebrow: 'Tools', title: 'PDF editor' },
   '/en/tools/image-editor': { eyebrow: 'Tools', title: 'Image editor' },
   '/en/tools/video-editor': { eyebrow: 'Tools', title: 'Video editor' },
-  '/en/tools/code-studio': { eyebrow: 'Tools', title: 'Code Studio' }
+  '/en/tools/code-studio': { eyebrow: 'Tools', title: 'Code Studio' },
+  '/en/tools/share-files': { eyebrow: 'Tools', title: 'Share files' }
 };
 
 const escapeXml = (s) =>

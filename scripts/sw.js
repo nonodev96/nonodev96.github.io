@@ -12,7 +12,7 @@ const VERSION = '__VERSION__';
 const SHELL = '/404.html';
 /** Lo que se guarda al instalarse. */
 const CORE = [/* __CORE__ */];
-/** El resto de lo que usan los editores de PDF, imágenes y vídeo. */
+/** El resto de lo que usan los editores de PDF, imágenes y vídeo, y Code Studio. */
 const TOOLS = [/* __TOOLS__ */];
 /** Primera carpeta de las páginas de esta web. El dominio tiene más proyectos. */
 const SECTIONS = new Set([/* __SECTIONS__ */]);
@@ -69,7 +69,7 @@ self.addEventListener('fetch', (event) => {
     if (isPage(url.pathname)) event.respondWith(page(event, url));
   } else if (isBuildFile(url.pathname)) {
     event.respondWith(cacheFirst(event));
-  } else if (url.pathname.startsWith('/assets/')) {
+  } else if (url.pathname.startsWith('/assets/') || url.pathname === '/prism.js') {
     event.respondWith(networkFirst(event, request));
   }
 });

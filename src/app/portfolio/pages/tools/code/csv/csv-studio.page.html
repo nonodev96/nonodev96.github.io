@@ -1,0 +1,125 @@
+@let t = ui();
+<nn-tool-shell tool="code" [section]="section()">
+  <nn-text-source class="data" fieldId="csv-input" [label]="t.input" accept=".csv,.tsv,.tab,.txt,text/csv,text/tab-separated-values"
+                  [(value)]="text" (opened)="useFile($event)"></nn-text-source>
+  <div class="controls reading">
+    <div>
+      <label class="label" for="csv-delimiter">{{ t.delimiter }}</label>
+      <select id="csv-delimiter" class="input" (change)="chosen.set($any($event.target).value)">
+        <option value="" [selected]="!chosen()">{{ t.auto(t.delimiters[detected()]) }}</option>
+        @for (d of delimiters; track d) {
+          <option [value]="d" [selected]="chosen() === d">{{ t.delimiters[d] }}</option>
+        }
+      </select>
+    </div>
+    <label class="check">
+      <input type="checkbox" [checked]="hasHeader()" (change)="hasHeader.set($any($event.target).checked)">
+      {{ t.header }}
+    </label>
+  </div>
+
+  @if (table().header.length) {
+    <span class="label" id="csv-clean">{{ t.clean }}</span>
+    <div class="options" role="group" aria-labelledby="csv-clean">
+      @for (cleaner of cleaners; track cleaner) {
+        <button type="button" class="mini" (click)="clean(cleaner)">{{ t.cleaners[cleaner] }}</button>
+      }
+      <button type="button" class="mini" [disabled]="!history().length" (click)="undo()">{{ t.undo }}</button>
+    </div>
+    <p class="note cleaned" role="status">{{ notice() }}</p>
+
+    <div class="options tabs" role="group" [attr.aria-label]="t.view">
+      @for (v of views; track v) {
+        <button type="button" class="option" [class.is-active]="view() === v" [attr.aria-pressed]="view() === v" (click)="view.set(v)">{{ t.views[v] }}</button>
+      }
+    </div>
+
+    @switch (view()) {
+      @case ('table') {
+        <div class="controls">
+          <div class="search">
+            <label class="label" for="csv-search">{{ t.search }}</label>
+            <input id="csv-search" class="input" type="search" autocomplete="off" [value]="query()" (input)="query.set($any($event.target).value)">
+          </div>
+          <p role="status">{{ t.rows(rows().length, table().rows.length) }}</p>
+        </div>
+        <div class="scroll grid" tabindex="0" role="region" [attr.aria-label]="t.views.table">
+          <table class="table">
+            <thead>
+              <tr>
+                @for (column of columns(); track column.index) {
+                  <th scope="col" [class.is-number]="column.type === 'number'" [attr.aria-sort]="sort()?.name === column.name ? (sort()?.descending ? 'descending' : 'ascending') : null">
+                    <button type="button" class="sort" (click)="sortBy(column.name)">
+                      <span class="s-sr-only">{{ t.sortBy }} </span>{{ column.name }}
+                      <span aria-hidden="true">{{ sort()?.name === column.name ? (sort()?.descending ? '↓' : '↑') : '' }}</span>
+                    </button>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of pageRows(); track $index) {
+                <tr>
+                  @for (cell of row; track $index) {
+                    <td [class.is-number]="columns()[$index].type === 'number'">{{ short(cell) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (pages() > 1) {
+          <div class="pager">
+            <button type="button" class="mini" [disabled]="page() === 0" (click)="page.set(page() - 1)">{{ t.previous }}</button>
+            <span role="status">{{ t.page(page() + 1, pages()) }}</span>
+            <button type="button" class="mini" [disabled]="page() === pages() - 1" (click)="page.set(page() + 1)">{{ t.next }}</button>
+          </div>
+        }
+      }
+      @case ('columns') {
+        <div class="scroll" tabindex="0" role="region" [attr.aria-label]="t.views.columns">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">{{ t.name }}</th>
+                <th scope="col">{{ t.type }}</th>
+                @for (label of [t.filled, t.unique, t.min, t.max, t.mean, t.sum]; track label) {
+                  <th scope="col" class="is-number">{{ label }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (column of columns(); track column.index) {
+                <tr>
+                  <th scope="row">{{ column.name }}</th>
+                  <td>{{ t.types[column.type] }}</td>
+                  <td class="is-number">{{ number(column.filled) }}</td>
+                  <td class="is-number">{{ number(column.unique) }}</td>
+                  <td class="is-number">{{ number(column.stats?.min) }}</td>
+                  <td class="is-number">{{ number(column.stats?.max) }}</td>
+                  <td class="is-number">{{ number(column.stats?.mean) }}</td>
+                  <td class="is-number">{{ number(column.stats?.sum) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @case ('chart') {
+        <nn-csv-chart [table]="visible()" [columns]="columns()" [filtered]="!!query().trim()"></nn-csv-chart>
+      }
+    }
+
+    <div class="block">
+      <h2>{{ t.export }}</h2>
+      <p class="note">{{ t.exportHelp }}</p>
+      <div class="s-actions">
+        @for (format of formats; track format) {
+          <button type="button" class="s-btn s-btn--outline" (click)="download(format)">{{ format }}</button>
+        }
+      </div>
+    </div>
+  } @else {
+    <p role="status">{{ t.empty }}</p>
+  }
+</nn-tool-shell>

@@ -3,6 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { CONTENT } from './content';
 import {
+  type CodeTask_t,
   type ImageTask_t,
   LANGS,
   type Lang_t,
@@ -10,6 +11,7 @@ import {
   type PdfTask_t,
   type ToolKey_t,
   type VideoTask_t,
+  codeTaskPath,
   imageTaskPath,
   pagePath,
   pdfTaskPath,
@@ -65,6 +67,11 @@ export class I18nService {
   /** Ruta de una tarea del editor de vídeo en el idioma activo. */
   videoTaskPath(task: VideoTask_t): string {
     return videoTaskPath(this.lang(), task);
+  }
+
+  /** Ruta de una herramienta de Code Studio en el idioma activo. */
+  codeTaskPath(task: CodeTask_t): string {
+    return codeTaskPath(this.lang(), task);
   }
 
   /** La URL actual en otro idioma. */

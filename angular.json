@@ -30,6 +30,7 @@
               "gifenc",
               "emoji-toolkit",
               "pako",
+              "prismjs",
               "upng-js"
             ],
             "assets": [

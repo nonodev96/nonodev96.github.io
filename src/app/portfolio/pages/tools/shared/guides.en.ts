@@ -441,5 +441,75 @@ export const GUIDES_EN: Guides_t = {
       ['Does the picture lose quality?', 'No. It is copied as it is and only the sound is left out, which is why it takes so little time.'],
       ['Can the sound be recovered later?', 'Not from the new file: the audio is removed, not muted. Keep the original if you will need it.']
     ]
+  },
+  code: {
+    steps: [
+      'Pick the tool: JSON, CSV, regex, JWT or code to image.',
+      'Paste your text, open a file or drop it on the page. There is an example to try.',
+      'See the result, which updates as you type, and copy or download it.'
+    ],
+    faq: [
+      ['Is my data sent to a server?', 'No. Everything happens in your browser, so you can use it with work data. Nothing is kept once you close the page.'],
+      ['Is there a size limit?', 'Files of up to 100 MB can be opened, depending on your device memory. Long texts are not shown in full, but all of them is used.'],
+      ['Does it work offline?', 'Yes, for anything you have already used. If you install the site as an app, every tool is saved.']
+    ]
+  },
+  'code-json': {
+    steps: [
+      'Paste the JSON or open a file. If it has an error, you will see the line and the reason.',
+      'Choose what to do: format it, explore it as a tree, compare it with another or convert it.',
+      'Copy or download the result.'
+    ],
+    faq: [
+      ['Does it change my numbers or the key order?', 'No. Long identifiers keep every digit and the keys stay where they were, unless you ask to sort them.'],
+      ['Which paths does the search understand?', 'The usual JSONPath ones: $.a.b, [0], [-1] for the last item, [*] for all and ..key to search at any level. Filters are not supported.'],
+      ['How are the TypeScript types built?', 'It looks at every item in each list: a key missing from any of them becomes optional, and values of several types become a union.']
+    ]
+  },
+  'code-csv': {
+    steps: [
+      'Open a CSV or paste the data. The separator is detected for you.',
+      'Clean up what you do not need, search, and sort by clicking a column name.',
+      'Draw a chart or download the table as CSV, TSV or JSON.'
+    ],
+    faq: [
+      ['Does it understand decimal commas?', 'Yes. Each column is read in full before deciding whether 1.234,5 and 1,234.5 use the comma for decimals or thousands.'],
+      ['Do accents from an Excel CSV look right?', 'Yes, even if it is not UTF-8. The files you download here carry the mark that Excel needs to show them properly.'],
+      ['Can I open .xlsx files?', 'No. In Excel or Google Sheets, save the sheet as CSV first.']
+    ]
+  },
+  'code-regex': {
+    steps: [
+      'Type the expression, without the slashes, and tick the flags.',
+      'Paste the test text: matches are highlighted and their groups are listed in the table.',
+      'To replace, type the replacement and copy the result.'
+    ],
+    faq: [
+      ['Does it work for Python, Java or PHP?', 'It follows the JavaScript rules. The basics are the same everywhere, but details change: in Python, for example, a named group is (?P<name>…).'],
+      ['Why does it say it takes too long?', 'Some expressions, such as (a+)+$, try millions of paths before giving up. It stops after two seconds. On a server, the same thing can freeze it.']
+    ]
+  },
+  'code-jwt': {
+    steps: [
+      'Paste the token. If it starts with “Bearer”, there is no need to remove it.',
+      'See its content and whether it is still in force.',
+      'To know whether it is authentic, enter the key and check the signature.'
+    ],
+    faq: [
+      ['Is it safe to paste a token here?', 'It never leaves the browser and is not stored. Even so, a token in force is like a password: do not share it or leave it in a screenshot.'],
+      ['If I can read it, is it valid?', 'No. Anyone can read or write the content of a JWT; the signature is what proves who made it.'],
+      ['Which signatures can it check?', 'HS256, HS384 and HS512 with the secret key, and the RS, PS and ES families with the public key as PEM (BEGIN PUBLIC KEY), JWK or JWKS.']
+    ]
+  },
+  'code-image': {
+    steps: [
+      'Paste the code or open a file, which brings its language and name.',
+      'Choose the theme, the background and the padding.',
+      'Download the image as PNG, or copy it and paste it anywhere.'
+    ],
+    faq: [
+      ['Which resolution should I pick?', '2× looks sharp on almost any screen. Use 3× to project or print it.'],
+      ['Can a screen reader read the code?', 'Not in an image. When you publish it, put the code in the alternative text or next to it, so it can be copied too.']
+    ]
   }
 };

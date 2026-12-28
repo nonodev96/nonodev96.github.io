@@ -837,5 +837,30 @@ export const GUIDES_ES: Guides_t = {
         'En una imagen, no. Al publicarla, pon el código en el texto alternativo o junto a ella, y así también se podrá copiar.'
       ]
     ]
+  },
+  share: {
+    steps: [
+      'En el primer dispositivo, pulsa «Mostrar mi código» y escanéalo con el segundo.',
+      'El segundo enseña otro código: escanéalo con el primero y quedan conectados.',
+      'Elige los archivos en cualquiera de los dos y pulsa «Guardar» en el que los recibe.'
+    ],
+    faq: [
+      [
+        '¿Pasan los archivos por algún servidor?',
+        'No, en ninguno de los dos modos. Van cifrados de un dispositivo a otro por WebRTC. En «Solo QR» tampoco hay servidor para conectarlos: todo lo necesario va en los códigos.'
+      ],
+      [
+        '¿Cuándo me conviene PeerJS?',
+        'Cuando el primer dispositivo no tiene cámara o quieres escanear una sola vez. A cambio, el servidor público de PeerJS pone en contacto a los dos.'
+      ],
+      [
+        '¿Por qué no se conectan?',
+        'Lo normal es que no estén en la misma red, o que sea una WiFi de invitados o de empresa que aísla los dispositivos. Una VPN encendida también puede impedirlo.'
+      ],
+      [
+        '¿Hay límite de tamaño?',
+        'No hay uno fijo, pero el archivo se guarda en el navegador hasta que lo descargas: en un móvil, uno de varios gigas puede fallar.'
+      ]
+    ]
   }
 };

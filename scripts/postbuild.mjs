@@ -107,6 +107,10 @@ const PAGES = {
     eyebrow: 'Herramientas',
     title: 'Code Studio'
   },
+  '/herramientas/compartir-archivos': {
+    eyebrow: 'Herramientas',
+    title: 'Compartir archivos'
+  },
   '/buscar': { eyebrow: 'Buscador', title: 'Buscar en la web' },
   '/en': {
     eyebrow: 'Portfolio',
@@ -135,7 +139,8 @@ const PAGES = {
   '/en/tools/pdf-editor': { eyebrow: 'Tools', title: 'PDF editor' },
   '/en/tools/image-editor': { eyebrow: 'Tools', title: 'Image editor' },
   '/en/tools/video-editor': { eyebrow: 'Tools', title: 'Video editor' },
-  '/en/tools/code-studio': { eyebrow: 'Tools', title: 'Code Studio' }
+  '/en/tools/code-studio': { eyebrow: 'Tools', title: 'Code Studio' },
+  '/en/tools/share-files': { eyebrow: 'Tools', title: 'Share files' }
 };
 
 const escapeXml = (s) =>

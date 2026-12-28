@@ -19,7 +19,8 @@ export const TOOL_KEYS = [
   'pdf',
   'image',
   'video',
-  'code'
+  'code',
+  'share'
 ] as const;
 
 export type ToolKey_t = (typeof TOOL_KEYS)[number];
@@ -88,7 +89,8 @@ export const TOOL_PATHS: Record<Lang_t, Record<ToolKey_t, string>> = {
     pdf: 'editor-pdf',
     image: 'editor-imagenes',
     video: 'editor-video',
-    code: 'code-studio'
+    code: 'code-studio',
+    share: 'compartir-archivos'
   },
   en: {
     pomodoro: 'pomodoro',
@@ -99,7 +101,8 @@ export const TOOL_PATHS: Record<Lang_t, Record<ToolKey_t, string>> = {
     pdf: 'pdf-editor',
     image: 'image-editor',
     video: 'video-editor',
-    code: 'code-studio'
+    code: 'code-studio',
+    share: 'share-files'
   }
 };
 

@@ -91,7 +91,7 @@ ${routes
 }
 
 const SKILL_DESCRIPTION =
-  'Find and read the articles, talks, projects and CV of Antonio Mudarra Machuca (nonodev96), and point people to the free in-browser tools of the site (PDF editor, image editor, video editor, JSON and CSV tools, regex tester, JWT decoder, code to image, QR codes, passwords, color contrast, encoders, Pomodoro). Use it when someone asks about the author, about adversarial machine learning articles in Spanish or English, or for one of those tools.';
+  'Find and read the articles, talks, projects and CV of Antonio Mudarra Machuca (nonodev96), and point people to the free in-browser tools of the site (PDF editor, image editor, video editor, JSON and CSV tools, regex tester, JWT decoder, code to image, QR codes, passwords, color contrast, encoders, Pomodoro, file sharing between nearby devices). Use it when someone asks about the author, about adversarial machine learning articles in Spanish or English, or for one of those tools.';
 
 const skillMd = (siteUrl) => `---
 name: nonodev96

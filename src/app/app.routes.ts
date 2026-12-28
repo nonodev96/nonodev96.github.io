@@ -222,6 +222,13 @@ function portfolioRoutes(lang: Lang_t): Route {
           )
       },
       {
+        path: `${path.tools}/${tool.share}`,
+        loadComponent: () =>
+          import('@app/portfolio/pages/tools/share/share.page').then(
+            (m) => m.SharePage
+          )
+      },
+      {
         path: '**',
         loadComponent: () =>
           import('@app/portfolio/pages/not-found/not-found.page').then(

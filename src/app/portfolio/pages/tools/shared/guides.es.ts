@@ -862,6 +862,7 @@ export const GUIDES_ES: Guides_t = {
   'code-repository': {
     steps: [
       'Elige la carpeta de un proyecto con Git, o escribe la dirección de un repositorio de GitHub.',
+      'Pulsa «Reproducir» para ver crecer el repositorio: cada punto es un archivo, y los autores van hacia lo que cambian.',
       'Mira en qué días hubo más trabajo, quién lo hizo y qué archivos cambian más. Pulsa un autor para ver solo lo suyo.',
       'Pulsa uno de los archivos más cambiados para ver su historial, si el repositorio está en GitHub.'
     ],

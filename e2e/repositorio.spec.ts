@@ -9,7 +9,7 @@ import {
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 
-import { expect, test } from './test';
+import { expect, readImage, test } from './test';
 
 const PAGE = '/herramientas/code-studio/visualizador-git/';
 
@@ -251,4 +251,91 @@ test('visualizador de Git: los últimos commits de GitHub', async ({ page }) => 
   ]);
   // Las fusiones no gastan petición.
   expect(seen).not.toContain('/repos/ana/demo/commits/c3');
+});
+
+test('visualizador de Git: la animación recorre la historia', async ({
+  page
+}, info) => {
+  // Buscar los archivos con el ratón tarda.
+  test.slow();
+  const folder = info.outputPath('demo');
+  createRepo(folder);
+  await withoutPicker(page);
+  await page.setViewportSize({ width: 420, height: 420 });
+  await page.goto(PAGE);
+  await pickFolder(page, folder);
+  const animation = page.getByRole('region', { name: 'Animación' });
+  const canvas = animation.getByRole('img');
+  const moment = animation.getByRole('slider');
+  const current = animation.locator('.commit');
+  // Empieza parada, con el repositorio como está ahora. La fusión no cuenta.
+  await expect(current).toHaveText('Ana Presenta');
+  await expect(moment).toHaveJSProperty('value', '7');
+
+  // Al pasar por encima de un archivo se ve su ruta. Busca uno hasta dar con él.
+  const point = (wanted: string) =>
+    canvas.evaluate(async (element, path) => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      for (let y = 10; y < height; y += 16)
+        for (let x = 10; x < width; x += 16) {
+          element.dispatchEvent(
+            new PointerEvent('pointermove', {
+              clientX: left + x,
+              clientY: top + y
+            })
+          );
+          // Lo que tarda Angular en escribir la ruta.
+          await new Promise(requestAnimationFrame);
+          const shown = element.parentElement?.querySelector('.path');
+          if (shown?.textContent === path) return true;
+        }
+      return false;
+    }, wanted);
+  expect(await point('LEEME.md')).toBe(true);
+  await moment.fill('0');
+  await expect(current).toHaveText('Ana Empieza');
+  // Más tarde se borra.
+  expect(await point('src/datos/1.json')).toBe(true);
+
+  // Se ven los puntos: con azul de TypeScript o gris de JSON sobre blanco.
+  await animation.getByLabel('Nombres').uncheck();
+  const { pixels } = await readImage(
+    page,
+    await canvas.screenshot(),
+    'image/png'
+  );
+  let drawn = 0;
+  for (let i = 0; i < pixels.length; i += 4) if (pixels[i] < 200) drawn++;
+  expect(drawn).toBeGreaterThan(300);
+
+  await animation.getByLabel('Velocidad').selectOption('8');
+  await animation.getByRole('button', { name: 'Reproducir' }).click();
+  await expect(animation.getByRole('button', { name: 'Pausar' })).toBeVisible();
+  await expect(current).toHaveText('Ana Presenta');
+  await expect(
+    animation.getByRole('button', { name: 'Reproducir' })
+  ).toBeVisible();
+});
+
+test('visualizador de Git: sin WebGL2, lo demás funciona', async ({
+  page
+}, info) => {
+  const folder = info.outputPath('demo');
+  createRepo(folder);
+  await withoutPicker(page);
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      ...args: unknown[]
+    ) {
+      return args[0] === 'webgl2' ? null : Reflect.apply(original, this, args);
+    } as typeof original;
+  });
+  await page.goto(PAGE);
+  await pickFolder(page, folder);
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'hace falta WebGL2' })
+  ).toBeVisible();
+  await expect(fact(page, 'Commits')).toHaveText('9');
 });

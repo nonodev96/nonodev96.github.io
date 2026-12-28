@@ -26,6 +26,28 @@ const es = {
   until: 'Último commit',
   cut: (n: string) =>
     `Son los ${n} commits más recientes: hay otros más antiguos.`,
+  animation: {
+    title: 'Animación',
+    canvas:
+      'Animación: cada punto es un archivo, junto a los de su carpeta, y los autores van hacia lo que cambian',
+    error:
+      'No se puede dibujar aquí: hace falta WebGL2. Prueba a actualizar el navegador o a activar la aceleración gráfica.',
+    retry: 'Volver a intentarlo',
+    play: 'Reproducir',
+    pause: 'Pausar',
+    position: 'Momento de la historia',
+    speed: 'Velocidad',
+    names: 'Nombres',
+    zoomIn: 'Acercar',
+    zoomOut: 'Alejar',
+    showAll: 'Ver todo',
+    fullscreen: 'Pantalla completa',
+    legend:
+      'Cada punto es un archivo, con un color por tipo. Señálalo para ver su ruta, y arrastra para moverte.',
+    added: 'Añade',
+    modified: 'Cambia',
+    removed: 'Borra'
+  },
   only: (author: string) => `Solo lo de ${author}.`,
   everyone: 'Ver todos los autores',
   activity: 'Actividad',
@@ -88,6 +110,28 @@ const en: typeof es = {
   since: 'First commit',
   until: 'Latest commit',
   cut: (n) => `These are the latest ${n} commits: there are older ones.`,
+  animation: {
+    title: 'Animation',
+    canvas:
+      'Animation: each dot is a file, next to the others in its folder, and authors move towards what they change',
+    error:
+      'It cannot be drawn here: it needs WebGL2. Try updating your browser or turning on graphics acceleration.',
+    retry: 'Try again',
+    play: 'Play',
+    pause: 'Pause',
+    position: 'Point in history',
+    speed: 'Speed',
+    names: 'Names',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    showAll: 'Show all',
+    fullscreen: 'Full screen',
+    legend:
+      'Each dot is a file, with a color for each type. Point at it to see its path, and drag to move around.',
+    added: 'Adds',
+    modified: 'Changes',
+    removed: 'Deletes'
+  },
   only: (author) => `Only the work of ${author}.`,
   everyone: 'Show all authors',
   activity: 'Activity',

@@ -63,9 +63,9 @@ const es = {
     repository: {
       title: 'Visualizador de Git',
       seoTitle: 'Visualizador de Git: actividad y autores',
-      lead: 'Abre un repositorio de Git y mira su historia: actividad, autores y archivos más cambiados.',
+      lead: 'Abre un repositorio de Git y mira cómo ha crecido: animación, actividad, autores y archivos más cambiados.',
       description:
-        'Mira la historia de un repositorio de Git en el navegador: calendario de actividad, autores, archivos más cambiados y tipos de archivo, sin subir nada.'
+        'Mira la historia de un repositorio de Git en el navegador: animación, calendario de actividad, autores y archivos más cambiados, sin subir nada.'
     }
   } as Record<CodeTask_t, TaskMeta_t>,
   shared: {
@@ -542,9 +542,9 @@ const en: CodeUi_t = {
     repository: {
       title: 'Git visualizer',
       seoTitle: 'Git visualizer: activity and authors',
-      lead: 'Open a Git repository and see its history: activity, authors and most changed files.',
+      lead: 'Open a Git repository and see how it grew: animation, activity, authors and most changed files.',
       description:
-        'See the history of a Git repository in your browser: activity calendar, authors, most changed files and file types, without uploading anything.'
+        'See the history of a Git repository in your browser: animation, activity calendar, authors and most changed files, without uploading anything.'
     }
   },
   shared: {

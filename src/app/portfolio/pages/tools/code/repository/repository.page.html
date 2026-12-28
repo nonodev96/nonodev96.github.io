@@ -11,7 +11,7 @@
     <section aria-labelledby="repo-github">
       <h2 id="repo-github">{{ t.github }}</h2>
       <form (submit)="submit($event)"
-            toolname="visualize_git_repository" tooldescription="Read the recent history of a GitHub repository, show it with charts, and return its authors and most changed files." toolautosubmit>
+            toolname="visualize_git_repository" tooldescription="Read the recent history of a GitHub repository, show it with an animation and charts, and return its authors and most changed files." toolautosubmit>
         <label class="label" for="repo-url">{{ t.input }}</label>
         <div class="address">
           <input #field id="repo-url" name="url" class="input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" required
@@ -54,6 +54,11 @@
       @if (r.isCut) {
         <p class="note">{{ t.cut(number(r.commits.length)) }}</p>
       }
+
+      <section class="block" aria-labelledby="repo-animation">
+        <h2 id="repo-animation">{{ t.animation.title }}</h2>
+        <nn-repo-animation [commits]="r.commits"></nn-repo-animation>
+      </section>
 
       @if (author(); as name) {
         <p class="filter" role="status">{{ t.only(name) }} <button type="button" class="mini" (click)="author.set('')">{{ t.everyone }}</button></p>

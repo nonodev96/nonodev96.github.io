@@ -14,6 +14,7 @@ import { answerAgent } from '@app/services/webmcp/form-answer';
 import { ToolShellComponent } from '../../shared/tool-shell.component';
 import { GithubError } from '../history/github';
 import { codeSection } from '../shared/code-section';
+import { RepoAnimationComponent } from './animation/repo-animation.component';
 import { fetchRepo } from './github-repo';
 import { REPOSITORY_UI } from './repository.i18n';
 import {
@@ -39,7 +40,7 @@ type PickFolder_t = (options: {
 
 @Component({
   selector: 'nn-tool-repository',
-  imports: [ToolShellComponent],
+  imports: [ToolShellComponent, RepoAnimationComponent],
   templateUrl: './repository.page.html',
   styleUrls: [
     '../../shared/tools.scss',

@@ -858,6 +858,7 @@ export const GUIDES_EN: Guides_t = {
   'code-repository': {
     steps: [
       'Choose the folder of a project that uses Git, or enter the address of a GitHub repository.',
+      'Press “Play” to watch the repository grow: each dot is a file, and authors move towards what they change.',
       'See which days had the most work, who did it and which files change most. Press an author to see only their work.',
       'Press one of the most changed files to see its history, if the repository is on GitHub.'
     ],

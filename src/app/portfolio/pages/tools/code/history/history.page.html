@@ -85,6 +85,37 @@
         <p class="note note--error" role="alert">{{ versionError() }}</p>
       </div>
 
+      <details #list class="files" [open]="filesOpen()" (toggle)="toggleFiles(list.open)">
+        <summary>{{ t.files }}@if (files(); as f) { ({{ f.files.length }}{{ f.isCut ? '+' : '' }}) }</summary>
+        @if (files(); as f) {
+          @if (canFilter()) {
+            <label class="label" for="history-filter">{{ t.filter }}</label>
+            <input #query id="history-filter" class="input" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" [value]="filter()" (input)="filter.set(query.value)">
+          }
+          <ul [attr.aria-label]="t.files" [attr.aria-busy]="opening()">
+            @for (item of shownFiles(); track item.path) {
+              <li>
+                <button type="button" class="file" [attr.aria-current]="item.path === file()?.path ? 'true' : null" (click)="openFile(item)">
+                  <span class="change change--{{ item.change }}">{{ t.changes[item.change] }}</span>
+                  <span class="path">{{ item.path }}</span>
+                  @if (item.added || item.removed) {
+                    <span class="counts"><span class="plus">+{{ item.added }}</span>&ngsp;<span class="minus">−{{ item.removed }}</span></span>
+                  }
+                </button>
+              </li>
+            } @empty {
+              <li class="note">{{ t.noFiles }}</li>
+            }
+          </ul>
+          @if (f.isCut) {
+            <p class="note">{{ t.filesCut }}</p>
+          }
+        } @else if (!filesError()) {
+          <p class="note" role="status">{{ t.opening }}</p>
+        }
+        <p class="note note--error" role="alert">{{ filesError() }}</p>
+      </details>
+
       @if (view(); as v) {
         <div #code class="code" tabindex="0" role="region" [attr.aria-label]="t.code" [attr.aria-busy]="loading()">
           <div class="lines" [class.is-moving]="moving()">

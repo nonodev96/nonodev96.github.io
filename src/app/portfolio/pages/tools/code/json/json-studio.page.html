@@ -9,7 +9,7 @@
   <div class="s-grid">
     <div class="s-col-6">
       <nn-text-source fieldId="json-input" [label]="t.input" accept=".json,.geojson,.webmanifest,.txt,application/json"
-                      [error]="error(parsed())" [(value)]="text"></nn-text-source>
+                      language="json" [error]="error(parsed())" [mark]="mark(parsed())" [(value)]="text"></nn-text-source>
       <p class="note" role="status">{{ summary() }}</p>
       @if (duplicates(); as paths) {
         <p class="note note--error">{{ t.duplicates(paths) }}</p>
@@ -19,7 +19,7 @@
     <div class="s-col-6">
       @switch (view()) {
         @case ('format') {
-          <nn-text-result fieldId="json-output" [label]="t.output" [text]="formatted()" fileName="json.json"></nn-text-result>
+          <nn-text-result fieldId="json-output" language="json" [label]="t.output" [text]="formatted()" fileName="json.json"></nn-text-result>
           <div class="settings">
             <span class="label" id="json-indent">{{ t.indent }}</span>
             <div class="options" role="group" aria-labelledby="json-indent">
@@ -42,7 +42,7 @@
           <p class="note" role="status" [class.note--error]="matches() === null">{{ found() }}</p>
           @if (matches()?.length) {
             <div class="found">
-              <nn-text-result fieldId="json-found" [label]="t.output" [text]="foundText()" fileName="json.json"></nn-text-result>
+              <nn-text-result fieldId="json-found" language="json" [label]="t.output" [text]="foundText()" fileName="json.json"></nn-text-result>
             </div>
           }
           @if (parsed().root; as root) {
@@ -51,10 +51,10 @@
         }
         @case ('compare') {
           <nn-text-source fieldId="json-other" [label]="t.other" accept=".json,.geojson,.webmanifest,.txt,application/json"
-                          [error]="error(other())" [(value)]="otherText"></nn-text-source>
+                          language="json" [error]="error(other())" [mark]="mark(other())" [(value)]="otherText"></nn-text-source>
         }
         @case ('convert') {
-          <nn-text-result fieldId="json-converted" [label]="t.targets[target()]" [text]="converted().text" [fileName]="'json.' + extensions[target()]"></nn-text-result>
+          <nn-text-result fieldId="json-converted" [language]="target() === 'csv' ? 'plaintext' : target()" [label]="t.targets[target()]" [text]="converted().text" [fileName]="'json.' + extensions[target()]"></nn-text-result>
           <div class="settings">
             <span class="label" id="json-target">{{ t.target }}</span>
             <div class="options" role="group" aria-labelledby="json-target">

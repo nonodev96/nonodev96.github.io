@@ -160,6 +160,7 @@ export const GUIDES_ES: Guides_t = {
     ],
     faq: [
       ['¿JPG o PNG?', 'JPG para páginas con fotos, porque ocupa menos. PNG para texto, tablas y dibujos, que quedan más nítidos.'],
+      ['¿Cómo hago que quepa una línea muy larga?', 'Elige un ancho fijo, como 80 caracteres: las líneas que no caben se parten, y todas tus capturas quedan igual de anchas.'],
       ['¿Qué resolución elijo?', '96 ppp para verla en pantalla, 150 ppp para compartirla con buena lectura y 300 ppp para imprimirla.']
     ]
   },
@@ -503,11 +504,12 @@ export const GUIDES_ES: Guides_t = {
   },
   'code-image': {
     steps: [
-      'Pega el código o abre un archivo, que ya trae su lenguaje y su nombre.',
+      'Pega el código o abre un archivo. Si solo quieres unas líneas, selecciónalas.',
       'Elige el tema, el fondo y el margen.',
       'Descarga la imagen en PNG o cópiala para pegarla donde quieras.'
     ],
     faq: [
+      ['¿Cómo hago que quepa una línea muy larga?', 'Elige un ancho fijo, como 80 caracteres: las líneas que no caben se parten, y todas tus capturas quedan igual de anchas.'],
       ['¿Qué resolución elijo?', '2× se ve nítida en casi cualquier pantalla. Usa 3× para proyectarla o imprimirla.'],
       ['¿Se puede leer el código con un lector de pantalla?', 'En una imagen, no. Al publicarla, pon el código en el texto alternativo o junto a ella, y así también se podrá copiar.']
     ]

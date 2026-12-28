@@ -11,11 +11,13 @@ import {
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { CODE_UI } from '../code.i18n';
+import { CodeEditorComponent, type Mark_t } from './code-editor.component';
 import { MAX_EDITABLE, TextFileError, type TextFileError_t, readTextFile } from './text-file';
 
 /** Dónde se escribe, se pega, se abre o se suelta el texto de una herramienta. */
 @Component({
   selector: 'nn-text-source',
+  imports: [CodeEditorComponent],
   template: `
     @let t = ui();
     <div class="source" [class.is-over]="over()" (dragover)="$event.preventDefault(); over.set(true)"
@@ -31,9 +33,8 @@ import { MAX_EDITABLE, TextFileError, type TextFileError_t, readTextFile } from 
       @if (tooLong()) {
         <p class="big">{{ big() }}</p>
       } @else {
-        <textarea class="input" spellcheck="false" autocapitalize="off" autocomplete="off" [id]="fieldId()" [value]="value()"
-                  [attr.aria-invalid]="error() ? true : null" [attr.aria-describedby]="fieldId() + '-error'"
-                  (input)="edit($any($event.target).value)"></textarea>
+        <nn-code-editor [fieldId]="fieldId()" [label]="label()" [language]="language()" [invalid]="!!error()" [mark]="mark()"
+                        [describedBy]="fieldId() + '-error'" [value]="value()" (valueChange)="edit($event)" (selected)="selected.emit($event)"></nn-code-editor>
       }
       <p class="note note--error" role="status" [id]="fieldId() + '-error'">{{ message() }}</p>
     </div>
@@ -53,9 +54,14 @@ export class TextSourceComponent {
   readonly accept = input('');
   /** Qué falla en el texto, si algo falla. */
   readonly error = input('');
+  /** Dónde falla. */
+  readonly mark = input<Mark_t | null>(null);
+  /** Para colorearlo con Monaco. Vacío: un campo de texto normal. */
+  readonly language = input('');
   readonly value = model.required<string>();
   /** Nombre del archivo abierto. */
   readonly opened = output<string>();
+  readonly selected = output<[start: number, end: number]>();
 
   readonly ui = computed(() => CODE_UI[this.i18n.lang()].shared);
   readonly over = signal(false);

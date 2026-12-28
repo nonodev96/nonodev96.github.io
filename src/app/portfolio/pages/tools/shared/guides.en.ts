@@ -503,11 +503,12 @@ export const GUIDES_EN: Guides_t = {
   },
   'code-image': {
     steps: [
-      'Paste the code or open a file, which brings its language and name.',
+      'Paste the code or open a file. If you only want some lines, select them.',
       'Choose the theme, the background and the padding.',
       'Download the image as PNG, or copy it and paste it anywhere.'
     ],
     faq: [
+      ['How do I fit a very long line?', 'Choose a fixed width, such as 80 characters: lines that do not fit are wrapped, and all your screenshots end up equally wide.'],
       ['Which resolution should I pick?', '2× looks sharp on almost any screen. Use 3× to project or print it.'],
       ['Can a screen reader read the code?', 'Not in an image. When you publish it, put the code in the alternative text or next to it, so it can be copied too.']
     ]

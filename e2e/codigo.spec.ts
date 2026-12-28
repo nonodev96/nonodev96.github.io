@@ -2,6 +2,10 @@ import type { Page } from '@playwright/test';
 
 import { downloaded, expect, readImage, test } from './test';
 
+// Con pantalla táctil no se carga Monaco: aquí se prueba lo que hace cada
+// herramienta con el campo de texto. El editor se prueba en editor.spec.ts.
+test.use({ isMobile: true, hasTouch: true });
+
 const open = (page: Page, tool: string) => page.goto(`/herramientas/code-studio/${tool}/`);
 const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 
@@ -225,6 +229,16 @@ test('código a imagen: colorea, cambia de tamaño y descarga el PNG', async ({ 
     }
     expect(found).toBe(true);
   }).toPass();
-  await page.locator('#image-code').fill('');
+  // Solo las líneas seleccionadas, y partidas si no caben.
+  const code = page.locator('#image-code');
+  await code.fill(`if (a) {\n  ${'b '.repeat(50)}\n}`);
+  await page.locator('#image-padding').selectOption('none');
+  await expect(size).toHaveText(/ × 149 px$/);
+  await page.locator('#image-columns').selectOption('60');
+  await expect(size).toHaveText(/ × 174 px$/);
+  await code.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(9, 20));
+  await expect(page.getByText('Se captura solo la línea 2.')).toBeVisible();
+  await expect(size).toHaveText(/ × 124 px$/);
+  await code.fill('');
   await expect(page.getByRole('button', { name: 'Descargar PNG' })).toBeDisabled();
 });

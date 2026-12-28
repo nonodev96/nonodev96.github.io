@@ -49,6 +49,7 @@
     "marked-katex-extension": "^5.1.13",
     "mediabunny": "^1.66.8",
     "mermaid": "^11.17.2",
+    "monaco-editor": "^0.58.0",
     "ngx-markdown": "^22.1.1",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",

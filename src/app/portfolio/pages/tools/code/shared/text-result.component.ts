@@ -4,15 +4,16 @@ import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { CopyButtonComponent } from '../../shared/copy-button.component';
 import { downloadBlob } from '../../shared/download';
 import { CODE_UI } from '../code.i18n';
+import { CodeEditorComponent } from './code-editor.component';
 import { MAX_EDITABLE } from './text-file';
 
 /** Un resultado que se puede leer, copiar y descargar. */
 @Component({
   selector: 'nn-text-result',
-  imports: [CopyButtonComponent],
+  imports: [CodeEditorComponent, CopyButtonComponent],
   template: `
     <div class="head"><label class="label" [for]="fieldId()">{{ label() }}</label></div>
-    <textarea class="input" readonly spellcheck="false" [id]="fieldId()" [value]="shown()"></textarea>
+    <nn-code-editor [fieldId]="fieldId()" [label]="label()" [language]="language()" [readOnly]="true" [value]="shown()"></nn-code-editor>
     @if (shown().length < text().length) {
       <p class="note">{{ ui().cut }}</p>
     }
@@ -32,6 +33,8 @@ export class TextResultComponent {
   readonly fieldId = input.required<string>();
   readonly label = input.required<string>();
   readonly text = input.required<string>();
+  /** Para colorearlo con Monaco. Vacío: un campo de texto normal. */
+  readonly language = input('');
   /** Sin nombre no se puede descargar. */
   readonly fileName = input('');
   readonly ui = computed(() => CODE_UI[this.i18n.lang()].shared);

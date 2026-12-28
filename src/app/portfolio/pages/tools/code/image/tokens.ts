@@ -60,6 +60,19 @@ export const LANGUAGES = {
   yaml: ['YAML', 'yaml']
 } satisfies Record<string, [name: string, extension: string]>;
 
+/** Los que en Monaco se llaman de otra forma. LaTeX y Diff no los tiene. */
+const MONACO: Record<string, string> = {
+  bash: 'shell',
+  diff: 'plaintext',
+  docker: 'dockerfile',
+  latex: 'plaintext',
+  markup: 'html',
+  toml: 'ini'
+};
+
+export const monacoLanguage = (language: Language_t | null): string =>
+  language ? MONACO[language] ?? language : 'plaintext';
+
 export type Language_t = keyof typeof LANGUAGES;
 export const LANGUAGE_KEYS = Object.keys(LANGUAGES) as Language_t[];
 
@@ -113,4 +126,73 @@ export async function colorize(code: string, language: Language_t | null): Promi
   };
   add(stream, 'text');
   return lines;
+}
+
+/** Líneas que toca una selección, desde 0; null si no hay nada seleccionado. */
+export function selectedLines(
+  code: string,
+  [start, end]: [number, number]
+): { from: number; to: number } | null {
+  if (start === end) return null;
+  const lineAt = (offset: number) => code.slice(0, offset).split('\n').length - 1;
+  // Si acaba al principio de una línea, esa no cuenta.
+  return { from: lineAt(start), to: lineAt(code[end - 1] === '\n' ? end - 1 : end) };
+}
+
+export interface Row_t {
+  pieces: Piece_t[];
+  /** Línea del código, desde 0; null si es la continuación de la anterior. */
+  line: number | null;
+}
+
+/** Trozos de una línea entre dos columnas. */
+function cut(pieces: Piece_t[], from: number, to: number): Piece_t[] {
+  const result: Piece_t[] = [];
+  let at = 0;
+  for (const { text, ink } of pieces) {
+    const part = text.slice(Math.max(0, from - at), Math.max(0, to - at));
+    if (part) result.push({ text: part, ink });
+    at += text.length;
+  }
+  return result;
+}
+
+const textOf = (pieces: Piece_t[]) => pieces.map(({ text }) => text).join('');
+const indentOf = (text: string) => text.length - text.trimStart().length;
+
+/**
+ * Las filas de la imagen: solo las líneas elegidas, sin la sangría que comparten, y
+ * partidas si no caben en `columns` (0 para no partirlas).
+ */
+export function layoutRows(
+  lines: Piece_t[][],
+  range: { from: number; to: number } | null,
+  columns: number
+): Row_t[] {
+  const first = range?.from ?? 0;
+  const chosen = lines.slice(first, (range?.to ?? lines.length) + 1);
+  const texts = chosen.map(textOf);
+  const shared = range
+    ? Math.min(...texts.filter((text) => text.trim()).map(indentOf), Infinity)
+    : 0;
+  return chosen.flatMap((pieces, i): Row_t[] => {
+    const text = texts[i].slice(shared);
+    let rest = cut(pieces, shared, Infinity);
+    const rows: Row_t[] = [];
+    const margin = Math.min(indentOf(text) + 2, Math.floor(columns / 2));
+    for (let line: number | null = first + i; ; line = null) {
+      const own = textOf(rest);
+      const room = line === null ? columns - margin : columns;
+      const pad = line === null ? [{ text: ' '.repeat(margin), ink: 'text' as const }] : [];
+      if (!columns || own.length <= room) {
+        rows.push({ pieces: [...pad, ...rest], line });
+        return rows;
+      }
+      // Mejor por un espacio, salvo que solo quede la sangría.
+      const space = own.lastIndexOf(' ', room);
+      const end = space > indentOf(own) ? space : room;
+      rows.push({ pieces: [...pad, ...cut(rest, 0, end)], line });
+      rest = cut(rest, end === space ? end + 1 : end, Infinity);
+    }
+  });
 }

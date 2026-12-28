@@ -19,10 +19,23 @@ import { codeSection } from '../shared/code-section';
 import { TextSourceComponent } from '../shared/text-source.component';
 import { BACKDROP_KEYS, type Backdrop_t, drawShot, loadFont } from './draw';
 import { THEME_KEYS, type ThemeKey_t } from './themes';
-import { LANGUAGES, LANGUAGE_KEYS, type Language_t, type Piece_t, colorize, languageOf } from './tokens';
+import {
+  LANGUAGES,
+  LANGUAGE_KEYS,
+  type Language_t,
+  type Piece_t,
+  colorize,
+  languageOf,
+  layoutRows,
+  monacoLanguage,
+  selectedLines
+} from './tokens';
 
 const PADDINGS = { none: 0, small: 24, medium: 48, large: 88 };
 type Padding_t = keyof typeof PADDINGS;
+
+/** Sin números, desde el 1 o con los que tienen las líneas en el código. */
+type Numbering_t = 'none' | 'one' | 'real';
 
 /** Más código no se lee en una imagen, y dibujarlo bloquearía la página. */
 const MAX_CHARS = 50_000;
@@ -35,7 +48,8 @@ const MAX_CHARS = 50_000;
     <nn-tool-shell tool="code" [section]="section()">
       <div class="s-grid">
         <div class="s-col-5">
-          <nn-text-source class="code" fieldId="image-code" [label]="t.code" [(value)]="code" (opened)="useFile($event)"></nn-text-source>
+          <nn-text-source class="code" fieldId="image-code" [label]="t.code" [language]="editorLanguage()" [(value)]="code" (selected)="selection.set($event)" (opened)="useFile($event)"></nn-text-source>
+          <p class="note" role="status">{{ range() ? t.capturing(range()!.from + 1, range()!.to + 1) : t.selectHelp }}</p>
           <div class="settings">
             <div class="pair">
               <div>
@@ -80,9 +94,34 @@ const MAX_CHARS = 50_000;
                 </select>
               </div>
             </div>
+            @if (backdrop() === 'custom') {
+              <div>
+                <label class="label" for="image-color">{{ t.color }}</label>
+                <input id="image-color" class="input color" type="color" [value]="color()" (input)="color.set($any($event.target).value)">
+              </div>
+            }
+            <div class="pair">
+              <div>
+                <label class="label" for="image-numbers">{{ t.numbers }}</label>
+                <select id="image-numbers" class="input" (change)="numbers.set($any($event.target).value)">
+                  @for (key of numberings; track key) {
+                    <option [value]="key" [selected]="numbers() === key">{{ t.numberings[key] }}</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label class="label" for="image-columns">{{ t.width }}</label>
+                <select id="image-columns" class="input" (change)="columns.set(+$any($event.target).value)">
+                  @for (n of widths; track n) {
+                    <option [value]="n" [selected]="columns() === n">{{ n ? t.columns(n) : t.auto }}</option>
+                  }
+                </select>
+              </div>
+            </div>
             <div>
               <label class="check"><input type="checkbox" [checked]="window()" (change)="window.set($any($event.target).checked)"> {{ t.window }}</label>
-              <label class="check"><input type="checkbox" [checked]="numbers()" (change)="numbers.set($any($event.target).checked)"> {{ t.numbers }}</label>
+              <label class="check"><input type="checkbox" [checked]="rounded()" (change)="rounded.set($any($event.target).checked)"> {{ t.rounded }}</label>
+              <label class="check"><input type="checkbox" [checked]="shadow()" (change)="shadow.set($any($event.target).checked)"> {{ t.shadow }}</label>
             </div>
           </div>
         </div>
@@ -113,6 +152,7 @@ const MAX_CHARS = 50_000;
     .settings { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1rem; }
     .settings .note { margin: -1rem 0 0; }
     .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .color.input { height: 3rem; padding: 0.25rem; }
     .result { position: sticky; top: 6rem; }
     /* Los cuadros enseñan lo que es transparente. */
     .canvas { display: block; max-width: 100%; height: auto; max-height: 70vh; border: 1px solid var(--swiss-line); background: repeating-conic-gradient(#d1d5db 0% 25%, #fff 0% 50%) 0 0 / 1rem 1rem; }
@@ -134,10 +174,20 @@ export class CodeImagePage {
   readonly themes = THEME_KEYS;
   readonly backdrops = BACKDROP_KEYS;
   readonly paddings = Object.keys(PADDINGS) as Padding_t[];
+  readonly numberings: Numbering_t[] = ['none', 'one', 'real'];
+  readonly widths = [0, 60, 80, 100, 120];
   readonly scales = [1, 2, 3];
 
   readonly code = signal(this.ui().sample);
   readonly language = signal<Language_t | null>('typescript');
+  readonly editorLanguage = computed(() => monacoLanguage(this.language()));
+  /** Al cambiar el código deja de valer, salvo que el editor avise de otra. */
+  readonly selection = linkedSignal<string, [number, number]>({
+    source: this.code,
+    computation: () => [0, 0]
+  });
+  /** Las líneas seleccionadas, que son las únicas que se capturan. */
+  readonly range = computed(() => selectedLines(this.code(), this.selection()));
   /** El título de ejemplo se quita al escribir otro código. */
   readonly title = linkedSignal<string, string>({
     source: this.code,
@@ -151,7 +201,11 @@ export class CodeImagePage {
   readonly backdrop = signal<Backdrop_t>('sand');
   readonly padding = signal<Padding_t>('medium');
   readonly window = signal(true);
-  readonly numbers = signal(false);
+  readonly rounded = signal(true);
+  readonly shadow = signal(true);
+  readonly color = signal('#abb8c3');
+  readonly numbers = signal<Numbering_t>('none');
+  readonly columns = signal(0);
   readonly scale = signal(2);
 
   /** null hasta que se conocen los colores y se ha descargado la letra. */
@@ -199,14 +253,23 @@ export class CodeImagePage {
     afterRenderEffect(() => {
       const lines = this.lines();
       if (!lines) return;
+      const range = this.range();
+      const numbers = this.numbers();
+      const rows = layoutRows(lines, range, this.columns());
+      // Una selección de líneas en blanco al final, que no se dibujan.
+      if (!rows.length) return;
       const size = drawShot(this.canvas().nativeElement, {
-        lines,
+        rows,
         theme: this.theme(),
         backdrop: this.backdrop(),
         padding: PADDINGS[this.padding()],
         title: this.title().trim(),
         window: this.window(),
-        numbers: this.numbers(),
+        firstNumber: numbers === 'none' ? null : numbers === 'real' ? 1 : 1 - (range?.from ?? 0),
+        rounded: this.rounded(),
+        shadow: this.shadow(),
+        color: this.color(),
+        columns: this.columns(),
         scale: this.scale()
       });
       this.size.set(size);

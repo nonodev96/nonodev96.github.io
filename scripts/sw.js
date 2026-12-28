@@ -69,7 +69,7 @@ self.addEventListener('fetch', (event) => {
     if (isPage(url.pathname)) event.respondWith(page(event, url));
   } else if (isBuildFile(url.pathname)) {
     event.respondWith(cacheFirst(event));
-  } else if (url.pathname.startsWith('/assets/') || url.pathname === '/prism.js') {
+  } else if (url.pathname.startsWith('/assets/') || ['/prism.js', '/monaco.css'].includes(url.pathname)) {
     event.respondWith(networkFirst(event, request));
   }
 });

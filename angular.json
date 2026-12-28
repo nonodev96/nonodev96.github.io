@@ -31,6 +31,7 @@
               "emoji-toolkit",
               "pako",
               "prismjs",
+              "monaco-editor",
               "upng-js"
             ],
             "assets": [
@@ -57,6 +58,11 @@
               {
                 "input": "src/scss/reveal-theme.scss",
                 "bundleName": "reveal",
+                "inject": false
+              },
+              {
+                "input": "node_modules/monaco-editor/min/vs/editor/editor.main.css",
+                "bundleName": "monaco",
                 "inject": false
               },
               "src/scss/prism-theme.scss",

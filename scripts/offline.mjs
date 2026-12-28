@@ -24,8 +24,8 @@ const ASSETS = [
   'assets/{avif,webp,heif,tfjs}/*.{wasm,mjs}',
   'assets/models/u2netp/*',
   'assets/fonts/**/*.woff2',
-  // Los colores de las capturas de código.
-  'prism.js'
+  // Los colores de las capturas de código y los estilos de su editor.
+  '{prism.js,monaco.css}'
 ];
 
 const FILE_RE = /(?<=["'`/])[\w-]+-[\w-]{8}\.(?:js|css)(?=["'`])/g;

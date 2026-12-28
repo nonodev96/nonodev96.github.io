@@ -1,4 +1,4 @@
-export type ThemeKey_t = 'dark' | 'light' | 'dracula' | 'nord';
+export type ThemeKey_t = 'dark' | 'light' | 'dracula' | 'nord' | 'monokai';
 
 /** Para qué se usa cada color. */
 export type Ink_t =
@@ -91,6 +91,23 @@ export const THEMES: Record<ThemeKey_t, Theme_t> = {
     regex: '#ebcb8b',
     inserted: '#a3be8c',
     deleted: '#d57780'
+  },
+  monokai: {
+    background: '#272822',
+    muted: '#90908a',
+    text: '#f8f8f2',
+    comment: '#90907a',
+    keyword: '#f92672',
+    string: '#e6db74',
+    number: '#ae81ff',
+    function: '#a6e22e',
+    type: '#66d9ef',
+    property: '#f8f8f2',
+    tag: '#f92672',
+    punctuation: '#f8f8f2',
+    regex: '#e6db74',
+    inserted: '#a6e22e',
+    deleted: '#f92672'
   }
 };
 

@@ -13,6 +13,7 @@ import { ToolShellComponent } from '../../shared/tool-shell.component';
 import { CODE_UI } from '../code.i18n';
 import { writeCsv } from '../csv/csv';
 import { codeSection } from '../shared/code-section';
+import type { Mark_t } from '../shared/code-editor.component';
 import { TextResultComponent } from '../shared/text-result.component';
 import { TextSourceComponent } from '../shared/text-source.component';
 import { toRows, toTypeScript, toYaml } from './convert';
@@ -155,6 +156,12 @@ export class JsonStudioPage {
   error({ error }: Parsed_t): string {
     const t = this.ui();
     return error ? t.errorAt(t.errors[error.code], error.line, error.column) : '';
+  }
+
+  mark({ error }: Parsed_t): Mark_t | null {
+    if (!error) return null;
+    const { code, line, column } = error;
+    return { line, column, message: this.ui().errors[code] };
   }
 
   count(kind: JsonChange_t['kind']): number {

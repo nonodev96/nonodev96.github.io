@@ -31,7 +31,7 @@ pnpm lighthouse  # velocidad, accesibilidad y SEO de una página de cada tipo
 - **Todo en dos idiomas.** Cada texto, página o entrada va en español y en inglés.
 - **Colores**: usa las variables `--swiss-*`, nunca colores escritos a mano, para que funcione el tema oscuro.
 - **Librerías pesadas**: se descargan solo cuando hacen falta, con `import()`. No importes `echarts` ni `monaco-editor` enteros.
-- **Privacidad**: las herramientas trabajan en el navegador. No envíes a ningún servidor lo que escribe o abre el usuario.
+- **Privacidad**: las herramientas trabajan en el navegador. No envíes a ningún servidor lo que escribe o abre el usuario. Al compartir archivos, van directos de un dispositivo al otro.
 - **Scripts**: nada de `onclick="…"` en el HTML. Un servicio externo nuevo necesita permiso en la [política de seguridad](#seguridad).
 - **Direcciones**: con barra final en los `href` escritos a mano. Si cambias una, [deja una redirección](#seo).
 - **Pruebas**: una herramienta nueva o cambiada lleva su prueba en `e2e`. Comprueban el resultado: abren el PDF, leen el QR o miden la imagen descargada. También fallan si la página deja errores en la consola.
@@ -178,6 +178,14 @@ Toma sus algoritmos de `ALGORITHMS` y `GROUPS`, en `encoder/encoder.ts`. Para a�
 - **Regex**: se prueban en un trabajador (`regex/regex.worker.ts`) que se para a los dos segundos.
 - **Editor**: `shared/code-editor.component.ts`, dentro de `code`, es un campo de texto que en ordenadores se cambia por [Monaco](https://github.com/microsoft/monaco-editor), que no funciona en móviles. `shared/monaco.ts` importa solo las funciones y los lenguajes que se usan.
 - **Código a imagen**: se dibuja en un lienzo con los tokens de Prism. Para añadir un lenguaje, ponlo en `LANGUAGES`, en `image/tokens.ts`; en `EXTRA`, si no está en el bundle `prism.js`; y en `shared/monaco.ts`, para el editor.
+
+### Compartir archivos (`share`)
+
+- Conecta dos navegadores por WebRTC. Hay dos formas, con lo común en `link.ts`:
+  - `qr-link.ts`, la de por defecto, no usa ningún servidor: cada dispositivo escanea el código del otro. `signal.ts` resume la conexión para que quepa en un QR fácil de leer.
+  - `peer-link.ts` usa el servidor público de [PeerJS](https://peerjs.com) y uno de Google (STUN) para que los dispositivos se encuentren. PeerJS solo se descarga y se contacta al elegirlo.
+- Una vez conectados, los archivos van por `transfer.ts`.
+- Los enlaces llevan los datos tras la `#`, y `src/index.html` los aparta antes de cargar Google Tag Manager.
 
 ## Tema, buscador, sin conexión y comentarios
 

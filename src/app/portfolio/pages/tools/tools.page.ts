@@ -37,7 +37,7 @@ import { TOOLS_UI } from './tools.i18n';
           @for (key of tools; track key; let i = $index) {
             <li>
               <a class="s-row" [routerLink]="i18n.toolPath(key)" [attr.data-analytics-item]="t.items[key].title">
-                <div class="s-row__meta" aria-hidden="true"><span class="s-index">0{{ i + 1 }}</span></div>
+                <div class="s-row__meta" aria-hidden="true"><span class="s-index">{{ i < 9 ? '0' : '' }}{{ i + 1 }}</span></div>
                 <div class="s-row__body">
                   <h3>{{ t.items[key].title }}</h3>
                   <p class="s-muted">{{ t.items[key].lead }}</p>

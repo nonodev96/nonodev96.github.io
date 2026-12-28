@@ -39,7 +39,8 @@ const CATEGORIES: Record<ToolKey_t, string> = {
   pdf: 'BusinessApplication',
   image: 'MultimediaApplication',
   video: 'MultimediaApplication',
-  code: 'DeveloperApplication'
+  code: 'DeveloperApplication',
+  share: 'UtilitiesApplication'
 };
 
 /** Marco común de una herramienta: título, metadatos y enlace al listado. */

@@ -1,0 +1,435 @@
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  type ElementRef,
+  Injector,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
+
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { ThemeService } from '@app/services/theme/theme.service';
+import { answerAgent } from '@app/services/webmcp/form-answer';
+import { CopyButtonComponent } from '../../shared/copy-button.component';
+import { ToolShellComponent } from '../../shared/tool-shell.component';
+import { CODE_UI } from '../code.i18n';
+import { THEMES } from '../image/themes';
+import {
+  colorize,
+  type Language_t,
+  languageOf,
+  type Piece_t
+} from '../image/tokens';
+import { codeSection } from '../shared/code-section';
+import { MAX_EDITABLE } from '../shared/text-file';
+import { buildRows, onlyChanges, type Row_t } from './diff';
+import {
+  type Commit_t,
+  type FileHistory,
+  type FileRef_t,
+  fileUrl,
+  GithubError,
+  openHistory,
+  parseFileUrl,
+  type Quota_t
+} from './github';
+
+/** Con qué empieza un enlace a un historial. También está en src/index.html. */
+const LINK = '#archivo=';
+
+/** El token solo dura lo que la pestaña: en el dominio hay más proyectos. */
+const TOKEN_KEY = 'nn-github-token';
+
+/** Con más líneas que estas no se anima: sería lento y no se seguiría. */
+const MAX_ANIMATED = 200;
+
+/** Lo que duran juntas las animaciones de history.page.scss. */
+const MOVE_MS = 500;
+
+interface View_t {
+  rows: Row_t[];
+  text: string;
+  added: number;
+  removed: number;
+  /** No hay versión anterior. */
+  first: boolean;
+  /** Este commit borró el archivo. */
+  gone: boolean;
+}
+
+@Component({
+  selector: 'nn-tool-history',
+  imports: [ToolShellComponent, CopyButtonComponent],
+  templateUrl: './history.page.html',
+  styleUrls: [
+    '../../shared/tools.scss',
+    '../shared/code.scss',
+    './history.page.scss'
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class HistoryPage {
+  private readonly i18n = inject(I18nService);
+  private readonly theme = inject(ThemeService);
+  private readonly injector = inject(Injector);
+  private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
+  private readonly code = viewChild<ElementRef<HTMLElement>>('code');
+  readonly ui = computed(() => CODE_UI[this.i18n.lang()].history);
+  readonly section = codeSection('history');
+  readonly colors = computed(
+    () => THEMES[this.theme.dark() ? 'dark' : 'light']
+  );
+
+  readonly address = signal(
+    'https://github.com/nonodev96/nonodev96.github.io/blob/main/src/app/app.routes.ts'
+  );
+  readonly token = signal('');
+  readonly opening = signal(false);
+  readonly error = signal('');
+
+  readonly file = signal<FileRef_t | null>(null);
+  /** Del más nuevo al más antiguo. */
+  readonly commits = signal<Commit_t[]>([]);
+  readonly hasMore = signal(false);
+  readonly loadingMore = signal(false);
+  readonly quota = signal<Quota_t | null>(null);
+  readonly timeline = computed(() => [...this.commits()].reverse());
+
+  readonly index = signal(0);
+  readonly commit = computed(() => this.commits().at(this.index()) ?? null);
+  readonly canGoOlder = computed(
+    () => this.index() < this.commits().length - 1 || this.hasMore()
+  );
+  readonly view = signal<View_t | null>(null);
+  readonly loading = signal(false);
+  readonly versionError = signal('');
+  readonly changesOnly = signal(false);
+  readonly items = computed(() => {
+    const rows = this.view()?.rows ?? [];
+    return this.changesOnly() ? onlyChanges(rows) : rows;
+  });
+  /** Las líneas que entran y salen se animan. */
+  readonly moving = signal(false);
+  readonly linkCopied = signal(false);
+
+  private history: FileHistory | null = null;
+  private language: Language_t | null = null;
+  /** Lo último pedido: lo anterior, si llega tarde, se descarta. */
+  private opened = 0;
+  private shown = 0;
+  private timer?: ReturnType<typeof setTimeout>;
+  private settle?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      try {
+        this.token.set(sessionStorage.getItem(TOKEN_KEY) ?? '');
+      } catch {
+        // Sin almacenamiento, hay que escribirlo cada vez.
+      }
+      const fromLink = () => {
+        const hash = window.nnShareHash ?? location.hash;
+        delete window.nnShareHash;
+        if (!hash.startsWith(LINK)) return;
+        try {
+          const path = decodeURIComponent(hash.slice(LINK.length));
+          this.address.set(`https://github.com/${path}`);
+        } catch {
+          return;
+        }
+        void this.open();
+      };
+      window.addEventListener('hashchange', fromLink);
+      destroyRef.onDestroy(() =>
+        window.removeEventListener('hashchange', fromLink)
+      );
+      fromLink();
+    });
+    destroyRef.onDestroy(() => {
+      this.opened++;
+      this.shown++;
+      clearTimeout(this.timer);
+      clearTimeout(this.settle);
+    });
+  }
+
+  setChangesOnly(value: boolean): void {
+    this.moving.set(false);
+    this.changesOnly.set(value);
+  }
+
+  setToken(value: string): void {
+    const token = value.trim();
+    this.token.set(token);
+    try {
+      if (token) sessionStorage.setItem(TOKEN_KEY, token);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    } catch {
+      // Dura lo que la página.
+    }
+  }
+
+  submit(event: Event): void {
+    event.preventDefault();
+    answerAgent(
+      event,
+      this.open().then(() =>
+        this.error()
+          ? { error: this.error() }
+          : {
+              file: this.file(),
+              commits: this.commits()
+                .slice(0, 20)
+                .map(({ sha, title, author, date, url }) => ({
+                  sha,
+                  title,
+                  author,
+                  date,
+                  url
+                }))
+            }
+      )
+    );
+  }
+
+  async open(): Promise<void> {
+    const turn = ++this.opened;
+    this.shown++;
+    this.error.set('');
+    this.versionError.set('');
+    this.linkCopied.set(false);
+    this.history = null;
+    this.commits.set([]);
+    this.view.set(null);
+    this.quota.set(null);
+    this.opening.set(true);
+    try {
+      const file = parseFileUrl(this.address());
+      if (!file) throw new GithubError('url');
+      const history = await openHistory(file, this.token());
+      if (turn !== this.opened) return;
+      this.history = history;
+      this.language = languageOf(history.file.path.split('/').at(-1) ?? '');
+      this.file.set(history.file);
+      this.index.set(0);
+      this.sync();
+    } catch (error) {
+      if (turn === this.opened) this.error.set(this.message(error));
+      return;
+    } finally {
+      if (turn === this.opened) this.opening.set(false);
+    }
+    await this.show();
+  }
+
+  select(commit: Commit_t): void {
+    this.index.set(this.commits().indexOf(commit));
+    void this.show();
+  }
+
+  /** Pasa a otra versión: 1 es la anterior en el tiempo; -1, la siguiente. */
+  async step(by: 1 | -1): Promise<void> {
+    if (this.index() + by >= this.commits().length && !(await this.more()))
+      return;
+    const last = this.commits().length - 1;
+    this.index.update((i) => Math.min(Math.max(i + by, 0), last));
+    await this.show();
+  }
+
+  /** Pide commits más antiguos. Devuelve si ha podido. */
+  async more(): Promise<boolean> {
+    const history = this.history;
+    if (!history) return false;
+    const strip = this.strip()?.nativeElement;
+    const right = strip ? strip.scrollWidth - strip.scrollLeft : 0;
+    this.loadingMore.set(true);
+    this.versionError.set('');
+    try {
+      await history.loadMore();
+      if (history !== this.history) return false;
+      this.sync();
+      // Los nuevos entran por la izquierda: que no se mueva lo que se está viendo.
+      afterNextRender(
+        () => {
+          if (strip) strip.scrollLeft = strip.scrollWidth - right;
+        },
+        { injector: this.injector }
+      );
+      return true;
+    } catch (error) {
+      if (history === this.history) this.versionError.set(this.message(error));
+      return false;
+    } finally {
+      this.loadingMore.set(false);
+    }
+  }
+
+  async copyLink(): Promise<void> {
+    const file = this.file();
+    if (!file) return;
+    const path = new URL(fileUrl(file)).pathname.slice(1);
+    const page = `${location.origin}${this.i18n.codeTaskPath('history')}/`;
+    try {
+      await navigator.clipboard.writeText(`${page}${LINK}${path}`);
+      this.linkCopied.set(true);
+    } catch {
+      return;
+    }
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.linkCopied.set(false), 2000);
+  }
+
+  day(date: Date): string {
+    return date.toLocaleDateString(this.i18n.lang(), { dateStyle: 'medium' });
+  }
+
+  moment(date: Date): string {
+    return date.toLocaleString(this.i18n.lang(), {
+      dateStyle: 'long',
+      timeStyle: 'short'
+    });
+  }
+
+  private sync(): void {
+    if (!this.history) return;
+    this.commits.set(this.history.commits);
+    this.hasMore.set(this.history.hasMore);
+    this.quota.set(this.history.quota);
+  }
+
+  /** Enseña la versión elegida, comparada con la anterior. */
+  private async show(): Promise<void> {
+    const history = this.history;
+    const commit = this.commit();
+    if (!history || !commit) return;
+    const turn = ++this.shown;
+    this.loading.set(true);
+    this.versionError.set('');
+    this.centerCommit();
+    try {
+      // La anterior a la última de la lista está en la página siguiente.
+      if (this.index() === history.commits.length - 1 && history.hasMore) {
+        await this.more();
+        if (turn !== this.shown) return;
+        if (this.versionError()) {
+          this.view.set(null);
+          return;
+        }
+      }
+      const at = history.commits.indexOf(commit);
+      const older = history.commits.at(at + 1);
+      const [text, previous] = await Promise.all([
+        history.version(commit.sha),
+        older ? history.version(older.sha) : null
+      ]);
+      const [newLines, oldLines] = await Promise.all([
+        this.paint(text),
+        this.paint(previous)
+      ]);
+      if (turn !== this.shown) return;
+      const rows = buildRows(oldLines, newLines, this.view()?.rows ?? []);
+      const count = (kind: Row_t['kind']) =>
+        rows.filter((row) => row.kind === kind).length;
+      const before = this.items();
+      this.view.set({
+        rows,
+        text: text ?? '',
+        added: count('added'),
+        removed: count('removed'),
+        first: !older,
+        gone: text === null
+      });
+      this.moving.set(isFewChanges(before, this.items()));
+      this.scrollToChange();
+      // Al terminar de moverse, por si con las líneas cerradas no se llegaba.
+      clearTimeout(this.settle);
+      if (this.moving())
+        this.settle = setTimeout(() => this.scrollToChange(), MOVE_MS);
+      // Las de al lado, para que el siguiente paso sea inmediato. En un repositorio
+      // privado gastarían peticiones.
+      if (!history.isPrivate) {
+        for (const next of [history.commits[at + 2], history.commits[at - 1]])
+          if (next) history.version(next.sha).catch(() => {});
+      }
+    } catch (error) {
+      if (turn !== this.shown) return;
+      this.view.set(null);
+      this.versionError.set(this.message(error));
+    } finally {
+      if (turn === this.shown) this.loading.set(false);
+    }
+  }
+
+  private async paint(text: string | null): Promise<Piece_t[][]> {
+    if (!text?.trim()) return [];
+    const language = text.length > MAX_EDITABLE ? null : this.language;
+    try {
+      return await colorize(text, language);
+    } catch {
+      return colorize(text, null);
+    }
+  }
+
+  private centerCommit(): void {
+    afterNextRender(
+      () => {
+        const strip = this.strip()?.nativeElement;
+        const card = strip?.querySelector<HTMLElement>('.is-active');
+        if (!strip || !card) return;
+        strip.scrollLeft =
+          card.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2;
+      },
+      { injector: this.injector }
+    );
+  }
+
+  /** Baja o sube hasta el primer cambio, si no está ya a la vista. */
+  private scrollToChange(): void {
+    afterNextRender(
+      () => {
+        const box = this.code()?.nativeElement;
+        const row = box?.querySelector<HTMLElement>('.row');
+        const first = this.items().findIndex(
+          (item) => !('hidden' in item) && item.kind !== 'same'
+        );
+        if (!box || !row || first < 0) return;
+        // Todas las filas miden lo mismo, salvo las que se están animando.
+        const height = Number.parseFloat(getComputedStyle(box).lineHeight);
+        const top = first * height;
+        const visible =
+          top >= box.scrollTop &&
+          top + height <= box.scrollTop + box.clientHeight;
+        if (visible) return;
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        box.scrollTo({
+          top: top - box.clientHeight / 4,
+          behavior: calm ? 'auto' : 'smooth'
+        });
+      },
+      { injector: this.injector }
+    );
+  }
+
+  private message(error: unknown): string {
+    if (!(error instanceof GithubError)) throw error;
+    const { errors, limitUntil } = this.ui();
+    if (error.code !== 'limit' || !error.reset) return errors[error.code];
+    const time = error.reset.toLocaleTimeString(this.i18n.lang(), {
+      timeStyle: 'short'
+    });
+    return `${errors.limit} ${limitUntil(time)}`;
+  }
+}
+
+/** Si entre dos vistas entran y salen pocas líneas. La primera no se anima. */
+function isFewChanges(before: { id: number }[], after: { id: number }[]) {
+  if (!before.length) return false;
+  const old = new Set(before.map(({ id }) => id));
+  const kept = after.filter(({ id }) => old.has(id)).length;
+  return Math.max(before.length, after.length) - kept <= MAX_ANIMATED;
+}

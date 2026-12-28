@@ -242,7 +242,14 @@ export const VIDEO_TASK_PATHS: Record<Lang_t, Record<VideoTask_t, string>> = {
 };
 
 /** Herramientas de Code Studio, en el orden en que se listan. */
-export const CODE_TASKS = ['json', 'csv', 'regex', 'jwt', 'image'] as const;
+export const CODE_TASKS = [
+  'json',
+  'csv',
+  'regex',
+  'jwt',
+  'image',
+  'history'
+] as const;
 
 export type CodeTask_t = (typeof CODE_TASKS)[number];
 
@@ -253,14 +260,16 @@ export const CODE_TASK_PATHS: Record<Lang_t, Record<CodeTask_t, string>> = {
     csv: 'csv-studio',
     regex: 'probador-regex',
     jwt: 'lector-jwt',
-    image: 'codigo-a-imagen'
+    image: 'codigo-a-imagen',
+    history: 'historial-git'
   },
   en: {
     json: 'json-studio',
     csv: 'csv-studio',
     regex: 'regex-tester',
     jwt: 'jwt-decoder',
-    image: 'code-to-image'
+    image: 'code-to-image',
+    history: 'git-history'
   }
 };
 

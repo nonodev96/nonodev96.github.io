@@ -1,0 +1,319 @@
+/**
+ * El historial de un archivo de GitHub, pedido desde el navegador. La lista de
+ * commits sale de la API, que sin identificarse admite 60 peticiones por hora. Las
+ * versiones salen de raw.githubusercontent.com, que no gasta de ese límite, salvo en
+ * los repositorios privados: ahí no se puede usar el token.
+ */
+const API = 'https://api.github.com';
+const RAW = 'https://raw.githubusercontent.com';
+const TIMEOUT_MS = 30_000;
+/** Los que caben en una petición. */
+const PER_PAGE = 100;
+/** Más texto bloquearía la página al compararlo. */
+const MAX_CHARS = 2_000_000;
+
+export type GithubErrorCode_t =
+  | 'url'
+  | 'notFound'
+  | 'empty'
+  | 'limit'
+  | 'token'
+  | 'tooLarge'
+  | 'binary'
+  | 'network';
+
+export class GithubError extends Error {
+  constructor(
+    readonly code: GithubErrorCode_t,
+    /** Cuándo se puede volver a pedir, si es por el límite. */
+    readonly reset: Date | null = null
+  ) {
+    super(code);
+  }
+}
+
+export interface FileRef_t {
+  /** Dueño y nombre. */
+  repo: string;
+  /** Rama, etiqueta o commit. */
+  ref: string;
+  path: string;
+}
+
+export interface Commit_t {
+  sha: string;
+  /** Primera línea del mensaje. */
+  title: string;
+  /** El resto del mensaje. */
+  body: string;
+  author: string;
+  avatar: string;
+  date: Date;
+  url: string;
+}
+
+export interface Quota_t {
+  left: number;
+  total: number;
+}
+
+/**
+ * Lee la dirección de un archivo. La rama puede llevar barras, así que no se sabe
+ * dónde acaba: se supone que es el primer trozo, y openHistory() lo comprueba.
+ */
+export function parseFileUrl(text: string): FileRef_t | null {
+  const clean = text.trim();
+  let url: URL;
+  try {
+    url = new URL(/^https?:\/\//i.test(clean) ? clean : `https://${clean}`);
+  } catch {
+    return null;
+  }
+  let parts: string[];
+  try {
+    parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  } catch {
+    return null;
+  }
+  const [owner, name] = parts;
+  let rest: string[];
+  if (url.hostname === 'raw.githubusercontent.com') rest = parts.slice(2);
+  else if (
+    /^(www\.)?github\.com$/.test(url.hostname) &&
+    /^(blob|blame|commits|edit|raw)$/.test(parts[2] ?? '')
+  )
+    rest = parts.slice(3);
+  else return null;
+  if (rest[0] === 'refs' && /^(heads|tags)$/.test(rest[1] ?? ''))
+    rest = rest.slice(2);
+  if (rest.length < 2) return null;
+  return {
+    repo: `${owner}/${name}`,
+    ref: rest[0],
+    path: rest.slice(1).join('/')
+  };
+}
+
+const encodePath = (path: string) =>
+  path.split('/').map(encodeURIComponent).join('/');
+
+export const fileUrl = ({ repo, ref, path }: FileRef_t): string =>
+  `https://github.com/${encodePath(repo)}/blob/${encodePath(ref)}/${encodePath(path)}`;
+
+async function request(url: string, init?: RequestInit): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...init,
+      signal: AbortSignal.timeout(TIMEOUT_MS)
+    });
+  } catch {
+    throw new GithubError('network');
+  }
+  const { status, headers } = response;
+  if (status === 401) throw new GithubError('token');
+  if (
+    status === 429 ||
+    (status === 403 &&
+      (headers.get('x-ratelimit-remaining') === '0' ||
+        headers.has('retry-after')))
+  ) {
+    const reset = Number(headers.get('x-ratelimit-reset'));
+    throw new GithubError('limit', reset ? new Date(reset * 1000) : null);
+  }
+  if (status === 403 || status === 404) throw new GithubError('notFound');
+  if (status === 409) throw new GithubError('empty');
+  if (!response.ok) throw new GithubError('network');
+  return response;
+}
+
+/** Lo que se usa de cada commit de la API. */
+interface ApiCommit_t {
+  sha: string;
+  html_url: string;
+  commit: {
+    message: string;
+    author: { name: string; date: string } | null;
+    committer: { name: string; date: string } | null;
+  };
+  author: { login?: string; avatar_url?: string } | null;
+}
+
+function toCommit({ sha, html_url, commit, author }: ApiCommit_t): Commit_t {
+  const [title, ...body] = commit.message.split('\n');
+  const signed = commit.author ?? commit.committer;
+  return {
+    sha,
+    title,
+    body: body.join('\n').trim(),
+    author: signed?.name ?? author?.login ?? '',
+    avatar: author?.avatar_url ?? '',
+    date: new Date((commit.committer ?? signed)?.date ?? 0),
+    url: html_url
+  };
+}
+
+export class FileHistory {
+  /** Del más nuevo al más antiguo. */
+  commits: Commit_t[] = [];
+  hasMore = false;
+  quota: Quota_t | null = null;
+  private page = 0;
+  private loading?: Promise<void>;
+  private readonly versions = new Map<string, Promise<string | null>>();
+
+  constructor(
+    readonly file: FileRef_t,
+    private readonly token: string,
+    /** Si cada versión gasta una petición de la API. */
+    readonly isPrivate: boolean
+  ) {}
+
+  /** Pide otra página de commits. */
+  loadMore(): Promise<void> {
+    this.loading ??= this.nextPage().finally(() => {
+      this.loading = undefined;
+    });
+    return this.loading;
+  }
+
+  private async nextPage(): Promise<void> {
+    const { repo, ref, path } = this.file;
+    const query = new URLSearchParams({
+      sha: ref,
+      path,
+      per_page: String(PER_PAGE),
+      page: String(this.page + 1)
+    });
+    const response = await request(
+      `${API}/repos/${encodePath(repo)}/commits?${query}`,
+      { headers: apiHeaders(this.token) }
+    );
+    const commits = (await json<ApiCommit_t[]>(response)).map(toCommit);
+    this.page++;
+    this.commits = [...this.commits, ...commits];
+    this.hasMore = /rel="next"/.test(response.headers.get('link') ?? '');
+    const total = Number(response.headers.get('x-ratelimit-limit'));
+    if (total)
+      this.quota = {
+        total,
+        left: Number(response.headers.get('x-ratelimit-remaining'))
+      };
+  }
+
+  /** El archivo tal como quedó en un commit; null si ese commit lo borró. */
+  version(sha: string): Promise<string | null> {
+    let version = this.versions.get(sha);
+    if (!version) {
+      version = this.fetchVersion(sha);
+      this.versions.set(sha, version);
+      // Si falla, la próxima vez se vuelve a pedir.
+      version.catch(() => this.versions.delete(sha));
+    }
+    return version;
+  }
+
+  private async fetchVersion(sha: string): Promise<string | null> {
+    try {
+      const response = this.isPrivate
+        ? await this.fromApi(sha)
+        : await this.fromRaw(sha);
+      return await readText(response);
+    } catch (error) {
+      if (error instanceof GithubError && error.code === 'notFound')
+        return null;
+      throw error;
+    }
+  }
+
+  private async fromRaw(sha: string): Promise<Response> {
+    const { repo, path } = this.file;
+    try {
+      return await request(
+        `${RAW}/${encodePath(repo)}/${sha}/${encodePath(path)}`
+      );
+    } catch (error) {
+      const limited = error instanceof GithubError && error.code === 'limit';
+      if (limited && this.token) return this.fromApi(sha);
+      throw error;
+    }
+  }
+
+  private fromApi(sha: string): Promise<Response> {
+    const { repo, path } = this.file;
+    return request(
+      `${API}/repos/${encodePath(repo)}/contents/${encodePath(path)}?ref=${sha}`,
+      { headers: apiHeaders(this.token, 'application/vnd.github.raw+json') }
+    );
+  }
+}
+
+const apiHeaders = (token: string, accept = 'application/vnd.github+json') => ({
+  Accept: accept,
+  ...(token && { Authorization: `Bearer ${token}` })
+});
+
+async function json<T>(response: Response): Promise<T> {
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new GithubError('network');
+  }
+}
+
+async function readText(response: Response): Promise<string> {
+  let text: string;
+  try {
+    text = await response.text();
+  } catch {
+    throw new GithubError('network');
+  }
+  if (text.length > MAX_CHARS) throw new GithubError('tooLarge');
+  if (text.slice(0, 8000).includes('\0')) throw new GithubError('binary');
+  return text;
+}
+
+/** Abre el historial, con la primera página de commits ya pedida. */
+export async function openHistory(
+  file: FileRef_t,
+  token: string
+): Promise<FileHistory> {
+  let isPrivate = false;
+  if (token) {
+    const response = await request(`${API}/repos/${encodePath(file.repo)}`, {
+      headers: apiHeaders(token)
+    });
+    isPrivate = (await json<{ private: boolean }>(response)).private;
+  }
+  let history = new FileHistory(file, token, isPrivate);
+  try {
+    await history.loadMore();
+  } catch (error) {
+    const missing = error instanceof GithubError && error.code === 'notFound';
+    const longer = missing ? await withLongerRef(file, token) : null;
+    if (!longer) throw error;
+    history = new FileHistory(longer, token, isPrivate);
+    await history.loadMore();
+  }
+  if (!history.commits.length) throw new GithubError('empty');
+  return history;
+}
+
+/** Si la rama lleva barras, como «feature/x», dónde acaba de verdad. */
+async function withLongerRef(
+  { repo, ref, path }: FileRef_t,
+  token: string
+): Promise<FileRef_t | null> {
+  if (!path.includes('/')) return null;
+  const response = await request(
+    `${API}/repos/${encodePath(repo)}/git/matching-refs/heads/${encodeURIComponent(ref)}/`,
+    { headers: apiHeaders(token) }
+  );
+  const full = `${ref}/${path}`;
+  const branch = (await json<{ ref: string }[]>(response))
+    .map((item) => item.ref.replace('refs/heads/', ''))
+    .find((name) => full.startsWith(`${name}/`));
+  return branch
+    ? { repo, ref: branch, path: full.slice(branch.length + 1) }
+    : null;
+}

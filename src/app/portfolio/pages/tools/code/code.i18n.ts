@@ -1,6 +1,7 @@
 import type { CodeTask_t, Lang_t } from '@app/portfolio/i18n/lang';
 import type { Aggregate_t, ChartKind_t } from './csv/chart';
 import type { Cleaner_t, ColumnType_t, Delimiter_t } from './csv/csv';
+import type { GithubErrorCode_t } from './history/github';
 import type { Backdrop_t } from './image/draw';
 import type { ThemeKey_t } from './image/themes';
 import type { JsonErrorCode_t } from './json/json';
@@ -51,6 +52,13 @@ const es = {
       lead: 'Convierte un trozo de código en una imagen con colores para un artículo, una charla o las redes.',
       description:
         'Crea capturas de código bonitas: colores por lenguaje, temas claros y oscuros, fondo, márgenes y números de línea. Descárgalas en PNG, sin marcas.'
+    },
+    history: {
+      title: 'Historial de Git',
+      seoTitle: 'Historial de Git: ver los cambios de un archivo',
+      lead: 'Recorre las versiones de un archivo de GitHub y mira qué cambió en cada commit.',
+      description:
+        'Mira la historia de un archivo de GitHub commit a commit, con lo añadido y lo quitado en color. Gratis, sin registro y sin servidor intermedio.'
     }
   } as Record<CodeTask_t, TaskMeta_t>,
   shared: {
@@ -425,6 +433,58 @@ export function saludar({ nombre, idioma }: Persona): string {
   const saludo = idioma === 'es' ? 'Hola' : 'Hello';
   return \`\${saludo}, \${nombre}!\`;
 }`
+  },
+  history: {
+    input: 'Dirección del archivo en GitHub',
+    help: 'Cópiala de la barra del navegador con el archivo abierto en GitHub. Hay una de ejemplo para probar.',
+    open: 'Ver historial',
+    opening: 'Cargando…',
+    tokenTitle: 'Repositorios privados o más peticiones',
+    tokenHelp:
+      'Sin identificarte, GitHub admite 60 peticiones por hora, y cada historial gasta una por cada 100 commits. Con un token son 5000, y puedes abrir tus repositorios privados.',
+    token: 'Token de GitHub (opcional)',
+    tokenNote:
+      'Solo se envía a GitHub y se borra al cerrar esta pestaña. Para repositorios privados, dale solo permiso de lectura del contenido (Contents: Read-only).',
+    tokenLink: 'Crear un token',
+    commits: 'Commits, del más antiguo al más nuevo',
+    count: (n: number, more: boolean) =>
+      more
+        ? `Los ${n} commits más recientes.`
+        : `${n} ${n === 1 ? 'commit' : 'commits'}.`,
+    keys: 'Elige uno, o pasa de uno a otro con las flechas del teclado.',
+    more: 'Más antiguos',
+    older: 'Anterior',
+    newer: 'Siguiente',
+    changesOnly: 'Solo los cambios',
+    by: (author: string, date: string) => `${author}, ${date}.`,
+    onGithub: (sha: string) => `Ver el commit ${sha} en GitHub`,
+    loading: 'Cargando esta versión…',
+    first: 'Primera versión del archivo.',
+    gone: 'Este commit borró el archivo.',
+    same: 'El texto no cambia en este commit.',
+    summary: (added: number, removed: number) =>
+      `${added} ${added === 1 ? 'línea añadida' : 'líneas añadidas'} y ${removed} ${removed === 1 ? 'quitada' : 'quitadas'}`,
+    code: 'Código de esta versión',
+    hidden: (n: number) =>
+      n === 1 ? '1 línea sin cambios' : `${n} líneas sin cambios`,
+    link: 'Copiar enlace',
+    linkCopied: 'Copiado',
+    quota: (left: number, total: number) =>
+      `Te quedan ${left} de ${total} peticiones a GitHub esta hora.`,
+    limitUntil: (time: string) => `Podrás seguir a las ${time}.`,
+    errors: {
+      url: 'No es la dirección de un archivo de GitHub. Tiene que ser como https://github.com/usuario/repositorio/blob/main/README.md',
+      notFound:
+        'GitHub no encuentra el repositorio o la rama. Si es privado, hace falta un token con permiso para leerlo.',
+      empty: 'No hay ningún commit de ese archivo en esa rama.',
+      limit:
+        'Has llegado al límite de peticiones de GitHub. Con un token es mucho mayor.',
+      token: 'GitHub no acepta el token. Puede haber caducado.',
+      tooLarge: 'Esta versión es demasiado grande para compararla aquí.',
+      binary: 'No se puede enseñar: no es un archivo de texto.',
+      network:
+        'GitHub no responde. Comprueba la conexión y vuelve a intentarlo.'
+    } satisfies Record<GithubErrorCode_t, string>
   }
 };
 
@@ -464,6 +524,13 @@ const en: CodeUi_t = {
       lead: 'Turn a piece of code into a colored image for an article, a talk or social media.',
       description:
         'Create good-looking code screenshots: syntax colors, light and dark themes, background, padding and line numbers. Download as PNG, no watermark.'
+    },
+    history: {
+      title: 'Git history',
+      seoTitle: 'Git history: see how a GitHub file changed',
+      lead: 'Step through the versions of a file on GitHub and see what changed in each commit.',
+      description:
+        'See the history of a file on GitHub commit by commit, with added and removed lines in color. Free, no sign-up and no server in between.'
     }
   },
   shared: {
@@ -817,6 +884,56 @@ export function greet({ name, language }: Person): string {
   const greeting = language === 'es' ? 'Hola' : 'Hello';
   return \`\${greeting}, \${name}!\`;
 }`
+  },
+  history: {
+    input: 'Address of the file on GitHub',
+    help: 'Copy it from the address bar with the file open on GitHub. There is an example to try.',
+    open: 'View history',
+    opening: 'Loading…',
+    tokenTitle: 'Private repositories or more requests',
+    tokenHelp:
+      'Without signing in, GitHub allows 60 requests per hour, and each history uses one for every 100 commits. With a token you get 5000, and you can open your private repositories.',
+    token: 'GitHub token (optional)',
+    tokenNote:
+      'It is only sent to GitHub and is deleted when you close this tab. For private repositories, give it read-only access to the contents (Contents: Read-only).',
+    tokenLink: 'Create a token',
+    commits: 'Commits, from oldest to newest',
+    count: (n, more) =>
+      more
+        ? `The ${n} most recent commits.`
+        : `${n} ${n === 1 ? 'commit' : 'commits'}.`,
+    keys: 'Pick one, or move between them with the arrow keys.',
+    more: 'Older ones',
+    older: 'Previous',
+    newer: 'Next',
+    changesOnly: 'Changes only',
+    by: (author, date) => `${author}, ${date}.`,
+    onGithub: (sha) => `View commit ${sha} on GitHub`,
+    loading: 'Loading this version…',
+    first: 'First version of the file.',
+    gone: 'This commit deleted the file.',
+    same: 'The text does not change in this commit.',
+    summary: (added, removed) =>
+      `${added} ${added === 1 ? 'line' : 'lines'} added and ${removed} removed`,
+    code: 'Code of this version',
+    hidden: (n) => (n === 1 ? '1 unchanged line' : `${n} unchanged lines`),
+    link: 'Copy link',
+    linkCopied: 'Copied',
+    quota: (left, total) =>
+      `You have ${left} of ${total} GitHub requests left this hour.`,
+    limitUntil: (time) => `You can continue at ${time}.`,
+    errors: {
+      url: 'This is not the address of a file on GitHub. It should look like https://github.com/user/repository/blob/main/README.md',
+      notFound:
+        'GitHub cannot find the repository or the branch. If it is private, you need a token that can read it.',
+      empty: 'There are no commits of that file in that branch.',
+      limit:
+        'You have reached the GitHub request limit. It is much higher with a token.',
+      token: 'GitHub does not accept the token. It may have expired.',
+      tooLarge: 'This version is too large to compare here.',
+      binary: 'It cannot be shown: it is not a text file.',
+      network: 'GitHub is not responding. Check your connection and try again.'
+    }
   }
 };
 

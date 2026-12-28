@@ -718,14 +718,14 @@ export const GUIDES_ES: Guides_t = {
   },
   code: {
     steps: [
-      'Elige la herramienta: JSON, CSV, regex, JWT o código a imagen.',
+      'Elige la herramienta: JSON, CSV, regex, JWT, código a imagen o historial de Git.',
       'Pega tu texto, abre un archivo o arrástralo encima. Hay un ejemplo para probar.',
       'Mira el resultado, que cambia al escribir, y cópialo o descárgalo.'
     ],
     faq: [
       [
         '¿Se envían mis datos a algún servidor?',
-        'No. Todo se hace en tu navegador, así que puedes usarlo con datos de trabajo. Al cerrar la página no queda nada guardado.'
+        'No. Todo se hace en tu navegador, así que puedes usarlo con datos de trabajo. Al cerrar la página no queda nada guardado. El historial de Git es distinto: tu navegador pide el archivo a GitHub.'
       ],
       [
         '¿Hay límite de tamaño?',
@@ -835,6 +835,27 @@ export const GUIDES_ES: Guides_t = {
       [
         '¿Se puede leer el código con un lector de pantalla?',
         'En una imagen, no. Al publicarla, pon el código en el texto alternativo o junto a ella, y así también se podrá copiar.'
+      ]
+    ]
+  },
+  'code-history': {
+    steps: [
+      'Abre un archivo en GitHub, copia su dirección y pégala aquí.',
+      'Elige un commit o recorre la historia con «Anterior» y «Siguiente».',
+      'Mira en verde lo que añadió y en rojo lo que quitó. Marca «Solo los cambios» si el archivo es largo.'
+    ],
+    faq: [
+      [
+        '¿Qué se envía y a quién?',
+        'Tu navegador pide los commits y el archivo directamente a GitHub, sin ningún servidor en medio. El token, si lo pones, también va solo a GitHub.'
+      ],
+      [
+        '¿Puedo ver repositorios privados?',
+        'Sí, con un token de GitHub que tenga permiso para leer su contenido. Se borra al cerrar la pestaña. Cada versión gasta entonces una petición de las 5000 por hora.'
+      ],
+      [
+        '¿Por qué la historia empieza tarde?',
+        'GitHub no sigue los cambios de nombre: si el archivo se llamaba de otra forma o estaba en otra carpeta, busca su dirección antigua en un commit anterior.'
       ]
     ]
   },

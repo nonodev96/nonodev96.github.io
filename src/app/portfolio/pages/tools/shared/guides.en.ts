@@ -714,14 +714,14 @@ export const GUIDES_EN: Guides_t = {
   },
   code: {
     steps: [
-      'Pick the tool: JSON, CSV, regex, JWT or code to image.',
+      'Pick the tool: JSON, CSV, regex, JWT, code to image or Git history.',
       'Paste your text, open a file or drop it on the page. There is an example to try.',
       'See the result, which updates as you type, and copy or download it.'
     ],
     faq: [
       [
         'Is my data sent to a server?',
-        'No. Everything happens in your browser, so you can use it with work data. Nothing is kept once you close the page.'
+        'No. Everything happens in your browser, so you can use it with work data. Nothing is kept once you close the page. Git history is different: your browser requests the file from GitHub.'
       ],
       [
         'Is there a size limit?',
@@ -831,6 +831,27 @@ export const GUIDES_EN: Guides_t = {
       [
         'Can a screen reader read the code?',
         'Not in an image. When you publish it, put the code in the alternative text or next to it, so it can be copied too.'
+      ]
+    ]
+  },
+  'code-history': {
+    steps: [
+      'Open a file on GitHub, copy its address and paste it here.',
+      'Pick a commit, or step through the history with “Previous” and “Next”.',
+      'See what it added in green and what it removed in red. Tick “Changes only” if the file is long.'
+    ],
+    faq: [
+      [
+        'What is sent, and to whom?',
+        'Your browser requests the commits and the file straight from GitHub, with no server in between. The token, if you add one, also goes only to GitHub.'
+      ],
+      [
+        'Can I see private repositories?',
+        'Yes, with a GitHub token that can read their contents. It is deleted when you close the tab. Each version then uses one of your 5000 requests per hour.'
+      ],
+      [
+        'Why does the history start late?',
+        'GitHub does not follow renames: if the file had another name or was in another folder, look for its old address in an earlier commit.'
       ]
     ]
   },

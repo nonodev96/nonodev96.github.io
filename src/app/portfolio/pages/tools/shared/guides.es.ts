@@ -718,14 +718,14 @@ export const GUIDES_ES: Guides_t = {
   },
   code: {
     steps: [
-      'Elige la herramienta: JSON, CSV, regex, JWT, código a imagen o historial de Git.',
+      'Elige la herramienta: JSON, CSV, regex, JWT, código a imagen, historial o visualizador de Git.',
       'Pega tu texto, abre un archivo o arrástralo encima. Hay un ejemplo para probar.',
       'Mira el resultado, que cambia al escribir, y cópialo o descárgalo.'
     ],
     faq: [
       [
         '¿Se envían mis datos a algún servidor?',
-        'No. Todo se hace en tu navegador, así que puedes usarlo con datos de trabajo. Al cerrar la página no queda nada guardado. El historial de Git es distinto: tu navegador pide el archivo a GitHub.'
+        'No. Todo se hace en tu navegador, así que puedes usarlo con datos de trabajo. Al cerrar la página no queda nada guardado. Las herramientas de Git son distintas si abres algo de GitHub: tu navegador se lo pide a GitHub.'
       ],
       [
         '¿Hay límite de tamaño?',
@@ -856,6 +856,27 @@ export const GUIDES_ES: Guides_t = {
       [
         '¿Por qué la historia empieza tarde?',
         'GitHub no sigue los cambios de nombre: si el archivo se llamaba de otra forma o estaba en otra carpeta, busca su dirección antigua en un commit anterior.'
+      ]
+    ]
+  },
+  'code-repository': {
+    steps: [
+      'Elige la carpeta de un proyecto con Git, o escribe la dirección de un repositorio de GitHub.',
+      'Mira en qué días hubo más trabajo, quién lo hizo y qué archivos cambian más. Pulsa un autor para ver solo lo suyo.',
+      'Pulsa uno de los archivos más cambiados para ver su historial, si el repositorio está en GitHub.'
+    ],
+    faq: [
+      [
+        '¿Se sube mi repositorio a algún sitio?',
+        'No. La carpeta se lee en tu navegador y no sale de él. Si escribes una dirección de GitHub, los commits se piden directamente a GitHub.'
+      ],
+      [
+        '¿Por qué de GitHub salen menos commits?',
+        'Saber qué archivos cambió un commit gasta una petición, y sin identificarte GitHub admite 60 por hora. Para ver la historia entera, clona el repositorio y elige su carpeta.'
+      ],
+      [
+        'No encuentra el repositorio en mi carpeta',
+        'Elige la carpeta principal del proyecto, la que tiene dentro .git, que suele estar oculta. En el móvil, el navegador puede no dejar elegir carpetas.'
       ]
     ]
   },

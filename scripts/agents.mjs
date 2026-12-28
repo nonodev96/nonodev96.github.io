@@ -116,7 +116,7 @@ To read many articles at once, use the feeds, which carry the full text:
 
 ## Tools
 
-The tools at ${siteUrl}/en/tools/ need a browser. Files are processed on the person's device and are not uploaded (Git history reads its file straight from GitHub), so send the person the link to the right tool instead of asking for the file.
+The tools at ${siteUrl}/en/tools/ need a browser. Files are processed on the person's device and are not uploaded (the Git tools can read from GitHub directly), so send the person the link to the right tool instead of asking for the file.
 
 In a browser with WebMCP, every page registers \`search_site\` and \`open_page\`.
 `;

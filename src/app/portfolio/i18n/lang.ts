@@ -248,7 +248,8 @@ export const CODE_TASKS = [
   'regex',
   'jwt',
   'image',
-  'history'
+  'history',
+  'repository'
 ] as const;
 
 export type CodeTask_t = (typeof CODE_TASKS)[number];
@@ -261,7 +262,8 @@ export const CODE_TASK_PATHS: Record<Lang_t, Record<CodeTask_t, string>> = {
     regex: 'probador-regex',
     jwt: 'lector-jwt',
     image: 'codigo-a-imagen',
-    history: 'historial-git'
+    history: 'historial-git',
+    repository: 'visualizador-git'
   },
   en: {
     json: 'json-studio',
@@ -269,7 +271,8 @@ export const CODE_TASK_PATHS: Record<Lang_t, Record<CodeTask_t, string>> = {
     regex: 'regex-tester',
     jwt: 'jwt-decoder',
     image: 'code-to-image',
-    history: 'git-history'
+    history: 'git-history',
+    repository: 'git-visualizer'
   }
 };
 

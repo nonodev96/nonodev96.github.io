@@ -229,6 +229,13 @@ function portfolioRoutes(lang: Lang_t): Route {
           )
       },
       {
+        path: `${path.tools}/${tool.code}/${code.repository}`,
+        loadComponent: () =>
+          import(
+            '@app/portfolio/pages/tools/code/repository/repository.page'
+          ).then((m) => m.RepositoryPage)
+      },
+      {
         path: `${path.tools}/${tool.share}`,
         loadComponent: () =>
           import('@app/portfolio/pages/tools/share/share.page').then(

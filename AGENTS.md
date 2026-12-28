@@ -32,7 +32,7 @@ pnpm lighthouse  # velocidad, accesibilidad y SEO de una página de cada tipo
 - **Todo en dos idiomas.** Cada texto, página o entrada va en español y en inglés.
 - **Colores**: usa las variables `--swiss-*`, nunca colores escritos a mano, para que funcione el tema oscuro.
 - **Librerías pesadas**: se descargan solo cuando hacen falta, con `import()`. No importes `echarts` ni `monaco-editor` enteros.
-- **Privacidad**: las herramientas trabajan en el navegador. No envíes a ningún servidor lo que escribe o abre el usuario. Al compartir archivos, van directos de un dispositivo al otro. «Historial de Git» solo habla con GitHub.
+- **Privacidad**: las herramientas trabajan en el navegador. No envíes a ningún servidor lo que escribe o abre el usuario. Al compartir archivos, van directos de un dispositivo al otro. «Historial de Git» solo habla con GitHub, igual que «Visualizador de Git».
 - **Scripts**: nada de `onclick="…"` en el HTML. Un servicio externo nuevo necesita permiso en la [política de seguridad](#seguridad).
 - **Direcciones**: con barra final en los `href` escritos a mano. Si cambias una, [deja una redirección](#seo).
 - **Pruebas**: una herramienta nueva o cambiada lleva su prueba en `e2e`. Comprueban el resultado: abren el PDF, leen el QR o miden la imagen descargada. También fallan si la página deja errores en la consola.
@@ -179,6 +179,7 @@ Toma sus algoritmos de `ALGORITHMS` y `GROUPS`, en `encoder/encoder.ts`. Para a�
 - **Regex**: se prueban en un trabajador (`regex/regex.worker.ts`) que se para a los dos segundos.
 - **Editor**: `shared/code-editor.component.ts`, dentro de `code`, es un campo de texto que en ordenadores se cambia por [Monaco](https://github.com/microsoft/monaco-editor), que no funciona en móviles. `shared/monaco.ts` importa solo las funciones y los lenguajes que se usan.
 - **Historial de Git** (`history`): `github.ts` pide los commits a la API de GitHub, que sin token admite 60 peticiones por hora, y cada versión a `raw.githubusercontent.com`, que no gasta de ese límite pero no acepta el token desde el navegador. Por eso los repositorios privados leen las versiones de la API. `diff.ts` compara las líneas y conserva el identificador de las que siguen en pantalla, para que al cambiar de commit solo se animen las que entran y las que se van. El token se guarda en `sessionStorage`, no en `localStorage`, porque en el mismo dominio hay otros proyectos.
+- **Visualizador de Git** (`repository`): lee la carpeta `.git` en un trabajador. `git-objects.ts` es un lector propio de los objetos de Git, porque isomorphic-git tarda más de diez veces más en un repositorio grande, y `git-repo.ts` saca de ahí lo mismo que `git log --no-renames --name-status`. De GitHub (`github-repo.ts`) solo salen los últimos commits, porque cada uno gasta una petición.
 - **Código a imagen**: se dibuja en un lienzo con los tokens de Prism. Para añadir un lenguaje, ponlo en `LANGUAGES`, en `image/tokens.ts`; en `EXTRA`, si no está en el bundle `prism.js`; y en `shared/monaco.ts`, para el editor.
 
 ### Compartir archivos (`share`)

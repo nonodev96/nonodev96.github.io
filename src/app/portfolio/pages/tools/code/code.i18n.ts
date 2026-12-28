@@ -59,6 +59,13 @@ const es = {
       lead: 'Recorre las versiones de un archivo de GitHub y mira qué cambió en cada commit.',
       description:
         'Mira la historia de un archivo de GitHub commit a commit, con lo añadido y lo quitado en color. Gratis, sin registro y sin servidor intermedio.'
+    },
+    repository: {
+      title: 'Visualizador de Git',
+      seoTitle: 'Visualizador de Git: actividad y autores',
+      lead: 'Abre un repositorio de Git y mira su historia: actividad, autores y archivos más cambiados.',
+      description:
+        'Mira la historia de un repositorio de Git en el navegador: calendario de actividad, autores, archivos más cambiados y tipos de archivo, sin subir nada.'
     }
   } as Record<CodeTask_t, TaskMeta_t>,
   shared: {
@@ -531,6 +538,13 @@ const en: CodeUi_t = {
       lead: 'Step through the versions of a file on GitHub and see what changed in each commit.',
       description:
         'See the history of a file on GitHub commit by commit, with added and removed lines in color. Free, no sign-up and no server in between.'
+    },
+    repository: {
+      title: 'Git visualizer',
+      seoTitle: 'Git visualizer: activity and authors',
+      lead: 'Open a Git repository and see its history: activity, authors and most changed files.',
+      description:
+        'See the history of a Git repository in your browser: activity calendar, authors, most changed files and file types, without uploading anything.'
     }
   },
   shared: {

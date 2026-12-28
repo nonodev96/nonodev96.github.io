@@ -1,0 +1,280 @@
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal
+} from '@angular/core';
+import { Router } from '@angular/router';
+
+import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { answerAgent } from '@app/services/webmcp/form-answer';
+import { ToolShellComponent } from '../../shared/tool-shell.component';
+import { GithubError } from '../history/github';
+import { codeSection } from '../shared/code-section';
+import { fetchRepo } from './github-repo';
+import { REPOSITORY_UI } from './repository.i18n';
+import {
+  type Repo_t,
+  RepoError,
+  type RepoMessage_t,
+  type RepoSource_t
+} from './repository.types';
+import { calendar, fileTypes, topAuthors, topFiles, yearOf } from './stats';
+
+/** El mismo que guarda «Historial de Git». */
+const TOKEN_KEY = 'nn-github-token';
+
+/** Filas de cada lista, y las que salen al pedir más. */
+const FEW = 8;
+const MANY = 50;
+
+/** Aún no está en los tipos de TypeScript: solo la tienen los de Chromium. */
+type PickFolder_t = (options: {
+  id: string;
+  mode: 'read';
+}) => Promise<FileSystemDirectoryHandle>;
+
+@Component({
+  selector: 'nn-tool-repository',
+  imports: [ToolShellComponent],
+  templateUrl: './repository.page.html',
+  styleUrls: [
+    '../../shared/tools.scss',
+    '../shared/code.scss',
+    './repository.page.scss'
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class RepositoryPage {
+  private readonly i18n = inject(I18nService);
+  private readonly router = inject(Router);
+  readonly ui = computed(() => REPOSITORY_UI[this.i18n.lang()]);
+  readonly section = codeSection('repository');
+
+  readonly address = signal('https://github.com/nonodev96/nonodev96.github.io');
+  readonly token = signal('');
+  readonly reading = signal(false);
+  readonly progress = signal<{ done: number; total: number } | null>(null);
+  readonly error = signal('');
+
+  readonly repo = signal<Repo_t | null>(null);
+  readonly author = signal('');
+  readonly chosenYear = signal<number | null>(null);
+  readonly allAuthors = signal(false);
+  readonly allFiles = signal(false);
+
+  readonly commits = computed(() => {
+    const commits = this.repo()?.commits ?? [];
+    const author = this.author();
+    return author ? commits.filter((c) => c.author === author) : commits;
+  });
+  readonly authors = computed(() => topAuthors(this.repo()?.commits ?? []));
+  readonly shownAuthors = computed(() =>
+    this.authors().slice(0, this.allAuthors() ? MANY : FEW)
+  );
+  readonly files = computed(() => topFiles(this.commits()));
+  readonly shownFiles = computed(() =>
+    this.files().slice(0, this.allFiles() ? MANY : FEW)
+  );
+  readonly types = computed(() =>
+    fileTypes(this.repo()?.files ?? []).slice(0, FEW)
+  );
+  readonly years = computed(() =>
+    [...new Set(this.commits().map(yearOf))].sort((a, b) => b - a)
+  );
+  readonly year = computed(() => {
+    const chosen = this.chosenYear();
+    const years = this.years();
+    return chosen !== null && years.includes(chosen) ? chosen : years[0];
+  });
+  readonly days = computed(() => calendar(this.commits(), this.year()));
+  readonly yearTotal = computed(() =>
+    this.days().reduce((sum, { count }) => sum + count, 0)
+  );
+  /** En qué fila empieza el año: la semana empieza en lunes. */
+  readonly firstRow = computed(
+    () => ((new Date(this.year(), 0, 1).getDay() + 6) % 7) + 1
+  );
+  readonly few = FEW;
+  private readonly current = computed(() => new Set(this.repo()?.files));
+
+  private worker?: Worker;
+  private turn = 0;
+
+  constructor() {
+    afterNextRender(() => {
+      try {
+        this.token.set(sessionStorage.getItem(TOKEN_KEY) ?? '');
+      } catch {
+        // Sin almacenamiento, hay que escribirlo cada vez.
+      }
+    });
+    inject(DestroyRef).onDestroy(() => this.cancel());
+  }
+
+  setToken(value: string): void {
+    const token = value.trim();
+    this.token.set(token);
+    try {
+      if (token) sessionStorage.setItem(TOKEN_KEY, token);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    } catch {
+      // Dura lo que la página.
+    }
+  }
+
+  /**
+   * Donde se puede, con el selector que da la carpeta sin abrir lo que lleva dentro.
+   * El otro recorre antes todos los archivos, también node_modules.
+   */
+  async pick(input: HTMLInputElement): Promise<void> {
+    const { showDirectoryPicker } = window as unknown as {
+      showDirectoryPicker?: PickFolder_t;
+    };
+    if (!showDirectoryPicker) {
+      input.click();
+      return;
+    }
+    let folder: FileSystemDirectoryHandle;
+    try {
+      folder = await showDirectoryPicker({ id: 'repo', mode: 'read' });
+    } catch (error) {
+      if ((error as DOMException).name !== 'AbortError')
+        this.error.set(this.ui().errors.unreadable);
+      return;
+    }
+    await this.open(() => this.readFolder(folder.name, folder));
+  }
+
+  async pickFiles(input: HTMLInputElement): Promise<void> {
+    const files = [...(input.files ?? [])];
+    // Para que elegir otra vez la misma carpeta también avise.
+    input.value = '';
+    if (!files.length) return;
+    const [name] = files[0].webkitRelativePath.split('/');
+    const all = files.map((file): [string, File] => [
+      file.webkitRelativePath.slice(name.length + 1),
+      file
+    ]);
+    // El resto de la carpeta no hace falta, salvo que ya sea la propia .git.
+    const git = all.filter(([path]) => path.startsWith('.git/'));
+    const source = git.length ? git : all;
+    await this.open(() => this.readFolder(name, source));
+  }
+
+  submit(event: Event): void {
+    event.preventDefault();
+    const work = this.open((onProgress) =>
+      fetchRepo(this.address(), this.token(), onProgress)
+    );
+    answerAgent(
+      event,
+      work.then(() => {
+        const repo = this.repo();
+        if (!repo) return { error: this.error() };
+        return {
+          repository: repo.name,
+          commits: repo.commits.length,
+          olderCommitsLeftOut: repo.isCut,
+          files: repo.files.length,
+          authors: this.authors().slice(0, 10),
+          mostChangedFiles: this.files().slice(0, 10)
+        };
+      })
+    );
+  }
+
+  cancel(): void {
+    this.turn++;
+    this.worker?.terminate();
+    this.worker = undefined;
+    this.reading.set(false);
+    this.progress.set(null);
+  }
+
+  toggleAuthor(name: string): void {
+    this.author.update((author) => (author === name ? '' : name));
+  }
+
+  /** Si se puede ver en «Historial de Git»: está en GitHub y no se ha borrado. */
+  canOpen(path: string): boolean {
+    const repo = this.repo();
+    return !!repo?.github && !!repo.branch && this.current().has(path);
+  }
+
+  openFile(path: string): void {
+    const repo = this.repo();
+    if (!repo) return;
+    const file = `${repo.github}/blob/${repo.branch}/${path}`;
+    // No va en la dirección para que Tag Manager no vea el nombre del archivo.
+    window.nnShareHash = `#archivo=${encodeURIComponent(file)}`;
+    void this.router.navigateByUrl(this.i18n.codeTaskPath('history'));
+  }
+
+  number(value: number): string {
+    return value.toLocaleString(this.i18n.lang());
+  }
+
+  toDate(seconds: number): Date {
+    return new Date(seconds * 1000);
+  }
+
+  day(date: Date): string {
+    return date.toLocaleDateString(this.i18n.lang(), { dateStyle: 'medium' });
+  }
+
+  /** Lee un repositorio y lo enseña. Si mientras tanto se pide otro, se descarta. */
+  private async open(
+    read: (onProgress: (done: number, total: number) => void) => Promise<Repo_t>
+  ): Promise<void> {
+    this.cancel();
+    const turn = this.turn;
+    this.error.set('');
+    this.repo.set(null);
+    this.author.set('');
+    this.chosenYear.set(null);
+    this.allAuthors.set(false);
+    this.allFiles.set(false);
+    this.reading.set(true);
+    try {
+      const repo = await read((done, total) => {
+        if (turn === this.turn) this.progress.set({ done, total });
+      });
+      if (turn === this.turn) this.repo.set(repo);
+    } catch (error) {
+      if (turn === this.turn) this.error.set(this.message(error));
+    } finally {
+      if (turn === this.turn) this.cancel();
+    }
+  }
+
+  private readFolder(name: string, source: RepoSource_t): Promise<Repo_t> {
+    const worker = new Worker(new URL('./repository.worker', import.meta.url), {
+      type: 'module'
+    });
+    this.worker = worker;
+    return new Promise((resolve, reject) => {
+      worker.onmessage = ({ data }: MessageEvent<RepoMessage_t>) => {
+        if (data.kind === 'progress') this.progress.set(data);
+        else if (data.kind === 'done') resolve(data.repo);
+        else reject(new RepoError(data.code));
+      };
+      worker.onerror = () => reject(new RepoError('unreadable'));
+      worker.postMessage({ name, source });
+    });
+  }
+
+  private message(error: unknown): string {
+    const { errors, limitUntil } = this.ui();
+    if (error instanceof RepoError) return errors[error.code];
+    if (!(error instanceof GithubError)) throw error;
+    if (error.code !== 'limit' || !error.reset) return errors[error.code];
+    const time = error.reset.toLocaleTimeString(this.i18n.lang(), {
+      timeStyle: 'short'
+    });
+    return `${errors.limit} ${limitUntil(time)}`;
+  }
+}

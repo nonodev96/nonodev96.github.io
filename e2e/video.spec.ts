@@ -230,10 +230,25 @@ test('vídeo: FFmpeg da los fotogramas para el GIF de un HEVC', async ({ page })
   await expect(page.locator('.result figcaption')).toContainText('160 × 120 px, 30 fotogramas');
 });
 
-test('vídeo: FFmpeg abre un AVI', async ({ page }) => {
-  await page.goto('/herramientas/editor-video/extraer-fotogramas/');
-  await page.locator('#video-files').setInputFiles(AVI);
-  await expect(page.getByRole('alert')).toContainText('No es un vídeo que se pueda abrir');
-  await loadFfmpeg(page);
-  await expect(page.locator('.viewer')).toContainText('antiguo · 160 × 120 px · 0:03');
+for (const [file, name] of [
+  [AVI, 'antiguo'],
+  // El navegador abre el archivo, pero solo encuentra el sonido.
+  ['e2e/archivos/theora.ogv', 'theora']
+]) {
+  test(`vídeo: FFmpeg abre ${file.split('/').pop()}`, async ({ page }) => {
+    await page.goto('/herramientas/editor-video/extraer-fotogramas/');
+    await page.locator('#video-files').setInputFiles(file);
+    await expect(page.getByRole('alert')).toContainText('No es un vídeo que se pueda abrir');
+    await loadFfmpeg(page);
+    await expect(page.locator('.viewer')).toContainText(`${name} · 160 × 120 px · 0:03`);
+  });
+}
+
+test('vídeo: avisa si el archivo solo tiene sonido', async ({ page }) => {
+  await open(page, 'extraer-audio');
+  await page.getByRole('button', { name: 'WAV', exact: true }).click();
+  const { data } = await save(page);
+  await page.goto('/herramientas/editor-video/recortar/');
+  await page.locator('#video-files').setInputFiles({ name: 'a.wav', mimeType: 'audio/wav', buffer: data });
+  await expect(page.getByRole('alert')).toContainText('solo sonido');
 });

@@ -172,6 +172,8 @@
 
   max-height: min(70vh, 48rem);
   overflow: auto;
+  // El desplazamiento hasta el cambio lo lleva history.page.ts.
+  overflow-anchor: none;
   border: 1px solid var(--swiss-ink);
   background: var(--swiss-bg);
   font-family: var(--swiss-mono);
@@ -198,9 +200,16 @@
   &.is-removed {
     background: var(--swiss-removed);
   }
+}
 
-  &.is-new {
-    animation: appear 350ms ease;
+// Primero se cierran las líneas que se van y luego se abren las que entran.
+.is-moving {
+  .is-leaving {
+    animation: close 250ms ease forwards;
+  }
+
+  .is-entering {
+    animation: open 300ms ease 200ms backwards;
   }
 }
 
@@ -234,15 +243,22 @@
   margin-top: 1rem;
 }
 
-@keyframes appear {
+@keyframes open {
   from {
     height: 0;
     opacity: 0;
   }
 }
 
+@keyframes close {
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .row.is-new {
+  .is-moving :is(.is-leaving, .is-entering) {
     animation: none;
   }
 }

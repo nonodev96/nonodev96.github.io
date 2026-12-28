@@ -3,9 +3,6 @@ import type { Piece_t } from '../image/tokens';
 /** Con más cambios que estos, lo de en medio se da por cambiado entero. */
 const MAX_EDITS = 2000;
 
-/** Con más líneas nuevas que estas no se animan: sería lento y no se seguiría. */
-const MAX_ANIMATED = 200;
-
 /** Las líneas sin cambios que se dejan alrededor de cada cambio. */
 const CONTEXT = 3;
 
@@ -72,8 +69,6 @@ export interface Row_t {
   text: string;
   /** Línea del archivo, desde 1; null si está quitada. */
   line: number | null;
-  /** Acaba de aparecer y se anima. */
-  isNew: boolean;
 }
 
 export interface Gap_t {
@@ -104,7 +99,7 @@ export function buildRows(
     pieces: Piece_t[],
     text: string,
     line: number | null
-  ) => rows.push({ id: 0, kind, pieces, text, line, isNew: false });
+  ) => rows.push({ id: 0, kind, pieces, text, line });
 
   let nextOld = 0;
   let firstAdded = 0;
@@ -128,11 +123,8 @@ export function buildRows(
     shown.map((row) => row.text),
     rows.map((row) => row.text)
   );
-  const fresh = kept.reduce((sum, old) => sum + (old < 0 ? 1 : 0), 0);
-  const animated = shown.length > 0 && fresh <= MAX_ANIMATED;
   rows.forEach((row, i) => {
     row.id = kept[i] < 0 ? ++lastId : shown[kept[i]].id;
-    row.isNew = animated && kept[i] < 0;
   });
   return rows;
 }

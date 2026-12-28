@@ -205,3 +205,46 @@ test('historial de Git: abre un enlace y explica los errores', async ({
   await expect(error).toContainText('Podrás seguir a las');
   expect(consoleErrors.splice(0).every((e) => /40[34]/.test(e))).toBe(true);
 });
+
+/** Pasa a la versión anterior y apunta, en cada fotograma, el alto de la línea que se va. */
+const leavingHeights = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number[]>((resolve) => {
+        const heights: number[] = [];
+        const start = performance.now();
+        const look = () => {
+          const row = document.querySelector('.row.is-leaving');
+          if (row) heights.push(row.getBoundingClientRect().height);
+          if (performance.now() - start < 1000) requestAnimationFrame(look);
+          else resolve(heights);
+        };
+        document.querySelector<HTMLElement>('.steps button')!.click();
+        look();
+      })
+  );
+
+test('historial de Git: las líneas que se van se cierran poco a poco', async ({
+  page,
+  consoleErrors
+}) => {
+  await fakeGithub(page, { seen: [] });
+  await page.goto(`${PAGE}#archivo=${REPO}/blob/main/src/a%C3%B1o.ts`);
+  await expect(rows(page, 'removed')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Anterior' }).click();
+  await expect(rows(page, 'added')).toHaveCount(1);
+
+  // De «¡Hola!» a «hola» se va una línea.
+  const heights = await leavingHeights(page);
+  expect(heights.some((height) => height > 1 && height < 21)).toBe(true);
+  expect(heights).toEqual([...heights].sort((a, b) => b - a));
+  await expect(page.locator('.row')).toHaveCount(3);
+
+  // Con «reducir movimiento» se quita sin cerrarse.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect((await leavingHeights(page)).every((height) => height > 21)).toBe(
+    true
+  );
+  await expect(page.locator('.row')).toHaveCount(2);
+  expect(consoleErrors.splice(0).join()).toMatch(/^[^,]*404[^,]*$/);
+});

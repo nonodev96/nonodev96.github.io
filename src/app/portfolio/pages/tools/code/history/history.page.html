@@ -56,7 +56,7 @@
           <button type="button" class="mini" [disabled]="index() === 0" (click)="step(-1)">{{ t.newer }} →</button>
         </div>
         <label class="check">
-          <input type="checkbox" [checked]="changesOnly()" (change)="changesOnly.set($any($event.target).checked)">
+          <input type="checkbox" [checked]="changesOnly()" (change)="setChangesOnly($any($event.target).checked)">
           {{ t.changesOnly }}
         </label>
       </div>
@@ -87,12 +87,12 @@
 
       @if (view(); as v) {
         <div #code class="code" tabindex="0" role="region" [attr.aria-label]="t.code" [attr.aria-busy]="loading()">
-          <div class="lines">
+          <div class="lines" [class.is-moving]="moving()">
             @for (item of items(); track item.id) {
               @if ('hidden' in item) {
-                <div class="row gap">{{ t.hidden(item.hidden) }}</div>
+                <div class="row gap" animate.enter="is-entering" animate.leave="is-leaving">{{ t.hidden(item.hidden) }}</div>
               } @else {
-                <div class="row" [class.is-added]="item.kind === 'added'" [class.is-removed]="item.kind === 'removed'" [class.is-new]="item.isNew"><span class="num">{{ item.line }}</span><span class="sign">{{ item.kind === 'added' ? '+' : item.kind === 'removed' ? '−' : ' ' }}</span>@for (piece of item.pieces; track $index) {<span [style.color]="colors()[piece.ink]">{{ piece.text }}</span>}</div>
+                <div class="row" animate.enter="is-entering" animate.leave="is-leaving" [class.is-added]="item.kind === 'added'" [class.is-removed]="item.kind === 'removed'"><span class="num">{{ item.line }}</span><span class="sign">{{ item.kind === 'added' ? '+' : item.kind === 'removed' ? '−' : ' ' }}</span>@for (piece of item.pieces; track $index) {<span [style.color]="colors()[piece.ink]">{{ piece.text }}</span>}</div>
               }
             }
           </div>

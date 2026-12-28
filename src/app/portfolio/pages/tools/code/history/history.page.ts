@@ -44,6 +44,12 @@ const LINK = '#archivo=';
 /** El token solo dura lo que la pestaña: en el dominio hay más proyectos. */
 const TOKEN_KEY = 'nn-github-token';
 
+/** Con más líneas que estas no se anima: sería lento y no se seguiría. */
+const MAX_ANIMATED = 200;
+
+/** Lo que duran juntas las animaciones de history.page.scss. */
+const MOVE_MS = 500;
+
 interface View_t {
   rows: Row_t[];
   text: string;
@@ -106,6 +112,8 @@ export class HistoryPage {
     const rows = this.view()?.rows ?? [];
     return this.changesOnly() ? onlyChanges(rows) : rows;
   });
+  /** Las líneas que entran y salen se animan. */
+  readonly moving = signal(false);
   readonly linkCopied = signal(false);
 
   private history: FileHistory | null = null;
@@ -114,6 +122,7 @@ export class HistoryPage {
   private opened = 0;
   private shown = 0;
   private timer?: ReturnType<typeof setTimeout>;
+  private settle?: ReturnType<typeof setTimeout>;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -145,7 +154,13 @@ export class HistoryPage {
       this.opened++;
       this.shown++;
       clearTimeout(this.timer);
+      clearTimeout(this.settle);
     });
+  }
+
+  setChangesOnly(value: boolean): void {
+    this.moving.set(false);
+    this.changesOnly.set(value);
   }
 
   setToken(value: string): void {
@@ -308,18 +323,19 @@ export class HistoryPage {
       }
       const at = history.commits.indexOf(commit);
       const older = history.commits.at(at + 1);
-      const [text, before] = await Promise.all([
+      const [text, previous] = await Promise.all([
         history.version(commit.sha),
         older ? history.version(older.sha) : null
       ]);
       const [newLines, oldLines] = await Promise.all([
         this.paint(text),
-        this.paint(before)
+        this.paint(previous)
       ]);
       if (turn !== this.shown) return;
       const rows = buildRows(oldLines, newLines, this.view()?.rows ?? []);
       const count = (kind: Row_t['kind']) =>
         rows.filter((row) => row.kind === kind).length;
+      const before = this.items();
       this.view.set({
         rows,
         text: text ?? '',
@@ -328,7 +344,12 @@ export class HistoryPage {
         first: !older,
         gone: text === null
       });
+      this.moving.set(isFewChanges(before, this.items()));
       this.scrollToChange();
+      // Al terminar de moverse, por si con las líneas cerradas no se llegaba.
+      clearTimeout(this.settle);
+      if (this.moving())
+        this.settle = setTimeout(() => this.scrollToChange(), MOVE_MS);
       // Las de al lado, para que el siguiente paso sea inmediato. En un repositorio
       // privado gastarían peticiones.
       if (!history.isPrivate) {
@@ -403,4 +424,12 @@ export class HistoryPage {
     });
     return `${errors.limit} ${limitUntil(time)}`;
   }
+}
+
+/** Si entre dos vistas entran y salen pocas líneas. La primera no se anima. */
+function isFewChanges(before: { id: number }[], after: { id: number }[]) {
+  if (!before.length) return false;
+  const old = new Set(before.map(({ id }) => id));
+  const kept = after.filter(({ id }) => old.has(id)).length;
+  return Math.max(before.length, after.length) - kept <= MAX_ANIMATED;
 }

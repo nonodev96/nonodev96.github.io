@@ -10,7 +10,10 @@ export type CharSet_t = keyof typeof CHAR_SETS;
 const AMBIGUOUS = /[lI1|O0o]/g;
 
 /** Conjuntos de caracteres elegidos, sin los que se confunden si se pide. */
-export function charPools(sets: CharSet_t[], avoidAmbiguous: boolean): string[] {
+export function charPools(
+  sets: CharSet_t[],
+  avoidAmbiguous: boolean
+): string[] {
   return sets.map((set) =>
     avoidAmbiguous ? CHAR_SETS[set].replace(AMBIGUOUS, '') : CHAR_SETS[set]
   );

@@ -2,8 +2,8 @@ import { CdkDrag, type CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
+  DestroyRef,
   effect,
   inject,
   signal,
@@ -16,7 +16,9 @@ import type { PdfTask_t } from '@app/portfolio/i18n/lang';
 import { downloadBlob } from '../shared/download';
 import { ToolShellComponent } from '../shared/tool-shell.component';
 import { zipFiles } from '../shared/zip';
-import { PdfDecorComponent, initialDecor } from './pdf-decor.component';
+import { PDF_UI } from './pdf.i18n';
+import { type ImageStamp_t, PdfToolError } from './pdf.types';
+import { initialDecor, PdfDecorComponent } from './pdf-decor.component';
 import { PdfEditorStore } from './pdf-editor.store';
 import { PdfFieldsComponent } from './pdf-fields.component';
 import { NO_METADATA, PdfMetadataComponent } from './pdf-metadata.component';
@@ -26,8 +28,6 @@ import {
   PdfPageComponent
 } from './pdf-page.component';
 import { PdfSignatureComponent } from './pdf-signature.component';
-import { PDF_UI } from './pdf.i18n';
-import { type ImageStamp_t, PdfToolError } from './pdf.types';
 import { chunkPages, parseRanges } from './ranges';
 import { PDF_TASK_SETUP } from './tasks';
 
@@ -303,7 +303,7 @@ export class PdfTaskPage {
     // Lo dibujado es sobre la página entera, así que sustituye al recorte anterior.
     this.store.decor.update(({ crop }) => ({
       crop: {
-        pageId: crop?.pageId ? this.current()?.id ?? null : null,
+        pageId: crop?.pageId ? (this.current()?.id ?? null) : null,
         margins: {
           top: area.y,
           left: area.x,

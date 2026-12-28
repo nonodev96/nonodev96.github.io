@@ -84,7 +84,9 @@ const args = process.argv.slice(2);
 const option = (name) =>
   args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 const paths = args.filter((a) => /^\/.*\/$|^\/$/.test(a));
-const root = args.find((a) => !a.startsWith('--') && !paths.includes(a)) ?? 'dist/nonodev96/browser';
+const root =
+  args.find((a) => !a.startsWith('--') && !paths.includes(a)) ??
+  'dist/nonodev96/browser';
 const desktop = args.includes('--desktop');
 const runs = Number(option('runs') ?? 1);
 
@@ -96,7 +98,9 @@ const errors = [];
 for (const path of paths.length ? paths : PAGES) {
   const reports = [];
   for (let i = 0; i < runs; i++) {
-    reports.push(summary(await lighthouse(encodeURI(origin + path), desktop, temp)));
+    reports.push(
+      summary(await lighthouse(encodeURI(origin + path), desktop, temp))
+    );
   }
   // De varias pruebas cuenta la del medio, para que una lenta no decida.
   reports.sort((a, b) => a.performance - b.performance);
@@ -114,10 +118,15 @@ const out = option('out');
 if (out) {
   await mkdir(out, { recursive: true });
   const name = desktop ? 'escritorio' : 'movil';
-  await writeFile(join(out, `lighthouse-${name}.json`), JSON.stringify(results, null, 2));
+  await writeFile(
+    join(out, `lighthouse-${name}.json`),
+    JSON.stringify(results, null, 2)
+  );
 }
 if (errors.length) {
-  console.error(`\nLighthouse: ${errors.length} por debajo del límite\n- ${errors.join('\n- ')}`);
+  console.error(
+    `\nLighthouse: ${errors.length} por debajo del límite\n- ${errors.join('\n- ')}`
+  );
   process.exitCode = 1;
 } else {
   console.log('\nLighthouse: todas las páginas cumplen');

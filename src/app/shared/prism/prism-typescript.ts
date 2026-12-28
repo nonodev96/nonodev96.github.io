@@ -3,7 +3,6 @@
  * https://prismjs.com/extending.html
  */
 
-// biome-ignore lint/suspicious/noExplicitAny: <explanation>
 declare let Prism: any;
 
 // Built-in TypeScript types and keywords that can appear in a type position.

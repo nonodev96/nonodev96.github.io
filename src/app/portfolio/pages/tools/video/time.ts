@@ -15,7 +15,5 @@ export function formatTime(seconds: number, digits = 2): string {
 export function parseTime(text: string): number | null {
   const clean = text.trim().replace(',', '.');
   if (!/^(\d+:){0,2}\d+(\.\d*)?$/.test(clean)) return null;
-  return clean
-    .split(':')
-    .reduce((total, part) => total * 60 + Number(part), 0);
+  return clean.split(':').reduce((total, part) => total * 60 + Number(part), 0);
 }

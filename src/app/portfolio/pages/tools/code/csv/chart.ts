@@ -1,6 +1,12 @@
 import type { Column_t, Table_t } from './csv';
 
-export const CHART_KINDS = ['bar', 'line', 'pie', 'scatter', 'histogram'] as const;
+export const CHART_KINDS = [
+  'bar',
+  'line',
+  'pie',
+  'scatter',
+  'histogram'
+] as const;
 export type ChartKind_t = (typeof CHART_KINDS)[number];
 
 export const AGGREGATES = ['count', 'sum', 'mean', 'min', 'max'] as const;
@@ -39,7 +45,10 @@ const reduce: Record<Aggregate_t, (values: number[]) => number> = {
 const tidy = (value: number) => Number(value.toPrecision(12));
 
 /** Un resultado por cada valor distinto de la columna `x`. */
-function groups({ rows }: Table_t, { x, y, aggregate, labels }: ChartSettings_t) {
+function groups(
+  { rows }: Table_t,
+  { x, y, aggregate, labels }: ChartSettings_t
+) {
   const found = new Map<string, number[]>();
   for (const row of rows) {
     const value = aggregate === 'count' || !y ? 1 : y.toNumber(row[y.index]);
@@ -63,20 +72,29 @@ function niceStep(raw: number): number {
   return factor * power;
 }
 
-export function histogram(values: number[]): { from: number; to: number; count: number }[] {
+export function histogram(
+  values: number[]
+): { from: number; to: number; count: number }[] {
   if (!values.length) return [];
   const min = reduce.min(values);
   const max = reduce.max(values);
   if (min === max) return [{ from: min, to: max, count: values.length }];
-  const step = niceStep((max - min) / Math.min(30, Math.ceil(Math.log2(values.length)) + 1));
+  const step = niceStep(
+    (max - min) / Math.min(30, Math.ceil(Math.log2(values.length)) + 1)
+  );
   const first = Math.floor(min / step);
-  const bins = Array.from({ length: Math.floor(max / step) - first + 1 }, (_, i) => ({
-    from: tidy((first + i) * step),
-    to: tidy((first + i + 1) * step),
-    count: 0
-  }));
+  const bins = Array.from(
+    { length: Math.floor(max / step) - first + 1 },
+    (_, i) => ({
+      from: tidy((first + i) * step),
+      to: tidy((first + i + 1) * step),
+      count: 0
+    })
+  );
   for (const value of values) {
-    bins[Math.min(bins.length - 1, Math.max(0, Math.floor(value / step) - first))].count++;
+    bins[
+      Math.min(bins.length - 1, Math.max(0, Math.floor(value / step) - first))
+    ].count++;
   }
   return bins;
 }
@@ -89,23 +107,44 @@ export function buildChart(table: Table_t, settings: ChartSettings_t): Chart_t {
   const measure =
     y && aggregate !== 'count' ? `${labels.aggregate}: ${y.name}` : labels.rows;
   const grid = { left: 8, right: 24, top: 48, bottom: 32, containLabel: true };
-  const valueAxis = { type: 'value', name: measure, nameTextStyle: { align: 'left' } };
+  const valueAxis = {
+    type: 'value',
+    name: measure,
+    nameTextStyle: { align: 'left' }
+  };
   const base = { aria: { enabled: true }, grid };
 
   if (kind === 'scatter') {
     const points = table.rows
-      .map((row) => [x.toNumber(row[x.index]), y ? y.toNumber(row[y.index]) : Number.NaN])
+      .map((row) => [
+        x.toNumber(row[x.index]),
+        y ? y.toNumber(row[y.index]) : Number.NaN
+      ])
       .filter((point) => !point.some(Number.isNaN));
     return {
       hidden: Math.max(0, points.length - MAX_POINTS),
       option: {
         ...base,
         tooltip: {
-          formatter: ({ value }: { value: number[] }) => value.map(number).join(' · ')
+          formatter: ({ value }: { value: number[] }) =>
+            value.map(number).join(' · ')
         },
-        xAxis: { type: 'value', name: x.name, nameLocation: 'middle', nameGap: 28, scale: true },
+        xAxis: {
+          type: 'value',
+          name: x.name,
+          nameLocation: 'middle',
+          nameGap: 28,
+          scale: true
+        },
         yAxis: { ...valueAxis, name: y?.name, scale: true },
-        series: [{ type: 'scatter', symbolSize: 8, itemStyle: { opacity: 0.7 }, data: points.slice(0, MAX_POINTS) }]
+        series: [
+          {
+            type: 'scatter',
+            symbolSize: 8,
+            itemStyle: { opacity: 0.7 },
+            data: points.slice(0, MAX_POINTS)
+          }
+        ]
       }
     };
   }
@@ -128,7 +167,15 @@ export function buildChart(table: Table_t, settings: ChartSettings_t): Chart_t {
           data: bins.map(({ from, to }) => `${number(from)} – ${number(to)}`)
         },
         yAxis: { ...valueAxis, name: labels.rows },
-        series: [{ type: 'bar', name: labels.rows, barCategoryGap: 1, barMaxWidth: null, data: bins.map(({ count }) => count) }]
+        series: [
+          {
+            type: 'bar',
+            name: labels.rows,
+            barCategoryGap: 1,
+            barMaxWidth: null,
+            data: bins.map(({ count }) => count)
+          }
+        ]
       }
     };
   }
@@ -137,16 +184,30 @@ export function buildChart(table: Table_t, settings: ChartSettings_t): Chart_t {
   const byValue = [...all].sort((a, b) => b.value - a.value);
 
   if (kind === 'pie') {
-    const top = byValue.slice(0, byValue.length > MAX_SLICES ? MAX_SLICES - 1 : MAX_SLICES);
-    const rest = byValue.slice(top.length).reduce((sum, { value }) => sum + value, 0);
+    const top = byValue.slice(
+      0,
+      byValue.length > MAX_SLICES ? MAX_SLICES - 1 : MAX_SLICES
+    );
+    const rest = byValue
+      .slice(top.length)
+      .reduce((sum, { value }) => sum + value, 0);
     const data = top.map(({ name, value }) => ({ name, value }));
-    if (byValue.length > top.length) data.push({ name: labels.other, value: tidy(rest) });
+    if (byValue.length > top.length)
+      data.push({ name: labels.other, value: tidy(rest) });
     return {
       hidden: 0,
       option: {
         aria: { enabled: true },
         tooltip: { valueFormatter: number },
-        series: [{ type: 'pie', name: measure, radius: ['35%', '65%'], data, label: { formatter: '{b}: {d} %' } }]
+        series: [
+          {
+            type: 'pie',
+            name: measure,
+            radius: ['35%', '65%'],
+            data,
+            label: { formatter: '{b}: {d} %' }
+          }
+        ]
       }
     };
   }
@@ -166,9 +227,20 @@ export function buildChart(table: Table_t, settings: ChartSettings_t): Chart_t {
     option: {
       ...base,
       tooltip: { trigger: 'axis', valueFormatter: number },
-      xAxis: { type: 'category', data: shown.map(({ name }) => name), axisLabel: { hideOverlap: true } },
+      xAxis: {
+        type: 'category',
+        data: shown.map(({ name }) => name),
+        axisLabel: { hideOverlap: true }
+      },
       yAxis: valueAxis,
-      series: [{ type: kind, name: measure, showSymbol: shown.length < 100, data: shown.map(({ value }) => value) }]
+      series: [
+        {
+          type: kind,
+          name: measure,
+          showSymbol: shown.length < 100,
+          data: shown.map(({ value }) => value)
+        }
+      ]
     }
   };
 }

@@ -1,4 +1,8 @@
-import { CONNECT_TIMEOUT_MS, type LinkError_t, type LinkEvents_t } from './link';
+import {
+  CONNECT_TIMEOUT_MS,
+  type LinkError_t,
+  type LinkEvents_t
+} from './link';
 import { packSignal, unpackSignal } from './signal';
 
 /** Las direcciones locales salen al momento. */
@@ -20,7 +24,8 @@ export class QrLink {
     this.connection.addEventListener('connectionstatechange', () => {
       // Antes de abrirse puede fallar y recuperarse: quien contesta empieza a
       // buscar al otro mientras aún están escaneando su código.
-      if (this.opened && this.connection.connectionState === 'failed') this.fail('lost');
+      if (this.opened && this.connection.connectionState === 'failed')
+        this.fail('lost');
     });
   }
 
@@ -32,7 +37,9 @@ export class QrLink {
 
   /** Contesta a la oferta del otro. Devuelve el código que tiene que escanear él. */
   async answer(offer: string): Promise<string> {
-    this.connection.addEventListener('datachannel', ({ channel }) => this.watch(channel));
+    this.connection.addEventListener('datachannel', ({ channel }) =>
+      this.watch(channel)
+    );
     await this.connection.setRemoteDescription(unpackSignal(offer, 'offer'));
     return this.describe(await this.connection.createAnswer());
   }
@@ -55,7 +62,9 @@ export class QrLink {
     this.events.failed(error);
   }
 
-  private async describe(description: RTCSessionDescriptionInit): Promise<string> {
+  private async describe(
+    description: RTCSessionDescriptionInit
+  ): Promise<string> {
     const { connection } = this;
     const gathered = new Promise<void>((resolve) => {
       const timer = setTimeout(resolve, GATHER_TIMEOUT_MS);

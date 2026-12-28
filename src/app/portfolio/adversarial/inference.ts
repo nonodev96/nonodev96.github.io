@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import { COLORS, button } from '../quantum/three-kit';
+import { button, COLORS } from '../quantum/three-kit';
 import {
   ball,
   choices,
@@ -14,7 +14,7 @@ import {
   toolbar
 } from './scene-kit';
 import type { Strings } from './strings';
-import { HALF, Terrain, type TerrainPoint, place } from './terrain';
+import { HALF, place, Terrain, type TerrainPoint } from './terrain';
 
 type Mode = 'memorises' | 'generalises';
 

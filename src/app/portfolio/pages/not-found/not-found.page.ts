@@ -1,8 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  type OnInit,
   inject,
+  type OnInit,
   signal
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';

@@ -37,16 +37,56 @@
             "assets": [
               { "glob": "**/*", "input": "src/icons", "output": "/" },
               "src/assets",
-              { "glob": "pdf.worker.min.mjs", "input": "node_modules/pdfjs-dist/legacy/build", "output": "/assets/pdfjs" },
-              { "glob": "{cmaps,iccs,standard_fonts}/**/*", "input": "node_modules/pdfjs-dist", "output": "/assets/pdfjs" },
-              { "glob": "wasm/!(quickjs)*", "input": "node_modules/pdfjs-dist", "output": "/assets/pdfjs" },
-              { "glob": "tfjs-backend-wasm?(-simd).wasm", "input": "node_modules/@tensorflow/tfjs-backend-wasm/dist", "output": "/assets/tfjs" },
-              { "glob": "*.wasm", "input": "node_modules/@jsquash/webp/codec/enc", "output": "/assets/webp" },
-              { "glob": "avif_enc.wasm", "input": "node_modules/@jsquash/avif/codec/enc", "output": "/assets/avif" },
-              { "glob": "{libheif-bundle.mjs,LICENSE}", "input": "node_modules/libheif-js/libheif-wasm", "output": "/assets/heif" },
-              { "glob": "{COPYING,LICENSE}", "input": "node_modules/@mediabunny/mp3-encoder/licenses/lame", "output": "/assets/lame" },
-              { "glob": "*", "input": "node_modules/@mediabunny/aac-encoder/licenses/ffmpeg", "output": "/assets/aac" },
-              { "glob": "ffmpeg-core.{js,wasm}", "input": "node_modules/@ffmpeg/core/dist/esm", "output": "/assets/ffmpeg" }
+              {
+                "glob": "pdf.worker.min.mjs",
+                "input": "node_modules/pdfjs-dist/legacy/build",
+                "output": "/assets/pdfjs"
+              },
+              {
+                "glob": "{cmaps,iccs,standard_fonts}/**/*",
+                "input": "node_modules/pdfjs-dist",
+                "output": "/assets/pdfjs"
+              },
+              {
+                "glob": "wasm/!(quickjs)*",
+                "input": "node_modules/pdfjs-dist",
+                "output": "/assets/pdfjs"
+              },
+              {
+                "glob": "tfjs-backend-wasm?(-simd).wasm",
+                "input": "node_modules/@tensorflow/tfjs-backend-wasm/dist",
+                "output": "/assets/tfjs"
+              },
+              {
+                "glob": "*.wasm",
+                "input": "node_modules/@jsquash/webp/codec/enc",
+                "output": "/assets/webp"
+              },
+              {
+                "glob": "avif_enc.wasm",
+                "input": "node_modules/@jsquash/avif/codec/enc",
+                "output": "/assets/avif"
+              },
+              {
+                "glob": "{libheif-bundle.mjs,LICENSE}",
+                "input": "node_modules/libheif-js/libheif-wasm",
+                "output": "/assets/heif"
+              },
+              {
+                "glob": "{COPYING,LICENSE}",
+                "input": "node_modules/@mediabunny/mp3-encoder/licenses/lame",
+                "output": "/assets/lame"
+              },
+              {
+                "glob": "*",
+                "input": "node_modules/@mediabunny/aac-encoder/licenses/ffmpeg",
+                "output": "/assets/aac"
+              },
+              {
+                "glob": "ffmpeg-core.{js,wasm}",
+                "input": "node_modules/@ffmpeg/core/dist/esm",
+                "output": "/assets/ffmpeg"
+              }
             ],
             "styles": [
               "src/scss/icons.scss",
@@ -70,27 +110,111 @@
               "src/scss/swiss.scss"
             ],
             "scripts": [
-              { "input": "node_modules/prismjs/prism.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/plugins/highlight-keywords/prism-highlight-keywords.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-bash.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-c.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-clike.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-cpp.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-css.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-diff.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-javascript.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-latex.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-markup.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-markdown.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-powershell.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-python.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-typescript.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-yaml.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-docker.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-json.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-ini.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/prismjs/components/prism-toml.min.js", "bundleName": "prism", "inject": false },
-              { "input": "node_modules/clipboard/dist/clipboard.min.js", "bundleName": "prism", "inject": false }
+              {
+                "input": "node_modules/prismjs/prism.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/plugins/highlight-keywords/prism-highlight-keywords.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-bash.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-c.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-clike.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-cpp.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-css.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-diff.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-javascript.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-latex.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-markup.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-markdown.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-powershell.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-python.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-typescript.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-yaml.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-docker.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-json.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-ini.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/prismjs/components/prism-toml.min.js",
+                "bundleName": "prism",
+                "inject": false
+              },
+              {
+                "input": "node_modules/clipboard/dist/clipboard.min.js",
+                "bundleName": "prism",
+                "inject": false
+              }
             ]
           },
           "configurations": {
@@ -140,19 +264,14 @@
           "builder": "@angular-eslint/builder:lint",
           "options": {
             "cache": true,
-            "lintFilePatterns": [
-              "src/**/*.ts",
-              "src/**/*.html"
-            ]
+            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
           }
         }
       }
     }
   },
   "cli": {
-    "schematicCollections": [
-      "@angular-eslint/schematics"
-    ],
+    "schematicCollections": ["@angular-eslint/schematics"],
     "analytics": false
   },
   "schematics": {

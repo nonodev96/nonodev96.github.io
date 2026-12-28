@@ -1,11 +1,19 @@
-import type { Browser, BrowserContext, Page, WebSocketRoute } from '@playwright/test';
+import type {
+  Browser,
+  BrowserContext,
+  Page,
+  WebSocketRoute
+} from '@playwright/test';
 import jsQR from 'jsqr';
 import { downloaded, expect, readImage, test } from './test';
 
 const URL_ES = '/herramientas/compartir-archivos/';
 
 /** Un segundo dispositivo: otro navegador, sin nada en común con el primero. */
-async function secondDevice(browser: Browser, setup?: (context: BrowserContext) => Promise<void>) {
+async function secondDevice(
+  browser: Browser,
+  setup?: (context: BrowserContext) => Promise<void>
+) {
   const context = await browser.newContext();
   // Sin el aviso de cookies, que taparía los botones.
   await context.addInitScript(() => {
@@ -38,22 +46,30 @@ async function fakeCamera(page: Page) {
     Object.assign(window, {
       nnPoint: async (url: string) => {
         const bytes = Uint8Array.from(atob(url), (char) => char.charCodeAt(0));
-        image = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+        image = await createImageBitmap(
+          new Blob([bytes], { type: 'image/png' })
+        );
       }
     });
     navigator.mediaDevices.getUserMedia = async () => canvas.captureStream();
   });
   return (png: Buffer) =>
     page.evaluate(
-      (url) => (window as unknown as { nnPoint(url: string): Promise<void> }).nnPoint(url),
+      (url) =>
+        (window as unknown as { nnPoint(url: string): Promise<void> }).nnPoint(
+          url
+        ),
       png.toString('base64')
     );
 }
 
-const bytes = (length: number) => Buffer.from(Uint8Array.from({ length }, (_, i) => (i * 31 + (i >> 9)) % 251));
+const bytes = (length: number) =>
+  Buffer.from(Uint8Array.from({ length }, (_, i) => (i * 31 + (i >> 9)) % 251));
 
 const saveButton = (page: Page, name: string) =>
-  page.locator('.file', { hasText: name }).getByRole('button', { name: 'Guardar' });
+  page
+    .locator('.file', { hasText: name })
+    .getByRole('button', { name: 'Guardar' });
 
 /** Manda un archivo de cada lado y comprueba que llegan iguales. */
 async function exchange(one: Page, two: Page) {
@@ -62,7 +78,11 @@ async function exchange(one: Page, two: Page) {
   // Más de lo que cabe en un bloque, para que se junten varios.
   const big = bytes(9_000_001);
   await one.locator('#share-files').setInputFiles([
-    { name: 'video grande.bin', mimeType: 'application/octet-stream', buffer: big },
+    {
+      name: 'video grande.bin',
+      mimeType: 'application/octet-stream',
+      buffer: big
+    },
     { name: 'vacío.txt', mimeType: 'text/plain', buffer: Buffer.alloc(0) }
   ]);
   await expect(one.getByText('· Enviado')).toHaveCount(2);
@@ -74,7 +94,9 @@ async function exchange(one: Page, two: Page) {
   expect(saved.data.equals(big)).toBe(true);
 
   const small = bytes(1000);
-  await two.locator('#share-files').setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: small });
+  await two
+    .locator('#share-files')
+    .setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: small });
   const back = await downloaded(one, () => saveButton(one, 'foto.jpg').click());
   expect(back.data.equals(small)).toBe(true);
 
@@ -84,7 +106,10 @@ async function exchange(one: Page, two: Page) {
   await expect(saveButton(one, 'foto.jpg')).toBeVisible();
 }
 
-test('compartir solo con QR: cada uno escanea el código del otro, sin servidores', async ({ page, browser }) => {
+test('compartir solo con QR: cada uno escanea el código del otro, sin servidores', async ({
+  page,
+  browser
+}) => {
   const outside: string[] = [];
   const watch = (target: Page) => {
     target.on('websocket', (socket) => outside.push(socket.url()));
@@ -103,7 +128,9 @@ test('compartir solo con QR: cada uno escanea el código del otro, sin servidore
   const other = await secondDevice(browser);
   watch(other);
   await other.goto(offer);
-  await expect(other.getByRole('heading', { name: 'Escanéalo con el primer dispositivo' })).toBeVisible();
+  await expect(
+    other.getByRole('heading', { name: 'Escanéalo con el primer dispositivo' })
+  ).toBeVisible();
   // No puede quedar en la dirección, que es lo que mide Google Tag Manager.
   expect(new URL(other.url()).hash).toBe('');
 
@@ -118,7 +145,9 @@ test('compartir solo con QR: avisa si el código no vale', async ({ page }) => {
   await expect(page.getByText('El código no es válido')).toBeVisible();
   await page.getByRole('button', { name: 'Mostrar mi código' }).click();
   await page.locator('#share-reply').fill('https://example.com');
-  await expect(page.getByText('Ese no es el código de respuesta')).toBeVisible();
+  await expect(
+    page.getByText('Ese no es el código de respuesta')
+  ).toBeVisible();
 });
 
 /** Hace de servidor de PeerJS: pasa los mensajes de un navegador a otro. */
@@ -133,14 +162,21 @@ function peerServer() {
         if (!message.dst) return;
         const target = peers.get(message.dst);
         if (target) target.send(JSON.stringify({ ...message, src: id }));
-        else socket.send(JSON.stringify({ type: 'EXPIRE', src: message.dst, dst: id }));
+        else
+          socket.send(
+            JSON.stringify({ type: 'EXPIRE', src: message.dst, dst: id })
+          );
       });
       socket.onClose(() => peers.delete(id));
       socket.send(JSON.stringify({ type: 'OPEN' }));
     });
 }
 
-test('compartir con PeerJS: basta con un código', async ({ page, browser, context }) => {
+test('compartir con PeerJS: basta con un código', async ({
+  page,
+  browser,
+  context
+}) => {
   const server = peerServer();
   await server(context);
   await page.goto(URL_ES);
@@ -154,7 +190,10 @@ test('compartir con PeerJS: basta con un código', async ({ page, browser, conte
   await exchange(page, other);
 });
 
-test('compartir con PeerJS: avisa si la sala no existe', async ({ page, context }) => {
+test('compartir con PeerJS: avisa si la sala no existe', async ({
+  page,
+  context
+}) => {
   await peerServer()(context);
   await page.goto(URL_ES);
   await page.getByRole('button', { name: 'PeerJS' }).click();

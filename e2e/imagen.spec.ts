@@ -1,4 +1,4 @@
-import { type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { downloaded, expect, readImage, test } from './test';
 
 /** Una imagen de 200 x 100: la mitad izquierda roja y la derecha azul. */
@@ -14,11 +14,17 @@ async function png(page: Page) {
     context.fillRect(100, 0, 100, 100);
     return canvas.toDataURL('image/png').split(',')[1];
   });
-  return { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') };
+  return {
+    name: 'foto.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(base64, 'base64')
+  };
 }
 
 const save = (page: Page) =>
-  downloaded(page, () => page.getByRole('button', { name: 'Descargar', exact: true }).click());
+  downloaded(page, () =>
+    page.getByRole('button', { name: 'Descargar', exact: true }).click()
+  );
 
 test('imagen: cambia el tamaño', async ({ page }) => {
   await page.goto('/herramientas/editor-imagenes/redimensionar/');
@@ -42,7 +48,11 @@ for (const [type, signature] of [
     const { name, data } = await save(page);
     expect(name).toMatch(new RegExp(`\\.${type}$`, 'i'));
     expect(data.subarray(0, 16).toString('latin1')).toContain(signature);
-    const { width } = await readImage(page, data, `image/${type.toLowerCase()}`);
+    const { width } = await readImage(
+      page,
+      data,
+      `image/${type.toLowerCase()}`
+    );
     expect(width).toBe(200);
   });
 }

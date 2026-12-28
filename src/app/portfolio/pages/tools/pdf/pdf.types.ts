@@ -84,11 +84,7 @@ export interface PdfImage_t {
 export type FormValues_t = Record<string, Record<string, string>>;
 
 export type PdfErrorCode_t =
-  | 'protected'
-  | 'unreadable'
-  | 'image'
-  | 'characters'
-  | 'export';
+  'protected' | 'unreadable' | 'image' | 'characters' | 'export';
 
 export class PdfToolError extends Error {
   constructor(

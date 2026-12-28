@@ -1,4 +1,5 @@
 // @ts-check
+// El formato es cosa de Biome (biome.jsonc): aquí no van reglas de estilo.
 const eslint = require('@eslint/js');
 const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
@@ -16,8 +17,6 @@ module.exports = tseslint.config(
     ],
     processor: angular.processInlineTemplates,
     rules: {
-      quotes: ['error', 'single'],
-      'object-curly-spacing': ['error', 'always'],
       '@typescript-eslint/no-explicit-any': 'off',
       // ng update to v22 pinned existing components to ChangeDetectionStrategy.Eager
       // to keep their behaviour; move them to OnPush one by one and drop this override.

@@ -1,13 +1,13 @@
+import { Location } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  type OnInit,
   computed,
+  DestroyRef,
   inject,
+  type OnInit,
   signal
 } from '@angular/core';
-import { Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
@@ -16,7 +16,7 @@ import { AnalyticsService } from '@app/services/analytics/analytics.service';
 import { SeoService } from '@app/services/seo/seo.service';
 import { SITE_URL } from '@app/services/seo/urls';
 import { answerAgent } from '@app/services/webmcp/form-answer';
-import { type Result_t, loadIndex, searchPages } from './search-index';
+import { loadIndex, type Result_t, searchPages } from './search-index';
 
 const MAX_RESULTS = 30;
 /** Desde cuántas letras se busca. */
@@ -111,7 +111,9 @@ export class PortfolioSearchPage implements OnInit {
 
   readonly query = signal('');
   readonly results = signal<Result_t[]>([]);
-  private readonly state = signal<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  private readonly state = signal<'idle' | 'loading' | 'ready' | 'error'>(
+    'idle'
+  );
   readonly active = computed(() => this.state() !== 'idle');
   readonly status = computed(() => {
     const t = this.i18n.t().search;

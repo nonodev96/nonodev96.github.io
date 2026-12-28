@@ -329,7 +329,9 @@ html:has(.swiss) {
     text-decoration: none;
     border-bottom: 1px solid var(--swiss-ink);
     padding-bottom: 2px;
-    transition: border-color 200ms ease, color 200ms ease;
+    transition:
+      border-color 200ms ease,
+      color 200ms ease;
 
     &:hover {
       border-bottom-color: var(--swiss-tan);
@@ -338,11 +340,13 @@ html:has(.swiss) {
     // Las flechas son decorativas: el texto alternativo tras "/" es lo que se lee.
     &::after {
       content: " \2197";
+      // biome-ignore lint/suspicious/noDuplicateProperties: la anterior es para navegadores sin texto alternativo.
       content: " \2197" / " (se abre en una pestaña nueva)";
     }
 
     &--internal::after {
       content: " \2192";
+      // biome-ignore lint/suspicious/noDuplicateProperties: la anterior es para navegadores sin texto alternativo.
       content: " \2192" / "";
     }
   }
@@ -362,7 +366,9 @@ html:has(.swiss) {
     letter-spacing: 0.1em;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 200ms ease, color 200ms ease;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
 
     &:hover {
       background: var(--swiss-hover);

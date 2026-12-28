@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { type Page, test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 
 /**
  * Cada prueba falla también si la página deja errores en la consola, que es donde
@@ -15,7 +15,12 @@ export const test = base.extend<{ consoleErrors: string[] }>({
       });
       // El aviso de cookies taparía los botones. Se elige que no a todo.
       await page.addInitScript(() => {
-        const choice = { v: 1, ts: Date.now(), analytics: false, marketing: false };
+        const choice = {
+          v: 1,
+          ts: Date.now(),
+          analytics: false,
+          marketing: false
+        };
         localStorage.setItem('nn-consent', JSON.stringify(choice));
       });
       await use(errors);
@@ -27,7 +32,10 @@ export const test = base.extend<{ consoleErrors: string[] }>({
 
 /** Hace algo que descarga un archivo y devuelve su contenido. */
 export async function downloaded(page: Page, action: () => Promise<void>) {
-  const [download] = await Promise.all([page.waitForEvent('download'), action()]);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    action()
+  ]);
   return {
     name: download.suggestedFilename(),
     data: await readFile(await download.path())
@@ -44,7 +52,9 @@ export async function readImage(page: Page, data: Buffer, type: string) {
       const context = new OffscreenCanvas(width, height).getContext('2d')!;
       context.drawImage(bitmap, 0, 0);
       const reader = new FileReader();
-      reader.readAsDataURL(new Blob([context.getImageData(0, 0, width, height).data]));
+      reader.readAsDataURL(
+        new Blob([context.getImageData(0, 0, width, height).data])
+      );
       await new Promise((resolve) => (reader.onload = resolve));
       return { width, height, pixels: String(reader.result).split(',')[1] };
     },

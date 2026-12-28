@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 
-import { COLORS, button } from '../quantum/three-kit';
+import { button, COLORS } from '../quantum/three-kit';
 import {
+  answerPoint,
+  Beads,
   BLUE,
   BROWN,
-  Beads,
-  type Example,
-  answerPoint,
   duration,
+  type Example,
   iconButton,
   learn,
   percent,
@@ -19,7 +19,7 @@ import {
   toolbar
 } from './scene-kit';
 import type { Strings } from './strings';
-import { HALF, Terrain, place } from './terrain';
+import { HALF, place, Terrain } from './terrain';
 
 const BATCH = 10;
 const MAX_QUERIES = 150;
@@ -32,9 +32,7 @@ const INK = new THREE.Color(COLORS.ink);
 
 /** El modelo original: unas fronteras irregulares que el atacante no conoce. */
 const original = (x: number, y: number) =>
-  Math.tanh(
-    4 * (Math.sin(3.6 * x + 0.5) * Math.cos(3.2 * y - 0.4) + 0.35 * y)
-  );
+  Math.tanh(4 * (Math.sin(3.6 * x + 0.5) * Math.cos(3.2 * y - 0.4) + 0.35 * y));
 
 /** Extracción: la copia aprende de las respuestas del modelo original. */
 export function extractionWidget(
@@ -211,7 +209,9 @@ export function extractionWidget(
       terrain.drawFlat(
         ctx,
         stacked ? (width - size) / 2 : width / 2 + (i - 1) * size * 1.04,
-        stacked ? (height / 2 - size) / 2 + (i * height) / 2 : (height - size) / 2,
+        stacked
+          ? (height / 2 - size) / 2 + (i * height) / 2
+          : (height - size) / 2,
         size
       );
     }
@@ -235,11 +235,10 @@ export function extractionWidget(
       known = [...known, ...batch];
       const guess = learn(known, REACH);
       if (seconds) for (const p of batch) copy.ripple(p.x, p.y, 0.05);
-      copy.change(
-        (x, y) => answerPoint(guess(x, y)),
-        duration(0.9),
-        [batch[0].x, batch[0].y]
-      );
+      copy.change((x, y) => answerPoint(guess(x, y)), duration(0.9), [
+        batch[0].x,
+        batch[0].y
+      ]);
       report();
     }
     return true;

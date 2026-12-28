@@ -1,6 +1,5 @@
-import type { RevealApi, RevealConfig, RevealPlugin } from 'reveal.js';
-
 import { loadPrism } from '@shared/prism/load-prism';
+import type { RevealApi, RevealConfig, RevealPlugin } from 'reveal.js';
 import { codeSteps } from './code-steps';
 import { speakerView } from './speaker-view';
 
@@ -81,7 +80,10 @@ export async function createDeck(
     root.classList.toggle('is-portrait', portrait);
     if (!portrait) return LANDSCAPE;
     // El alto que llena la pantalla con ese ancho.
-    return { width: PORTRAIT_WIDTH, height: Math.round((PORTRAIT_WIDTH * h) / w) };
+    return {
+      width: PORTRAIT_WIDTH,
+      height: Math.round((PORTRAIT_WIDTH * h) / w)
+    };
   };
 
   const api = new Reveal(root, {

@@ -1,25 +1,25 @@
 import * as THREE from 'three';
 
 import {
-  type Op,
-  type State,
-  type Step,
   applyStep,
   cAbs2,
   cArg,
   formatC,
   fromBits,
-  ket
+  ket,
+  type Op,
+  type State,
+  type Step
 } from './quantum-math';
 import type { Strings } from './strings';
 import {
-  COLORS,
-  Stage,
   button,
+  COLORS,
   el,
   labelPlane,
   phaseHue,
-  reduceMotion
+  reduceMotion,
+  Stage
 } from './three-kit';
 
 export interface CircuitVariant {

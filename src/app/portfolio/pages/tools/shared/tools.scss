@@ -61,7 +61,9 @@ textarea.input {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: background-color 200ms ease, color 200ms ease;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
 
   &:hover {
     background: var(--swiss-soft);

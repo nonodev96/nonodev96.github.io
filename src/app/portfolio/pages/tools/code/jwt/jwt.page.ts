@@ -14,7 +14,15 @@ import { ToolShellComponent } from '../../shared/tool-shell.component';
 import { CODE_UI } from '../code.i18n';
 import { codeSection } from '../shared/code-section';
 import { TextSourceComponent } from '../shared/text-source.component';
-import { JwtError, type Jwt_t, claimDate, jwtStatus, keyKind, parseJwt, verifyJwt } from './jwt';
+import {
+  claimDate,
+  type Jwt_t,
+  JwtError,
+  jwtStatus,
+  keyKind,
+  parseJwt,
+  verifyJwt
+} from './jwt';
 
 const DATES = ['exp', 'nbf', 'iat', 'auth_time'];
 
@@ -125,7 +133,10 @@ export class JwtPage {
   readonly base64 = signal(false);
   readonly check = signal<'valid' | 'invalid' | 'badKey' | 'noKey'>('noKey');
 
-  private readonly parsed = computed<{ token: Jwt_t | null; error: JwtError | null }>(() => {
+  private readonly parsed = computed<{
+    token: Jwt_t | null;
+    error: JwtError | null;
+  }>(() => {
     if (!this.text().trim()) return { token: null, error: null };
     try {
       return { token: parseJwt(this.text()), error: null };
@@ -139,9 +150,13 @@ export class JwtPage {
     const { error } = this.parsed();
     const t = this.ui();
     if (!error) return '';
-    return error.part ? `${t.errors[error.code]} ${t.parts[error.part]}.` : t.errors[error.code];
+    return error.part
+      ? `${t.errors[error.code]} ${t.parts[error.part]}.`
+      : t.errors[error.code];
   });
-  readonly algorithm = computed(() => String(this.token()?.header['alg'] ?? '—'));
+  readonly algorithm = computed(() =>
+    String(this.token()?.header['alg'] ?? '—')
+  );
   readonly kind = computed(() => {
     const token = this.token();
     return token ? keyKind(token) : 'unknown';
@@ -163,7 +178,10 @@ export class JwtPage {
           name,
           label,
           value: date
-            ? date.toLocaleString(this.i18n.lang(), { dateStyle: 'long', timeStyle: 'medium' })
+            ? date.toLocaleString(this.i18n.lang(), {
+                dateStyle: 'long',
+                timeStyle: 'medium'
+              })
             : text,
           ago: date ? this.relative(date) : ''
         };
@@ -179,7 +197,11 @@ export class JwtPage {
       onCleanup(() => {
         current = false;
       });
-      if (!token || !key.trim() || !['secret', 'public'].includes(this.kind())) {
+      if (
+        !token ||
+        !key.trim() ||
+        !['secret', 'public'].includes(this.kind())
+      ) {
         this.check.set('noKey');
         return;
       }
@@ -192,10 +214,10 @@ export class JwtPage {
 
   private relative(date: Date): string {
     const seconds = Math.round((date.getTime() - Date.now()) / 1000);
-    const [unit, size] = UNITS.find(([, length]) => Math.abs(seconds) >= length) ?? UNITS[5];
-    return new Intl.RelativeTimeFormat(this.i18n.lang(), { numeric: 'auto' }).format(
-      Math.trunc(seconds / size),
-      unit
-    );
+    const [unit, size] =
+      UNITS.find(([, length]) => Math.abs(seconds) >= length) ?? UNITS[5];
+    return new Intl.RelativeTimeFormat(this.i18n.lang(), {
+      numeric: 'auto'
+    }).format(Math.trunc(seconds / size), unit);
   }
 }

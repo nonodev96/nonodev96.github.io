@@ -9,8 +9,8 @@ import { RouterLink } from '@angular/router';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { VIDEO_TASKS } from '@app/portfolio/i18n/lang';
 import { ToolShellComponent } from '../shared/tool-shell.component';
-import { VideoEditorStore } from './video-editor.store';
 import { VIDEO_UI } from './video.i18n';
+import { VideoEditorStore } from './video-editor.store';
 
 /** Portada del editor de vídeo: qué quieres hacer. */
 @Component({

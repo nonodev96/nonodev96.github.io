@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import { COLORS, Stage, reduceMotion } from '../quantum/three-kit';
+import { COLORS, reduceMotion, Stage } from '../quantum/three-kit';
 import { glassMaterial, itemMaterial } from './defences-materials';
 import {
   choices,
@@ -46,7 +46,8 @@ interface Item {
   detail: number;
 }
 
-const approach = (from: number, to: number, k: number) => from + (to - from) * k;
+const approach = (from: number, to: number, k: number) =>
+  from + (to - from) * k;
 
 /** Defensas: en qué punto del recorrido actúa cada una y qué cambia. */
 export function defencesWidget(
@@ -145,10 +146,7 @@ export function defencesWidget(
   const disc = new THREE.PlaneGeometry(0.95, 0.95).rotateY(Math.PI / 2);
   const gates = (['detector', 'preprocessor', 'postprocessor'] as const).map(
     (key) => {
-      const mesh = new THREE.Mesh(
-        disc,
-        glassMaterial(COLORS.accentDark, true)
-      );
+      const mesh = new THREE.Mesh(disc, glassMaterial(COLORS.accentDark, true));
       mesh.position.x = AT[key];
       lane.add(mesh);
       return { key, mesh, tag: name(t.modes[key], AT[key], 0.9) };
@@ -215,7 +213,9 @@ export function defencesWidget(
 
   const remove = (item: Item) => {
     lane.remove(item.group);
-    ((item.group.children[0] as THREE.Mesh).material as THREE.Material).dispose();
+    (
+      (item.group.children[0] as THREE.Mesh).material as THREE.Material
+    ).dispose();
   };
 
   const advance = (item: Item, dt: number) => {
@@ -258,7 +258,11 @@ export function defencesWidget(
     const k = 1 - Math.exp(-7 * dt);
     uniforms['uTime'].value += dt;
     uniforms['uColor'].value.lerp(item.color, k);
-    uniforms['uSpike'].value = approach(uniforms['uSpike'].value, item.spike, k);
+    uniforms['uSpike'].value = approach(
+      uniforms['uSpike'].value,
+      item.spike,
+      k
+    );
     details.scale.setScalar(approach(details.scale.x, item.detail, k));
     details.rotation.x += 1.2 * dt;
     group.position.x = item.s;

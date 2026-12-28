@@ -12,7 +12,8 @@ const es = {
   resume: 'Continuar',
   reset: 'Reiniciar',
   skip: 'Saltar',
-  confirmStop: 'El temporizador está en marcha. ¿Seguro que quieres parar esta fase?',
+  confirmStop:
+    'El temporizador está en marcha. ¿Seguro que quieres parar esta fase?',
   completed: 'Pomodoros completados',
   workingOn: 'Tarea actual',
   done: {
@@ -27,7 +28,8 @@ const es = {
   save: 'Guardar',
   tasks: {
     title: 'Tareas',
-    empty: 'Añade las tareas de hoy y cuántos pomodoros crees que te llevará cada una.',
+    empty:
+      'Añade las tareas de hoy y cuántos pomodoros crees que te llevará cada una.',
     add: 'Añadir tarea',
     name: '¿En qué vas a trabajar?',
     estimate: 'Pomodoros estimados',
@@ -83,7 +85,8 @@ const es = {
     backgroundVolume: 'Volumen del fondo',
     notifications: 'Notificaciones',
     notify: 'Notificar en el dispositivo',
-    denied: 'El navegador no permite notificaciones de esta web. Puedes cambiarlo en sus ajustes.',
+    denied:
+      'El navegador no permite notificaciones de esta web. Puedes cambiarlo en sus ajustes.',
     reminder: 'Recordatorio',
     reminders: { last: 'Cuando queden', every: 'Cada' },
     reminderMinutes: 'Minutos (0, sin recordatorio)',
@@ -131,7 +134,8 @@ const en: PomodoroUi_t = {
   resume: 'Resume',
   reset: 'Reset',
   skip: 'Skip',
-  confirmStop: 'The timer is running. Are you sure you want to stop this phase?',
+  confirmStop:
+    'The timer is running. Are you sure you want to stop this phase?',
   completed: 'Completed pomodoros',
   workingOn: 'Current task',
   done: {
@@ -146,7 +150,8 @@ const en: PomodoroUi_t = {
   save: 'Save',
   tasks: {
     title: 'Tasks',
-    empty: 'Add today’s tasks and how many pomodoros you think each one will take.',
+    empty:
+      'Add today’s tasks and how many pomodoros you think each one will take.',
     add: 'Add task',
     name: 'What are you working on?',
     estimate: 'Estimated pomodoros',
@@ -202,7 +207,8 @@ const en: PomodoroUi_t = {
     backgroundVolume: 'Background volume',
     notifications: 'Notifications',
     notify: 'Notify on this device',
-    denied: 'The browser does not allow notifications from this site. You can change it in its settings.',
+    denied:
+      'The browser does not allow notifications from this site. You can change it in its settings.',
     reminder: 'Reminder',
     reminders: { last: 'When there are left', every: 'Every' },
     reminderMinutes: 'Minutes (0 for no reminder)',

@@ -1,4 +1,4 @@
-import { type Signal, computed, inject } from '@angular/core';
+import { computed, inject, type Signal } from '@angular/core';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { CodeTask_t } from '@app/portfolio/i18n/lang';

@@ -10,8 +10,10 @@ import {
   CanvasSink,
   Conversion,
   type ConversionOptions,
+  canEncodeAudio,
   EncodedPacketSink,
   FlacOutputFormat,
+  getFirstEncodableVideoCodec,
   Input,
   MkvOutputFormat,
   MovOutputFormat,
@@ -22,11 +24,9 @@ import {
   type OutputFormat,
   Quality,
   UnsupportedInputFormatError,
-  WavOutputFormat,
-  WebMOutputFormat,
   type VideoCodec,
-  canEncodeAudio,
-  getFirstEncodableVideoCodec
+  WavOutputFormat,
+  WebMOutputFormat
 } from 'mediabunny';
 
 import { GifWriter } from './gif';
@@ -34,6 +34,7 @@ import {
   type Audio_t,
   COMMON_CODECS,
   type Container_t,
+  copiesVideo,
   type Encoding_t,
   type FramesAt_t,
   type Gif_t,
@@ -41,8 +42,7 @@ import {
   type MediaFile_t,
   type Trim_t,
   type VideoInfo_t,
-  VideoToolError,
-  copiesVideo
+  VideoToolError
 } from './video.types';
 
 const FORMATS: Record<Container_t, () => OutputFormat> = {
@@ -61,7 +61,9 @@ const FROM_MIME: Partial<Record<string, Container_t>> = {
 
 /** Hasta cuánto se puede mover el sonido para copiarlo sin recodificarlo. */
 const AUDIO_SHIFT = 0.1;
-const MP3_RATES = [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000];
+const MP3_RATES = [
+  8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000
+];
 /** Fotogramas que se miran para saber cuántos hay por segundo. */
 const RATE_SAMPLE = 200;
 
@@ -315,7 +317,10 @@ export function convertVideo(
     const common = COMMON_CODECS[to];
     if (!copiesVideo(info, to)) {
       // Con H.264 las medidas tienen que ser pares.
-      const size = { width: width + (width % 2), height: height + (height % 2) };
+      const size = {
+        width: width + (width % 2),
+        height: height + (height % 2)
+      };
       const codec = await getFirstEncodableVideoCodec(
         (common?.video ?? ['avc', 'vp9', 'vp8']) as VideoCodec[],
         size

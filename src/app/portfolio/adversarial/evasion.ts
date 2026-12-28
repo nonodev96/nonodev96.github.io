@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import { COLORS, button } from '../quantum/three-kit';
+import { button, COLORS } from '../quantum/three-kit';
 import {
   ball,
   choices,
@@ -13,7 +13,7 @@ import {
   toolbar
 } from './scene-kit';
 import type { Strings } from './strings';
-import { Terrain, place } from './terrain';
+import { place, Terrain } from './terrain';
 
 /** Centro de cada clase en el espacio de entradas. */
 const CENTRES = [
@@ -131,10 +131,7 @@ export function evasionWidget(
     const y = ay + (by - ay) * (along - i);
     input.position.copy(lift(x, y, RADIUS));
     terrain.shadow(x, y, 0);
-    trail.geometry.setDrawRange(
-      0,
-      Math.floor(progress * TRAIL) * SIDES * 6
-    );
+    trail.geometry.setDrawRange(0, Math.floor(progress * TRAIL) * SIDES * 6);
     const p = confidences(x, y);
     const winner = best(p);
     out.values(
@@ -211,10 +208,7 @@ export function evasionWidget(
       travel(
         Array.from({ length: 24 }, (_, i) => {
           const s = (k * i) / 23;
-          return [
-            START[0] + (x - START[0]) * s,
-            START[1] + (y - START[1]) * s
-          ];
+          return [START[0] + (x - START[0]) * s, START[1] + (y - START[1]) * s];
         }),
         true
       );

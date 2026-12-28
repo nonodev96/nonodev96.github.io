@@ -1,16 +1,19 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  Injector,
-  afterNextRender,
   computed,
   effect,
+  Injector,
   inject
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
-import { pageTool } from '@app/services/webmcp/page-actions';
+import {
+  type PomodoroEvent_t,
+  PomodoroService
+} from '@app/services/pomodoro/pomodoro.service';
 import {
   POMODORO_PHASES,
   type PomodoroPhase_t
@@ -19,15 +22,12 @@ import {
   MAX_ESTIMATE,
   PomodoroTasksService
 } from '@app/services/pomodoro/pomodoro-tasks.service';
-import {
-  type PomodoroEvent_t,
-  PomodoroService
-} from '@app/services/pomodoro/pomodoro.service';
+import { pageTool } from '@app/services/webmcp/page-actions';
 import { ToolShellComponent } from '../shared/tool-shell.component';
+import { POMODORO_UI } from './pomodoro.i18n';
 import { PomodoroReportComponent } from './pomodoro-report.component';
 import { PomodoroSettingsComponent } from './pomodoro-settings.component';
 import { PomodoroTasksComponent } from './pomodoro-tasks.component';
-import { POMODORO_UI } from './pomodoro.i18n';
 
 @Component({
   selector: 'nn-tool-pomodoro',
@@ -167,26 +167,35 @@ export class PomodoroPage {
         task: this.tasks.active()?.title
       };
     });
-    pageTool('add_pomodoro_task', (input: {
-      title?: string;
-      estimate?: number;
-      project?: string;
-      note?: string;
-    }) => {
-      const title = String(input.title ?? '').trim().slice(0, 200);
-      if (!title) return { error: 'title is empty.' };
-      const estimate = Math.min(
-        MAX_ESTIMATE,
-        Math.max(1, Math.round(Number(input.estimate)) || 1)
-      );
-      this.tasks.add({
-        title,
-        estimate,
-        project: String(input.project ?? '').trim().slice(0, 100),
-        note: String(input.note ?? '').trim().slice(0, 2000)
-      });
-      return { added: title, estimate, tasks: this.tasks.tasks().length };
-    });
+    pageTool(
+      'add_pomodoro_task',
+      (input: {
+        title?: string;
+        estimate?: number;
+        project?: string;
+        note?: string;
+      }) => {
+        const title = String(input.title ?? '')
+          .trim()
+          .slice(0, 200);
+        if (!title) return { error: 'title is empty.' };
+        const estimate = Math.min(
+          MAX_ESTIMATE,
+          Math.max(1, Math.round(Number(input.estimate)) || 1)
+        );
+        this.tasks.add({
+          title,
+          estimate,
+          project: String(input.project ?? '')
+            .trim()
+            .slice(0, 100),
+          note: String(input.note ?? '')
+            .trim()
+            .slice(0, 2000)
+        });
+        return { added: title, estimate, tasks: this.tasks.tasks().length };
+      }
+    );
   }
 
   setPhase(phase: PomodoroPhase_t): void {

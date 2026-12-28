@@ -15,7 +15,8 @@ const VERSION = 1;
 /** Un ordenador con redes virtuales da muchas direcciones, y cada una alarga el código. */
 const MAX_CANDIDATES = 8;
 const ICE_CHARS = /^[A-Za-z0-9+/]{4,255}$/;
-const MDNS = /^([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})\.local$/i;
+const MDNS =
+  /^([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})\.local$/i;
 const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
 
 const enum Kind {
@@ -31,26 +32,43 @@ const toHex = (bytes: Uint8Array) =>
 
 /** Las direcciones IPv6 abrevian con «::» los grupos a cero. */
 function ipv6Bytes(address: string): Uint8Array {
-  const [head, tail] = address.split('::').map((half) => half.split(':').filter(Boolean));
+  const [head, tail] = address
+    .split('::')
+    .map((half) => half.split(':').filter(Boolean));
   const zeros = Array(8 - head.length - (tail?.length ?? 0)).fill('0');
-  return fromHex([...head, ...zeros, ...(tail ?? [])].map((group) => group.padStart(4, '0')).join(''));
+  return fromHex(
+    [...head, ...zeros, ...(tail ?? [])]
+      .map((group) => group.padStart(4, '0'))
+      .join('')
+  );
 }
 
 function addressBytes(address: string): number[] | null {
   const mdns = MDNS.exec(address);
   if (mdns) return [Kind.Mdns, ...fromHex(mdns[1].replaceAll('-', ''))];
   if (IPV4.test(address)) return [Kind.Ipv4, ...address.split('.').map(Number)];
-  if (address.includes(':') && !address.includes('.')) return [Kind.Ipv6, ...ipv6Bytes(address)];
+  if (address.includes(':') && !address.includes('.'))
+    return [Kind.Ipv6, ...ipv6Bytes(address)];
   return null;
 }
 
 /** Resume una descripción ya completa, con sus direcciones. */
 export function packSignal(sdp: string): string {
-  const value = (name: string) => new RegExp(`^a=${name}:(.+?)\\s*$`, 'm').exec(sdp)?.[1] ?? '';
-  const fingerprint = fromHex(value('fingerprint').replace(/^sha-256 /i, '').replaceAll(':', ''));
+  const value = (name: string) =>
+    new RegExp(`^a=${name}:(.+?)\\s*$`, 'm').exec(sdp)?.[1] ?? '';
+  const fingerprint = fromHex(
+    value('fingerprint')
+      .replace(/^sha-256 /i, '')
+      .replaceAll(':', '')
+  );
   if (fingerprint.length !== 32) throw new Error('fingerprint');
-  const text = (part: string) => [part.length, ...new TextEncoder().encode(part)];
-  const candidates = [...sdp.matchAll(/^a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ host/gim)]
+  const text = (part: string) => [
+    part.length,
+    ...new TextEncoder().encode(part)
+  ];
+  const candidates = [
+    ...sdp.matchAll(/^a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ host/gim)
+  ]
     .flatMap(([, address, port]) => {
       const bytes = addressBytes(address);
       return bytes ? [[...bytes, Number(port) >> 8, Number(port) & 255]] : [];
@@ -72,8 +90,9 @@ export function packSignal(sdp: string): string {
 
 /** Lee lo que ha escrito packSignal(). Lanza un error si no es válido. */
 function unpack(packed: string): Signal_t {
-  const bytes = Uint8Array.from(atob(packed.replaceAll('-', '+').replaceAll('_', '/')), (char) =>
-    char.charCodeAt(0)
+  const bytes = Uint8Array.from(
+    atob(packed.replaceAll('-', '+').replaceAll('_', '/')),
+    (char) => char.charCodeAt(0)
   );
   let at = 0;
   const take = (length: number) => {
@@ -96,7 +115,8 @@ function unpack(packed: string): Signal_t {
     const kind = take(1)[0];
     let address: string;
     if (kind === Kind.Ipv4) address = take(4).join('.');
-    else if (kind === Kind.Ipv6) address = toHex(take(16)).replace(/.{4}(?!$)/g, '$&:');
+    else if (kind === Kind.Ipv6)
+      address = toHex(take(16)).replace(/.{4}(?!$)/g, '$&:');
     else if (kind === Kind.Mdns) {
       address = `${toHex(take(16)).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5')}.local`;
     } else throw new Error('kind');
@@ -107,7 +127,10 @@ function unpack(packed: string): Signal_t {
 }
 
 /** La descripción que entiende el navegador, rehecha a partir del resumen. */
-export function unpackSignal(packed: string, type: 'offer' | 'answer'): RTCSessionDescriptionInit {
+export function unpackSignal(
+  packed: string,
+  type: 'offer' | 'answer'
+): RTCSessionDescriptionInit {
   const { fingerprint, ufrag, pwd, candidates } = unpack(packed);
   const lines = [
     'v=0',
@@ -118,11 +141,14 @@ export function unpackSignal(packed: string, type: 'offer' | 'answer'): RTCSessi
     'm=application 9 UDP/DTLS/SCTP webrtc-datachannel',
     'c=IN IP4 0.0.0.0',
     ...candidates.map(
-      ({ address, port }, i) => `a=candidate:${i + 1} 1 udp ${2113937151 - i} ${address} ${port} typ host`
+      ({ address, port }, i) =>
+        `a=candidate:${i + 1} 1 udp ${2113937151 - i} ${address} ${port} typ host`
     ),
     `a=ice-ufrag:${ufrag}`,
     `a=ice-pwd:${pwd}`,
-    `a=fingerprint:sha-256 ${toHex(fingerprint).toUpperCase().replace(/..(?!$)/g, '$&:')}`,
+    `a=fingerprint:sha-256 ${toHex(fingerprint)
+      .toUpperCase()
+      .replace(/..(?!$)/g, '$&:')}`,
     `a=setup:${type === 'offer' ? 'actpass' : 'active'}`,
     'a=mid:0',
     'a=sctp-port:5000',

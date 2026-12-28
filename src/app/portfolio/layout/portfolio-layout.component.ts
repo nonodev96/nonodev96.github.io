@@ -1,9 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   type ElementRef,
-  computed,
   inject,
   signal,
   viewChild
@@ -17,13 +17,13 @@ import {
   RouterLinkActive,
   RouterOutlet
 } from '@angular/router';
-import { filter, map, skip } from 'rxjs';
+import { COOKIE_LINK } from '@app/components/cookie-consent/cookie-consent.i18n';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { LANGS, type Lang_t, type PageKey_t } from '@app/portfolio/i18n/lang';
 import { ConsentService } from '@app/services/analytics/consent.service';
 import { ThemeService } from '@app/services/theme/theme.service';
-import { COOKIE_LINK } from '@app/components/cookie-consent/cookie-consent.i18n';
+import { filter, map, skip } from 'rxjs';
 
 const NAV: Exclude<PageKey_t, 'home' | 'search'>[] = [
   'projects',

@@ -49,8 +49,16 @@ export class Transfer {
     const { channel } = this;
     if (channel.readyState !== 'open') return false;
     const id = this.nextId++;
-    const delivered = new Promise<boolean>((resolve) => this.pending.set(id, resolve));
-    this.post({ type: 'file', id, name: file.name, size: file.size, mime: file.type });
+    const delivered = new Promise<boolean>((resolve) =>
+      this.pending.set(id, resolve)
+    );
+    this.post({
+      type: 'file',
+      id,
+      name: file.name,
+      size: file.size,
+      mime: file.type
+    });
     try {
       for (let start = 0; start < file.size; start += BLOCK) {
         const block = await file.slice(start, start + BLOCK).arrayBuffer();
@@ -103,7 +111,8 @@ export class Transfer {
   }
 
   private post(message: Message_t): void {
-    if (this.channel.readyState === 'open') this.channel.send(JSON.stringify(message));
+    if (this.channel.readyState === 'open')
+      this.channel.send(JSON.stringify(message));
   }
 
   /** Espera si hay demasiado por salir, para no llenar la memoria. */
@@ -119,7 +128,10 @@ export class Transfer {
         resolve();
       };
       // Al cerrar la conexión desde este lado no siempre llega el evento.
-      const timer = setInterval(() => channel.readyState !== 'open' && done(), 500);
+      const timer = setInterval(
+        () => channel.readyState !== 'open' && done(),
+        500
+      );
       channel.addEventListener('bufferedamountlow', done);
       channel.addEventListener('close', done);
     });

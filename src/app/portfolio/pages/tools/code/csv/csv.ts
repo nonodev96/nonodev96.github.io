@@ -8,7 +8,11 @@ export interface Table_t {
 }
 
 /** Filas de un CSV (RFC 4180): admite comillas, saltos de línea dentro y `""`. */
-export function parseCsv(text: string, delimiter: string, limit = Infinity): string[][] {
+export function parseCsv(
+  text: string,
+  delimiter: string,
+  limit = Infinity
+): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let at = text.startsWith('\uFEFF') ? 1 : 0;
@@ -35,7 +39,13 @@ export function parseCsv(text: string, delimiter: string, limit = Infinity): str
     }
     // Lo que quede hasta el separador, también lo que va detrás de unas comillas.
     let end = at;
-    while (end < length && text[end] !== delimiter && text[end] !== '\n' && text[end] !== '\r') end++;
+    while (
+      end < length &&
+      text[end] !== delimiter &&
+      text[end] !== '\n' &&
+      text[end] !== '\r'
+    )
+      end++;
     row.push(cell + text.slice(at, end));
     at = end;
     if (text[at] === delimiter) {
@@ -65,7 +75,8 @@ export function detectDelimiter(text: string): Delimiter_t {
     if (sizes.length > 2 && text.length > sample.length) sizes.pop();
     const [columns] = sizes;
     if (!columns || columns < 2) continue;
-    const regular = sizes.filter((size) => size === columns).length / sizes.length;
+    const regular =
+      sizes.filter((size) => size === columns).length / sizes.length;
     const own = regular * 100 + Math.min(columns, 50);
     if (own > score) [best, score] = [delimiter, own];
   }
@@ -79,7 +90,7 @@ export function toTable(
   columnName: (n: number) => string
 ): Table_t {
   const width = rows.reduce((max, row) => Math.max(max, row.length), 0);
-  const names = hasHeader ? rows[0] ?? [] : [];
+  const names = hasHeader ? (rows[0] ?? []) : [];
   const used = new Set<string>();
   const header = Array.from({ length: width }, (_, i) => {
     const base = names[i]?.trim() || columnName(i + 1);
@@ -92,16 +103,22 @@ export function toTable(
   return {
     header,
     rows: body.map((row) =>
-      row.length === width ? row : Array.from({ length: width }, (_, i) => row[i] ?? '')
+      row.length === width
+        ? row
+        : Array.from({ length: width }, (_, i) => row[i] ?? '')
     )
   };
 }
 
 export function writeCsv({ header, rows }: Table_t, delimiter: string): string {
-  const special = new RegExp(`["\\n\\r${delimiter === '|' ? '\\|' : delimiter}]|^\\s|\\s$`);
+  const special = new RegExp(
+    `["\\n\\r${delimiter === '|' ? '\\|' : delimiter}]|^\\s|\\s$`
+  );
   const cell = (value: string) =>
     special.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
-  return [header, ...rows].map((row) => `${row.map(cell).join(delimiter)}\r\n`).join('');
+  return [header, ...rows]
+    .map((row) => `${row.map(cell).join(delimiter)}\r\n`)
+    .join('');
 }
 
 /* -------------------------------------------------------------- limpieza */
@@ -110,7 +127,9 @@ export const CLEANERS = {
   /** Espacios al principio y al final, y repetidos en medio. */
   trim: ({ header, rows }: Table_t): Table_t => ({
     header,
-    rows: rows.map((row) => row.map((value) => value.trim().replace(/[^\S\r\n]{2,}/g, ' ')))
+    rows: rows.map((row) =>
+      row.map((value) => value.trim().replace(/[^\S\r\n]{2,}/g, ' '))
+    )
   }),
   duplicates: ({ header, rows }: Table_t): Table_t => {
     const seen = new Set<string>();
@@ -126,7 +145,9 @@ export const CLEANERS = {
   empty: ({ header, rows }: Table_t): Table_t => {
     const filled = rows.filter((row) => row.some((value) => value.trim()));
     if (!filled.length) return { header, rows: filled };
-    const kept = header.map((_, i) => i).filter((i) => filled.some((row) => row[i].trim()));
+    const kept = header
+      .map((_, i) => i)
+      .filter((i) => filled.some((row) => row[i].trim()));
     return {
       header: kept.map((i) => header[i]),
       rows: filled.map((row) => kept.map((i) => row[i]))
@@ -188,7 +209,8 @@ function numberReader(
 
 /** De día/mes/año o mes/día/año a ISO, para poder ordenar. */
 function dateReader(values: string[]): ((value: string) => string) | null {
-  if (values.every((value) => ISO_RE.test(value))) return (value) => value.trim();
+  if (values.every((value) => ISO_RE.test(value)))
+    return (value) => value.trim();
   const parts = values.map((value) => SLASH_RE.exec(value));
   if (!parts.every((match) => match !== null)) return null;
   const dayFirst = parts.every(([, , month]) => Number(month) <= 12);
@@ -247,12 +269,16 @@ export function sortRows(
   { index, type, toKey }: Column_t,
   descending: boolean
 ): string[][] {
-  const { compare } = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  const { compare } = new Intl.Collator(undefined, {
+    numeric: true,
+    sensitivity: 'base'
+  });
   const sign = descending ? -1 : 1;
   return rows
     .map((row) => ({ row, key: row[index].trim() ? toKey(row[index]) : null }))
     .sort((a, b) => {
-      if (a.key === null || b.key === null) return Number(a.key === null) - Number(b.key === null);
+      if (a.key === null || b.key === null)
+        return Number(a.key === null) - Number(b.key === null);
       if (type === 'number') return sign * (Number(a.key) - Number(b.key));
       return sign * compare(String(a.key), String(b.key));
     })
@@ -265,24 +291,33 @@ const plain = (text: string) =>
 
 export function searchRows(rows: string[][], query: string): string[][] {
   const wanted = plain(query.trim());
-  return wanted ? rows.filter((row) => row.some((value) => plain(value).includes(wanted))) : rows;
+  return wanted
+    ? rows.filter((row) => row.some((value) => plain(value).includes(wanted)))
+    : rows;
 }
 
 /** Una lista de objetos, con los números y los sí o no de `true`/`false` como tales. */
-export function writeJson({ header, rows }: Table_t, columns: Column_t[]): string {
+export function writeJson(
+  { header, rows }: Table_t,
+  columns: Column_t[]
+): string {
   const read = (value: string, { type, toNumber }: Column_t) => {
     const text = value.trim();
     if (!text) return null;
     if (type === 'number') {
       const number = toNumber(text);
       // Un identificador muy largo perdería cifras.
-      return Number.isInteger(number) && !Number.isSafeInteger(number) ? value : number;
+      return Number.isInteger(number) && !Number.isSafeInteger(number)
+        ? value
+        : number;
     }
-    if (type === 'boolean' && /^(?:true|false)$/i.test(text)) return text.toLowerCase() === 'true';
+    if (type === 'boolean' && /^(?:true|false)$/i.test(text))
+      return text.toLowerCase() === 'true';
     return value;
   };
   const items = rows.map(
-    (row) => `  {${header.map((name, i) => `${JSON.stringify(name)}: ${JSON.stringify(read(row[i], columns[i]))}`).join(', ')}}`
+    (row) =>
+      `  {${header.map((name, i) => `${JSON.stringify(name)}: ${JSON.stringify(read(row[i], columns[i]))}`).join(', ')}}`
   );
   return items.length ? `[\n${items.join(',\n')}\n]\n` : '[]\n';
 }

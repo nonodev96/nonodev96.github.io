@@ -1,10 +1,10 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   ElementRef,
-  afterNextRender,
-  computed,
   effect,
   inject,
   input,
@@ -15,13 +15,13 @@ import {
 import type { PDFPageProxy, RenderTask } from 'pdfjs-dist';
 
 import { cropArea, pageMarks } from './marks';
-import { PdfEditorStore } from './pdf-editor.store';
 import {
   type ImageStamp_t,
   LINE_HEIGHT,
   type PdfPage_t,
   type Stamp_t
 } from './pdf.types';
+import { PdfEditorStore } from './pdf-editor.store';
 
 /** Punto de una página en coordenadas del PDF, y giro con el que se ve recta. */
 export interface PagePoint_t {

@@ -50,7 +50,11 @@ export function qrPath(matrix: boolean[][]): string {
   return path;
 }
 
-export function qrSvg(matrix: boolean[][], dark: string, light: string): string {
+export function qrSvg(
+  matrix: boolean[][],
+  dark: string,
+  light: string
+): string {
   const size = matrix.length;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="1024" height="1024" shape-rendering="crispEdges"><path fill="${light}" d="M0 0h${size}v${size}H0z"/><path fill="${dark}" d="${qrPath(matrix)}"/></svg>`;
 }

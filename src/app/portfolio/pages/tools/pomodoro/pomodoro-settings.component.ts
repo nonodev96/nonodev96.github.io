@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { PomodoroService } from '@app/services/pomodoro/pomodoro.service';
 import {
   ALARMS,
   BACKGROUNDS,
@@ -14,7 +15,6 @@ import {
   type PomodoroPhase_t,
   type PomodoroSettings_t
 } from '@app/services/pomodoro/pomodoro-settings';
-import { PomodoroService } from '@app/services/pomodoro/pomodoro.service';
 import { POMODORO_UI } from './pomodoro.i18n';
 
 type NumberKey_t = {
@@ -147,7 +147,9 @@ export class PomodoroSettingsComponent {
   /** Un valor fuera de rango no se guarda y el campo vuelve al anterior. */
   setMinutes(phase: PomodoroPhase_t, input: HTMLInputElement): void {
     const { minutes } = this.timer.settings();
-    this.timer.update({ minutes: { ...minutes, [phase]: input.valueAsNumber } });
+    this.timer.update({
+      minutes: { ...minutes, [phase]: input.valueAsNumber }
+    });
     input.value = String(this.timer.settings().minutes[phase]);
   }
 

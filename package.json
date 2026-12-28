@@ -11,7 +11,9 @@
     "lighthouse": "node scripts/lighthouse.mjs",
     "watch": "ng build --watch --configuration development",
     "lint": "ng lint",
-    "lint-fix": "ng lint --fix"
+    "lint-fix": "ng lint --fix",
+    "format": "biome check --write",
+    "format-check": "biome ci"
   },
   "private": true,
   "dependencies": {
@@ -71,7 +73,7 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
-    "@biomejs/biome": "1.7.3",
+    "@biomejs/biome": "2.6.12",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.63.0",
     "@resvg/resvg-js": "^2.6.2",

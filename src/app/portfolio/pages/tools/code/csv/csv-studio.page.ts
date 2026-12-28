@@ -13,22 +13,22 @@ import { ToolShellComponent } from '../../shared/tool-shell.component';
 import { CODE_UI } from '../code.i18n';
 import { codeSection } from '../shared/code-section';
 import { TextSourceComponent } from '../shared/text-source.component';
-import { CsvChartComponent } from './csv-chart.component';
 import {
   CLEANERS,
   type Cleaner_t,
   DELIMITERS,
   type Delimiter_t,
-  type Table_t,
   detectDelimiter,
   parseCsv,
   readColumn,
   searchRows,
   sortRows,
+  type Table_t,
   toTable,
   writeCsv,
   writeJson
 } from './csv';
+import { CsvChartComponent } from './csv-chart.component';
 
 type View_t = 'table' | 'columns' | 'chart';
 type Format_t = 'csv' | 'tsv' | 'json';
@@ -75,7 +75,11 @@ export class CsvStudioPage {
   readonly detected = computed(() => detectDelimiter(this.text()));
   private readonly delimiter = computed(() => this.chosen() || this.detected());
   private readonly parsed = computed(() =>
-    toTable(parseCsv(this.text(), this.delimiter()), this.hasHeader(), this.ui().column)
+    toTable(
+      parseCsv(this.text(), this.delimiter()),
+      this.hasHeader(),
+      this.ui().column
+    )
   );
   /** La tabla con la limpieza hecha. Vuelve a empezar si cambian los datos. */
   readonly table = linkedSignal(() => this.parsed());
@@ -83,26 +87,43 @@ export class CsvStudioPage {
     source: this.parsed,
     computation: () => []
   });
-  readonly notice = linkedSignal<Table_t, string>({ source: this.parsed, computation: () => '' });
+  readonly notice = linkedSignal<Table_t, string>({
+    source: this.parsed,
+    computation: () => ''
+  });
   readonly columns = computed(() => {
     const table = this.table();
-    return table.header.map((_, i) => readColumn(table, i, this.delimiter() === ';'));
+    return table.header.map((_, i) =>
+      readColumn(table, i, this.delimiter() === ';')
+    );
   });
 
-  readonly query = linkedSignal<Table_t, string>({ source: this.parsed, computation: () => '' });
-  readonly sort = linkedSignal<Table_t, { name: string; descending: boolean } | null>({
+  readonly query = linkedSignal<Table_t, string>({
+    source: this.parsed,
+    computation: () => ''
+  });
+  readonly sort = linkedSignal<
+    Table_t,
+    { name: string; descending: boolean } | null
+  >({
     source: this.parsed,
     computation: () => null
   });
   readonly rows = computed(() => {
     const found = searchRows(this.table().rows, this.query());
     const sort = this.sort();
-    const column = sort && this.columns().find(({ name }) => name === sort.name);
+    const column =
+      sort && this.columns().find(({ name }) => name === sort.name);
     return column ? sortRows(found, column, sort.descending) : found;
   });
-  readonly visible = computed(() => ({ header: this.table().header, rows: this.rows() }));
+  readonly visible = computed(() => ({
+    header: this.table().header,
+    rows: this.rows()
+  }));
 
-  readonly pages = computed(() => Math.max(1, Math.ceil(this.rows().length / PAGE)));
+  readonly pages = computed(() =>
+    Math.max(1, Math.ceil(this.rows().length / PAGE))
+  );
   readonly page = linkedSignal({ source: this.rows, computation: () => 0 });
   readonly pageRows = computed(() =>
     this.rows().slice(this.page() * PAGE, (this.page() + 1) * PAGE)
@@ -166,7 +187,12 @@ export class CsvStudioPage {
     }
     // Con el mismo separador que traía, para que los decimales con coma sigan bien
     // en Excel. La marca del principio le dice que es UTF-8.
-    const delimiter = format === 'tsv' ? '\t' : this.delimiter() === '\t' ? ',' : this.delimiter();
+    const delimiter =
+      format === 'tsv'
+        ? '\t'
+        : this.delimiter() === '\t'
+          ? ','
+          : this.delimiter();
     const text = `\uFEFF${writeCsv(table, delimiter)}`;
     downloadBlob(new Blob([text], { type: 'text/csv;charset=utf-8' }), name);
   }

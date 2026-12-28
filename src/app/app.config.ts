@@ -1,4 +1,9 @@
 import {
+  LocationStrategy,
+  TrailingSlashPathLocationStrategy
+} from '@angular/common';
+import { provideHttpClient, withFetch } from '@angular/common/http';
+import {
   type ApplicationConfig,
   provideZonelessChangeDetection
 } from '@angular/core';
@@ -7,18 +12,12 @@ import {
   withEventReplay
 } from '@angular/platform-browser';
 import {
-  LocationStrategy,
-  TrailingSlashPathLocationStrategy
-} from '@angular/common';
-import {
   provideRouter,
   withInMemoryScrolling,
   withPreloading
 } from '@angular/router';
-import { provideHttpClient, withFetch } from '@angular/common/http';
-
-import { LinkPreloading } from './services/preload/link-preloading';
 import { routes } from './app.routes';
+import { LinkPreloading } from './services/preload/link-preloading';
 
 export const appConfig: ApplicationConfig = {
   providers: [

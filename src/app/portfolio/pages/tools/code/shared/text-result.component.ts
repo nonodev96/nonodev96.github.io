@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input
+} from '@angular/core';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { CopyButtonComponent } from '../../shared/copy-button.component';
@@ -41,6 +47,9 @@ export class TextResultComponent {
   readonly shown = computed(() => this.text().slice(0, MAX_EDITABLE));
 
   download(name: string): void {
-    downloadBlob(new Blob([this.text()], { type: 'text/plain;charset=utf-8' }), name);
+    downloadBlob(
+      new Blob([this.text()], { type: 'text/plain;charset=utf-8' }),
+      name
+    );
   }
 }

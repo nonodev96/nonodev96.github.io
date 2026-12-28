@@ -1,5 +1,5 @@
 import type { ImageTask_t } from '@app/portfolio/i18n/lang';
-import { MAX_SIDE, createCanvas, scaleTo } from './canvas';
+import { createCanvas, MAX_SIDE, scaleTo } from './canvas';
 import {
   type Adjust_t,
   type Area_t,

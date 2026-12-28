@@ -85,21 +85,28 @@ export class ContrastPage {
   );
 
   constructor() {
-    pageTool('check_color_contrast', (input: { foreground?: string; background?: string }) => {
-      const foreground = parseHex(String(input.foreground));
-      const background = parseHex(String(input.background));
-      if (!foreground || !background) {
-        return { error: 'Use hex colors, for example #4b5563.' };
+    pageTool(
+      'check_color_contrast',
+      (input: { foreground?: string; background?: string }) => {
+        const foreground = parseHex(String(input.foreground));
+        const background = parseHex(String(input.background));
+        if (!foreground || !background) {
+          return { error: 'Use hex colors, for example #4b5563.' };
+        }
+        this.foreground.set(foreground);
+        this.background.set(background);
+        const passes = (min: number) => this.ratio() >= min;
+        return {
+          ratio: Math.floor(this.ratio() * 100 + 1e-9) / 100,
+          AA: {
+            normalText: passes(4.5),
+            largeText: passes(3),
+            uiComponents: passes(3)
+          },
+          AAA: { normalText: passes(7), largeText: passes(4.5) }
+        };
       }
-      this.foreground.set(foreground);
-      this.background.set(background);
-      const passes = (min: number) => this.ratio() >= min;
-      return {
-        ratio: Math.floor(this.ratio() * 100 + 1e-9) / 100,
-        AA: { normalText: passes(4.5), largeText: passes(3), uiComponents: passes(3) },
-        AAA: { normalText: passes(7), largeText: passes(4.5) }
-      };
-    });
+    );
   }
 
   format(value: number): string {

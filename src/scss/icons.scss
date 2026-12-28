@@ -4,7 +4,8 @@
 @font-face {
   font-family: "bootstrap-icons";
   font-display: block;
-  src: url("../../node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2") format("woff2");
+  src: url("../../node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2")
+    format("woff2");
 }
 
 $icons: (
@@ -17,11 +18,12 @@ $icons: (
   "chevron-right": "\f285",
   "symmetry-horizontal": "\f5a8",
   "symmetry-vertical": "\f5a9",
-  "x": "\f62a"
+  "x": "\f62a",
 );
 
 .bi::before {
   display: inline-block;
+  // biome-ignore lint/a11y/useGenericFontNames: ninguna otra fuente tiene los iconos.
   font-family: bootstrap-icons !important;
   font-style: normal;
   font-weight: normal !important;

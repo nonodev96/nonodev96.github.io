@@ -62,7 +62,8 @@ export function parseJson(text: string): JsonNode_t {
   const unexpected = (): never => {
     if (at >= text.length) return fail('end');
     if (text[at] === '/' || text[at] === '#') return fail('comment');
-    if (text[at] === '\'' || text[at] === '“' || text[at] === '`') return fail('quotes');
+    if (text[at] === "'" || text[at] === '“' || text[at] === '`')
+      return fail('quotes');
     return fail('unexpected');
   };
 
@@ -74,9 +75,10 @@ export function parseJson(text: string): JsonNode_t {
       if (char === '"') break;
       if (char !== '\\') continue;
       at++;
-      const valid = text[at] === 'u'
-        ? /^[\da-f]{4}$/i.test(text.slice(at + 1, at + 5))
-        : text[at] && '"\\/bfnrt'.includes(text[at]);
+      const valid =
+        text[at] === 'u'
+          ? /^[\da-f]{4}$/i.test(text.slice(at + 1, at + 5))
+          : text[at] && '"\\/bfnrt'.includes(text[at]);
       if (!valid) return fail('escape', at - 1);
     }
     const raw = text.slice(start, ++at);
@@ -130,7 +132,9 @@ export function parseJson(text: string): JsonNode_t {
       const items: JsonNode_t[] = [];
       skip();
       if (text[at] === ']') at++;
-      else do items.push(readValue(depth + 1)); while (more(']'));
+      else
+        do items.push(readValue(depth + 1));
+        while (more(']'));
       return { type: 'array', items };
     }
     if (text[at] === '{') {
@@ -142,11 +146,14 @@ export function parseJson(text: string): JsonNode_t {
         do {
           skip();
           if (text[at] !== '"') {
-            return /[\p{L}\p{N}_$]/u.test(text[at] ?? '') ? fail('quotes') : unexpected();
+            return /[\p{L}\p{N}_$]/u.test(text[at] ?? '')
+              ? fail('quotes')
+              : unexpected();
           }
           const { raw, value: key } = readString();
           skip();
-          if (text[at] !== ':') return at < text.length ? fail('colon') : fail('end');
+          if (text[at] !== ':')
+            return at < text.length ? fail('colon') : fail('end');
           at++;
           entries.push({ key, raw, value: readValue(depth + 1) });
         } while (more('}'));
@@ -164,11 +171,20 @@ export function parseJson(text: string): JsonNode_t {
 }
 
 /** `indent` vacío lo deja en una línea, sin espacios. */
-export function formatJson(node: JsonNode_t, indent: string, sortKeys = false): string {
+export function formatJson(
+  node: JsonNode_t,
+  indent: string,
+  sortKeys = false
+): string {
   const parts: string[] = [];
   const write = (value: JsonNode_t, margin: string): void => {
     const inner = margin + indent;
-    const list = <T>(open: string, close: string, items: T[], each: (item: T) => void) => {
+    const list = <T>(
+      open: string,
+      close: string,
+      items: T[],
+      each: (item: T) => void
+    ) => {
       if (!items.length) return void parts.push(open, close);
       parts.push(open);
       items.forEach((item, i) => {
@@ -180,7 +196,9 @@ export function formatJson(node: JsonNode_t, indent: string, sortKeys = false): 
     switch (value.type) {
       case 'object': {
         const entries = sortKeys
-          ? [...value.entries].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+          ? [...value.entries].sort((a, b) =>
+              a.key < b.key ? -1 : a.key > b.key ? 1 : 0
+            )
           : value.entries;
         list('{', '}', entries, (entry) => {
           parts.push(entry.raw, indent ? ': ' : ':');
@@ -241,7 +259,9 @@ export function jsonStats(root: JsonNode_t): JsonStats_t {
 const IDENTIFIER_RE = /^[\p{L}_$][\p{L}\p{N}_$]*$/u;
 
 export const childPath = (path: string, key: string): string =>
-  IDENTIFIER_RE.test(key) ? `${path}.${key}` : `${path}[${JSON.stringify(key)}]`;
+  IDENTIFIER_RE.test(key)
+    ? `${path}.${key}`
+    : `${path}[${JSON.stringify(key)}]`;
 
 export interface JsonMatch_t {
   path: string;
@@ -249,7 +269,10 @@ export interface JsonMatch_t {
 }
 
 /** Los hijos de un objeto o de una lista, con su ruta. */
-export function childrenOf({ path, node }: JsonMatch_t): (JsonMatch_t & { key: string })[] {
+export function childrenOf({
+  path,
+  node
+}: JsonMatch_t): (JsonMatch_t & { key: string })[] {
   if (node.type === 'object') {
     return node.entries.map(({ key, value }) => ({
       key,
@@ -258,7 +281,11 @@ export function childrenOf({ path, node }: JsonMatch_t): (JsonMatch_t & { key: s
     }));
   }
   if (node.type === 'array') {
-    return node.items.map((item, i) => ({ key: String(i), path: `${path}[${i}]`, node: item }));
+    return node.items.map((item, i) => ({
+      key: String(i),
+      path: `${path}[${i}]`,
+      node: item
+    }));
   }
   return [];
 }
@@ -293,7 +320,10 @@ function parsePath(query: string): Step_t[] | null {
  * Busca con la parte más usada de JSONPath: `$.a.b`, `[0]`, `[-1]`, `[*]`,
  * `["clave rara"]` y `..clave`, que mira en todos los niveles.
  */
-export function queryJson(root: JsonNode_t, query: string): JsonMatch_t[] | null {
+export function queryJson(
+  root: JsonNode_t,
+  query: string
+): JsonMatch_t[] | null {
   const steps = parsePath(query);
   if (!steps) return null;
   let found: JsonMatch_t[] = [{ path: '$', node: root }];
@@ -302,7 +332,8 @@ export function queryJson(root: JsonNode_t, query: string): JsonMatch_t[] | null
     const visit = (match: JsonMatch_t): void => {
       const children = childrenOf(match);
       const { type } = match.node;
-      if (key === undefined && index === undefined) for (const child of children) next.push(child);
+      if (key === undefined && index === undefined)
+        for (const child of children) next.push(child);
       else if (key !== undefined && type === 'object') {
         for (const child of children) if (child.key === key) next.push(child);
       } else if (index !== undefined && type === 'array') {
@@ -331,12 +362,18 @@ function sameNumber(a: string, b: string): boolean {
   if (a === b) return true;
   const value = Number(a);
   // 1.0 y 1 son lo mismo, pero dos números largos pueden redondearse al mismo valor.
-  return value === Number(b) && Math.abs(value) <= Number.MAX_SAFE_INTEGER &&
-    Math.max(a.length, b.length) <= 16;
+  return (
+    value === Number(b) &&
+    Math.abs(value) <= Number.MAX_SAFE_INTEGER &&
+    Math.max(a.length, b.length) <= 16
+  );
 }
 
 /** Diferencias de contenido: ni los espacios ni el orden de las claves cuentan. */
-export function diffJson(before: JsonNode_t, after: JsonNode_t): JsonChange_t[] {
+export function diffJson(
+  before: JsonNode_t,
+  after: JsonNode_t
+): JsonChange_t[] {
   const changes: JsonChange_t[] = [];
   const visit = (a: JsonNode_t, b: JsonNode_t, path: string): void => {
     if (a.type === 'object' && b.type === 'object') {
@@ -349,7 +386,12 @@ export function diffJson(before: JsonNode_t, after: JsonNode_t): JsonChange_t[] 
         else changes.push({ kind: 'removed', path: own, before: value });
       }
       for (const [key, value] of right) {
-        if (!left.has(key)) changes.push({ kind: 'added', path: childPath(path, key), after: value });
+        if (!left.has(key))
+          changes.push({
+            kind: 'added',
+            path: childPath(path, key),
+            after: value
+          });
       }
       return;
     }
@@ -358,7 +400,8 @@ export function diffJson(before: JsonNode_t, after: JsonNode_t): JsonChange_t[] 
         const own = `${path}[${i}]`;
         const [left, right] = [a.items[i], b.items[i]];
         if (!right) changes.push({ kind: 'removed', path: own, before: left });
-        else if (!left) changes.push({ kind: 'added', path: own, after: right });
+        else if (!left)
+          changes.push({ kind: 'added', path: own, after: right });
         else visit(left, right, own);
       }
       return;

@@ -2,8 +2,6 @@ import * as THREE from 'three';
 
 import {
   type C,
-  GATES_1Q,
-  type Gate1Name,
   cAbs2,
   cAdd,
   cArg,
@@ -11,19 +9,21 @@ import {
   cExp,
   cMul,
   cx,
-  formatC
+  formatC,
+  GATES_1Q,
+  type Gate1Name
 } from './quantum-math';
 import type { Strings } from './strings';
 import {
   Arrow3D,
-  COLORS,
-  Stage,
   blochSphere,
   blochToScene,
   button,
+  COLORS,
   ease,
   el,
-  reduceMotion
+  reduceMotion,
+  Stage
 } from './three-kit';
 
 export interface BlochConfig {
@@ -100,7 +100,7 @@ export function blochWidget(
 ): () => void {
   const initial = normalizePhase(
     typeof config.state === 'string' || !config.state
-      ? NAMED[config.state ?? '0'] ?? NAMED['0']
+      ? (NAMED[config.state ?? '0'] ?? NAMED['0'])
       : [cx(...config.state[0]), cx(...config.state[1])]
   );
   let qubit: Qubit = initial;

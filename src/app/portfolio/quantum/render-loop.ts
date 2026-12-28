@@ -91,7 +91,8 @@ class RenderLoop {
     this.last = now;
     let again = false;
     for (const scene of this.active) {
-      if (!scene.advance(Math.min(MAX_STEP, elapsed / 1000), now / 1000)) continue;
+      if (!scene.advance(Math.min(MAX_STEP, elapsed / 1000), now / 1000))
+        continue;
       this.paint(scene);
       again = true;
     }
@@ -110,14 +111,18 @@ class RenderLoop {
    * fotogramas pendientes y la página iría con retraso.
    */
   private mark(): void {
-    const gl = this.renderer?.getContext() as WebGL2RenderingContext | undefined;
+    const gl = this.renderer?.getContext() as
+      | WebGL2RenderingContext
+      | undefined;
     if (!gl) return;
     this.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
   }
 
   private gpuBusy(): boolean {
-    const gl = this.renderer?.getContext() as WebGL2RenderingContext | undefined;
+    const gl = this.renderer?.getContext() as
+      | WebGL2RenderingContext
+      | undefined;
     if (!gl || !this.fence) return false;
     if (gl.clientWaitSync(this.fence, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
     gl.deleteSync(this.fence);

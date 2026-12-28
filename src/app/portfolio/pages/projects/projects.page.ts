@@ -1,8 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  type OnInit,
-  inject
+  inject,
+  type OnInit
 } from '@angular/core';
 import { ProjectCardComponent } from '@app/portfolio/components/project-card/project-card.component';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';

@@ -1,11 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   type ElementRef,
-  afterNextRender,
-  computed,
   effect,
   inject,
   signal,
@@ -13,12 +13,12 @@ import {
 } from '@angular/core';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
+import { PomodoroService } from '@app/services/pomodoro/pomodoro.service';
 import {
   MAX_ESTIMATE,
   type PomodoroTask_t,
   PomodoroTasksService
 } from '@app/services/pomodoro/pomodoro-tasks.service';
-import { PomodoroService } from '@app/services/pomodoro/pomodoro.service';
 import { answerAgent } from '@app/services/webmcp/form-answer';
 import { msAfterPhase } from './finish-time';
 import { POMODORO_UI } from './pomodoro.i18n';

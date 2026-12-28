@@ -38,9 +38,16 @@ export const hashOf = (code) =>
 async function speakerViewHashes() {
   const { default: Notes } = await import('reveal.js/plugin/notes');
   let html = '';
-  const view = { document: { write: (text) => (html += text) }, postMessage() {} };
+  const view = {
+    document: { write: (text) => (html += text) },
+    postMessage() {}
+  };
   const before = globalThis.window;
-  globalThis.window = { open: () => view, addEventListener() {}, location: { href: '' } };
+  globalThis.window = {
+    open: () => view,
+    addEventListener() {},
+    location: { href: '' }
+  };
   try {
     Notes().open();
   } catch {
@@ -49,7 +56,8 @@ async function speakerViewHashes() {
     globalThis.window = before;
   }
   const hashes = scriptsOf(parse(html)).map((s) => hashOf(textOf(s)));
-  if (!hashes.length) throw new Error('csp: no encuentro el script de la vista del orador');
+  if (!hashes.length)
+    throw new Error('csp: no encuentro el script de la vista del orador');
   return hashes;
 }
 
@@ -75,10 +83,13 @@ const policy = (hashes) =>
  */
 function inlineLoaders(html) {
   const sources = [];
-  const rest = html.replace(/<script src="([^"]+)" type="module"><\/script>/g, (_, src) => {
-    sources.push(src);
-    return `<link rel="modulepreload" href="${src}">`;
-  });
+  const rest = html.replace(
+    /<script src="([^"]+)" type="module"><\/script>/g,
+    (_, src) => {
+      sources.push(src);
+      return `<link rel="modulepreload" href="${src}">`;
+    }
+  );
   if (!sources.length) return html;
   const loader = `<script>${JSON.stringify(sources)}.forEach(function(src){var s=document.createElement('script');s.type='module';s.async=false;s.src=src;document.body.appendChild(s)})</script>`;
   const end = rest.lastIndexOf('</body>');
@@ -97,19 +108,29 @@ export async function writeCsp(root) {
     // Las redirecciones no tienen scripts.
     if (!scripts.length) continue;
     const external = scripts.find((s) => attr(s, 'src'));
-    if (external) throw new Error(`csp: ${file} carga ${attr(external, 'src')} fuera de la política`);
+    if (external)
+      throw new Error(
+        `csp: ${file} carga ${attr(external, 'src')} fuera de la política`
+      );
     for (const node of walk(document)) {
       const handler = node.attrs?.find((a) => a.name.startsWith('on'));
-      if (handler) throw new Error(`csp: ${file} tiene un ${handler.name} en línea, que no se ejecutaría`);
+      if (handler)
+        throw new Error(
+          `csp: ${file} tiene un ${handler.name} en línea, que no se ejecutaría`
+        );
     }
-    const hashes = [...new Set([...scripts.map((s) => hashOf(textOf(s))), ...speakerView])];
+    const hashes = [
+      ...new Set([...scripts.map((s) => hashOf(textOf(s))), ...speakerView])
+    ];
     const charset = '<meta charset="utf-8">';
-    if (!html.includes(charset)) throw new Error(`csp: ${file} sin <meta charset>`);
+    if (!html.includes(charset))
+      throw new Error(`csp: ${file} sin <meta charset>`);
     await writeFile(
       path,
       html.replace(
         charset,
-        () => `${charset}\n  <meta http-equiv="Content-Security-Policy" content="${policy(hashes)}">`
+        () =>
+          `${charset}\n  <meta http-equiv="Content-Security-Policy" content="${policy(hashes)}">`
       )
     );
     count++;

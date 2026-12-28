@@ -9,14 +9,14 @@ import {
   type Audio_t,
   COMMON_CODECS,
   type Container_t,
+  copiesVideo,
   type Encoding_t,
   type Job_t,
   type MediaFile_t,
   type Range_t,
   type Trim_t,
   type VideoInfo_t,
-  VideoToolError,
-  copiesVideo
+  VideoToolError
 } from './video.types';
 
 /**
@@ -182,9 +182,10 @@ export async function framesAt(
   const size: [number, number] = [canvas.width, canvas.height];
   const step = stepOf(times);
   // Si están juntos, sale más a cuenta leerlos de una pasada que ir uno a uno.
-  const batch = step && !rough
-    ? Math.max(1, Math.floor(MAX_BYTES / (size[0] * size[1] * 4)))
-    : 1;
+  const batch =
+    step && !rough
+      ? Math.max(1, Math.floor(MAX_BYTES / (size[0] * size[1] * 4)))
+      : 1;
   for (let i = 0; i < times.length; i += batch) {
     const count = Math.min(batch, times.length - i);
     const span = { start: times[i], step: step ?? 1, count };
@@ -311,9 +312,7 @@ export function convertVideo(
   const [video, audio] = to === 'webm' ? [VP8, OPUS] : [H264, AAC];
   const args = [
     ...['-i', INPUT, '-map', '0:v:0', '-map', '0:a:0?'],
-    ...(copiesVideo(info, to)
-      ? ['-c:v', 'copy']
-      : ['-vf', filters, ...video]),
+    ...(copiesVideo(info, to) ? ['-c:v', 'copy'] : ['-vf', filters, ...video]),
     ...(!common || common.audio.includes(audioCodec ?? '')
       ? ['-c:a', 'copy']
       : audio)

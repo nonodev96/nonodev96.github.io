@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { downloaded, expect, readImage, test } from './test';
 
 /**
@@ -24,7 +24,9 @@ const loadFfmpeg = (page: Page) =>
   page.getByRole('button', { name: 'Descargar FFmpeg' }).click();
 
 const save = (page: Page) =>
-  downloaded(page, () => page.getByRole('button', { name: /^Descargar(?! FFmpeg)/ }).click());
+  downloaded(page, () =>
+    page.getByRole('button', { name: /^Descargar(?! FFmpeg)/ }).click()
+  );
 
 /** Escribe un tiempo del tramo. */
 async function setTime(page: Page, id: string, time: string) {
@@ -49,10 +51,14 @@ const durationOf = (page: Page, data: Buffer, type: string) =>
 
 function expectColor(pixels: Buffer, color: number[]) {
   // Al comprimir, los colores no quedan exactos.
-  color.forEach((value, i) => expect(Math.abs(pixels[i] - value)).toBeLessThan(40));
+  color.forEach((value, i) => {
+    expect(Math.abs(pixels[i] - value)).toBeLessThan(40);
+  });
 }
 
-test('vídeo: el corte rápido empieza en el fotograma clave anterior', async ({ page }) => {
+test('vídeo: el corte rápido empieza en el fotograma clave anterior', async ({
+  page
+}) => {
   await open(page, 'recortar');
   await setTime(page, '#video-start', '1,5');
   await setTime(page, '#video-end', '2.5');
@@ -64,7 +70,9 @@ test('vídeo: el corte rápido empieza en el fotograma clave anterior', async ({
   expect(duration).toBeLessThan(1.6);
 });
 
-test('vídeo: el corte exacto dura lo que se pide y se puede seguir con él', async ({ page }) => {
+test('vídeo: el corte exacto dura lo que se pide y se puede seguir con él', async ({
+  page
+}) => {
   await open(page, 'recortar');
   await setTime(page, '#video-start', '1.5');
   await setTime(page, '#video-end', '2.5');
@@ -81,7 +89,9 @@ test('vídeo: el corte exacto dura lo que se pide y se puede seguir con él', as
   expectColor(pixels, GREEN);
 });
 
-test('vídeo: saca el fotograma que se ve y uno cada segundo', async ({ page }) => {
+test('vídeo: saca el fotograma que se ve y uno cada segundo', async ({
+  page
+}) => {
   await open(page, 'extraer-fotogramas');
   const { data } = await save(page);
   const { width, height, pixels } = await readImage(page, data, 'image/png');
@@ -91,6 +101,7 @@ test('vídeo: saca el fotograma que se ve y uno cada segundo', async ({ page }) 
   await expect(page.getByText('Saldrán 3 imágenes.')).toBeVisible();
   const zip = await save(page);
   expect(zip.name).toBe('video-fotogramas.zip');
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: es la firma de cada archivo del ZIP.
   expect(zip.data.toString('latin1').match(/PK\x01\x02/g)).toHaveLength(3);
 });
 
@@ -160,7 +171,9 @@ test('vídeo: comprime a un nivel y hasta un tamaño', async ({ page }) => {
   expect(duration).toBeLessThan(3.15);
 
   await page.locator('#video-megabytes').fill('5');
-  await expect(page.getByText('El vídeo ya ocupa menos que eso.')).toBeVisible();
+  await expect(
+    page.getByText('El vídeo ya ocupa menos que eso.')
+  ).toBeVisible();
 });
 
 test('vídeo: quita el audio sin tocar la imagen', async ({ page }) => {
@@ -168,7 +181,9 @@ test('vídeo: quita el audio sin tocar la imagen', async ({ page }) => {
   const { name, data } = await save(page);
   expect(name).toBe('video-sin-audio.webm');
   expect(data.length).toBeLessThan((await readFile(VIDEO)).length);
-  await page.locator('#video-files').setInputFiles({ name, mimeType: 'video/webm', buffer: data });
+  await page
+    .locator('#video-files')
+    .setInputFiles({ name, mimeType: 'video/webm', buffer: data });
   await expect(page.getByText('Este vídeo no tiene sonido.')).toBeVisible();
 });
 
@@ -179,14 +194,20 @@ test('vídeo: avisa si el archivo no es un vídeo', async ({ page }) => {
     mimeType: 'video/mp4',
     buffer: Buffer.from('esto no es un vídeo')
   });
-  await expect(page.getByRole('alert')).toContainText('No es un vídeo que se pueda abrir');
+  await expect(page.getByRole('alert')).toContainText(
+    'No es un vídeo que se pueda abrir'
+  );
 });
 
-test('vídeo: FFmpeg lee los fotogramas que el navegador no sabe, y solo si se pide', async ({ page }) => {
+test('vídeo: FFmpeg lee los fotogramas que el navegador no sabe, y solo si se pide', async ({
+  page
+}) => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
   await open(page, 'extraer-fotogramas', HEVC);
-  await expect(page.getByRole('button', { name: /^Descargar(?! FFmpeg)/ })).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: /^Descargar(?! FFmpeg)/ })
+  ).toBeDisabled();
   expect(requests.filter((url) => url.includes('/assets/ffmpeg/'))).toEqual([]);
   await loadFfmpeg(page);
   await expect(page.locator('.strip img')).toHaveCount(12);
@@ -223,11 +244,15 @@ test('vídeo: FFmpeg convierte un HEVC a WebM', async ({ page }) => {
   expect(duration).toBeLessThan(3.15);
 });
 
-test('vídeo: FFmpeg da los fotogramas para el GIF de un HEVC', async ({ page }) => {
+test('vídeo: FFmpeg da los fotogramas para el GIF de un HEVC', async ({
+  page
+}) => {
   await open(page, 'video-a-gif', HEVC);
   await loadFfmpeg(page);
   await page.getByRole('button', { name: 'Crear GIF' }).click();
-  await expect(page.locator('.result figcaption')).toContainText('160 × 120 px, 30 fotogramas');
+  await expect(page.locator('.result figcaption')).toContainText(
+    '160 × 120 px, 30 fotogramas'
+  );
 });
 
 for (const [file, name] of [
@@ -238,9 +263,13 @@ for (const [file, name] of [
   test(`vídeo: FFmpeg abre ${file.split('/').pop()}`, async ({ page }) => {
     await page.goto('/herramientas/editor-video/extraer-fotogramas/');
     await page.locator('#video-files').setInputFiles(file);
-    await expect(page.getByRole('alert')).toContainText('No es un vídeo que se pueda abrir');
+    await expect(page.getByRole('alert')).toContainText(
+      'No es un vídeo que se pueda abrir'
+    );
     await loadFfmpeg(page);
-    await expect(page.locator('.viewer')).toContainText(`${name} · 160 × 120 px · 0:03`);
+    await expect(page.locator('.viewer')).toContainText(
+      `${name} · 160 × 120 px · 0:03`
+    );
   });
 }
 
@@ -249,6 +278,8 @@ test('vídeo: avisa si el archivo solo tiene sonido', async ({ page }) => {
   await page.getByRole('button', { name: 'WAV', exact: true }).click();
   const { data } = await save(page);
   await page.goto('/herramientas/editor-video/recortar/');
-  await page.locator('#video-files').setInputFiles({ name: 'a.wav', mimeType: 'audio/wav', buffer: data });
+  await page
+    .locator('#video-files')
+    .setInputFiles({ name: 'a.wav', mimeType: 'audio/wav', buffer: data });
   await expect(page.getByRole('alert')).toContainText('solo sonido');
 });

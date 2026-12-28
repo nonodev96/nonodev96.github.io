@@ -1,9 +1,9 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   type ElementRef,
-  afterNextRender,
   effect,
   inject,
   input,
@@ -13,11 +13,10 @@ import {
   untracked,
   viewChild
 } from '@angular/core';
-import type { editor } from 'monaco-editor/editor';
-
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { Lang_t } from '@app/portfolio/i18n/lang';
 import { ThemeService } from '@app/services/theme/theme.service';
+import type { editor } from 'monaco-editor/editor';
 
 export interface Mark_t {
   line: number;
@@ -94,7 +93,8 @@ const canUseMonaco = (): boolean => {
 export class CodeEditorComponent {
   private readonly i18n = inject(I18nService);
   private readonly theme = inject(ThemeService);
-  private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
+  private readonly field =
+    viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
 
   readonly fieldId = input.required<string>();
@@ -145,7 +145,9 @@ export class CodeEditorComponent {
       else {
         // Así «Vaciar» o abrir un archivo se pueden deshacer.
         live.editor.pushUndoStop();
-        live.editor.executeEdits('value', [{ range: live.model.getFullModelRange(), text: value }]);
+        live.editor.executeEdits('value', [
+          { range: live.model.getFullModelRange(), text: value }
+        ]);
         live.editor.pushUndoStop();
         live.editor.setPosition({ lineNumber: 1, column: 1 });
       }
@@ -153,10 +155,16 @@ export class CodeEditorComponent {
     });
     effect(() => {
       const live = this.live();
-      if (live) live.monaco.editor.setModelLanguage(live.model, this.language() || 'plaintext');
+      if (live)
+        live.monaco.editor.setModelLanguage(
+          live.model,
+          this.language() || 'plaintext'
+        );
     });
     effect(() => {
-      this.live()?.monaco.editor.setTheme(this.theme.dark() ? 'nn-dark' : 'nn-light');
+      this.live()?.monaco.editor.setTheme(
+        this.theme.dark() ? 'nn-dark' : 'nn-light'
+      );
     });
     effect(() => {
       const live = this.live();
@@ -170,9 +178,15 @@ export class CodeEditorComponent {
         endLineNumber: mark.line,
         endColumn: mark.column + 1
       };
-      live.monaco.editor.setModelMarkers(live.model, 'code-studio', markers ? [markers] : []);
+      live.monaco.editor.setModelMarkers(
+        live.model,
+        'code-studio',
+        markers ? [markers] : []
+      );
     });
-    effect(() => this.live()?.editor.updateOptions({ ariaLabel: this.label() }));
+    effect(() =>
+      this.live()?.editor.updateOptions({ ariaLabel: this.label() })
+    );
   }
 
   private mount(monaco: Monaco_t): void {

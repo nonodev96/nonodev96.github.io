@@ -1,9 +1,9 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   type ElementRef,
-  afterNextRender,
   inject,
   input,
   output,
@@ -59,7 +59,11 @@ export class QrScannerComponent {
     try {
       const [stream, { default: jsQR }] = await Promise.all([
         navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } }
+          video: {
+            facingMode: 'environment',
+            width: { ideal: 1280 },
+            height: { ideal: 1280 }
+          }
         }),
         import('jsqr')
       ]);
@@ -75,12 +79,22 @@ export class QrScannerComponent {
         if (this.stopped) return;
         const { videoWidth, videoHeight } = video;
         if (videoWidth) {
-          const scale = Math.min(1, MAX_SIDE / Math.max(videoWidth, videoHeight));
+          const scale = Math.min(
+            1,
+            MAX_SIDE / Math.max(videoWidth, videoHeight)
+          );
           canvas.width = Math.round(videoWidth * scale);
           canvas.height = Math.round(videoHeight * scale);
           context.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const { data, width, height } = context.getImageData(0, 0, canvas.width, canvas.height);
-          const text = jsQR(data, width, height, { inversionAttempts: 'dontInvert' })?.data;
+          const { data, width, height } = context.getImageData(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+          );
+          const text = jsQR(data, width, height, {
+            inversionAttempts: 'dontInvert'
+          })?.data;
           if (text) this.scanned.emit(text);
         }
         setTimeout(look, EVERY_MS);

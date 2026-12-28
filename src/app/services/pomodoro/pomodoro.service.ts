@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { computed, Injectable, inject, signal } from '@angular/core';
 
 import { persisted } from './persisted';
 import { PomodoroAudio } from './pomodoro-audio';
@@ -103,7 +103,9 @@ export class PomodoroService {
 
   update(patch: Partial<PomodoroSettings_t>): void {
     const before = this.settings().minutes[this.phase()];
-    this.saved.set(parseSettings({ ...this.settings(), ...patch }, this.settings()));
+    this.saved.set(
+      parseSettings({ ...this.settings(), ...patch }, this.settings())
+    );
     // Una fase ya empezada conserva su duración.
     const changed = this.settings().minutes[this.phase()] !== before;
     if (changed && !this.running() && !this.started()) this.load(this.phase());
@@ -214,7 +216,11 @@ export class PomodoroService {
           : 'short';
     this.load(next);
     this.finished.set(done);
-    this.audio.alarm(settings.alarm, settings.alarmVolume, settings.alarmRepeat);
+    this.audio.alarm(
+      settings.alarm,
+      settings.alarmVolume,
+      settings.alarmRepeat
+    );
     this.onEvent({ type: 'finished', phase: done });
     if (next === 'focus' ? autoFocus : autoBreaks) this.run();
   }

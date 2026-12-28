@@ -66,7 +66,9 @@ export async function registerSiteTools(
     },
     readOnly: true,
     async execute({ query, language }: { query?: string; language?: string }) {
-      const words = normalize(String(query ?? '')).split(/\s+/).filter(Boolean);
+      const words = normalize(String(query ?? ''))
+        .split(/\s+/)
+        .filter(Boolean);
       const found = (await loadPages()).filter((page) => {
         const english = new URL(page.url).pathname.startsWith('/en/');
         if (language && (language === 'en') !== english) return false;
@@ -119,7 +121,8 @@ export async function registerSiteTools(
           await router.navigateByUrl(toolPath(langFromUrl(router.url), page));
         }
         const action = pageAction(name);
-        if (!action) return { error: 'The page of the tool could not be opened.' };
+        if (!action)
+          return { error: 'The page of the tool could not be opened.' };
         return { ...(await action(input)), page: location.href };
       }
     });

@@ -1,15 +1,15 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   type ElementRef,
-  computed,
   effect,
   inject,
   signal,
   viewChild
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
@@ -18,31 +18,48 @@ import { encode } from '../image/canvas';
 import { downloadBlob } from '../shared/download';
 import { ToolShellComponent } from '../shared/tool-shell.component';
 import { zipFiles } from '../shared/zip';
-import { type Goal_t, LEVELS, type Level_t, SIDES, planAgain, planFor } from './compress';
+import {
+  type Goal_t,
+  LEVELS,
+  type Level_t,
+  planAgain,
+  planFor,
+  SIDES
+} from './compress';
 import { formatTime, parseTime } from './time';
-import { VideoEditorStore } from './video-editor.store';
-import { VideoTimelineComponent } from './video-timeline.component';
 import { VIDEO_UI } from './video.i18n';
 import {
   AUDIO_FORMATS,
   type AudioFormat_t,
   CONTAINERS,
   type Container_t,
+  copiesVideo,
   type Encoding_t,
   type Job_t,
   type MediaFile_t,
   type Range_t,
   type VideoErrorCode_t,
-  VideoToolError,
-  copiesVideo
+  VideoToolError
 } from './video.types';
+import { VideoEditorStore } from './video-editor.store';
+import { VideoTimelineComponent } from './video-timeline.component';
 
 const THUMBS = 12;
 /** Veces que se intenta llegar al tamaño pedido. */
 const TRIES = 4;
 /** Lo que abre FFmpeg y muchos sistemas no reconocen como vídeo. */
 const ACCEPT = [
-  ...['video/*', '.mkv', '.mov', '.avi', '.divx', '.wmv', '.asf', '.flv', '.f4v'],
+  ...[
+    'video/*',
+    '.mkv',
+    '.mov',
+    '.avi',
+    '.divx',
+    '.wmv',
+    '.asf',
+    '.flv',
+    '.f4v'
+  ],
   ...['.vob', '.mpg', '.mpeg', '.m2ts', '.mts', '.ts', '.ogv', '.3gp', '.dv'],
   ...['.mxf', '.rm', '.rmvb', '.gif']
 ].join();
@@ -62,11 +79,7 @@ type FrameType_t = keyof typeof FRAME_TYPES;
 /** Lo que hacen tanto media.ts como ffmpeg.ts. */
 type FileTools_t = Pick<
   typeof import('./media'),
-  | 'compressVideo'
-  | 'convertVideo'
-  | 'extractAudio'
-  | 'muteVideo'
-  | 'trimVideo'
+  'compressVideo' | 'convertVideo' | 'extractAudio' | 'muteVideo' | 'trimVideo'
 >;
 
 interface Shot_t {
@@ -115,10 +128,8 @@ export class VideoTaskPage {
 
   /* ------------------------------------------------------------ reproductor */
 
-  private readonly video =
-    viewChild<ElementRef<HTMLVideoElement>>('video');
-  private readonly still =
-    viewChild<ElementRef<HTMLCanvasElement>>('still');
+  private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
+  private readonly still = viewChild<ElementRef<HTMLCanvasElement>>('still');
   /** El navegador no reproduce el formato: se enseñan fotogramas sueltos. */
   readonly unplayable = signal(false);
   readonly time = signal(0);
@@ -394,15 +405,11 @@ export class VideoTaskPage {
           canvas.height = frame.height;
           canvas.getContext('2d')?.drawImage(frame, 0, 0);
         };
-        await framesAt(
-          item.blob,
-          item.info,
-          [time],
-          paint,
-          abort.signal
-        ).catch((error) => {
-          if (!abort.signal.aborted) console.warn(error);
-        });
+        await framesAt(item.blob, item.info, [time], paint, abort.signal).catch(
+          (error) => {
+            if (!abort.signal.aborted) console.warn(error);
+          }
+        );
       }, 60);
       onCleanup(() => {
         abort.abort();
@@ -590,7 +597,8 @@ export class VideoTaskPage {
     const item = this.item();
     const tools = this.frameTools();
     const time = this.time();
-    if (!item || !tools || this.busy() || this.shotTimes().includes(time)) return;
+    if (!item || !tools || this.busy() || this.shotTimes().includes(time))
+      return;
     this.video()?.nativeElement.pause();
     this.start('');
     try {
@@ -723,10 +731,7 @@ export class VideoTaskPage {
     }
   }
 
-  private async apply(
-    tools: FileTools_t,
-    job: Job_t
-  ): Promise<MediaFile_t> {
+  private async apply(tools: FileTools_t, job: Job_t): Promise<MediaFile_t> {
     const { convertVideo, extractAudio, muteVideo, trimVideo } = tools;
     const item = this.item();
     if (!item) throw new VideoToolError('export');

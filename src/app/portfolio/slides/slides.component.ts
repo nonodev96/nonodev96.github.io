@@ -1,17 +1,17 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  DOCUMENT,
   DestroyRef,
+  DOCUMENT,
   type ElementRef,
-  PLATFORM_ID,
   effect,
   inject,
   input,
+  PLATFORM_ID,
   signal,
   viewChild
 } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { Deck } from './deck';
@@ -118,7 +118,11 @@ export class SlidesComponent {
       }
       this.deck = deck;
       deck.api.addKeyBinding(
-        { keyCode: 84, key: 'T', description: this.i18n.t().slides.toggleScheme },
+        {
+          keyCode: 84,
+          key: 'T',
+          description: this.i18n.t().slides.toggleScheme
+        },
         () => this.toggleScheme()
       );
       this.ready.set(true);

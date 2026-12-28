@@ -2,17 +2,17 @@ import { RenderMode, type ServerRoute } from '@angular/ssr';
 
 import {
   CODE_TASKS,
-  IMAGE_TASKS,
-  LANGS,
-  PDF_TASKS,
-  type PageKey_t,
-  TOOL_KEYS,
-  VIDEO_TASKS,
   codeTaskPath,
+  IMAGE_TASKS,
   imageTaskPath,
+  LANGS,
+  type PageKey_t,
+  PDF_TASKS,
   pagePath,
   pdfTaskPath,
+  TOOL_KEYS,
   toolPath,
+  VIDEO_TASKS,
   videoTaskPath
 } from '@app/portfolio/i18n/lang';
 import { TALK_DECKS } from '@app/portfolio/slides/talks';
@@ -91,9 +91,14 @@ export const serverRoutes: ServerRoute[] = [
   ]),
   // Direcciones antiguas: una página estática que lleva a la nueva, para que no
   // respondan con un 404. Las rutas de destino están en app.routes.ts.
-  ...['talleres', 'en/workshops', 'premios', 'en/awards', 'article', 'pomodoro'].map(
-    (path): ServerRoute => ({ path, renderMode: RenderMode.Prerender })
-  ),
+  ...[
+    'talleres',
+    'en/workshops',
+    'premios',
+    'en/awards',
+    'article',
+    'pomodoro'
+  ].map((path): ServerRoute => ({ path, renderMode: RenderMode.Prerender })),
   {
     path: 'article/:slug',
     renderMode: RenderMode.Prerender,

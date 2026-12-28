@@ -1,16 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { type Provider, SecurityContext } from '@angular/core';
+import { AnchorService } from '@shared/anchor/anchor.service';
+import { ClipboardButtonComponent } from '@shared/clipboard-button/clipboard-button.component';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 import {
   CLIPBOARD_OPTIONS,
   MARKED_EXTENSIONS,
   MARKED_OPTIONS,
-  SANITIZE,
-  provideMarkdown
+  provideMarkdown,
+  SANITIZE
 } from 'ngx-markdown';
-
-import { AnchorService } from '@shared/anchor/anchor.service';
-import { ClipboardButtonComponent } from '@shared/clipboard-button/clipboard-button.component';
 import { markedOptionsFactory } from './markdown-options';
 
 /**

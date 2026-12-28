@@ -7,8 +7,8 @@ import {
 } from '@angular/core';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
-import { pageTool } from '@app/services/webmcp/page-actions';
 import { SITE_URL } from '@app/services/seo/urls';
+import { pageTool } from '@app/services/webmcp/page-actions';
 import { contrastRatio, luminance } from '../shared/color';
 import { ColorFieldComponent } from '../shared/color-field.component';
 import { downloadBlob } from '../shared/download';
@@ -16,11 +16,11 @@ import { ToolShellComponent } from '../shared/tool-shell.component';
 import { TOOLS_UI } from '../tools.i18n';
 import {
   type QrEcc_t,
-  type WifiSecurity_t,
   qrMatrix,
   qrPath,
   qrPng,
   qrSvg,
+  type WifiSecurity_t,
   wifiText
 } from './qr';
 
@@ -87,17 +87,22 @@ export class QrPage {
   });
 
   constructor() {
-    pageTool('create_qr_code', (input: { text?: string; errorCorrection?: string }) => {
-      const text = String(input.text ?? '').trim();
-      if (!text) return { error: 'text is empty.' };
-      const ecc = this.eccLevels.find((level) => level === input.errorCorrection);
-      this.type.set('text');
-      this.text.set(text);
-      if (ecc) this.ecc.set(ecc);
-      return this.matrix()
-        ? { shown: true, text, errorCorrection: this.ecc() }
-        : { error: 'The text is too long for a QR code.' };
-    });
+    pageTool(
+      'create_qr_code',
+      (input: { text?: string; errorCorrection?: string }) => {
+        const text = String(input.text ?? '').trim();
+        if (!text) return { error: 'text is empty.' };
+        const ecc = this.eccLevels.find(
+          (level) => level === input.errorCorrection
+        );
+        this.type.set('text');
+        this.text.set(text);
+        if (ecc) this.ecc.set(ecc);
+        return this.matrix()
+          ? { shown: true, text, errorCorrection: this.ecc() }
+          : { error: 'The text is too long for a QR code.' };
+      }
+    );
   }
 
   async download(format: 'svg' | 'png'): Promise<void> {

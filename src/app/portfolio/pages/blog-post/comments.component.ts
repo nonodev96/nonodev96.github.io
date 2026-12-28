@@ -1,10 +1,10 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DOCUMENT,
   type ElementRef,
-  afterNextRender,
-  computed,
   effect,
   inject,
   input,
@@ -54,7 +54,9 @@ export class CommentsComponent {
   readonly open = signal(false);
   private readonly document = inject(DOCUMENT);
   private readonly theme = inject(ThemeService);
-  private readonly colors = computed(() => (this.theme.dark() ? 'dark' : 'light'));
+  private readonly colors = computed(() =>
+    this.theme.dark() ? 'dark' : 'light'
+  );
   private readonly box = viewChild.required<ElementRef<HTMLElement>>('box');
 
   constructor() {
@@ -63,7 +65,10 @@ export class CommentsComponent {
       const setConfig = { theme: this.colors() };
       this.box()
         .nativeElement.querySelector('iframe')
-        ?.contentWindow?.postMessage({ giscus: { setConfig } }, 'https://giscus.app');
+        ?.contentWindow?.postMessage(
+          { giscus: { setConfig } },
+          'https://giscus.app'
+        );
     });
     afterNextRender(() => {
       // Viene de identificarse en GitHub (src/index.html).

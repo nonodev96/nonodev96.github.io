@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 
 import { createCanvas, decode, fitWithin, toPng } from './canvas';
 import {

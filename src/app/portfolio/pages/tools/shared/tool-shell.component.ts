@@ -1,17 +1,21 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  type OnInit,
   computed,
   inject,
-  input
+  input,
+  type OnInit
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { ToolKey_t } from '@app/portfolio/i18n/lang';
-import { type Seo_t, SeoService, ogImagePath } from '@app/services/seo/seo.service';
 import { OfflineService } from '@app/services/offline/offline.service';
+import {
+  ogImagePath,
+  type Seo_t,
+  SeoService
+} from '@app/services/seo/seo.service';
 import { TOOLS_UI } from '../tools.i18n';
 import type { GuideKey_t } from './guides';
 import { ToolGuideComponent } from './tool-guide.component';

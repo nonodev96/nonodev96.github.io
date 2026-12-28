@@ -38,7 +38,8 @@ export interface Plan_t extends Encoding_t {
 /** Medidas pares, con el lado corto de `side` píxeles como mucho. */
 function fit({ width, height }: VideoInfo_t, side: number | null) {
   const scale = Math.min(1, (side ?? Infinity) / Math.min(width, height));
-  const even = (value: number) => Math.max(2, Math.round((value * scale) / 2) * 2);
+  const even = (value: number) =>
+    Math.max(2, Math.round((value * scale) / 2) * 2);
   return { width: even(width), height: even(height) };
 }
 
@@ -54,9 +55,9 @@ export function planFor(
 ): Plan_t {
   const plan = planAt(info, size, goal, side);
   if ('level' in goal || side || !plan.blurry) return plan;
-  const smaller = SIDES.filter((s) => s < Math.min(info.width, info.height)).map(
-    (s) => planAt(info, size, goal, s)
-  );
+  const smaller = SIDES.filter(
+    (s) => s < Math.min(info.width, info.height)
+  ).map((s) => planAt(info, size, goal, s));
   return smaller.find(({ blurry }) => !blurry) ?? smaller.at(-1) ?? plan;
 }
 
@@ -73,9 +74,7 @@ export function planAgain(
   const current = Math.min(plan.width, plan.height);
   const smaller = side ? undefined : SIDES.find((value) => value < current);
   const stuck = size > max * 1.1 && smaller;
-  return stuck
-    ? { ...plan, ...fit(info, smaller) }
-    : { ...plan, videoBitrate };
+  return stuck ? { ...plan, ...fit(info, smaller) } : { ...plan, videoBitrate };
 }
 
 function planAt(

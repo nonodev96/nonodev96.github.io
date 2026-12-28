@@ -1,13 +1,13 @@
 import {
-  PendingTasks,
-  TransferState,
   inject,
-  makeStateKey
+  makeStateKey,
+  PendingTasks,
+  TransferState
 } from '@angular/core';
 import type { Post_t } from '@app/models/Posts';
-import { BlogService } from '@app/services/blog/blog.service';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { Lang_t } from '@app/portfolio/i18n/lang';
+import { BlogService } from '@app/services/blog/blog.service';
 
 /** Posts que no se listan en el blog público (p. ej. la guía de estilo de Markdown). */
 const HIDDEN_SLUGS = ['template-markdown'];
@@ -41,7 +41,8 @@ export function readingMinutes(markdown: string): number {
     /^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm,
     (block) => {
       // Los gráficos y las animaciones no se leen: su JSON no cuenta.
-      if (!/^\S+\s*(quantum|adversarial|echarts)\b/.test(block)) code += countWords(block);
+      if (!/^\S+\s*(quantum|adversarial|echarts)\b/.test(block))
+        code += countWords(block);
       return ' ';
     }
   );

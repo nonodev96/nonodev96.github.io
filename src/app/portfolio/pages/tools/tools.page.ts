@@ -1,16 +1,16 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  type OnInit,
   computed,
-  inject
+  inject,
+  type OnInit
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { TOOL_KEYS } from '@app/portfolio/i18n/lang';
-import { SeoService } from '@app/services/seo/seo.service';
 import { OfflineService } from '@app/services/offline/offline.service';
+import { SeoService } from '@app/services/seo/seo.service';
 import { TOOLS_UI } from './tools.i18n';
 
 @Component({

@@ -1,6 +1,10 @@
 import type { DataConnection, Peer } from 'peerjs';
 
-import { CONNECT_TIMEOUT_MS, type LinkError_t, type LinkEvents_t } from './link';
+import {
+  CONNECT_TIMEOUT_MS,
+  type LinkError_t,
+  type LinkEvents_t
+} from './link';
 
 type Role_t = 'host' | 'guest';
 
@@ -17,7 +21,8 @@ export function createCode(): string {
   while (code.length < CODE_LENGTH) {
     const [byte] = crypto.getRandomValues(new Uint8Array(1));
     // Los últimos valores harían más probables las primeras letras.
-    if (byte < 256 - (256 % ALPHABET.length)) code += ALPHABET[byte % ALPHABET.length];
+    if (byte < 256 - (256 % ALPHABET.length))
+      code += ALPHABET[byte % ALPHABET.length];
   }
   return code;
 }
@@ -37,9 +42,13 @@ const hex = (bytes: Uint8Array) =>
  */
 async function derive(code: string): Promise<{ id: string; key: CryptoKey }> {
   const encoder = new TextEncoder();
-  const material = await crypto.subtle.importKey('raw', encoder.encode(code), 'PBKDF2', false, [
-    'deriveBits'
-  ]);
+  const material = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(code),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
   const bits = new Uint8Array(
     await crypto.subtle.deriveBits(
       {
@@ -63,7 +72,10 @@ async function derive(code: string): Promise<{ id: string; key: CryptoKey }> {
 }
 
 const fingerprint = (description: RTCSessionDescription | null) =>
-  /^a=fingerprint:(.+)$/m.exec(description?.sdp ?? '')?.[1].trim().toUpperCase() ?? '';
+  /^a=fingerprint:(.+)$/m
+    .exec(description?.sdp ?? '')?.[1]
+    .trim()
+    .toUpperCase() ?? '';
 
 /**
  * Conecta dos dispositivos con un solo código, a través del servidor público de
@@ -86,11 +98,16 @@ export class PeerLink {
   /** `waiting` avisa de que la sala está abierta y espera al otro dispositivo. */
   async open(code: string, waiting?: () => void): Promise<void> {
     try {
-      const [{ Peer }, { id, key }] = await Promise.all([import('peerjs'), derive(code)]);
+      const [{ Peer }, { id, key }] = await Promise.all([
+        import('peerjs'),
+        derive(code)
+      ]);
       if (this.closed) return;
       this.key = key;
       const host = this.role === 'host';
-      const ownId = host ? id : `nn-${hex(crypto.getRandomValues(new Uint8Array(16)))}`;
+      const ownId = host
+        ? id
+        : `nn-${hex(crypto.getRandomValues(new Uint8Array(16)))}`;
       const peer = new Peer(ownId, { config: { iceServers: ICE_SERVERS } });
       this.peer = peer;
       peer.on('error', ({ type }) => {
@@ -101,9 +118,14 @@ export class PeerLink {
         peer.on('connection', (connection) => this.attach(connection));
         peer.on('open', () => waiting?.());
       } else {
-        this.timer = setTimeout(() => this.fail(peer.open ? 'direct' : 'server'), CONNECT_TIMEOUT_MS);
+        this.timer = setTimeout(
+          () => this.fail(peer.open ? 'direct' : 'server'),
+          CONNECT_TIMEOUT_MS
+        );
         peer.on('open', () =>
-          this.attach(peer.connect(id, { serialization: 'raw', reliable: true }))
+          this.attach(
+            peer.connect(id, { serialization: 'raw', reliable: true })
+          )
         );
       }
     } catch {
@@ -134,7 +156,8 @@ export class PeerLink {
     connection.on('data', (data) => {
       queue = queue.then(async () => {
         if (this.closed) return;
-        if (this.owner === connection) this.events.message(data as string | ArrayBuffer);
+        if (this.owner === connection)
+          this.events.message(data as string | ArrayBuffer);
         else await this.greet(connection, data);
       });
     });
@@ -148,8 +171,14 @@ export class PeerLink {
   }
 
   /** El primer mensaje tiene que demostrar que el otro conoce el código. */
-  private async greet(connection: DataConnection, data: unknown): Promise<void> {
-    const expected = await this.proof(connection, this.role === 'host' ? 'guest' : 'host');
+  private async greet(
+    connection: DataConnection,
+    data: unknown
+  ): Promise<void> {
+    const expected = await this.proof(
+      connection,
+      this.role === 'host' ? 'guest' : 'host'
+    );
     if (this.closed) return;
     if (this.owner || data !== expected) {
       if (this.role === 'guest') this.fail('code');
@@ -167,12 +196,17 @@ export class PeerLink {
    * Firma con la clave del código las huellas de los dos extremos cifrados. Si el
    * servidor se pusiera en medio, las huellas serían otras y no coincidiría.
    */
-  private async proof(connection: DataConnection, from: Role_t): Promise<string> {
+  private async proof(
+    connection: DataConnection,
+    from: Role_t
+  ): Promise<string> {
     const { localDescription, remoteDescription } = connection.peerConnection;
     const local = fingerprint(localDescription);
     const remote = fingerprint(remoteDescription);
     const prints = from === this.role ? [local, remote] : [remote, local];
     const text = new TextEncoder().encode([from, ...prints].join('|'));
-    return hex(new Uint8Array(await crypto.subtle.sign('HMAC', this.key, text)));
+    return hex(
+      new Uint8Array(await crypto.subtle.sign('HMAC', this.key, text))
+    );
   }
 }

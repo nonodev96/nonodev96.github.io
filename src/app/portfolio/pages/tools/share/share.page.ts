@@ -1,13 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  type WritableSignal,
-  afterNextRender,
   computed,
+  DestroyRef,
   inject,
-  signal
+  signal,
+  type WritableSignal
 } from '@angular/core';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
@@ -17,7 +17,7 @@ import { downloadBlob } from '../shared/download';
 import { ToolShellComponent } from '../shared/tool-shell.component';
 import { TOOLS_UI } from '../tools.i18n';
 import type { LinkError_t, LinkEvents_t } from './link';
-import { PeerLink, createCode, parseCode } from './peer-link';
+import { createCode, PeerLink, parseCode } from './peer-link';
 import { QrLink } from './qr-link';
 import { QrScannerComponent } from './qr-scanner.component';
 import { Transfer } from './transfer';
@@ -66,7 +66,12 @@ const ANSWER = 'respuesta:';
 
 @Component({
   selector: 'nn-tool-share',
-  imports: [NgTemplateOutlet, ToolShellComponent, CopyButtonComponent, QrScannerComponent],
+  imports: [
+    NgTemplateOutlet,
+    ToolShellComponent,
+    CopyButtonComponent,
+    QrScannerComponent
+  ],
   templateUrl: './share.page.html',
   styleUrl: '../shared/tools.scss',
   styles: `
@@ -110,8 +115,12 @@ export class SharePage {
   readonly over = signal(false);
   readonly items = signal<Item_t[]>([]);
 
-  readonly shownCode = computed(() => `${this.code().slice(0, 4)}-${this.code().slice(4)}`);
-  readonly matrix = computed(() => (this.shown() ? qrMatrix(this.shown(), 'L') : null));
+  readonly shownCode = computed(
+    () => `${this.code().slice(0, 4)}-${this.code().slice(4)}`
+  );
+  readonly matrix = computed(() =>
+    this.shown() ? qrMatrix(this.shown(), 'L') : null
+  );
   readonly path = computed(() => {
     const matrix = this.matrix();
     return matrix ? qrPath(matrix) : '';
@@ -153,7 +162,9 @@ export class SharePage {
   async offer(): Promise<void> {
     const link = new QrLink(this.events());
     this.start(link);
-    await this.show(link, link.offer(), 'offer', (offer) => this.address(OFFER, offer));
+    await this.show(link, link.offer(), 'offer', (offer) =>
+      this.address(OFFER, offer)
+    );
   }
 
   /** Solo QR, segundo dispositivo: contesta a la oferta. */
@@ -161,7 +172,12 @@ export class SharePage {
     this.mode.set('qr');
     const link = new QrLink(this.events());
     this.start(link);
-    await this.show(link, link.answer(offer), 'answer', (answer) => ANSWER + answer);
+    await this.show(
+      link,
+      link.answer(offer),
+      'answer',
+      (answer) => ANSWER + answer
+    );
   }
 
   /** Solo QR, primer dispositivo: ha escaneado o pegado la respuesta. */
@@ -293,12 +309,14 @@ export class SharePage {
   }
 
   private events(): LinkEvents_t {
-    const find = (id: number) => this.items().find((item) => item.key === `in-${id}`);
+    const find = (id: number) =>
+      this.items().find((item) => item.key === `in-${id}`);
     let transfer: Transfer | undefined;
     return {
       connected: (channel) => {
         transfer = new Transfer(channel, {
-          incoming: ({ id, name, size }) => this.begin(this.add(`in-${id}`, name, size, false)),
+          incoming: ({ id, name, size }) =>
+            this.begin(this.add(`in-${id}`, name, size, false)),
           progress: (id, bytes) => find(id)?.bytes.set(bytes),
           received: (id, blob) => {
             const item = find(id);
@@ -325,18 +343,32 @@ export class SharePage {
     const { transfer } = this;
     if (!transfer) return;
     for (const file of files) {
-      const item = this.add(`out-${crypto.randomUUID()}`, file.name, file.size, true);
+      const item = this.add(
+        `out-${crypto.randomUUID()}`,
+        file.name,
+        file.size,
+        true
+      );
       this.sending = this.sending.then(async () => {
         if (item.state() === 'failed') return;
         this.begin(item);
-        const delivered = await transfer.send(file, (bytes) => item.bytes.set(bytes));
+        const delivered = await transfer.send(file, (bytes) =>
+          item.bytes.set(bytes)
+        );
         this.settle(item, delivered ? 'done' : 'failed');
       });
     }
   }
 
   private add(key: string, name: string, size: number, sent: boolean): Item_t {
-    const item: Item_t = { key, name, size, sent, bytes: signal(0), state: signal<State_t>('queued') };
+    const item: Item_t = {
+      key,
+      name,
+      size,
+      sent,
+      bytes: signal(0),
+      state: signal<State_t>('queued')
+    };
     this.items.update((list) => [item, ...list]);
     return item;
   }
@@ -354,6 +386,7 @@ export class SharePage {
     // Lo terminado no cambia al desconectarse.
     if (!wasMoving && item.state() !== 'queued') return;
     item.state.set(state);
-    if (wasMoving && --this.active === 0) void this.lock?.then((lock) => lock?.release());
+    if (wasMoving && --this.active === 0)
+      void this.lock?.then((lock) => lock?.release());
   }
 }

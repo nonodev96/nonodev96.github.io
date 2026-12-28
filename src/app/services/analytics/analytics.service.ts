@@ -1,25 +1,19 @@
 import { isPlatformBrowser } from '@angular/common';
-import {
-  DOCUMENT,
-  Injectable,
-  PLATFORM_ID,
-  inject
-} from '@angular/core';
+import { DOCUMENT, Injectable, inject, PLATFORM_ID } from '@angular/core';
 import {
   NavigationEnd,
   NavigationStart,
   Router,
   type Event as RouterEvent
 } from '@angular/router';
-import { filter } from 'rxjs';
-
 import {
   LANG_PREFIX,
   type Lang_t,
+  langFromUrl,
   PAGE_PATHS,
-  type PageKey_t,
-  langFromUrl
+  type PageKey_t
 } from '@app/portfolio/i18n/lang';
+import { filter } from 'rxjs';
 
 /** Parámetros de un evento del dataLayer. Los nombres siguen los de GA4. */
 export type EventParams_t = Record<
@@ -261,8 +255,7 @@ export class AnalyticsService {
     const w = this.document.defaultView;
     const origin = w?.location.origin ?? '';
     const path = stripPath(url);
-    const type =
-      forcedType ?? (meta?.notFound ? 'not_found' : pageType(path));
+    const type = forcedType ?? (meta?.notFound ? 'not_found' : pageType(path));
     const lang = langFromUrl(path);
     const location = origin + url.split('#')[0];
     const visible = this.document.visibilityState === 'visible';

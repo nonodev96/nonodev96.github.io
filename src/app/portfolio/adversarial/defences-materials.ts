@@ -75,7 +75,10 @@ export function itemMaterial(): THREE.ShaderMaterial {
 }
 
 /** Lámina de cristal: casi transparente, con el canto marcado. `uPulse` la ilumina. */
-export function glassMaterial(color: number, round = false): THREE.ShaderMaterial {
+export function glassMaterial(
+  color: number,
+  round = false
+): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,

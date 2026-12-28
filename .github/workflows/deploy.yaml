@@ -45,6 +45,30 @@ jobs:
         with:
           path: dist/nonodev96/browser
 
+  # Formato y revisión del código: Biome (biome.jsonc) y ESLint, que revisa el
+  # TypeScript de Angular y las plantillas. Con errores no se publica.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup nodejs
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+      - name: Install deps
+        run: pnpm install --frozen-lockfile
+      - name: Check with Biome
+        run: pnpm run format-check --reporter=default --reporter=github
+      # También si falla Biome, para ver todos los errores de una vez.
+      - name: Check with ESLint
+        if: ${{ !cancelled() }}
+        run: pnpm run lint
+
   # Usa las herramientas en un navegador. Si alguna falla, no se publica.
   e2e:
     needs: build
@@ -114,7 +138,7 @@ jobs:
 
   deploy:
     if: github.event_name != 'pull_request'
-    needs: [build, e2e]
+    needs: [build, lint, e2e]
 
     permissions:
       pages: write

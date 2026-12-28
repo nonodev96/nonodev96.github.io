@@ -5,14 +5,12 @@ import {
   input
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-
-import { MarkdownComponent } from 'ngx-markdown';
-
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import type { Lang_t } from '@app/portfolio/i18n/lang';
 import { SlidesComponent } from '@app/portfolio/slides/slides.component';
 import { SeoService } from '@app/services/seo/seo.service';
 import { MARKDOWN_PROVIDERS } from '@shared/markdown.providers';
+import { MarkdownComponent } from 'ngx-markdown';
 import type { LoadedTalk_t } from './talk.routes';
 
 /**

@@ -1,10 +1,10 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   type ElementRef,
-  afterRenderEffect,
-  computed,
   inject,
   linkedSignal,
   signal,
@@ -20,14 +20,14 @@ import { TextSourceComponent } from '../shared/text-source.component';
 import { BACKDROP_KEYS, type Backdrop_t, drawShot, loadFont } from './draw';
 import { THEME_KEYS, type ThemeKey_t } from './themes';
 import {
-  LANGUAGES,
-  LANGUAGE_KEYS,
-  type Language_t,
-  type Piece_t,
   colorize,
+  LANGUAGE_KEYS,
+  LANGUAGES,
+  type Language_t,
   languageOf,
   layoutRows,
   monacoLanguage,
+  type Piece_t,
   selectedLines
 } from './tokens';
 
@@ -165,7 +165,8 @@ const MAX_CHARS = 50_000;
 })
 export class CodeImagePage {
   private readonly i18n = inject(I18nService);
-  private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly canvas =
+    viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   readonly ui = computed(() => CODE_UI[this.i18n.lang()].image);
   readonly section = codeSection('image');
 
@@ -220,7 +221,9 @@ export class CodeImagePage {
   });
   readonly alt = computed(() => {
     const language = this.language();
-    return this.ui().alt(this.title() || (language ? LANGUAGES[language][0] : this.ui().code));
+    return this.ui().alt(
+      this.title() || (language ? LANGUAGES[language][0] : this.ui().code)
+    );
   });
 
   readonly copied = signal<'idle' | 'copied' | 'copyError'>('idle');
@@ -265,7 +268,12 @@ export class CodeImagePage {
         padding: PADDINGS[this.padding()],
         title: this.title().trim(),
         window: this.window(),
-        firstNumber: numbers === 'none' ? null : numbers === 'real' ? 1 : 1 - (range?.from ?? 0),
+        firstNumber:
+          numbers === 'none'
+            ? null
+            : numbers === 'real'
+              ? 1
+              : 1 - (range?.from ?? 0),
         rounded: this.rounded(),
         shadow: this.shadow(),
         color: this.color(),
@@ -293,7 +301,9 @@ export class CodeImagePage {
 
   async download(): Promise<void> {
     try {
-      const name = this.title().trim().replace(/[^\p{L}\p{N}._-]+/gu, '-');
+      const name = this.title()
+        .trim()
+        .replace(/[^\p{L}\p{N}._-]+/gu, '-');
       downloadBlob(await this.toBlob(), `${name || this.ui().fileName}.png`);
     } catch {
       this.size.set(null);
@@ -304,7 +314,9 @@ export class CodeImagePage {
   async copy(): Promise<void> {
     try {
       // Safari exige pasarle la promesa: esperar antes le hace perder el permiso.
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': this.toBlob() })]);
+      await navigator.clipboard.write([
+        new ClipboardItem({ 'image/png': this.toBlob() })
+      ]);
       this.copied.set('copied');
     } catch {
       this.copied.set('copyError');

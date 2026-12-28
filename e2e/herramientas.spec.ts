@@ -1,7 +1,9 @@
 import jsQR from 'jsqr';
 import { downloaded, expect, readImage, test } from './test';
 
-test('contraste: calcula la relación y dice qué criterios cumple', async ({ page }) => {
+test('contraste: calcula la relación y dice qué criterios cumple', async ({
+  page
+}) => {
   await page.goto('/herramientas/contraste-colores/');
   await page.locator('#contrast-fg').fill('#777777');
   await page.locator('#contrast-bg').fill('#ffffff');
@@ -9,7 +11,9 @@ test('contraste: calcula la relación y dice qué criterios cumple', async ({ pa
   await expect(page.locator('.verdict--fail')).toHaveCount(3);
 });
 
-test('contraseñas: respetan la longitud y los caracteres elegidos', async ({ page }) => {
+test('contraseñas: respetan la longitud y los caracteres elegidos', async ({
+  page
+}) => {
   await page.goto('/herramientas/generador-contrasenas/');
   const password = page.locator('output.password');
   await expect(password).toHaveText(/^\S{20}$/);
@@ -24,11 +28,15 @@ test('contraseñas: respetan la longitud y los caracteres elegidos', async ({ pa
   await expect(password).not.toHaveText(first!);
 });
 
-test('QR: el código descargado se lee y dice lo que tiene que decir', async ({ page }) => {
+test('QR: el código descargado se lee y dice lo que tiene que decir', async ({
+  page
+}) => {
   const text = 'https://nonodev96.github.io/?q=ñ';
   await page.goto('/herramientas/generador-qr/');
   await page.locator('#qr-text').fill(text);
-  const { data } = await downloaded(page, () => page.getByRole('button', { name: 'PNG' }).click());
+  const { data } = await downloaded(page, () =>
+    page.getByRole('button', { name: 'PNG' }).click()
+  );
   const { width, height, pixels } = await readImage(page, data, 'image/png');
   expect(jsQR(Uint8ClampedArray.from(pixels), width, height)?.data).toBe(text);
 });
@@ -50,7 +58,9 @@ test('codificador: codifica, decodifica y calcula hashes', async ({ page }) => {
   await expect(output).toHaveValue('¡Hola, señor!');
 });
 
-test('Pomodoro: cuenta, completa la fase y suma el pomodoro a la tarea', async ({ page }) => {
+test('Pomodoro: cuenta, completa la fase y suma el pomodoro a la tarea', async ({
+  page
+}) => {
   await page.clock.install();
   await page.goto('/herramientas/pomodoro/');
   await page.getByRole('button', { name: 'Añadir tarea' }).click();

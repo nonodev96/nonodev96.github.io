@@ -7,18 +7,18 @@ import {
 } from '@angular/core';
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
-import { PomodoroLogService } from '@app/services/pomodoro/pomodoro-log.service';
 import { PomodoroService } from '@app/services/pomodoro/pomodoro.service';
+import { PomodoroLogService } from '@app/services/pomodoro/pomodoro-log.service';
 import { downloadBlob } from '../shared/download';
 import { POMODORO_UI } from './pomodoro.i18n';
 import {
-  RANGES,
-  type Range_t,
   activeDays,
   axisHours,
   between,
   buckets,
   periodStart,
+  RANGES,
+  type Range_t,
   streak,
   toCsv,
   total,

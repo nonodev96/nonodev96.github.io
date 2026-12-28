@@ -13,6 +13,7 @@ Node.js 22 y pnpm (no uses npm ni yarn).
 ```bash
 pnpm install
 pnpm start       # desarrollo, en http://localhost:4200, sin CSP
+pnpm format      # Biome: da formato, ordena los import y corrige lo que puede
 pnpm lint        # angular-eslint; pnpm lint-fix corrige lo que puede
 pnpm build       # compila, pre-renderiza y ejecuta scripts/postbuild.mjs
 pnpm seo         # metadatos, sitemap, enlaces internos y datos estructurados
@@ -24,7 +25,7 @@ pnpm lighthouse  # velocidad, accesibilidad y SEO de una página de cada tipo
 - La primera vez, `pnpm e2e` necesita `pnpm exec playwright install chromium`.
 - Un solo archivo de pruebas: `pnpm e2e e2e/pdf.spec.ts`.
 
-**Antes de dar un cambio por terminado**: `pnpm lint`, `pnpm build`, `pnpm seo` y `pnpm e2e`. Si solo cambia documentación, no hace falta.
+**Antes de dar un cambio por terminado**: `pnpm format`, `pnpm lint`, `pnpm build`, `pnpm seo` y `pnpm e2e`. Si solo cambia documentación, no hace falta.
 
 ## Reglas
 
@@ -35,7 +36,7 @@ pnpm lighthouse  # velocidad, accesibilidad y SEO de una página de cada tipo
 - **Scripts**: nada de `onclick="…"` en el HTML. Un servicio externo nuevo necesita permiso en la [política de seguridad](#seguridad).
 - **Direcciones**: con barra final en los `href` escritos a mano. Si cambias una, [deja una redirección](#seo).
 - **Pruebas**: una herramienta nueva o cambiada lleva su prueba en `e2e`. Comprueban el resultado: abren el PDF, leen el QR o miden la imagen descargada. También fallan si la página deja errores en la consola.
-- **Estilo**: comillas simples, dos espacios, selectores con prefijo `nn` y clases terminadas en `Component` o `Page`. Los componentes nuevos, con `ChangeDetectionStrategy.OnPush`. Importa con `@app/…` y `@shared/…`.
+- **Estilo**: el formato lo pone Biome (`biome.jsonc`) en todo menos en el HTML, porque no entiende las plantillas de Angular. ESLint revisa el TypeScript de `src` y las plantillas; Biome, los estilos, los scripts, las pruebas y el JSON. No añadas reglas de formato a ESLint. Selectores con prefijo `nn` y clases terminadas en `Component` o `Page`. Los componentes nuevos, con `ChangeDetectionStrategy.OnPush`. Importa con `@app/…` y `@shared/…`.
 - **Comentarios, commits y pull requests**: en español. Sin atribuciones a una IA: ni `Co-Authored-By` ni «Generated with…».
 - **Documentación**: si cambias algo que se explica aquí, actualiza este archivo en el mismo cambio. No lo añadas al README.
 
@@ -227,7 +228,6 @@ Esto es para los agentes que visitan la web publicada, no para los que cambian e
 
 `.github/workflows/deploy.yaml` compila y comprueba cada pull request, y publica al llegar a `main`.
 
-- Si falla `pnpm build`, `pnpm seo` o `pnpm e2e`, no se publica. Lighthouse avisa, pero no frena la publicación, porque su nota de velocidad cambia de una prueba a otra.
-- El lint no se comprueba ahí: pásalo en local.
+- Si falla `pnpm format-check` (Biome, sin cambiar nada), `pnpm lint`, `pnpm build`, `pnpm seo` o `pnpm e2e`, no se publica. Lighthouse avisa, pero no frena la publicación, porque su nota de velocidad cambia de una prueba a otra.
 - Al publicar, `scripts/indexnow.mjs` avisa a Bing y a los demás buscadores de [IndexNow](https://www.indexnow.org) de las páginas nuevas, cambiadas o quitadas. Las saca de comparar el sitemap nuevo con el publicado, así que una entrada rehecha necesita su `updated`.
 - Dependabot abre los lunes las PR de actualización, agrupadas (`.github/dependabot.yml`).

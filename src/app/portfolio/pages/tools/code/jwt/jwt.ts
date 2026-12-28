@@ -23,12 +23,17 @@ export interface Jwt_t {
 
 function fromBase64Url(text: string): Uint8Array<ArrayBuffer> {
   if (!/^[\w-]*={0,2}$/.test(text)) throw new Error('base64');
-  const binary = atob(text.replace(/=+$/, '').replace(/-/g, '+').replace(/_/g, '/'));
+  const binary = atob(
+    text.replace(/=+$/, '').replace(/-/g, '+').replace(/_/g, '/')
+  );
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 }
 
 export function parseJwt(text: string): Jwt_t {
-  const token = text.trim().replace(/^(?:authorization:\s*)?bearer\s+/i, '').replace(/\s+/g, '');
+  const token = text
+    .trim()
+    .replace(/^(?:authorization:\s*)?bearer\s+/i, '')
+    .replace(/\s+/g, '');
   const parts = token.split('.');
   // Los cifrados (JWE) llevan cinco partes y no se pueden leer sin la clave.
   if (parts.length === 5) throw new JwtError('encrypted');
@@ -42,8 +47,11 @@ export function parseJwt(text: string): Jwt_t {
   });
   const [header, payload] = (['header', 'payload'] as const).map((part, i) => {
     try {
-      const value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes[i]));
-      if (typeof value !== 'object' || !value || Array.isArray(value)) throw new Error('object');
+      const value = JSON.parse(
+        new TextDecoder('utf-8', { fatal: true }).decode(bytes[i])
+      );
+      if (typeof value !== 'object' || !value || Array.isArray(value))
+        throw new Error('object');
       return value as Record<string, unknown>;
     } catch {
       throw new JwtError('json', part);
@@ -85,7 +93,11 @@ export function claimDate(value: unknown): Date | null {
 
 export type KeyKind_t = 'secret' | 'public' | 'none' | 'unknown';
 
-const CURVES: Record<string, string> = { ES256: 'P-256', ES384: 'P-384', ES512: 'P-521' };
+const CURVES: Record<string, string> = {
+  ES256: 'P-256',
+  ES384: 'P-384',
+  ES512: 'P-521'
+};
 
 export function keyKind({ header }: Jwt_t): KeyKind_t {
   const alg = String(header['alg']);
@@ -95,7 +107,11 @@ export function keyKind({ header }: Jwt_t): KeyKind_t {
 }
 
 /** Lanza un error si la clave no se puede leer. */
-export async function verifyJwt(token: Jwt_t, key: string, base64Secret = false): Promise<boolean> {
+export async function verifyJwt(
+  token: Jwt_t,
+  key: string,
+  base64Secret = false
+): Promise<boolean> {
   const alg = String(token.header['alg']);
   const hash = `SHA-${alg.slice(2)}`;
   const data = new TextEncoder().encode(token.signed);
@@ -105,7 +121,13 @@ export async function verifyJwt(token: Jwt_t, key: string, base64Secret = false)
     const secret = base64Secret
       ? fromBase64Url(key.trim().replace(/\+/g, '-').replace(/\//g, '_'))
       : new TextEncoder().encode(key);
-    const imported = await subtle.importKey('raw', secret, { name: 'HMAC', hash }, false, ['verify']);
+    const imported = await subtle.importKey(
+      'raw',
+      secret,
+      { name: 'HMAC', hash },
+      false,
+      ['verify']
+    );
     return subtle.verify('HMAC', imported, token.signature, data);
   }
 
@@ -114,7 +136,11 @@ export async function verifyJwt(token: Jwt_t, key: string, base64Secret = false)
     family === 'ES'
       ? { name: 'ECDSA', namedCurve: CURVES[alg] }
       : { name: family === 'PS' ? 'RSA-PSS' : 'RSASSA-PKCS1-v1_5', hash };
-  const imported = await importPublicKey(key.trim(), algorithm, token.header['kid']);
+  const imported = await importPublicKey(
+    key.trim(),
+    algorithm,
+    token.header['kid']
+  );
   const params =
     family === 'ES'
       ? { name: 'ECDSA', hash }
@@ -129,14 +155,29 @@ function importPublicKey(
   kid: unknown
 ): Promise<CryptoKey> {
   if (text.startsWith('{')) {
-    const json = JSON.parse(text) as JsonWebKey & { keys?: (JsonWebKey & { kid?: string })[] };
-    const found = json.keys ? json.keys.find((item) => item.kid === kid) ?? json.keys[0] : json;
+    const json = JSON.parse(text) as JsonWebKey & {
+      keys?: (JsonWebKey & { kid?: string })[];
+    };
+    const found = json.keys
+      ? (json.keys.find((item) => item.kid === kid) ?? json.keys[0])
+      : json;
     // Solo lo que hace falta: «use» o «key_ops» pueden impedir importarla.
     const { kty, n, e, crv, x, y } = found;
-    return crypto.subtle.importKey('jwk', { kty, n, e, crv, x, y }, algorithm, false, ['verify']);
+    return crypto.subtle.importKey(
+      'jwk',
+      { kty, n, e, crv, x, y },
+      algorithm,
+      false,
+      ['verify']
+    );
   }
-  const body = /-----BEGIN PUBLIC KEY-----([\s\S]+?)-----END PUBLIC KEY-----/.exec(text)?.[1];
+  const body =
+    /-----BEGIN PUBLIC KEY-----([\s\S]+?)-----END PUBLIC KEY-----/.exec(
+      text
+    )?.[1];
   if (!body) throw new Error('pem');
-  const bytes = Uint8Array.from(atob(body.replace(/\s/g, '')), (char) => char.charCodeAt(0));
+  const bytes = Uint8Array.from(atob(body.replace(/\s/g, '')), (char) =>
+    char.charCodeAt(0)
+  );
   return crypto.subtle.importKey('spki', bytes, algorithm, false, ['verify']);
 }

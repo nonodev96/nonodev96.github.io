@@ -3,19 +3,19 @@ import type { Route, Routes, UrlSegment } from '@angular/router';
 import {
   CODE_TASK_PATHS,
   CV_SECTIONS,
-  IMAGE_TASKS,
   IMAGE_TASK_PATHS,
+  IMAGE_TASKS,
   LANG_PREFIX,
   type Lang_t,
   PAGE_PATHS,
-  PDF_TASKS,
   PDF_TASK_PATHS,
+  PDF_TASKS,
   TOOL_PATHS,
-  VIDEO_TASKS,
-  VIDEO_TASK_PATHS
+  VIDEO_TASK_PATHS,
+  VIDEO_TASKS
 } from '@app/portfolio/i18n/lang';
-import { findTalkDeck } from '@app/portfolio/slides/talks';
 import { PortfolioLayoutComponent } from '@app/portfolio/layout/portfolio-layout.component';
+import { findTalkDeck } from '@app/portfolio/slides/talks';
 
 /**
  * Páginas del portfolio de un idioma, con sus rutas traducidas. Se cargan
@@ -111,9 +111,7 @@ function portfolioRoutes(lang: Lang_t): Route {
       {
         path: `${path.tools}/${tool.qr}`,
         loadComponent: () =>
-          import('@app/portfolio/pages/tools/qr/qr.page').then(
-            (m) => m.QrPage
-          )
+          import('@app/portfolio/pages/tools/qr/qr.page').then((m) => m.QrPage)
       },
       {
         path: `${path.tools}/${tool.password}`,

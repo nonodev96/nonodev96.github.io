@@ -6,7 +6,9 @@ import type { JsonNode_t } from './json';
 function toValue(node: JsonNode_t): unknown {
   switch (node.type) {
     case 'object':
-      return new Map(node.entries.map(({ key, value }) => [key, toValue(value)]));
+      return new Map(
+        node.entries.map(({ key, value }) => [key, toValue(value)])
+      );
     case 'array':
       return node.items.map(toValue);
     case 'number': {
@@ -25,7 +27,10 @@ function toValue(node: JsonNode_t): unknown {
 export async function toYaml(node: JsonNode_t): Promise<string> {
   const { stringify } = await import('yaml');
   // Sin anclas: dos partes iguales se escriben dos veces, como en el JSON.
-  return stringify(toValue(node), { aliasDuplicateObjects: false, lineWidth: 0 });
+  return stringify(toValue(node), {
+    aliasDuplicateObjects: false,
+    lineWidth: 0
+  });
 }
 
 /* ------------------------------------------------------------------- CSV */
@@ -33,7 +38,8 @@ export async function toYaml(node: JsonNode_t): Promise<string> {
 const text = (node: JsonNode_t | undefined): string => {
   if (!node || node.type === 'null') return '';
   if (node.type === 'number') return node.raw;
-  if (node.type === 'string' || node.type === 'boolean') return String(node.value);
+  if (node.type === 'string' || node.type === 'boolean')
+    return String(node.value);
   return compact(node);
 };
 
@@ -50,10 +56,15 @@ const compact = (node: JsonNode_t): string => {
  * Una fila por elemento de la lista y una columna por clave. Los objetos de dentro
  * se reparten en columnas (`dirección.ciudad`) y las listas quedan como JSON.
  */
-export function toRows(root: JsonNode_t): { header: string[]; rows: string[][] } {
+export function toRows(root: JsonNode_t): {
+  header: string[];
+  rows: string[][];
+} {
   const items = root.type === 'array' ? root.items : [root];
   if (items.length && items.every((item) => item.type === 'array')) {
-    const lists = items.map((item) => (item.type === 'array' ? item.items.map(text) : []));
+    const lists = items.map((item) =>
+      item.type === 'array' ? item.items.map(text) : []
+    );
     const [header = [], ...rows] = lists;
     return { header, rows };
   }
@@ -62,7 +73,8 @@ export function toRows(root: JsonNode_t): { header: string[]; rows: string[][] }
     const cells: string[] = [];
     const put = (name: string, node: JsonNode_t): void => {
       if (node.type === 'object' && node.entries.length) {
-        for (const { key, value } of node.entries) put(name ? `${name}.${key}` : key, value);
+        for (const { key, value } of node.entries)
+          put(name ? `${name}.${key}` : key, value);
         return;
       }
       if (!name && node.type === 'object') return;
@@ -75,7 +87,9 @@ export function toRows(root: JsonNode_t): { header: string[]; rows: string[][] }
   });
   return {
     header: [...columns.keys()],
-    rows: records.map((cells) => Array.from({ length: columns.size }, (_, i) => cells[i] ?? ''))
+    rows: records.map((cells) =>
+      Array.from({ length: columns.size }, (_, i) => cells[i] ?? '')
+    )
   };
 }
 
@@ -101,7 +115,9 @@ const newShape = (): Shape_t => ({
 function observe(shape: Shape_t, node: JsonNode_t): void {
   if (node.type === 'object') {
     shape.objects++;
-    for (const [key, value] of new Map(node.entries.map((entry) => [entry.key, entry.value]))) {
+    for (const [key, value] of new Map(
+      node.entries.map((entry) => [entry.key, entry.value])
+    )) {
       let known = shape.keys.get(key);
       if (!known) shape.keys.set(key, (known = { seen: 0, shape: newShape() }));
       known.seen++;
@@ -117,7 +133,12 @@ function observe(shape: Shape_t, node: JsonNode_t): void {
 }
 
 const pascal = (key: string): string => {
-  const name = (key.normalize('NFD').replace(/\p{M}/gu, '').match(/[A-Za-z0-9]+/g) ?? [])
+  const name = (
+    key
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .match(/[A-Za-z0-9]+/g) ?? []
+  )
     .map((word) => word[0].toUpperCase() + word.slice(1))
     .join('');
   return /^[A-Za-z]/.test(name) ? name : `Type${name}`;
@@ -140,7 +161,9 @@ export function toTypeScript(root: JsonNode_t, rootName = 'Root'): string {
       return `  ${label}${seen < own.objects ? '?' : ''}: ${typeOf(value, pascal(key))};\n`;
     });
     const body = `{\n${lines.join('')}}`;
-    const twin = [...bodies].find(([other, text]) => other !== name && text === body);
+    const twin = [...bodies].find(
+      ([other, text]) => other !== name && text === body
+    );
     if (twin) {
       bodies.delete(name);
       return twin[0];
@@ -152,7 +175,9 @@ export function toTypeScript(root: JsonNode_t, rootName = 'Root'): string {
   const typeOf = (own: Shape_t, name: string): string => {
     const types: string[] = [];
     if (own.objects) {
-      types.push(own.keys.size ? objectType(own, name) : 'Record<string, unknown>');
+      types.push(
+        own.keys.size ? objectType(own, name) : 'Record<string, unknown>'
+      );
     }
     if (own.arrays) {
       const item = own.items ? typeOf(own.items, `${name}Item`) : 'unknown';
@@ -164,8 +189,14 @@ export function toTypeScript(root: JsonNode_t, rootName = 'Root'): string {
     return types.join(' | ') || 'unknown';
   };
 
-  const type = typeOf(shape, root.type === 'object' ? rootName : `${rootName}Value`);
-  const interfaces = [...bodies].map(([name, body]) => `export interface ${name} ${body}\n`);
-  if (type !== rootName) interfaces.unshift(`export type ${rootName} = ${type};\n`);
+  const type = typeOf(
+    shape,
+    root.type === 'object' ? rootName : `${rootName}Value`
+  );
+  const interfaces = [...bodies].map(
+    ([name, body]) => `export interface ${name} ${body}\n`
+  );
+  if (type !== rootName)
+    interfaces.unshift(`export type ${rootName} = ${type};\n`);
   return interfaces.join('\n');
 }

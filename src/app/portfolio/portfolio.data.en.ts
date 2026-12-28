@@ -277,7 +277,8 @@ export const EDUCATION: typeof ES.EDUCATION = [
     title: 'MSc in Computer Security',
     school: 'University of Jaén',
     note: 'Best Master’s Thesis Award and top of the class',
-    project: 'Thesis: RNA-SI, neural networks applied to computer security (GANs, generative AI and adversarial learning).',
+    project:
+      'Thesis: RNA-SI, neural networks applied to computer security (GANs, generative AI and adversarial learning).',
     dates: '2023 - 2024'
   },
   {

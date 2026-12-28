@@ -12,13 +12,18 @@ export class RegexRunner {
   private id = 0;
   private pending?: (result: 'cancelled') => void;
 
-  run(request: Omit<RegexRequest_t, 'id'>): Promise<RegexResult_t | 'timeout' | 'cancelled'> {
+  run(
+    request: Omit<RegexRequest_t, 'id'>
+  ): Promise<RegexResult_t | 'timeout' | 'cancelled'> {
     // Si sigue ocupado con la anterior, se empieza con otro.
     if (this.pending) this.stop();
     const id = ++this.id;
-    const worker = (this.worker ??= new Worker(new URL('./regex.worker', import.meta.url), {
-      type: 'module'
-    }));
+    const worker = (this.worker ??= new Worker(
+      new URL('./regex.worker', import.meta.url),
+      {
+        type: 'module'
+      }
+    ));
     return new Promise((resolve, reject) => {
       const finish = () => {
         clearTimeout(timer);

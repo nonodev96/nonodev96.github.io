@@ -1,10 +1,10 @@
 import { setWasmPaths } from '@tensorflow/tfjs-backend-wasm';
 import { type GraphModel, loadGraphModel } from '@tensorflow/tfjs-converter';
 import {
-  type Tensor,
   env,
   ready,
   setBackend,
+  type Tensor,
   tensor4d,
   tidy
 } from '@tensorflow/tfjs-core';

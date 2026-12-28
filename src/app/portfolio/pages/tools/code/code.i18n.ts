@@ -57,7 +57,8 @@ const es = {
     open: 'Abrir archivo',
     clear: 'Vaciar',
     download: 'Descargar',
-    big: (millions: string) => `El texto tiene ${millions} millones de caracteres y no se enseña aquí, pero se está usando entero.`,
+    big: (millions: string) =>
+      `El texto tiene ${millions} millones de caracteres y no se enseña aquí, pero se está usando entero.`,
     cut: 'Solo se enseña el principio. Al copiarlo o descargarlo va entero.',
     fileErrors: {
       tooLarge: 'El archivo ocupa más de 100 MB. Prueba con uno más pequeño.',
@@ -66,16 +67,28 @@ const es = {
   },
   json: {
     view: 'Qué hacer',
-    views: { format: 'Formatear', tree: 'Explorar', compare: 'Comparar', convert: 'Convertir' },
+    views: {
+      format: 'Formatear',
+      tree: 'Explorar',
+      compare: 'Comparar',
+      convert: 'Convertir'
+    },
     input: 'JSON',
     output: 'Resultado',
     indent: 'Sangría',
-    indents: { two: '2 espacios', four: '4 espacios', tab: 'Tabulador', none: 'Minificar' },
+    indents: {
+      two: '2 espacios',
+      four: '4 espacios',
+      tab: 'Tabulador',
+      none: 'Minificar'
+    },
     sort: 'Ordenar las claves por orden alfabético',
     valid: (keys: number, values: number, depth: number) =>
       `JSON válido: ${keys} ${keys === 1 ? 'clave' : 'claves'}, ${values} ${values === 1 ? 'valor' : 'valores'} y ${depth} ${depth === 1 ? 'nivel' : 'niveles'}.`,
-    duplicates: (paths: string) => `Hay claves repetidas, y casi todos los programas se quedan solo con la última: ${paths}`,
-    errorAt: (message: string, line: number, column: number) => `Línea ${line}, columna ${column}: ${message}`,
+    duplicates: (paths: string) =>
+      `Hay claves repetidas, y casi todos los programas se quedan solo con la última: ${paths}`,
+    errorAt: (message: string, line: number, column: number) =>
+      `Línea ${line}, columna ${column}: ${message}`,
     errors: {
       end: 'el JSON se acaba antes de tiempo. Falta cerrar algo.',
       unexpected: 'aquí no va esto. Se esperaba un valor o un cierre.',
@@ -91,7 +104,8 @@ const es = {
       deep: 'hay demasiados niveles, uno dentro de otro.'
     } satisfies Record<JsonErrorCode_t, string>,
     query: 'Buscar por ruta',
-    queryHelp: 'Por ejemplo: $.libros[0].autor, $.libros[*].titulo o ..titulo, que busca en todos los niveles.',
+    queryHelp:
+      'Por ejemplo: $.libros[0].autor, $.libros[*].titulo o ..titulo, que busca en todos los niveles.',
     queryError: 'La ruta no está bien escrita.',
     found: (n: number) => (n === 1 ? '1 resultado' : `${n} resultados`),
     tree: 'Árbol',
@@ -107,7 +121,8 @@ const es = {
     same: 'Tienen el mismo contenido.',
     summary: (added: number, removed: number, changed: number) =>
       `${added} ${added === 1 ? 'añadido' : 'añadidos'}, ${removed} ${removed === 1 ? 'quitado' : 'quitados'} y ${changed} ${changed === 1 ? 'cambiado' : 'cambiados'}.`,
-    compareHelp: 'Compara el contenido: ni los espacios ni el orden de las claves cuentan. Las listas se comparan posición a posición.',
+    compareHelp:
+      'Compara el contenido: ni los espacios ni el orden de las claves cuentan. Las listas se comparan posición a posición.',
     kinds: { added: 'Añadido', removed: 'Quitado', changed: 'Cambiado' },
     path: 'Ruta',
     before: 'Antes',
@@ -115,16 +130,25 @@ const es = {
     change: 'Cambio',
     target: 'Convertir a',
     targets: { yaml: 'YAML', csv: 'CSV', typescript: 'TypeScript' },
-    csvHelp: 'Una fila por elemento de la lista. Los objetos de dentro se reparten en columnas y las listas quedan como JSON.',
-    convertError: 'No se ha podido convertir. Comprueba la conexión y vuelve a intentarlo.',
-    sample: '{"tienda":"Librería Central","abierta":true,"libros":[{"id":1,"titulo":"Cien años de soledad","autor":{"nombre":"Gabriel García Márquez","pais":"Colombia"},"precio":19.95,"etiquetas":["novela","clásico"]},{"id":2,"titulo":"La casa de los espíritus","autor":{"nombre":"Isabel Allende","pais":"Chile"},"precio":17.5,"etiquetas":["novela"],"oferta":true}],"direccion":null}',
-    sampleOther: '{"tienda":"Librería Central","abierta":false,"libros":[{"id":1,"titulo":"Cien años de soledad","autor":{"nombre":"Gabriel García Márquez","pais":"Colombia"},"precio":21.9,"etiquetas":["novela","clásico"]},{"id":2,"titulo":"La casa de los espíritus","autor":{"nombre":"Isabel Allende","pais":"Chile"},"precio":17.5,"etiquetas":["novela"]}],"direccion":"Calle Mayor, 1"}'
+    csvHelp:
+      'Una fila por elemento de la lista. Los objetos de dentro se reparten en columnas y las listas quedan como JSON.',
+    convertError:
+      'No se ha podido convertir. Comprueba la conexión y vuelve a intentarlo.',
+    sample:
+      '{"tienda":"Librería Central","abierta":true,"libros":[{"id":1,"titulo":"Cien años de soledad","autor":{"nombre":"Gabriel García Márquez","pais":"Colombia"},"precio":19.95,"etiquetas":["novela","clásico"]},{"id":2,"titulo":"La casa de los espíritus","autor":{"nombre":"Isabel Allende","pais":"Chile"},"precio":17.5,"etiquetas":["novela"],"oferta":true}],"direccion":null}',
+    sampleOther:
+      '{"tienda":"Librería Central","abierta":false,"libros":[{"id":1,"titulo":"Cien años de soledad","autor":{"nombre":"Gabriel García Márquez","pais":"Colombia"},"precio":21.9,"etiquetas":["novela","clásico"]},{"id":2,"titulo":"La casa de los espíritus","autor":{"nombre":"Isabel Allende","pais":"Chile"},"precio":17.5,"etiquetas":["novela"]}],"direccion":"Calle Mayor, 1"}'
   },
   csv: {
     input: 'Datos en CSV o TSV',
     delimiter: 'Separador',
     auto: (name: string) => `Automático (${name})`,
-    delimiters: { ',': 'coma', ';': 'punto y coma', '\t': 'tabulador', '|': 'barra' } satisfies Record<Delimiter_t, string>,
+    delimiters: {
+      ',': 'coma',
+      ';': 'punto y coma',
+      '\t': 'tabulador',
+      '|': 'barra'
+    } satisfies Record<Delimiter_t, string>,
     header: 'La primera fila son los nombres de las columnas',
     column: (n: number) => `Columna ${n}`,
     empty: 'Pega unos datos o abre un archivo para empezar.',
@@ -139,23 +163,37 @@ const es = {
     cleaned: (rows: number, columns: number, cells: number) => {
       const parts = [
         rows ? `${rows} ${rows === 1 ? 'fila quitada' : 'filas quitadas'}` : '',
-        columns ? `${columns} ${columns === 1 ? 'columna quitada' : 'columnas quitadas'}` : '',
-        cells ? `${cells} ${cells === 1 ? 'celda cambiada' : 'celdas cambiadas'}` : ''
+        columns
+          ? `${columns} ${columns === 1 ? 'columna quitada' : 'columnas quitadas'}`
+          : '',
+        cells
+          ? `${cells} ${cells === 1 ? 'celda cambiada' : 'celdas cambiadas'}`
+          : ''
       ].filter(Boolean);
-      return parts.length ? `${parts.join(' y ')}.` : 'No había nada que limpiar.';
+      return parts.length
+        ? `${parts.join(' y ')}.`
+        : 'No había nada que limpiar.';
     },
     undo: 'Deshacer',
     undone: 'Deshecho.',
     search: 'Buscar en la tabla',
     rows: (shown: number, total: number) =>
-      shown === total ? `${total} ${total === 1 ? 'fila' : 'filas'}` : `${shown} de ${total} filas`,
+      shown === total
+        ? `${total} ${total === 1 ? 'fila' : 'filas'}`
+        : `${shown} de ${total} filas`,
     sortBy: 'Ordenar por',
     previous: 'Anterior',
     next: 'Siguiente',
     page: (page: number, pages: number) => `Página ${page} de ${pages}`,
     name: 'Columna',
     type: 'Tipo',
-    types: { number: 'Número', date: 'Fecha', boolean: 'Sí o no', text: 'Texto', empty: 'Vacía' } satisfies Record<ColumnType_t, string>,
+    types: {
+      number: 'Número',
+      date: 'Fecha',
+      boolean: 'Sí o no',
+      text: 'Texto',
+      empty: 'Vacía'
+    } satisfies Record<ColumnType_t, string>,
     filled: 'Con datos',
     unique: 'Distintos',
     min: 'Mínimo',
@@ -163,18 +201,38 @@ const es = {
     mean: 'Media',
     sum: 'Suma',
     kind: 'Tipo de gráfico',
-    kinds: { bar: 'Barras', line: 'Líneas', pie: 'Sectores', scatter: 'Dispersión', histogram: 'Histograma' } satisfies Record<ChartKind_t, string>,
-    axisX: { group: 'Agrupar por', value: 'Columna', scatter: 'Eje horizontal' },
+    kinds: {
+      bar: 'Barras',
+      line: 'Líneas',
+      pie: 'Sectores',
+      scatter: 'Dispersión',
+      histogram: 'Histograma'
+    } satisfies Record<ChartKind_t, string>,
+    axisX: {
+      group: 'Agrupar por',
+      value: 'Columna',
+      scatter: 'Eje horizontal'
+    },
     axisY: { value: 'Valor', scatter: 'Eje vertical' },
     aggregate: 'Cálculo',
-    aggregates: { count: 'Contar filas', sum: 'Suma', mean: 'Media', min: 'Mínimo', max: 'Máximo' } satisfies Record<Aggregate_t, string>,
+    aggregates: {
+      count: 'Contar filas',
+      sum: 'Suma',
+      mean: 'Media',
+      min: 'Mínimo',
+      max: 'Máximo'
+    } satisfies Record<Aggregate_t, string>,
     count: 'Filas',
     other: 'Otros',
     blank: '(vacío)',
-    noNumbers: 'Este gráfico necesita una columna de números, y no hay ninguna.',
-    hidden: (n: number) => `No caben todos: faltan ${n}. Filtra los datos en la tabla para verlos.`,
-    filtered: 'El gráfico usa solo las filas que coinciden con la búsqueda de la tabla.',
-    chartError: 'No se ha podido cargar el gráfico. Comprueba la conexión y vuelve a intentarlo.',
+    noNumbers:
+      'Este gráfico necesita una columna de números, y no hay ninguna.',
+    hidden: (n: number) =>
+      `No caben todos: faltan ${n}. Filtra los datos en la tabla para verlos.`,
+    filtered:
+      'El gráfico usa solo las filas que coinciden con la búsqueda de la tabla.',
+    chartError:
+      'No se ha podido cargar el gráfico. Comprueba la conexión y vuelve a intentarlo.',
     chartLabel: 'Gráfico de los datos',
     export: 'Descargar los datos',
     exportHelp: 'Con la limpieza, el orden y la búsqueda que hayas aplicado.',
@@ -208,7 +266,8 @@ const es = {
     },
     text: 'Texto de prueba',
     replace: 'Sustituir por',
-    replaceHelp: 'Usa $1 o $<nombre> para los grupos y $& para toda la coincidencia.',
+    replaceHelp:
+      'Usa $1 o $<nombre> para los grupos y $& para toda la coincidencia.',
     replaced: 'Texto sustituido',
     matches: 'Coincidencias',
     preview: 'Texto con las coincidencias marcadas',
@@ -217,8 +276,10 @@ const es = {
     count: (n: number) => (n === 1 ? '1 coincidencia' : `${n} coincidencias`),
     first: (n: number) => `Se enseñan las ${n} primeras.`,
     invalid: (message: string) => `La expresión no es válida: ${message}`,
-    timeout: 'La expresión tarda demasiado con este texto y se ha parado. Suele pasar con repeticiones dentro de otras, como (a+)+.',
-    failed: 'No se ha podido probar la expresión. Comprueba la conexión y recarga la página.',
+    timeout:
+      'La expresión tarda demasiado con este texto y se ha parado. Suele pasar con repeticiones dentro de otras, como (a+)+.',
+    failed:
+      'No se ha podido probar la expresión. Comprueba la conexión y recarga la página.',
     position: 'Posición',
     match: 'Coincidencia',
     groups: 'Grupos',
@@ -226,7 +287,10 @@ const es = {
     blank: '(vacía)',
     cheatsheet: 'Chuleta',
     cheats: [
-      ['\\d \\w \\s', 'Una cifra; una letra sin tilde, cifra o guion bajo; un espacio'],
+      [
+        '\\d \\w \\s',
+        'Una cifra; una letra sin tilde, cifra o guion bajo; un espacio'
+      ],
       ['[abc] [^abc]', 'Uno de esos caracteres; cualquiera menos esos'],
       ['a* a+ a?', 'Cero o más; uno o más; cero o uno'],
       ['a{2,4}', 'Entre dos y cuatro veces'],
@@ -240,7 +304,8 @@ const es = {
     ],
     samplePattern: '(?<dia>\\d{1,2})/(?<mes>\\d{1,2})/(?<año>\\d{4})',
     sampleReplacement: '$<año>-$<mes>-$<dia>',
-    sampleText: 'La charla es el 14/11/2026 y el taller, el 5/12/2026.\nLas entradas salen a la venta el 01/10/2026.'
+    sampleText:
+      'La charla es el 14/11/2026 y el taller, el 5/12/2026.\nLas entradas salen a la venta el 01/10/2026.'
   },
   jwt: {
     input: 'Token JWT',
@@ -264,7 +329,8 @@ const es = {
       active: 'En vigor',
       endless: 'Sin fecha de caducidad'
     } satisfies Record<JwtStatus_t, string>,
-    statusHelp: 'Según las fechas del token y el reloj de tu dispositivo. No dice nada de la firma.',
+    statusHelp:
+      'Según las fechas del token y el reloj de tu dispositivo. No dice nada de la firma.',
     errors: {
       parts: 'Un JWT tiene tres partes separadas por puntos.',
       encrypted: 'Es un token cifrado (JWE): sin la clave no se puede leer.',
@@ -284,14 +350,21 @@ const es = {
     none: 'El token no va firmado (alg: none): cualquiera puede haberlo escrito.',
     unknown: 'Este algoritmo no se puede comprobar en el navegador.',
     sampleKey: 'clave-de-ejemplo',
-    sample: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFkYSBMb3ZlbGFjZSIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMDgyNzU4NDAwfQ.h0KwlMsj-P27TsFTK7HQ-sqCTL5WpmdN7X_viEBOs_M'
+    sample:
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFkYSBMb3ZlbGFjZSIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMDgyNzU4NDAwfQ.h0KwlMsj-P27TsFTK7HQ-sqCTL5WpmdN7X_viEBOs_M'
   },
   image: {
     code: 'Código',
     language: 'Lenguaje',
     plain: 'Sin colores',
     theme: 'Tema',
-    themes: { dark: 'Oscuro', light: 'Claro', dracula: 'Dracula', nord: 'Nord', monokai: 'Monokai' } satisfies Record<ThemeKey_t, string>,
+    themes: {
+      dark: 'Oscuro',
+      light: 'Claro',
+      dracula: 'Dracula',
+      nord: 'Nord',
+      monokai: 'Monokai'
+    } satisfies Record<ThemeKey_t, string>,
     backdrop: 'Fondo',
     backdrops: {
       sand: 'Arena',
@@ -303,7 +376,12 @@ const es = {
       none: 'Transparente'
     } satisfies Record<Backdrop_t, string>,
     padding: 'Margen',
-    paddings: { none: 'Ninguno', small: 'Pequeño', medium: 'Medio', large: 'Grande' },
+    paddings: {
+      none: 'Ninguno',
+      small: 'Pequeño',
+      medium: 'Medio',
+      large: 'Grande'
+    },
     title: 'Título',
     titleHelp: 'Opcional, como el nombre del archivo.',
     window: 'Barra de ventana',
@@ -311,13 +389,19 @@ const es = {
     shadow: 'Sombra',
     color: 'Color del fondo',
     numbers: 'Números de línea',
-    numberings: { none: 'Sin números', one: 'Desde el 1', real: 'Los del código' },
+    numberings: {
+      none: 'Sin números',
+      one: 'Desde el 1',
+      real: 'Los del código'
+    },
     width: 'Ancho',
     auto: 'Automático',
     columns: (n: number) => `${n} caracteres`,
     selectHelp: 'Selecciona unas líneas para capturar solo esas.',
     capturing: (from: number, to: number) =>
-      from === to ? `Se captura solo la línea ${from}.` : `Se capturan solo las líneas ${from} a ${to}.`,
+      from === to
+        ? `Se captura solo la línea ${from}.`
+        : `Se capturan solo las líneas ${from} a ${to}.`,
     scale: 'Resolución',
     preview: 'Vista previa',
     size: (w: number, h: number) => `${w} × ${h} px`,
@@ -327,7 +411,8 @@ const es = {
     copied: 'Copiada',
     copyError: 'No se pudo copiar',
     empty: 'Escribe o pega código para crear la imagen.',
-    tooBig: 'La imagen sería demasiado grande. Baja la resolución o quita código.',
+    tooBig:
+      'La imagen sería demasiado grande. Baja la resolución o quita código.',
     fileName: 'codigo',
     sampleTitle: 'saludo.ts',
     sample: `interface Persona {
@@ -385,7 +470,8 @@ const en: CodeUi_t = {
     open: 'Open file',
     clear: 'Clear',
     download: 'Download',
-    big: (millions) => `The text has ${millions} million characters, so it is not shown here, but all of it is being used.`,
+    big: (millions) =>
+      `The text has ${millions} million characters, so it is not shown here, but all of it is being used.`,
     cut: 'Only the beginning is shown. Copying or downloading it includes everything.',
     fileErrors: {
       tooLarge: 'The file is over 100 MB. Try a smaller one.',
@@ -394,7 +480,12 @@ const en: CodeUi_t = {
   },
   json: {
     view: 'What to do',
-    views: { format: 'Format', tree: 'Explore', compare: 'Compare', convert: 'Convert' },
+    views: {
+      format: 'Format',
+      tree: 'Explore',
+      compare: 'Compare',
+      convert: 'Convert'
+    },
     input: 'JSON',
     output: 'Result',
     indent: 'Indentation',
@@ -402,11 +493,14 @@ const en: CodeUi_t = {
     sort: 'Sort the keys alphabetically',
     valid: (keys, values, depth) =>
       `Valid JSON: ${keys} ${keys === 1 ? 'key' : 'keys'}, ${values} ${values === 1 ? 'value' : 'values'} and ${depth} ${depth === 1 ? 'level' : 'levels'}.`,
-    duplicates: (paths) => `Some keys are repeated, and most programs keep only the last one: ${paths}`,
-    errorAt: (message, line, column) => `Line ${line}, column ${column}: ${message}`,
+    duplicates: (paths) =>
+      `Some keys are repeated, and most programs keep only the last one: ${paths}`,
+    errorAt: (message, line, column) =>
+      `Line ${line}, column ${column}: ${message}`,
     errors: {
       end: 'the JSON ends too early. Something is not closed.',
-      unexpected: 'this does not belong here. A value or a closing bracket was expected.',
+      unexpected:
+        'this does not belong here. A value or a closing bracket was expected.',
       quotes: 'keys and strings need double quotes.',
       comment: 'JSON does not allow comments.',
       trailingComma: 'there is an extra comma before the closing bracket.',
@@ -419,7 +513,8 @@ const en: CodeUi_t = {
       deep: 'there are too many nested levels.'
     },
     query: 'Search by path',
-    queryHelp: 'For example: $.books[0].author, $.books[*].title or ..title, which looks at every level.',
+    queryHelp:
+      'For example: $.books[0].author, $.books[*].title or ..title, which looks at every level.',
     queryError: 'The path is not written correctly.',
     found: (n) => (n === 1 ? '1 result' : `${n} results`),
     tree: 'Tree',
@@ -433,8 +528,10 @@ const en: CodeUi_t = {
     other: 'JSON to compare with',
     changes: 'Differences',
     same: 'Both have the same content.',
-    summary: (added, removed, changed) => `${added} added, ${removed} removed and ${changed} changed.`,
-    compareHelp: 'It compares the content: spaces and key order do not count. Lists are compared position by position.',
+    summary: (added, removed, changed) =>
+      `${added} added, ${removed} removed and ${changed} changed.`,
+    compareHelp:
+      'It compares the content: spaces and key order do not count. Lists are compared position by position.',
     kinds: { added: 'Added', removed: 'Removed', changed: 'Changed' },
     path: 'Path',
     before: 'Before',
@@ -442,10 +539,14 @@ const en: CodeUi_t = {
     change: 'Change',
     target: 'Convert to',
     targets: { yaml: 'YAML', csv: 'CSV', typescript: 'TypeScript' },
-    csvHelp: 'One row per item in the list. Nested objects become columns and nested lists stay as JSON.',
-    convertError: 'It could not be converted. Check your connection and try again.',
-    sample: '{"store":"Central Bookshop","open":true,"books":[{"id":1,"title":"One Hundred Years of Solitude","author":{"name":"Gabriel García Márquez","country":"Colombia"},"price":19.95,"tags":["novel","classic"]},{"id":2,"title":"The House of the Spirits","author":{"name":"Isabel Allende","country":"Chile"},"price":17.5,"tags":["novel"],"onSale":true}],"address":null}',
-    sampleOther: '{"store":"Central Bookshop","open":false,"books":[{"id":1,"title":"One Hundred Years of Solitude","author":{"name":"Gabriel García Márquez","country":"Colombia"},"price":21.9,"tags":["novel","classic"]},{"id":2,"title":"The House of the Spirits","author":{"name":"Isabel Allende","country":"Chile"},"price":17.5,"tags":["novel"]}],"address":"1 Main Street"}'
+    csvHelp:
+      'One row per item in the list. Nested objects become columns and nested lists stay as JSON.',
+    convertError:
+      'It could not be converted. Check your connection and try again.',
+    sample:
+      '{"store":"Central Bookshop","open":true,"books":[{"id":1,"title":"One Hundred Years of Solitude","author":{"name":"Gabriel García Márquez","country":"Colombia"},"price":19.95,"tags":["novel","classic"]},{"id":2,"title":"The House of the Spirits","author":{"name":"Isabel Allende","country":"Chile"},"price":17.5,"tags":["novel"],"onSale":true}],"address":null}',
+    sampleOther:
+      '{"store":"Central Bookshop","open":false,"books":[{"id":1,"title":"One Hundred Years of Solitude","author":{"name":"Gabriel García Márquez","country":"Colombia"},"price":21.9,"tags":["novel","classic"]},{"id":2,"title":"The House of the Spirits","author":{"name":"Isabel Allende","country":"Chile"},"price":17.5,"tags":["novel"]}],"address":"1 Main Street"}'
   },
   csv: {
     input: 'CSV or TSV data',
@@ -466,23 +567,35 @@ const en: CodeUi_t = {
     cleaned: (rows, columns, cells) => {
       const parts = [
         rows ? `${rows} ${rows === 1 ? 'row' : 'rows'} removed` : '',
-        columns ? `${columns} ${columns === 1 ? 'column' : 'columns'} removed` : '',
+        columns
+          ? `${columns} ${columns === 1 ? 'column' : 'columns'} removed`
+          : '',
         cells ? `${cells} ${cells === 1 ? 'cell' : 'cells'} changed` : ''
       ].filter(Boolean);
-      return parts.length ? `${parts.join(' and ')}.` : 'There was nothing to clean.';
+      return parts.length
+        ? `${parts.join(' and ')}.`
+        : 'There was nothing to clean.';
     },
     undo: 'Undo',
     undone: 'Undone.',
     search: 'Search the table',
     rows: (shown, total) =>
-      shown === total ? `${total} ${total === 1 ? 'row' : 'rows'}` : `${shown} of ${total} rows`,
+      shown === total
+        ? `${total} ${total === 1 ? 'row' : 'rows'}`
+        : `${shown} of ${total} rows`,
     sortBy: 'Sort by',
     previous: 'Previous',
     next: 'Next',
     page: (page, pages) => `Page ${page} of ${pages}`,
     name: 'Column',
     type: 'Type',
-    types: { number: 'Number', date: 'Date', boolean: 'Yes or no', text: 'Text', empty: 'Empty' },
+    types: {
+      number: 'Number',
+      date: 'Date',
+      boolean: 'Yes or no',
+      text: 'Text',
+      empty: 'Empty'
+    },
     filled: 'With data',
     unique: 'Unique',
     min: 'Minimum',
@@ -490,18 +603,32 @@ const en: CodeUi_t = {
     mean: 'Average',
     sum: 'Sum',
     kind: 'Chart type',
-    kinds: { bar: 'Bars', line: 'Lines', pie: 'Pie', scatter: 'Scatter', histogram: 'Histogram' },
+    kinds: {
+      bar: 'Bars',
+      line: 'Lines',
+      pie: 'Pie',
+      scatter: 'Scatter',
+      histogram: 'Histogram'
+    },
     axisX: { group: 'Group by', value: 'Column', scatter: 'Horizontal axis' },
     axisY: { value: 'Value', scatter: 'Vertical axis' },
     aggregate: 'Calculation',
-    aggregates: { count: 'Count rows', sum: 'Sum', mean: 'Average', min: 'Minimum', max: 'Maximum' },
+    aggregates: {
+      count: 'Count rows',
+      sum: 'Sum',
+      mean: 'Average',
+      min: 'Minimum',
+      max: 'Maximum'
+    },
     count: 'Rows',
     other: 'Other',
     blank: '(empty)',
     noNumbers: 'This chart needs a column of numbers, and there is none.',
-    hidden: (n) => `Not everything fits: ${n} left out. Filter the data in the table to see them.`,
+    hidden: (n) =>
+      `Not everything fits: ${n} left out. Filter the data in the table to see them.`,
     filtered: 'The chart only uses the rows that match the table search.',
-    chartError: 'The chart could not be loaded. Check your connection and try again.',
+    chartError:
+      'The chart could not be loaded. Check your connection and try again.',
     chartLabel: 'Chart of the data',
     export: 'Download the data',
     exportHelp: 'With the cleaning, sorting and search you have applied.',
@@ -544,8 +671,10 @@ const en: CodeUi_t = {
     count: (n) => (n === 1 ? '1 match' : `${n} matches`),
     first: (n) => `The first ${n} are shown.`,
     invalid: (message) => `The expression is not valid: ${message}`,
-    timeout: 'The expression takes too long on this text and was stopped. It usually happens with nested repetitions, such as (a+)+.',
-    failed: 'The expression could not be tested. Check your connection and reload the page.',
+    timeout:
+      'The expression takes too long on this text and was stopped. It usually happens with nested repetitions, such as (a+)+.',
+    failed:
+      'The expression could not be tested. Check your connection and reload the page.',
     position: 'Position',
     match: 'Match',
     groups: 'Groups',
@@ -553,7 +682,10 @@ const en: CodeUi_t = {
     blank: '(empty)',
     cheatsheet: 'Cheat sheet',
     cheats: [
-      ['\\d \\w \\s', 'A digit; an unaccented letter, digit or underscore; a space'],
+      [
+        '\\d \\w \\s',
+        'A digit; an unaccented letter, digit or underscore; a space'
+      ],
       ['[abc] [^abc]', 'One of those characters; any other character'],
       ['a* a+ a?', 'Zero or more; one or more; zero or one'],
       ['a{2,4}', 'Between two and four times'],
@@ -567,7 +699,8 @@ const en: CodeUi_t = {
     ],
     samplePattern: '(?<day>\\d{1,2})/(?<month>\\d{1,2})/(?<year>\\d{4})',
     sampleReplacement: '$<year>-$<month>-$<day>',
-    sampleText: 'The talk is on 14/11/2026 and the workshop on 5/12/2026.\nTickets go on sale on 01/10/2026.'
+    sampleText:
+      'The talk is on 14/11/2026 and the workshop on 5/12/2026.\nTickets go on sale on 01/10/2026.'
   },
   jwt: {
     input: 'JWT token',
@@ -591,10 +724,12 @@ const en: CodeUi_t = {
       active: 'In force',
       endless: 'No expiry date'
     },
-    statusHelp: 'Based on the token dates and your device clock. It says nothing about the signature.',
+    statusHelp:
+      'Based on the token dates and your device clock. It says nothing about the signature.',
     errors: {
       parts: 'A JWT has three parts separated by dots.',
-      encrypted: 'This is an encrypted token (JWE): it cannot be read without the key.',
+      encrypted:
+        'This is an encrypted token (JWE): it cannot be read without the key.',
       base64: 'This part is not valid Base64URL:',
       json: 'This part does not contain a JSON object:'
     },
@@ -611,14 +746,21 @@ const en: CodeUi_t = {
     none: 'The token is not signed (alg: none): anyone could have written it.',
     unknown: 'This algorithm cannot be checked in the browser.',
     sampleKey: 'example-secret',
-    sample: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFkYSBMb3ZlbGFjZSIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMDgyNzU4NDAwfQ.KIVtKW7RMDc7R0mUzXOjWNtqEdTCAsuKHd4RX9bRlNY'
+    sample:
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFkYSBMb3ZlbGFjZSIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoyMDgyNzU4NDAwfQ.KIVtKW7RMDc7R0mUzXOjWNtqEdTCAsuKHd4RX9bRlNY'
   },
   image: {
     code: 'Code',
     language: 'Language',
     plain: 'No colors',
     theme: 'Theme',
-    themes: { dark: 'Dark', light: 'Light', dracula: 'Dracula', nord: 'Nord', monokai: 'Monokai' },
+    themes: {
+      dark: 'Dark',
+      light: 'Light',
+      dracula: 'Dracula',
+      nord: 'Nord',
+      monokai: 'Monokai'
+    },
     backdrop: 'Background',
     backdrops: {
       sand: 'Sand',
@@ -630,7 +772,12 @@ const en: CodeUi_t = {
       none: 'Transparent'
     },
     padding: 'Padding',
-    paddings: { none: 'None', small: 'Small', medium: 'Medium', large: 'Large' },
+    paddings: {
+      none: 'None',
+      small: 'Small',
+      medium: 'Medium',
+      large: 'Large'
+    },
     title: 'Title',
     titleHelp: 'Optional, such as the file name.',
     window: 'Window bar',
@@ -644,7 +791,9 @@ const en: CodeUi_t = {
     columns: (n) => `${n} characters`,
     selectHelp: 'Select some lines to capture only those.',
     capturing: (from, to) =>
-      from === to ? `Capturing only line ${from}.` : `Capturing only lines ${from} to ${to}.`,
+      from === to
+        ? `Capturing only line ${from}.`
+        : `Capturing only lines ${from} to ${to}.`,
     scale: 'Resolution',
     preview: 'Preview',
     size: (w, h) => `${w} × ${h} px`,
@@ -654,7 +803,8 @@ const en: CodeUi_t = {
     copied: 'Copied',
     copyError: 'Could not copy',
     empty: 'Type or paste code to create the image.',
-    tooBig: 'The image would be too large. Lower the resolution or remove some code.',
+    tooBig:
+      'The image would be too large. Lower the resolution or remove some code.',
     fileName: 'code',
     sampleTitle: 'greeting.ts',
     sample: `interface Person {

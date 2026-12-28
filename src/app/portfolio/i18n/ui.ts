@@ -210,7 +210,8 @@ const es = {
     home: 'Ir al inicio',
     linksTitle: 'Quizá buscabas',
     links: {
-      projects: 'Trabajos académicos premiados, investigación y proyectos personales.',
+      projects:
+        'Trabajos académicos premiados, investigación y proyectos personales.',
       blog: 'Artículos sobre IA, seguridad y desarrollo.',
       cv: 'Experiencia, formación y habilidades.'
     }

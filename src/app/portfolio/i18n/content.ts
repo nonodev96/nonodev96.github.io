@@ -1,5 +1,5 @@
-import * as en from '@app/portfolio/portfolio.data.en';
 import * as es from '@app/portfolio/portfolio.data';
+import * as en from '@app/portfolio/portfolio.data.en';
 import type { Lang_t } from './lang';
 
 export type Content_t = typeof es;

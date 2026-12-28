@@ -1,8 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
+  DestroyRef,
   effect,
   inject,
   signal
@@ -14,8 +14,8 @@ import { CODE_UI } from '../code.i18n';
 import { codeSection } from '../shared/code-section';
 import { TextResultComponent } from '../shared/text-result.component';
 import { TextSourceComponent } from '../shared/text-source.component';
-import { RegexRunner } from './regex-runner';
 import type { RegexResult_t } from './regex.types';
+import { RegexRunner } from './regex-runner';
 
 type Outcome_t = RegexResult_t | 'timeout' | 'failed' | null;
 
@@ -141,7 +141,10 @@ export class RegexPage {
   readonly replacement = signal(this.ui().sampleReplacement);
 
   /** El resultado y el texto con el que se ha hecho, que ya puede ser otro. */
-  private readonly outcome = signal<{ result: Outcome_t; text: string }>({ result: null, text: '' });
+  private readonly outcome = signal<{ result: Outcome_t; text: string }>({
+    result: null,
+    text: ''
+  });
   private readonly result = computed(() => {
     const { result } = this.outcome();
     return typeof result === 'string' ? null : result;
@@ -172,13 +175,21 @@ export class RegexPage {
   /** El texto a trozos, los que coinciden y los que no. */
   readonly pieces = computed(() => {
     const matches = this.result()?.matches ?? [];
-    const text = (this.result() ? this.outcome().text : this.text()).slice(0, MAX_PREVIEW);
+    const text = (this.result() ? this.outcome().text : this.text()).slice(
+      0,
+      MAX_PREVIEW
+    );
     const pieces: { text: string; match: boolean; odd: boolean }[] = [];
     let at = 0;
     matches.forEach(({ start, end }, i) => {
       if (start > text.length) return;
-      if (start > at) pieces.push({ text: text.slice(at, start), match: false, odd: false });
-      pieces.push({ text: text.slice(start, end), match: true, odd: i % 2 === 1 });
+      if (start > at)
+        pieces.push({ text: text.slice(at, start), match: false, odd: false });
+      pieces.push({
+        text: text.slice(start, end),
+        match: true,
+        odd: i % 2 === 1
+      });
       at = end;
     });
     pieces.push({ text: text.slice(at), match: false, odd: false });
@@ -208,7 +219,9 @@ export class RegexPage {
 
   toggle(flag: string): void {
     this.flags.update((flags) =>
-      this.allFlags.filter((item) => (item === flag) !== flags.includes(item)).join('')
+      this.allFlags
+        .filter((item) => (item === flag) !== flags.includes(item))
+        .join('')
     );
   }
 }

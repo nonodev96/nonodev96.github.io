@@ -94,7 +94,11 @@ const es = {
     text: 'Enlace o texto',
     ssid: 'Nombre de la red (SSID)',
     security: 'Seguridad',
-    securities: { WPA: 'WPA / WPA2 / WPA3', WEP: 'WEP', nopass: 'Sin contraseña' },
+    securities: {
+      WPA: 'WPA / WPA2 / WPA3',
+      WEP: 'WEP',
+      nopass: 'Sin contraseña'
+    },
     password: 'Contraseña',
     hidden: 'La red está oculta',
     ecc: 'Corrección de errores',
@@ -104,16 +108,20 @@ const es = {
       Q: 'Alta (25 %)',
       H: 'Máxima (30 %)'
     },
-    eccHelp: 'Cuanto más alta, más se puede tapar o dañar el código sin que deje de leerse.',
+    eccHelp:
+      'Cuanto más alta, más se puede tapar o dañar el código sin que deje de leerse.',
     dark: 'Color del código',
     light: 'Color del fondo',
     download: 'Descargar',
     alt: 'Código QR generado',
     empty: 'Escribe algo para generar el código.',
     emptyWifi: 'Escribe el nombre de la red para generar el código.',
-    tooLong: 'El contenido es demasiado largo para un código QR. Acórtalo o baja la corrección de errores.',
-    lowContrast: 'Hay poco contraste entre los colores: algunos lectores no podrán leerlo.',
-    inverted: 'El código es más claro que el fondo: algunos lectores no podrán leerlo.'
+    tooLong:
+      'El contenido es demasiado largo para un código QR. Acórtalo o baja la corrección de errores.',
+    lowContrast:
+      'Hay poco contraste entre los colores: algunos lectores no podrán leerlo.',
+    inverted:
+      'El código es más claro que el fondo: algunos lectores no podrán leerlo.'
   },
   password: {
     result: 'Contraseña',
@@ -199,10 +207,13 @@ const es = {
     moreLink: 'Abrir CyberChef',
     sample: '¡Hola, mundo!',
     error: {
-      encode: 'El texto contiene caracteres que no se pueden representar con este algoritmo.',
-      decode: 'La entrada no es válida para este algoritmo o no contiene texto UTF-8.',
+      encode:
+        'El texto contiene caracteres que no se pueden representar con este algoritmo.',
+      decode:
+        'La entrada no es válida para este algoritmo o no contiene texto UTF-8.',
       key: 'Escribe una clave. En Vigenère debe tener alguna letra de la A a la Z.',
-      tooLong: 'El texto es demasiado largo para Base58: el máximo es de unos 5000 caracteres.'
+      tooLong:
+        'El texto es demasiado largo para Base58: el máximo es de unos 5000 caracteres.'
     }
   },
   share: {
@@ -210,11 +221,13 @@ const es = {
     modes: { qr: 'Solo QR', peerjs: 'PeerJS' },
     modeHelp: {
       qr: 'Sin ningún servidor: cada dispositivo escanea el código del otro. Los dos tienen que estar en la misma red y el primero necesita cámara.',
-      peerjs: 'Basta con escanear o escribir un código. Para encontrarse, los dispositivos usan el servidor público de PeerJS y uno de Google, que ven tu dirección IP pero no los archivos.'
+      peerjs:
+        'Basta con escanear o escribir un código. Para encontrarse, los dispositivos usan el servidor público de PeerJS y uno de Google, que ven tu dirección IP pero no los archivos.'
     },
     first: 'En el primer dispositivo',
     second: 'En el segundo',
-    offerHelp: 'Muestra un código QR y, después, escanea la respuesta del otro.',
+    offerHelp:
+      'Muestra un código QR y, después, escanea la respuesta del otro.',
     offer: 'Mostrar mi código',
     scanHelp: 'Escanea ese código con la cámara del móvil o desde aquí.',
     scan: 'Escanear un código',
@@ -224,19 +237,24 @@ const es = {
     join: 'Entrar',
     scanTitle: 'Apunta al código del otro dispositivo',
     camera: 'Imagen de la cámara',
-    noCamera: 'No se puede usar la cámara. Da permiso al navegador o prueba el modo PeerJS.',
+    noCamera:
+      'No se puede usar la cámara. Da permiso al navegador o prueba el modo PeerJS.',
     qrAlt: 'Código QR para conectar el otro dispositivo',
     showTitle: '1. Escanéalo con el otro dispositivo',
-    showHelp: 'Sirve la cámara del móvil. Se abrirá esta página allí y te enseñará otro código.',
+    showHelp:
+      'Sirve la cámara del móvil. Se abrirá esta página allí y te enseñará otro código.',
     next: 'Escanear su respuesta',
     replyTitle: '2. Escanea su respuesta',
-    replyHelp: 'Apunta con esta cámara al código que ha aparecido en el otro dispositivo.',
+    replyHelp:
+      'Apunta con esta cámara al código que ha aparecido en el otro dispositivo.',
     backToCode: 'Volver a mi código',
     paste: '¿Sin cámara? Copia la respuesta y pégala aquí',
     answerTitle: 'Escanéalo con el primer dispositivo',
-    answerHelp: 'Pulsa en él «Escanear su respuesta» y apunta a este código. No cierres esta página.',
+    answerHelp:
+      'Pulsa en él «Escanear su respuesta» y apunta a este código. No cierres esta página.',
     roomTitle: 'Escanéalo con el otro dispositivo',
-    roomShowHelp: 'También puedes abrir allí esta herramienta, elegir PeerJS y escribir el código.',
+    roomShowHelp:
+      'También puedes abrir allí esta herramienta, elegir PeerJS y escribir el código.',
     busy: 'Conectando…',
     connected: 'Dispositivos conectados',
     disconnect: 'Desconectar',
@@ -245,16 +263,32 @@ const es = {
     choose: 'Elegir archivos',
     list: 'Archivos enviados y recibidos',
     save: 'Guardar',
-    sent: { queued: 'En espera', moving: 'Enviando…', done: 'Enviado', failed: 'No se ha enviado' },
-    received: { queued: 'En espera', moving: 'Recibiendo…', done: 'Recibido', failed: 'No ha llegado entero' },
+    sent: {
+      queued: 'En espera',
+      moving: 'Enviando…',
+      done: 'Enviado',
+      failed: 'No se ha enviado'
+    },
+    received: {
+      queued: 'En espera',
+      moving: 'Recibiendo…',
+      done: 'Recibido',
+      failed: 'No ha llegado entero'
+    },
     errors: {
-      local: 'No se han podido conectar. Comprueba que los dos están en la misma red; algunas, como las WiFi de invitados, no dejan que los dispositivos se vean. También puedes probar el modo PeerJS.',
+      local:
+        'No se han podido conectar. Comprueba que los dos están en la misma red; algunas, como las WiFi de invitados, no dejan que los dispositivos se vean. También puedes probar el modo PeerJS.',
       code: 'El código no es válido. Vuelve a empezar en los dos dispositivos.',
-      reply: 'Ese no es el código de respuesta. Escanea el que aparece en el otro dispositivo después de leer el tuyo.',
-      format: 'El código de una sala tiene ocho letras y números, como ABCD-2345.',
-      server: 'No se ha podido contactar con el servidor de PeerJS. Prueba más tarde o usa el modo «Solo QR».',
-      missing: 'No hay ninguna sala abierta con ese código. Crea otra en el primer dispositivo.',
-      direct: 'No se han podido conectar directamente: la red de alguno de los dos no lo permite. Prueba con los dos en la misma WiFi.',
+      reply:
+        'Ese no es el código de respuesta. Escanea el que aparece en el otro dispositivo después de leer el tuyo.',
+      format:
+        'El código de una sala tiene ocho letras y números, como ABCD-2345.',
+      server:
+        'No se ha podido contactar con el servidor de PeerJS. Prueba más tarde o usa el modo «Solo QR».',
+      missing:
+        'No hay ninguna sala abierta con ese código. Crea otra en el primer dispositivo.',
+      direct:
+        'No se han podido conectar directamente: la red de alguno de los dos no lo permite. Prueba con los dos en la misma WiFi.',
       lost: 'Se ha perdido la conexión con el otro dispositivo. Lo que ya ha llegado se puede guardar.'
     }
   }
@@ -354,16 +388,20 @@ const en: ToolsUi_t = {
       Q: 'High (25%)',
       H: 'Highest (30%)'
     },
-    eccHelp: 'The higher it is, the more of the code can be covered or damaged and still scan.',
+    eccHelp:
+      'The higher it is, the more of the code can be covered or damaged and still scan.',
     dark: 'Code color',
     light: 'Background color',
     download: 'Download',
     alt: 'Generated QR code',
     empty: 'Type something to generate the code.',
     emptyWifi: 'Type the network name to generate the code.',
-    tooLong: 'The content is too long for a QR code. Shorten it or lower the error correction.',
-    lowContrast: 'The colors have little contrast: some readers will not be able to scan it.',
-    inverted: 'The code is lighter than the background: some readers will not be able to scan it.'
+    tooLong:
+      'The content is too long for a QR code. Shorten it or lower the error correction.',
+    lowContrast:
+      'The colors have little contrast: some readers will not be able to scan it.',
+    inverted:
+      'The code is lighter than the background: some readers will not be able to scan it.'
   },
   password: {
     result: 'Password',
@@ -449,10 +487,13 @@ const en: ToolsUi_t = {
     moreLink: 'Open CyberChef',
     sample: 'Hello, world!',
     error: {
-      encode: 'The text contains characters that this algorithm cannot represent.',
-      decode: 'The input is not valid for this algorithm or does not contain UTF-8 text.',
+      encode:
+        'The text contains characters that this algorithm cannot represent.',
+      decode:
+        'The input is not valid for this algorithm or does not contain UTF-8 text.',
       key: 'Enter a key. For Vigenère it needs at least one letter from A to Z.',
-      tooLong: 'The text is too long for Base58: the maximum is about 5000 characters.'
+      tooLong:
+        'The text is too long for Base58: the maximum is about 5000 characters.'
     }
   },
   share: {
@@ -460,7 +501,8 @@ const en: ToolsUi_t = {
     modes: { qr: 'QR only', peerjs: 'PeerJS' },
     modeHelp: {
       qr: 'No server at all: each device scans the other one’s code. Both must be on the same network, and the first one needs a camera.',
-      peerjs: 'Scan or type a single code. To find each other, the devices use the public PeerJS server and one from Google, which see your IP address but not the files.'
+      peerjs:
+        'Scan or type a single code. To find each other, the devices use the public PeerJS server and one from Google, which see your IP address but not the files.'
     },
     first: 'On the first device',
     second: 'On the second one',
@@ -474,19 +516,24 @@ const en: ToolsUi_t = {
     join: 'Join',
     scanTitle: 'Point at the other device’s code',
     camera: 'Camera image',
-    noCamera: 'The camera is not available. Allow it in your browser or try PeerJS mode.',
+    noCamera:
+      'The camera is not available. Allow it in your browser or try PeerJS mode.',
     qrAlt: 'QR code to connect the other device',
     showTitle: '1. Scan it with the other device',
-    showHelp: 'The phone’s camera app works. This page will open there and show you another code.',
+    showHelp:
+      'The phone’s camera app works. This page will open there and show you another code.',
     next: 'Scan its reply',
     replyTitle: '2. Scan its reply',
-    replyHelp: 'Point this camera at the code that has appeared on the other device.',
+    replyHelp:
+      'Point this camera at the code that has appeared on the other device.',
     backToCode: 'Back to my code',
     paste: 'No camera? Copy the reply and paste it here',
     answerTitle: 'Scan it with the first device',
-    answerHelp: 'Press “Scan its reply” there and point it at this code. Keep this page open.',
+    answerHelp:
+      'Press “Scan its reply” there and point it at this code. Keep this page open.',
     roomTitle: 'Scan it with the other device',
-    roomShowHelp: 'You can also open this tool there, choose PeerJS and type the code.',
+    roomShowHelp:
+      'You can also open this tool there, choose PeerJS and type the code.',
     busy: 'Connecting…',
     connected: 'Devices connected',
     disconnect: 'Disconnect',
@@ -495,16 +542,31 @@ const en: ToolsUi_t = {
     choose: 'Choose files',
     list: 'Files sent and received',
     save: 'Save',
-    sent: { queued: 'Waiting', moving: 'Sending…', done: 'Sent', failed: 'Not sent' },
-    received: { queued: 'Waiting', moving: 'Receiving…', done: 'Received', failed: 'Did not arrive complete' },
+    sent: {
+      queued: 'Waiting',
+      moving: 'Sending…',
+      done: 'Sent',
+      failed: 'Not sent'
+    },
+    received: {
+      queued: 'Waiting',
+      moving: 'Receiving…',
+      done: 'Received',
+      failed: 'Did not arrive complete'
+    },
     errors: {
-      local: 'The devices could not connect. Check that both are on the same network; some, such as guest WiFi, keep devices from seeing each other. You can also try PeerJS mode.',
+      local:
+        'The devices could not connect. Check that both are on the same network; some, such as guest WiFi, keep devices from seeing each other. You can also try PeerJS mode.',
       code: 'The code is not valid. Start again on both devices.',
-      reply: 'That is not the reply code. Scan the one the other device shows after reading yours.',
+      reply:
+        'That is not the reply code. Scan the one the other device shows after reading yours.',
       format: 'A room code has eight letters and numbers, such as ABCD-2345.',
-      server: 'The PeerJS server could not be reached. Try again later or use “QR only” mode.',
-      missing: 'There is no open room with that code. Create another one on the first device.',
-      direct: 'The devices could not connect directly: one of their networks does not allow it. Try with both on the same WiFi.',
+      server:
+        'The PeerJS server could not be reached. Try again later or use “QR only” mode.',
+      missing:
+        'There is no open room with that code. Create another one on the first device.',
+      direct:
+        'The devices could not connect directly: one of their networks does not allow it. Try with both on the same WiFi.',
       lost: 'The connection to the other device was lost. You can still save what has arrived.'
     }
   }

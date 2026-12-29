@@ -9,6 +9,7 @@ import {
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 
+import { readRepo } from '../src/app/portfolio/pages/tools/code/repository/git-repo';
 import { expect, readImage, test } from './test';
 
 const PAGE = '/herramientas/code-studio/visualizador-git/';
@@ -204,7 +205,9 @@ test('visualizador de Git: los últimos commits de GitHub', async ({ page }) => 
       message: `Cambio ${sha}\n\nDetalle`,
       author: { name: 'Ana', date: `2026-03-0${9 - i}T10:00:00Z` }
     },
-    parents: sha === 'c3' ? [{}, {}] : [{}]
+    parents: { c3: ['b2', 'x'], b2: ['a1'], a1: [] }[sha]?.map((sha) => ({
+      sha
+    }))
   }));
   const seen: string[] = [];
   await page.route('https://api.github.com/**', (route) => {
@@ -251,6 +254,146 @@ test('visualizador de Git: los últimos commits de GitHub', async ({ page }) => 
   ]);
   // Las fusiones no gastan petición.
   expect(seen).not.toContain('/repos/ana/demo/commits/c3');
+});
+
+test('visualizador de Git: cuenta toda la historia de GitHub', async ({
+  page
+}) => {
+  const TOTAL = 130;
+  // Del más nuevo al más antiguo, uno al día. Ana firma con dos nombres.
+  const commits = Array.from({ length: TOTAL }, (_, i) => {
+    const date = new Date(Date.UTC(2026, 5, 30 - i, 12)).toISOString();
+    return {
+      sha: `c${TOTAL - i}`,
+      commit: {
+        message: `Cambio ${TOTAL - i}`,
+        author:
+          i % 10
+            ? { name: 'Ana', email: 'ana@example.com', date }
+            : { name: 'ana96', email: 'ana@example.com', date },
+        committer: { date }
+      },
+      parents: i < TOTAL - 1 ? [{ sha: `c${TOTAL - i - 1}` }] : []
+    };
+  });
+  let requests = 0;
+  await page.route('https://api.github.com/**', (route) => {
+    requests++;
+    const url = new URL(route.request().url());
+    const path = url.pathname.replace('/repos/ana/demo', '');
+    const headers: Record<string, string> = {
+      'access-control-allow-origin': '*',
+      'access-control-expose-headers': 'Link'
+    };
+    let json: unknown = {
+      files: [{ filename: 'src/a.ts', status: 'modified' }]
+    };
+    if (!path) json = { default_branch: 'main' };
+    else if (path.startsWith('/git/trees'))
+      json = {
+        tree: [
+          { path: 'src/a.ts', type: 'blob' },
+          { path: 'LEEME.md', type: 'blob' }
+        ]
+      };
+    else if (path === '/commits') {
+      const at = Number(url.searchParams.get('page')) - 1;
+      json = commits.slice(at * 100, at * 100 + 100);
+      if (!at)
+        headers['link'] =
+          '<https://api.github.com/x?per_page=100&page=2>; rel="next", <https://api.github.com/x?per_page=100&page=2>; rel="last"';
+    }
+    return route.fulfill({ headers, json });
+  });
+  await page.goto(PAGE);
+  await page
+    .getByLabel('Dirección del repositorio')
+    .fill('https://github.com/ana/demo');
+  await page.getByRole('button', { name: 'Ver repositorio' }).click();
+  await expect(fact(page, 'Commits')).toHaveText('130');
+  await expect(fact(page, 'Primer commit')).toHaveText('21 feb 2026');
+  await expect(fact(page, 'Último commit')).toHaveText('30 jun 2026');
+  await expect(fact(page, 'Autores')).toHaveText('1');
+  await expect(list(page, 'Autores')).toHaveText([/Ana\s*130/]);
+  await expect(
+    page.getByRole('img', { name: '130 commits en 2026' })
+  ).toBeVisible();
+  // Los archivos solo se piden de los últimos, y se dice.
+  await expect(list(page, 'Archivos más cambiados')).toHaveText([
+    /src\/a\.ts\s*40/
+  ]);
+  await expect(page.getByText('Solo con los últimos 40 commits')).toHaveCount(
+    2
+  );
+  // Caben en las 60 por hora que hay sin token.
+  expect(requests).toBeLessThan(50);
+});
+
+test('visualizador de Git: al juntar ramas quedan los archivos que hay', async ({
+  page
+}, info) => {
+  const folder = info.outputPath('ramas');
+  createRepo(folder);
+  let hour = 0;
+  const git = (...args: string[]) => {
+    const date = `2026-04-01T${String(hour++).padStart(2, '0')}:00:00Z`;
+    return execFileSync('git', ['-C', folder, ...args], {
+      env: {
+        ...process.env,
+        GIT_CONFIG_GLOBAL: '/dev/null',
+        GIT_CONFIG_SYSTEM: '/dev/null',
+        GIT_AUTHOR_NAME: 'Bea',
+        GIT_AUTHOR_EMAIL: 'bea@example.com',
+        GIT_COMMITTER_NAME: 'Bea',
+        GIT_COMMITTER_EMAIL: 'bea@example.com',
+        GIT_AUTHOR_DATE: date,
+        GIT_COMMITTER_DATE: date
+      },
+      stdio: 'pipe'
+    }).toString();
+  };
+  // Una rama borra lo que la otra cambia después, y al juntarlas se borra.
+  git('switch', '-q', '-c', 'borra');
+  git('rm', '-q', 'LEEME.md');
+  git('commit', '-q', '-m', 'Quita');
+  git('switch', '-q', 'main');
+  writeFileSync(join(folder, 'LEEME.md'), '# Otra\n');
+  git('commit', '-q', '-a', '-m', 'Retoca');
+  expect(() => git('merge', '-q', 'borra')).toThrow();
+  git('rm', '-q', 'LEEME.md');
+  git('commit', '-q', '-m', 'Junta');
+
+  const files = readdirSync(join(folder, '.git'), {
+    recursive: true,
+    withFileTypes: true
+  })
+    .filter((entry) => entry.isFile())
+    .map((entry): [string, File] => {
+      const path = join(entry.parentPath, entry.name);
+      return [
+        path.slice(folder.length + 1),
+        new File([readFileSync(path)], entry.name)
+      ];
+    });
+  const repo = await readRepo(files, () => {});
+  const present = new Set<string>();
+  for (const { files, fixes = [] } of repo.commits)
+    for (const [change, path] of [...fixes, ...files])
+      if (change === 'D') present.delete(path);
+      else present.add(path);
+  const real = git('ls-tree', '-r', '-z', '--name-only', 'HEAD');
+  expect([...present].sort()).toEqual(real.split('\0').filter(Boolean).sort());
+  expect(repo.commits.at(-1)?.fixes).toEqual([['D', 'LEEME.md']]);
+
+  // Un clon cortado no sabe cuántos commits hay ni cuándo fue el primero.
+  const short = info.outputPath('corto');
+  git('clone', '-q', '--depth=2', `file://${folder}`, short);
+  await withoutPicker(page);
+  await page.goto(PAGE);
+  await pickFolder(page, short);
+  await expect(page.getByText('La historia no está entera')).toBeVisible();
+  await expect(fact(page, 'Primer commit')).toHaveCount(0);
+  await expect(fact(page, 'Archivos ahora')).toHaveText('40');
 });
 
 test('visualizador de Git: la animación recorre la historia', async ({

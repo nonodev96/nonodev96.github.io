@@ -2,6 +2,14 @@
 import { findGit, type GitFiles_t } from './git-files';
 import { GitObjects, readId } from './git-objects';
 import {
+  firstTime,
+  joinAuthors,
+  type SourceCommit_t,
+  settleFiles,
+  sortHistory,
+  toRepoCommits
+} from './history';
+import {
   type Change_t,
   type Repo_t,
   type RepoCommit_t,
@@ -19,13 +27,15 @@ interface Entry_t {
 
 type Folder_t = Map<string, Entry_t>;
 
-interface RawCommit_t extends RepoCommit_t {
+interface RawCommit_t extends SourceCommit_t {
   tree: string;
-  parents: string[];
 }
 
 const decoder = new TextDecoder();
 const EMPTY: Folder_t = new Map();
+/** Las carpetas leídas hace poco: los commits seguidos comparten casi todas. */
+const MAX_FOLDERS = 20_000;
+const folders = new Map<string, Folder_t>();
 
 export async function readRepo(
   source: RepoSource_t,
@@ -40,25 +50,46 @@ export async function readRepo(
     throw new RepoError('unsupported');
   const { id, branch } = await readHead(files);
   const objects = await GitObjects.open(files);
-  const all = await readCommits(objects, id, await readShallow(files));
+  const shallow = await readShallow(files);
+  const all = sortHistory(await readCommits(objects, id, shallow));
+  const isShallow = all.some(({ sha }) => shallow.has(sha));
   const trees = new Map(all.map(({ sha, tree }) => [sha, tree]));
   const head = trees.get(id)!;
-  all.sort((a, b) => a.time - b.time);
+  joinAuthors(all);
   const recent = all.slice(-MAX_COMMITS);
-  const commits: RepoCommit_t[] = [];
-  for (const { sha, title, author, time, tree, parents } of recent) {
-    const changes: RepoCommit_t['files'] = [];
-    if (parents.length < 2)
-      await compare(objects, trees.get(parents[0]) ?? null, tree, '', changes);
-    commits.push({ sha, title, author, time, files: changes });
-    onProgress(commits.length, recent.length);
+  let done = 0;
+  for (const commit of recent) {
+    const { sha, tree, parents } = commit;
+    if (shallow.has(sha)) {
+      // No se sabe qué cambió: solo qué archivos había.
+      commit.fixes = [];
+      await compare(objects, null, tree, '', commit.fixes);
+    } else if (parents.length < 2)
+      await compare(
+        objects,
+        trees.get(parents[0]) ?? null,
+        tree,
+        '',
+        commit.files
+      );
+    else {
+      const merged: RepoCommit_t['files'] = [];
+      for (const parent of parents)
+        await compare(objects, trees.get(parent) ?? null, tree, '', merged);
+      commit.fixes = merged.filter(([change]) => change !== 'M');
+    }
+    onProgress(++done, recent.length);
   }
   const current: RepoCommit_t['files'] = [];
   await compare(objects, null, head, '', current);
+  const paths = current.map(([, path]) => path);
+  settleFiles(recent, paths, all.length > recent.length);
   return {
-    commits,
-    isCut: all.length > recent.length,
-    files: current.map(([, path]) => path),
+    commits: toRepoCommits(recent),
+    total: isShallow ? null : all.length,
+    since: isShallow ? null : firstTime(all),
+    filesFrom: 0,
+    files: paths,
     github:
       /^\s*url\s*=.*github\.com[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?\/?\s*$/im.exec(
         config
@@ -108,8 +139,9 @@ async function readCommits(
 function parseCommit(sha: string, text: string): RawCommit_t {
   const end = text.indexOf('\n\n');
   const head = end < 0 ? text : text.slice(0, end);
-  const [, author = '', time = '0'] =
-    /^author (.*?) ?<[^>]*> (-?\d+)/m.exec(head) ?? [];
+  const [, author = '', email = '', time = '0'] =
+    /^author (.*?) ?<([^>]*)> (-?\d+)/m.exec(head) ?? [];
+  const [, committed = time] = /^committer .*> (-?\d+)/m.exec(head) ?? [];
   return {
     sha,
     tree: /^tree (\w+)/.exec(head)?.[1] ?? '',
@@ -122,7 +154,9 @@ function parseCommit(sha: string, text: string): RawCommit_t {
             .trimStart()
             .split(/\r?\n/, 1)[0],
     author,
+    email,
     time: Number(time),
+    committed: Number(committed),
     files: []
   };
 }
@@ -132,6 +166,8 @@ async function readFolder(
   id: string | null
 ): Promise<Folder_t> {
   if (!id) return EMPTY;
+  const known = folders.get(id);
+  if (known) return known;
   const bytes = await objects.read(id);
   const folder: Folder_t = new Map();
   for (let at = 0; at < bytes.length; ) {
@@ -144,6 +180,8 @@ async function readFolder(
     });
     at = end + 21;
   }
+  if (folders.size >= MAX_FOLDERS) folders.clear();
+  folders.set(id, folder);
   return folder;
 }
 

@@ -73,6 +73,8 @@ export class Scene {
 
   /** Los archivos de cada commit van en `changes`, desde starts[i] hasta starts[i + 1]. */
   private readonly starts: Uint32Array;
+  /** De los de cada commit, cuántos no son cosa de su autor. Van los primeros. */
+  private readonly quiet: Uint32Array;
   private readonly changes: Uint32Array;
   private readonly kinds: Change_t[] = [];
   private readonly commitAuthors: Uint32Array;
@@ -106,15 +108,17 @@ export class Scene {
       return parents.push(parent) - 1;
     };
     this.starts = new Uint32Array(commits.length + 1);
+    this.quiet = new Uint32Array(commits.length);
     this.commitAuthors = new Uint32Array(commits.length);
-    commits.forEach(({ author, files }, i) => {
+    commits.forEach(({ author, files, fixes = [] }, i) => {
+      this.quiet[i] = fixes.length;
       let who = authors.get(author);
       if (who === undefined) {
         who = this.authorNames.push(author) - 1;
         authors.set(author, who);
       }
       this.commitAuthors[i] = who;
-      for (const [change, path] of files) {
+      for (const [change, path] of [...fixes, ...files]) {
         let id = ids.get(path);
         if (id === undefined) {
           const slash = path.lastIndexOf('/');
@@ -240,8 +244,13 @@ export class Scene {
   private apply(index: number, animate: boolean): void {
     this.index = index;
     const author = this.commitAuthors[index];
-    const from = this.starts[index];
+    const from = this.starts[index] + this.quiet[index];
     const to = this.starts[index + 1];
+    for (let i = this.starts[index]; i < from; i++) {
+      const file = this.changes[i];
+      if (this.kinds[i] === 'D') this.remove(file);
+      else if (this.places[file] < 0) this.add(file);
+    }
     let sumX = 0;
     let sumY = 0;
     for (let i = from; i < to; i++) {

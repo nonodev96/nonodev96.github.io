@@ -38,19 +38,26 @@
     <section class="repo" aria-labelledby="repo-title">
       <h2 id="repo-title">{{ r.name }}</h2>
       <dl class="facts">
-        <div><dt>{{ t.commits }}</dt><dd>{{ number(r.commits.length) }}</dd></div>
+        <div><dt>{{ t.commits }}</dt><dd>{{ number(r.total ?? r.commits.length) }}</dd></div>
         <div><dt>{{ t.authors }}</dt><dd>{{ number(authors().length) }}</dd></div>
         <div><dt>{{ t.files }}</dt><dd>{{ number(r.files.length) }}</dd></div>
-        <div><dt>{{ t.since }}</dt><dd>{{ day(toDate(r.commits[0].time)) }}</dd></div>
-        <div><dt>{{ t.until }}</dt><dd>{{ day(toDate(r.commits[r.commits.length - 1].time)) }}</dd></div>
+        @if (r.since !== null) {
+          <div><dt>{{ t.since }}</dt><dd>{{ day(toDate(r.since)) }}</dd></div>
+        }
+        <div><dt>{{ t.until }}</dt><dd>{{ day(toDate(until())) }}</dd></div>
       </dl>
-      @if (r.isCut) {
+      @if (r.total === null) {
+        <p class="note">{{ t.shallow }}</p>
+      } @else if (r.total > r.commits.length) {
         <p class="note">{{ t.cut(number(r.commits.length)) }}</p>
       }
 
       <section class="block" aria-labelledby="repo-animation">
         <h2 id="repo-animation">{{ t.animation.title }}</h2>
-        <nn-repo-animation [commits]="r.commits"></nn-repo-animation>
+        @if (r.filesFrom) {
+          <p class="note">{{ t.latest(number(detailed().length)) }}</p>
+        }
+        <nn-repo-animation [commits]="detailed()"></nn-repo-animation>
       </section>
 
       @if (author(); as name) {
@@ -96,7 +103,7 @@
 
         <section class="block" aria-labelledby="repo-files">
           <h2 id="repo-files">{{ t.hot }}</h2>
-          <p class="note">{{ r.github ? t.hotHelp : t.hotNote }}</p>
+          <p class="note">{{ r.github ? t.hotHelp : t.hotNote }} @if (r.filesFrom) {{{ t.latest(number(detailed().length)) }}}</p>
           <ol>
             @for (item of shownFiles(); track item.name) {
               <li [style.--part]="item.count / files()[0].count">

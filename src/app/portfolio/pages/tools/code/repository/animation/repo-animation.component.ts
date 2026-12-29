@@ -47,7 +47,7 @@ export class RepoAnimationComponent {
   readonly ui = computed(() => REPOSITORY_UI[this.i18n.lang()].animation);
   /** Las fusiones no cambian archivos por sí mismas: no hay nada que animar. */
   readonly steps = computed(() =>
-    this.commits().filter(({ files }) => files.length)
+    this.commits().filter(({ files, fixes }) => files.length || fixes?.length)
   );
   readonly speeds = SPEEDS;
 

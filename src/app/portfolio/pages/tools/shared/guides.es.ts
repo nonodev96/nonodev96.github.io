@@ -873,7 +873,7 @@ export const GUIDES_ES: Guides_t = {
         'No. La carpeta se lee en tu navegador y no sale de él. Si escribes una dirección de GitHub, los commits se piden directamente a GitHub.'
       ],
       [
-        '¿Por qué de GitHub salen menos commits?',
+        '¿Por qué de GitHub la animación solo tiene los últimos commits?',
         'Saber qué archivos cambió un commit gasta una petición, y sin identificarte GitHub admite 60 por hora. Para ver la historia entera, clona el repositorio y elige su carpeta.'
       ],
       [

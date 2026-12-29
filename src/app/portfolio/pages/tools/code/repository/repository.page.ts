@@ -70,6 +70,17 @@ export class RepositoryPage {
   readonly allAuthors = signal(false);
   readonly allFiles = signal(false);
 
+  /** De los que se sabe qué archivos cambian. */
+  readonly detailed = computed(() => {
+    const repo = this.repo();
+    return repo?.commits.slice(repo.filesFrom) ?? [];
+  });
+  readonly until = computed(() =>
+    (this.repo()?.commits ?? []).reduce(
+      (max, { time }) => Math.max(max, time),
+      0
+    )
+  );
   readonly commits = computed(() => {
     const commits = this.repo()?.commits ?? [];
     const author = this.author();
@@ -167,8 +178,9 @@ export class RepositoryPage {
         if (!repo) return { error: this.error() };
         return {
           repository: repo.name,
-          commits: repo.commits.length,
-          olderCommitsLeftOut: repo.isCut,
+          commits: repo.total ?? repo.commits.length,
+          commitsRead: repo.commits.length,
+          commitsWithFiles: this.detailed().length,
           files: repo.files.length,
           authors: this.authors().slice(0, 10),
           mostChangedFiles: this.files().slice(0, 10)

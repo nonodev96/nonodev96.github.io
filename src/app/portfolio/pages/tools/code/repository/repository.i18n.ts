@@ -10,12 +10,12 @@ const es = {
   pick: 'Elegir carpeta',
   github: 'De GitHub',
   githubHelp:
-    'Sin identificarte salen los últimos 40 commits, y gasta casi todas las 60 peticiones por hora que admite GitHub. Con un token, los últimos 500.',
+    'Sin identificarte se leen hasta 800 commits, y de los últimos 40, también qué archivos cambian. Puede gastar casi todas las 60 peticiones por hora que admite GitHub.',
   input: 'Dirección del repositorio',
   open: 'Ver repositorio',
   tokenTitle: 'Repositorios privados o más commits',
   tokenHelp:
-    'Sin token, GitHub admite 60 peticiones por hora y salen los últimos 40 commits. Con uno son 5000 peticiones y hasta 500 commits, y puedes abrir tus repositorios privados.',
+    'Sin token, GitHub admite 60 peticiones por hora. Con uno son 5000: se leen hasta 10.000 commits, con los archivos de los últimos 500, y puedes abrir tus repositorios privados.',
   reading: 'Leyendo la historia…',
   cancel: 'Cancelar',
   commits: 'Commits',
@@ -24,7 +24,11 @@ const es = {
   since: 'Primer commit',
   until: 'Último commit',
   cut: (n: string) =>
-    `Son los ${n} commits más recientes: hay otros más antiguos.`,
+    `La actividad y los autores son de los ${n} commits más recientes.`,
+  shallow:
+    'La historia no está entera: faltan los commits más antiguos, como en un clon con --depth.',
+  latest: (n: string) =>
+    `Solo con los últimos ${n} commits: saber qué archivos cambia cada uno gasta una petición a GitHub.`,
   animation: {
     title: 'Animación',
     canvas:
@@ -55,7 +59,8 @@ const es = {
     `${n} ${n === '1' ? 'commit' : 'commits'} en ${year}`,
   day: (date: string, n: number) =>
     `${date}: ${n} ${n === 1 ? 'commit' : 'commits'}`,
-  authorsHelp: 'Por número de commits. Pulsa uno para ver solo lo suyo.',
+  authorsHelp:
+    'Por número de commits. Si alguien firma con varios nombres, sale el que más usa. Pulsa uno para ver solo lo suyo.',
   unknown: 'Sin nombre',
   hot: 'Archivos más cambiados',
   hotHelp: 'En cuántos commits cambian. Pulsa uno para ver su historial.',
@@ -93,12 +98,12 @@ const en: typeof es = {
   pick: 'Choose folder',
   github: 'From GitHub',
   githubHelp:
-    'Without signing in you get the latest 40 commits, which uses most of the 60 requests per hour GitHub allows. With a token, the latest 500.',
+    'Without signing in, up to 800 commits are read, and for the latest 40, also which files they change. It can use most of the 60 requests per hour GitHub allows.',
   input: 'Repository address',
   open: 'View repository',
   tokenTitle: 'Private repositories or more commits',
   tokenHelp:
-    'Without a token, GitHub allows 60 requests per hour and you get the latest 40 commits. With one you get 5000 requests and up to 500 commits, and you can open your private repositories.',
+    'Without a token, GitHub allows 60 requests per hour. With one you get 5000: up to 10,000 commits are read, with the files of the latest 500, and you can open your private repositories.',
   reading: 'Reading the history…',
   cancel: 'Cancel',
   commits: 'Commits',
@@ -106,7 +111,11 @@ const en: typeof es = {
   files: 'Files now',
   since: 'First commit',
   until: 'Latest commit',
-  cut: (n) => `These are the latest ${n} commits: there are older ones.`,
+  cut: (n) => `Activity and authors are from the latest ${n} commits.`,
+  shallow:
+    'The history is not complete: the oldest commits are missing, as in a clone made with --depth.',
+  latest: (n) =>
+    `Only the latest ${n} commits: finding out which files each one changes uses one request to GitHub.`,
   animation: {
     title: 'Animation',
     canvas:
@@ -135,7 +144,8 @@ const en: typeof es = {
   year: 'Year',
   calendar: (n, year) => `${n} ${n === '1' ? 'commit' : 'commits'} in ${year}`,
   day: (date, n) => `${date}: ${n} ${n === 1 ? 'commit' : 'commits'}`,
-  authorsHelp: 'By number of commits. Press one to see only their work.',
+  authorsHelp:
+    'By number of commits. If someone signs with several names, the one they use most is shown. Press one to see only their work.',
   unknown: 'No name',
   hot: 'Most changed files',
   hotHelp: 'In how many commits they change. Press one to see its history.',

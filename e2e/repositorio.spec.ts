@@ -9,6 +9,7 @@ import {
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 
+import { readRepo } from '../src/app/portfolio/pages/tools/code/repository/git-repo';
 import { expect, readImage, test } from './test';
 
 const PAGE = '/herramientas/code-studio/visualizador-git/';
@@ -110,6 +111,16 @@ test('visualizador de Git: lee la carpeta de un repositorio', async ({
   await expect(page.getByRole('heading', { name: 'demo' })).toBeVisible();
   // Ocho y la fusión.
   await expect(fact(page, 'Commits')).toHaveText('9');
+  // El formulario se recoge, y se puede volver a sacar.
+  const choose = page.getByRole('button', { name: 'Elegir carpeta' });
+  await expect(choose).toBeHidden();
+  await page.getByRole('button', { name: 'Abrir otro repositorio' }).click();
+  await expect(choose).toBeVisible();
+  await page.getByRole('button', { name: 'Seguir con este' }).click();
+  await expect(choose).toBeHidden();
+  await expect(
+    page.getByRole('link', { name: 'Ver en GitHub' })
+  ).toHaveAttribute('href', 'https://github.com/ana/demo');
   await expect(fact(page, 'Autores')).toHaveText('3');
   await expect(fact(page, 'Archivos ahora')).toHaveText('41');
   await expect(list(page, 'Archivos más cambiados').first()).toHaveText(
@@ -204,7 +215,9 @@ test('visualizador de Git: los últimos commits de GitHub', async ({ page }) => 
       message: `Cambio ${sha}\n\nDetalle`,
       author: { name: 'Ana', date: `2026-03-0${9 - i}T10:00:00Z` }
     },
-    parents: sha === 'c3' ? [{}, {}] : [{}]
+    parents: { c3: ['b2', 'x'], b2: ['a1'], a1: [] }[sha]?.map((sha) => ({
+      sha
+    }))
   }));
   const seen: string[] = [];
   await page.route('https://api.github.com/**', (route) => {
@@ -213,7 +226,7 @@ test('visualizador de Git: los últimos commits de GitHub', async ({ page }) => 
     const answers: Record<string, unknown> = {
       '/repos/ana/demo': { default_branch: 'main' },
       '/repos/ana/demo/commits': commits,
-      '/repos/ana/demo/git/trees/main': {
+      '/repos/ana/demo/git/trees/c3': {
         tree: [
           { path: 'src', type: 'tree' },
           { path: 'src/b.ts', type: 'blob' }
@@ -253,6 +266,177 @@ test('visualizador de Git: los últimos commits de GitHub', async ({ page }) => 
   expect(seen).not.toContain('/repos/ana/demo/commits/c3');
 });
 
+test('visualizador de Git: cuenta toda la historia de GitHub', async ({
+  page,
+  consoleErrors
+}) => {
+  const TOTAL = 130;
+  // Del más nuevo al más antiguo, uno al día. Ana firma con dos nombres.
+  const commits = Array.from({ length: TOTAL }, (_, i) => {
+    const date = new Date(Date.UTC(2026, 5, 30 - i, 12)).toISOString();
+    return {
+      sha: `c${TOTAL - i}`,
+      commit: {
+        message: `Cambio ${TOTAL - i}`,
+        author:
+          i % 10
+            ? { name: 'Ana', email: 'ana@example.com', date }
+            : { name: 'ana96', email: 'ana@example.com', date },
+        committer: { date }
+      },
+      parents: i < TOTAL - 1 ? [{ sha: `c${TOTAL - i - 1}` }] : []
+    };
+  });
+  let requests = 0;
+  let isLimited = false;
+  await page.route('https://api.github.com/**', (route) => {
+    requests++;
+    if (isLimited)
+      return route.fulfill({
+        status: 429,
+        headers: { 'access-control-allow-origin': '*' },
+        json: {}
+      });
+    const url = new URL(route.request().url());
+    const path = url.pathname.replace('/repos/ana/demo', '');
+    const headers: Record<string, string> = {
+      'access-control-allow-origin': '*',
+      'access-control-expose-headers': 'Link'
+    };
+    let json: unknown = {
+      files: [{ filename: 'src/a.ts', status: 'modified' }]
+    };
+    if (!path) json = { default_branch: 'main' };
+    else if (path.startsWith('/git/trees'))
+      json = {
+        tree: [
+          { path: 'src/a.ts', type: 'blob' },
+          { path: 'LEEME.md', type: 'blob' }
+        ]
+      };
+    else if (path === '/commits') {
+      const at = Number(url.searchParams.get('page')) - 1;
+      json = commits.slice(at * 100, at * 100 + 100);
+      if (!at)
+        headers['link'] =
+          '<https://api.github.com/x?per_page=100&page=2>; rel="next", <https://api.github.com/x?per_page=100&page=2>; rel="last"';
+    }
+    return route.fulfill({ headers, json });
+  });
+  await page.goto(PAGE);
+  await page
+    .getByLabel('Dirección del repositorio')
+    .fill('https://github.com/ana/demo');
+  await page.getByRole('button', { name: 'Ver repositorio' }).click();
+  await expect(fact(page, 'Commits')).toHaveText('130');
+  await expect(fact(page, 'Primer commit')).toHaveText('21 feb 2026');
+  await expect(fact(page, 'Último commit')).toHaveText('30 jun 2026');
+  await expect(fact(page, 'Autores')).toHaveText('1');
+  await expect(list(page, 'Autores')).toHaveText([/Ana\s*130/]);
+  await expect(
+    page.getByRole('img', { name: '130 commits en 2026' })
+  ).toBeVisible();
+  // Los archivos solo se piden de los últimos, y se dice.
+  await expect(list(page, 'Archivos más cambiados')).toHaveText([
+    /src\/a\.ts\s*10/
+  ]);
+  await expect(page.getByText('Solo con los últimos 10 commits')).toHaveCount(
+    2
+  );
+  // Caben en las 60 por hora que hay sin token.
+  expect(requests).toBeLessThan(20);
+
+  // Al bajar hasta los archivos se piden otros diez, y con el botón, diez más.
+  const animation = page.getByRole('region', { name: 'Animación' });
+  await animation.getByRole('slider').fill('4');
+  await expect(animation.locator('.commit')).toHaveText('Ana Cambio 125');
+  const files = list(page, 'Archivos más cambiados');
+  await page.getByText('Al llegar aquí se piden más').scrollIntoViewIfNeeded();
+  await expect(files).toHaveText([/src\/a\.ts\s*20/]);
+  // La animación sigue donde estaba.
+  await expect(animation.getByRole('slider')).toHaveJSProperty('value', '14');
+  await expect(animation.locator('.commit')).toHaveText('Ana Cambio 125');
+  await page.getByRole('button', { name: 'Añadir más antiguos' }).click();
+  await expect(files).toHaveText([/src\/a\.ts\s*30/]);
+
+  // Sin peticiones se explica, y lo que ya había se queda.
+  isLimited = true;
+  await page.getByRole('button', { name: 'Añadir más antiguos' }).click();
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'límite de peticiones' })
+  ).toBeVisible();
+  await expect(files).toHaveText([/src\/a\.ts\s*30/]);
+  // El navegador apunta en la consola las peticiones rechazadas.
+  expect(consoleErrors.splice(0).every((e) => e.includes('429'))).toBe(true);
+});
+
+test('visualizador de Git: al juntar ramas quedan los archivos que hay', async ({
+  page
+}, info) => {
+  const folder = info.outputPath('ramas');
+  createRepo(folder);
+  let hour = 0;
+  const git = (...args: string[]) => {
+    const date = `2026-04-01T${String(hour++).padStart(2, '0')}:00:00Z`;
+    return execFileSync('git', ['-C', folder, ...args], {
+      env: {
+        ...process.env,
+        GIT_CONFIG_GLOBAL: '/dev/null',
+        GIT_CONFIG_SYSTEM: '/dev/null',
+        GIT_AUTHOR_NAME: 'Bea',
+        GIT_AUTHOR_EMAIL: 'bea@example.com',
+        GIT_COMMITTER_NAME: 'Bea',
+        GIT_COMMITTER_EMAIL: 'bea@example.com',
+        GIT_AUTHOR_DATE: date,
+        GIT_COMMITTER_DATE: date
+      },
+      stdio: 'pipe'
+    }).toString();
+  };
+  // Una rama borra lo que la otra cambia después, y al juntarlas se borra.
+  git('switch', '-q', '-c', 'borra');
+  git('rm', '-q', 'LEEME.md');
+  git('commit', '-q', '-m', 'Quita');
+  git('switch', '-q', 'main');
+  writeFileSync(join(folder, 'LEEME.md'), '# Otra\n');
+  git('commit', '-q', '-a', '-m', 'Retoca');
+  expect(() => git('merge', '-q', 'borra')).toThrow();
+  git('rm', '-q', 'LEEME.md');
+  git('commit', '-q', '-m', 'Junta');
+
+  const files = readdirSync(join(folder, '.git'), {
+    recursive: true,
+    withFileTypes: true
+  })
+    .filter((entry) => entry.isFile())
+    .map((entry): [string, File] => {
+      const path = join(entry.parentPath, entry.name);
+      return [
+        path.slice(folder.length + 1),
+        new File([readFileSync(path)], entry.name)
+      ];
+    });
+  const repo = await readRepo(files, () => {});
+  const present = new Set<string>();
+  for (const { files, fixes = [] } of repo.commits)
+    for (const [change, path] of [...fixes, ...files])
+      if (change === 'D') present.delete(path);
+      else present.add(path);
+  const real = git('ls-tree', '-r', '-z', '--name-only', 'HEAD');
+  expect([...present].sort()).toEqual(real.split('\0').filter(Boolean).sort());
+  expect(repo.commits.at(-1)?.fixes).toEqual([['D', 'LEEME.md']]);
+
+  // Un clon cortado no sabe cuántos commits hay ni cuándo fue el primero.
+  const short = info.outputPath('corto');
+  git('clone', '-q', '--depth=2', `file://${folder}`, short);
+  await withoutPicker(page);
+  await page.goto(PAGE);
+  await pickFolder(page, short);
+  await expect(page.getByText('La historia no está entera')).toBeVisible();
+  await expect(fact(page, 'Primer commit')).toHaveCount(0);
+  await expect(fact(page, 'Archivos ahora')).toHaveText('40');
+});
+
 test('visualizador de Git: la animación recorre la historia', async ({
   page
 }, info) => {
@@ -262,6 +446,14 @@ test('visualizador de Git: la animación recorre la historia', async ({
   createRepo(folder);
   await withoutPicker(page);
   await page.setViewportSize({ width: 420, height: 420 });
+  await page.addInitScript(() => {
+    const counter = Object.assign(window, { draws: 0 });
+    const { clear } = WebGL2RenderingContext.prototype;
+    WebGL2RenderingContext.prototype.clear = function (...args) {
+      counter.draws++;
+      clear.apply(this, args);
+    };
+  });
   await page.goto(PAGE);
   await pickFolder(page, folder);
   const animation = page.getByRole('region', { name: 'Animación' });
@@ -294,6 +486,10 @@ test('visualizador de Git: la animación recorre la historia', async ({
   expect(await point('LEEME.md')).toBe(true);
   await moment.fill('0');
   await expect(current).toHaveText('Ana Empieza');
+  await animation.getByRole('button', { name: 'Commit siguiente' }).click();
+  await expect(current).toHaveText('Ana Cambia a 2');
+  await animation.getByRole('button', { name: 'Commit anterior' }).click();
+  await expect(current).toHaveText('Ana Empieza');
   // Más tarde se borra.
   expect(await point('src/datos/1.json')).toBe(true);
 
@@ -308,6 +504,12 @@ test('visualizador de Git: la animación recorre la historia', async ({
   for (let i = 0; i < pixels.length; i += 4) if (pixels[i] < 200) drawn++;
   expect(drawn).toBeGreaterThan(300);
 
+  // Los tipos de archivo son los de ese momento.
+  await expect(animation.getByRole('listitem')).toHaveText([
+    '.json 40',
+    '.ts 1'
+  ]);
+  await animation.getByLabel('Seguir la acción').check();
   await animation.getByLabel('Velocidad').selectOption('8');
   await animation.getByRole('button', { name: 'Reproducir' }).click();
   await expect(animation.getByRole('button', { name: 'Pausar' })).toBeVisible();
@@ -315,6 +517,26 @@ test('visualizador de Git: la animación recorre la historia', async ({
   await expect(
     animation.getByRole('button', { name: 'Reproducir' })
   ).toBeVisible();
+  await expect(animation.getByRole('listitem')).toHaveText([
+    '.json 39',
+    '.md 1',
+    '.ts 1'
+  ]);
+
+  // Al acabar deja de dibujar, para no gastar batería.
+  const draws = () =>
+    page.evaluate(() => (window as unknown as { draws: number }).draws);
+  await expect
+    .poll(
+      async () => {
+        const before = await draws();
+        await page.waitForTimeout(400);
+        return (await draws()) - before;
+      },
+      // El último autor aún se queda unos segundos.
+      { timeout: 20_000 }
+    )
+    .toBe(0);
 });
 
 test('visualizador de Git: sin WebGL2, lo demás funciona', async ({

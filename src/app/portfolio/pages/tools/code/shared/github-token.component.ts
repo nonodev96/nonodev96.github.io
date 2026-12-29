@@ -1,7 +1,9 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   input,
   model,
@@ -15,15 +17,15 @@ import {
   GithubError,
   type GithubErrorCode_t
 } from '../history/github';
+import { forgetPrivate } from './github-cache';
 import { GITHUB_TOKEN_UI } from './github-token.i18n';
 
-/** El token solo dura lo que la pestaña: en el dominio hay más proyectos. */
 const TOKEN_KEY = 'nn-github-token';
 
-/** El que se escribió antes en esta pestaña, aquí o en otra herramienta. */
+/** El que se guardó antes, aquí o en otra parte de la web. */
 export function savedToken(): string {
   try {
-    return sessionStorage.getItem(TOKEN_KEY) ?? '';
+    return localStorage.getItem(TOKEN_KEY) ?? '';
   } catch {
     return '';
   }
@@ -106,10 +108,24 @@ export class GithubTokenComponent {
 
   readonly links = {
     detailed:
-      'https://github.com/settings/personal-access-tokens/new?name=nonodev96.github.io&contents=read&expires_in=30',
+      'https://github.com/settings/personal-access-tokens/new?name=nonodev96.github.io&contents=read&expires_in=90',
     classic:
       'https://github.com/settings/tokens/new?description=nonodev96.github.io&scopes=repo'
   };
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      // Si se quita o se cambia en otra pestaña, aquí también.
+      const follow = ({ key }: StorageEvent) => {
+        if (key !== TOKEN_KEY && key !== null) return;
+        this.token.set(savedToken());
+        this.status.set(null);
+      };
+      window.addEventListener('storage', follow);
+      destroyRef.onDestroy(() => window.removeEventListener('storage', follow));
+    });
+  }
 
   write(value: string, how = ''): void {
     // Al copiarlo se cuelan espacios y saltos de línea.
@@ -117,9 +133,11 @@ export class GithubTokenComponent {
     this.token.set(token);
     this.status.set(null);
     this.checking.set(false);
+    // Lo que se leyó con el anterior quizá no lo pueda ver el nuevo.
+    void forgetPrivate();
     try {
-      if (token) sessionStorage.setItem(TOKEN_KEY, token);
-      else sessionStorage.removeItem(TOKEN_KEY);
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      else localStorage.removeItem(TOKEN_KEY);
     } catch {
       // Dura lo que la página.
     }

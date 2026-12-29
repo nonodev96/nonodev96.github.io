@@ -848,7 +848,7 @@ export const GUIDES_EN: Guides_t = {
       ],
       [
         'Can I see private repositories?',
-        'Yes, with a GitHub token that can read their contents. It is deleted when you close the tab. Each version then uses one of your 5000 requests per hour.'
+        'Yes, with a GitHub token that can read their contents. It stays in your browser until you press “Remove”. Each version then uses one of your 5000 requests per hour, but only the first time.'
       ],
       [
         'Why does the history start late?',
@@ -869,7 +869,7 @@ export const GUIDES_EN: Guides_t = {
         'No. The folder is read in your browser and never leaves it. If you enter a GitHub address, the commits are requested straight from GitHub.'
       ],
       [
-        'Why do I get fewer commits from GitHub?',
+        'Why does the animation only have the latest commits from GitHub?',
         'Finding out which files a commit changed uses one request, and without signing in GitHub allows 60 per hour. To see the whole history, clone the repository and choose its folder.'
       ],
       [

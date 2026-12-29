@@ -2,8 +2,11 @@
  * El historial de un archivo de GitHub, pedido desde el navegador. La lista de
  * commits sale de la API, que sin identificarse admite 60 peticiones por hora. Las
  * versiones salen de raw.githubusercontent.com, que no gasta de ese límite, salvo en
- * los repositorios privados: ahí no se puede usar el token.
+ * los repositorios privados: ahí no se puede usar el token. Lo que va con el sha de un
+ * commit no cambia, así que se guarda en el navegador.
  */
+import { recall, remember } from '../shared/github-cache';
+
 export const API = 'https://api.github.com';
 const RAW = 'https://raw.githubusercontent.com';
 const TIMEOUT_MS = 30_000;
@@ -135,6 +138,39 @@ export async function request(
   return response;
 }
 
+/** Un JSON de la API, y si hay más páginas. */
+interface Page_t<T> {
+  data: T;
+  /** La cabecera `link`, que dice qué otras páginas hay. */
+  link: string;
+  /** null si estaba guardado: no ha gastado. */
+  quota: Quota_t | null;
+}
+
+export const hasNext = ({ link }: Page_t<unknown>) => /rel="next"/.test(link);
+
+/**
+ * Lee un JSON de la API. Con `fixed`, porque no puede cambiar, se guarda ya resumido
+ * por `pick`, y la próxima vez no gasta petición.
+ */
+export async function getPage<Raw, T>(
+  path: string,
+  token: string,
+  pick: (raw: Raw) => T,
+  fixed: { isPrivate: boolean } | null
+): Promise<Page_t<T>> {
+  const url = `${API}${path}`;
+  const known = fixed && (await recall(url, fixed.isPrivate));
+  if (known) return { ...JSON.parse(known), quota: null };
+  const response = await request(url, { headers: apiHeaders(token) });
+  const page = {
+    data: pick(await json<Raw>(response)),
+    link: response.headers.get('link') ?? ''
+  };
+  if (fixed) void remember(url, JSON.stringify(page), fixed.isPrivate);
+  return { ...page, quota: quotaOf(response) };
+}
+
 function quotaOf({ headers }: Response): Quota_t | null {
   const total = Number(headers.get('x-ratelimit-limit'));
   return total
@@ -153,6 +189,18 @@ interface ApiCommit_t {
   };
   author: { login?: string; avatar_url?: string } | null;
 }
+
+/** Sin lo que no se usa, que es casi todo. */
+const pickCommit = ({ sha, html_url, commit, author }: ApiCommit_t) => ({
+  sha,
+  html_url,
+  commit: {
+    message: commit.message,
+    author: commit.author,
+    committer: commit.committer
+  },
+  author: author && { login: author.login, avatar_url: author.avatar_url }
+});
 
 function toCommit({ sha, html_url, commit, author }: ApiCommit_t): Commit_t {
   const [title, ...body] = commit.message.split('\n');
@@ -194,21 +242,24 @@ export class FileHistory {
 
   private async nextPage(): Promise<void> {
     const { repo, ref, path } = this.file;
+    // Las demás páginas cuelgan del commit más nuevo, y no de la rama: así no cambian.
+    const newest = this.commits.at(0)?.sha;
     const query = new URLSearchParams({
-      sha: ref,
+      sha: newest ?? ref,
       path,
       per_page: String(PER_PAGE),
       page: String(this.page + 1)
     });
-    const response = await request(
-      `${API}/repos/${encodePath(repo)}/commits?${query}`,
-      { headers: apiHeaders(this.token) }
+    const page = await getPage(
+      `/repos/${encodePath(repo)}/commits?${query}`,
+      this.token,
+      (commits: ApiCommit_t[]) => commits.map(pickCommit),
+      newest ? { isPrivate: this.isPrivate } : null
     );
-    const commits = (await json<ApiCommit_t[]>(response)).map(toCommit);
     this.page++;
-    this.commits = [...this.commits, ...commits];
-    this.hasMore = /rel="next"/.test(response.headers.get('link') ?? '');
-    this.quota = quotaOf(response) ?? this.quota;
+    this.commits = [...this.commits, ...page.data.map(toCommit)];
+    this.hasMore = hasNext(page);
+    this.quota = page.quota ?? this.quota;
   }
 
   /** El archivo tal como quedó en un commit; null si ese commit lo borró. */
@@ -224,11 +275,17 @@ export class FileHistory {
   }
 
   private async fetchVersion(sha: string): Promise<string | null> {
+    const { repo, path } = this.file;
+    const url = `${RAW}/${encodePath(repo)}/${sha}/${encodePath(path)}`;
+    const known = await recall(url, this.isPrivate);
+    if (known !== null) return known;
     try {
       const response = this.isPrivate
         ? await this.fromApi(sha)
-        : await this.fromRaw(sha);
-      return await readText(response);
+        : await this.fromRaw(url, sha);
+      const text = await readText(response);
+      void remember(url, text, this.isPrivate);
+      return text;
     } catch (error) {
       if (error instanceof GithubError && error.code === 'notFound')
         return null;
@@ -236,12 +293,9 @@ export class FileHistory {
     }
   }
 
-  private async fromRaw(sha: string): Promise<Response> {
-    const { repo, path } = this.file;
+  private async fromRaw(url: string, sha: string): Promise<Response> {
     try {
-      return await request(
-        `${RAW}/${encodePath(repo)}/${sha}/${encodePath(path)}`
-      );
+      return await request(url);
     } catch (error) {
       const limited = error instanceof GithubError && error.code === 'limit';
       if (limited && this.token) return this.fromApi(sha);
@@ -309,7 +363,7 @@ export interface CommitFiles_t {
   quota: Quota_t | null;
 }
 
-interface ApiFile_t {
+export interface ApiFile_t {
   filename: string;
   previous_filename?: string;
   status: string;
@@ -317,22 +371,54 @@ interface ApiFile_t {
   deletions: number;
 }
 
-/** Los archivos que toca un commit. Gasta una petición. */
+/** Una página de los archivos de un commit. Gasta una petición la primera vez. */
+export const getCommitFiles = (
+  repo: string,
+  sha: string,
+  token: string,
+  isPrivate: boolean,
+  page = 1
+): Promise<Page_t<ApiFile_t[]>> =>
+  getPage(
+    commitPath(repo, sha, page),
+    token,
+    ({ files = [] }: { files?: ApiFile_t[] }) => files.map(pickFile),
+    { isPrivate }
+  );
+
+const commitPath = (repo: string, sha: string, page: number) =>
+  `/repos/${encodePath(repo)}/commits/${sha}${page > 1 ? `?page=${page}` : ''}`;
+
+/** Si los archivos de un commit ya están guardados. */
+export const hasCommitFiles = async (
+  repo: string,
+  sha: string,
+  isPrivate: boolean
+): Promise<boolean> =>
+  (await recall(`${API}${commitPath(repo, sha, 1)}`, isPrivate)) !== null;
+
+/** Sin los cambios de cada línea, que ocupan mucho. */
+const pickFile = (file: ApiFile_t): ApiFile_t => ({
+  filename: file.filename,
+  previous_filename: file.previous_filename,
+  status: file.status,
+  additions: file.additions,
+  deletions: file.deletions
+});
+
+/** Los archivos que toca un commit. */
 export async function fetchCommitFiles(
   repo: string,
   sha: string,
-  token: string
+  token: string,
+  isPrivate: boolean
 ): Promise<CommitFiles_t> {
-  const response = await request(
-    `${API}/repos/${encodePath(repo)}/commits/${sha}`,
-    { headers: apiHeaders(token) }
-  );
-  const { files = [] } = await json<{ files?: ApiFile_t[] }>(response);
+  const page = await getCommitFiles(repo, sha, token, isPrivate);
   return {
     sha,
-    files: files.flatMap(toChangedFiles),
-    isCut: /rel="next"/.test(response.headers.get('link') ?? ''),
-    quota: quotaOf(response)
+    files: page.data.flatMap(toChangedFiles),
+    isCut: hasNext(page),
+    quota: page.quota
   };
 }
 

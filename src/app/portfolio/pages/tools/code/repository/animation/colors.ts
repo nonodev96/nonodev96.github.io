@@ -42,8 +42,10 @@ export function toRgb(hex: string): Rgb_t {
 }
 
 /** El color de un archivo, por su extensión. */
-export const colorOf = (name: string): Rgb_t =>
-  toRgb(BY_TYPE[name.slice(name.lastIndexOf('.') + 1).toLowerCase()] ?? OTHER);
+export const colorOf = (name: string): Rgb_t => toRgb(hexOf(name));
+
+export const hexOf = (name: string): string =>
+  BY_TYPE[name.slice(name.lastIndexOf('.') + 1).toLowerCase()] ?? OTHER;
 
 /** Uno distinto para cada autor, siempre el mismo. */
 export function authorColor(name: string): Rgb_t {
@@ -54,8 +56,24 @@ export function authorColor(name: string): Rgb_t {
   return [part(0), part(2.1), part(4.2)];
 }
 
+/** «Ana Belén Cruz» es AC, y «nonodev96», N. */
+export const initialsOf = (name: string): string => {
+  const words = name.split(/\s+/).filter((word) => /^[\p{L}\p{N}]/u.test(word));
+  const [first = '', last = ''] = [words[0], words.slice(1).at(-1)];
+  return [first, last]
+    .map((word) => [...word][0] ?? '')
+    .join('')
+    .toUpperCase();
+};
+
+/** El mismo color, para CSS. */
+export const authorCss = (name: string): string =>
+  `rgb(${authorColor(name).map((part) => Math.round(part * 255))})`;
+
 /** Los colores de la web en el tema que se esté usando. */
 export interface Palette_t {
+  /** Sobre oscuro, el brillo suma luz; sobre claro, tiñe. */
+  isDark: boolean;
   background: Rgb_t;
   line: Rgb_t;
   added: Rgb_t;
@@ -72,8 +90,10 @@ export function readPalette(element: HTMLElement): Palette_t {
   const style = getComputedStyle(element);
   const value = (name: string) =>
     style.getPropertyValue(`--swiss-${name}`).trim();
+  const background = toRgb(value('bg'));
   return {
-    background: toRgb(value('bg')),
+    isDark: background[1] < 0.5,
+    background,
     line: toRgb(value('line')),
     added: toRgb(value('added-ink')),
     modified: toRgb(value('tan')),

@@ -1,5 +1,6 @@
 @let t = ui();
 <nn-tool-shell tool="code" [section]="section()">
+  <div [hidden]="!choosing()">
   <div class="sources">
     <section aria-labelledby="repo-local">
       <h2 id="repo-local">{{ t.local }}</h2>
@@ -24,6 +25,9 @@
     </section>
   </div>
 
+  <nn-github-token [heading]="t.tokenTitle" [help]="t.tokenHelp" [error]="failure()" [(token)]="token" (accepted)="retry()"></nn-github-token>
+  </div>
+
   <p class="note note--error" role="alert">{{ error() }}</p>
   @if (reading()) {
     <div class="reading">
@@ -32,25 +36,45 @@
       <button type="button" class="mini" (click)="cancel()">{{ t.cancel }}</button>
     </div>
   }
-  <nn-github-token [heading]="t.tokenTitle" [help]="t.tokenHelp" [error]="failure()" [(token)]="token" (accepted)="retry()"></nn-github-token>
 
   @if (repo(); as r) {
     <section class="repo" aria-labelledby="repo-title">
-      <h2 id="repo-title">{{ r.name }}</h2>
+      <div class="title">
+        <h2 #title id="repo-title" tabindex="-1">{{ r.name }}</h2>
+        <div class="links">
+          @if (r.github) {
+            <a class="mini" [href]="'https://github.com/' + r.github" target="_blank" rel="noopener">{{ t.onGithub }}</a>
+          }
+          <button type="button" class="mini" [attr.aria-expanded]="choosing()" (click)="choosing.set(!choosing())">{{ choosing() ? t.keep : t.another }}</button>
+        </div>
+      </div>
       <dl class="facts">
-        <div><dt>{{ t.commits }}</dt><dd>{{ number(r.commits.length) }}</dd></div>
+        <div><dt>{{ t.commits }}</dt><dd>{{ number(r.total ?? r.commits.length) }}</dd></div>
         <div><dt>{{ t.authors }}</dt><dd>{{ number(authors().length) }}</dd></div>
         <div><dt>{{ t.files }}</dt><dd>{{ number(r.files.length) }}</dd></div>
-        <div><dt>{{ t.since }}</dt><dd>{{ day(toDate(r.commits[0].time)) }}</dd></div>
-        <div><dt>{{ t.until }}</dt><dd>{{ day(toDate(r.commits[r.commits.length - 1].time)) }}</dd></div>
+        @if (r.since !== null) {
+          <div><dt>{{ t.since }}</dt><dd>{{ day(toDate(r.since)) }}</dd></div>
+        }
+        <div><dt>{{ t.until }}</dt><dd>{{ day(toDate(until())) }}</dd></div>
       </dl>
-      @if (r.isCut) {
+      @if (r.total === null) {
+        <p class="note">{{ t.shallow }}</p>
+      } @else if (r.total > r.commits.length) {
         <p class="note">{{ t.cut(number(r.commits.length)) }}</p>
       }
 
       <section class="block" aria-labelledby="repo-animation">
         <h2 id="repo-animation">{{ t.animation.title }}</h2>
-        <nn-repo-animation [commits]="r.commits"></nn-repo-animation>
+        @if (r.filesFrom) {
+          <div class="older">
+            <p class="note">{{ t.latest(number(detailed().length)) }}</p>
+            @if (r.older) {
+              <button type="button" class="mini" [disabled]="readingOlder()" (click)="readOlder()">{{ readingOlder() ? t.readingOlder : t.older }}</button>
+            }
+          </div>
+          <p class="note note--error" role="alert">{{ olderError() }}</p>
+        }
+        <nn-repo-animation [commits]="detailed()"></nn-repo-animation>
       </section>
 
       @if (author(); as name) {
@@ -69,12 +93,51 @@
             </select>
           </label>
         </div>
-        <div class="calendar" tabindex="0" role="img" [attr.aria-label]="t.calendar(number(yearTotal()), year())">
-          @for (item of days(); track item.date.getTime()) {
-            <span class="day" [class]="'day--' + item.level" [style.grid-row-start]="$first ? firstRow() : null" [title]="t.day(day(item.date), item.count)"></span>
+        <div #calendar class="year-box" tabindex="0" role="img" [attr.aria-label]="t.calendar(number(yearTotal()), year())">
+          <div class="months">
+            @for (month of months(); track month.column) {
+              <span [style.grid-column-start]="month.column">{{ month.name }}</span>
+            }
+          </div>
+          <div class="weekdays">
+            @for (day of weekdays(); track day.row) {
+              <span [style.grid-row-start]="day.row">{{ day.name }}</span>
+            }
+          </div>
+          <div class="calendar">
+            @for (item of days(); track item.date.getTime()) {
+              <span class="day" [class]="'day--' + item.level" [style.grid-row-start]="$first ? firstRow() : null" [title]="t.day(day(item.date), item.count)"></span>
+            }
+          </div>
+        </div>
+        <div class="scale">
+          <span>{{ t.calendar(number(yearTotal()), year()) }}</span>
+          <span class="levels" aria-hidden="true">
+            {{ t.fewer }}
+            @for (level of [0, 1, 2, 3, 4]; track level) {
+              <span class="day" [class]="'day--' + level"></span>
+            }
+            {{ t.busier }}
+          </span>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="repo-types">
+        <h2 id="repo-types">{{ t.types }}</h2>
+        <div class="blend" aria-hidden="true">
+          @for (item of types(); track item.name) {
+            <span [style.flex-grow]="item.count" [style.background]="item.color"></span>
           }
         </div>
-        <p class="note">{{ t.calendar(number(yearTotal()), year()) }}</p>
+        <ul class="types">
+          @for (item of types(); track item.name) {
+            <li>
+              <span class="dot" [style.background]="item.color"></span>
+              <strong>{{ item.name }}</strong> {{ number(item.count) }}
+              <span class="part">{{ percent(item.count, r.files.length) }}</span>
+            </li>
+          }
+        </ul>
       </section>
 
       <div class="lists">
@@ -84,8 +147,11 @@
           <ol>
             @for (item of shownAuthors(); track item.name) {
               <li [style.--part]="item.count / authors()[0].count">
-                <button type="button" [attr.aria-pressed]="author() === item.name" (click)="toggleAuthor(item.name)">{{ item.name || t.unknown }}</button>
-                <span>{{ number(item.count) }}</span>
+                <button type="button" [attr.aria-pressed]="author() === item.name" (click)="toggleAuthor(item.name)">
+                  <span class="face" aria-hidden="true" [style.background]="authorCss(item.name)">{{ initialsOf(item.name) }}</span>
+                  <span class="who">{{ item.name || t.unknown }}</span>
+                </button>
+                <span>{{ number(item.count) }} <span class="part">{{ percent(item.count, r.commits.length) }}</span></span>
               </li>
             }
           </ol>
@@ -96,14 +162,14 @@
 
         <section class="block" aria-labelledby="repo-files">
           <h2 id="repo-files">{{ t.hot }}</h2>
-          <p class="note">{{ r.github ? t.hotHelp : t.hotNote }}</p>
+          <p class="note">{{ r.github ? t.hotHelp : t.hotNote }} @if (r.filesFrom) {{{ t.latest(number(detailed().length)) }}}</p>
           <ol>
             @for (item of shownFiles(); track item.name) {
               <li [style.--part]="item.count / files()[0].count">
                 @if (canOpen(item.name)) {
-                  <button type="button" (click)="openFile(item.name)">{{ item.name }}</button>
+                  <button type="button" (click)="openFile(item.name)"><span class="folder">{{ split(item.name)[0] }}</span>{{ split(item.name)[1] }}</button>
                 } @else {
-                  <span class="name">{{ item.name }}</span>
+                  <span class="name"><span class="folder">{{ split(item.name)[0] }}</span>{{ split(item.name)[1] }}</span>
                 }
                 <span>{{ number(item.count) }}</span>
               </li>
@@ -112,19 +178,9 @@
           @if (files().length > few) {
             <button type="button" class="mini" [attr.aria-expanded]="allFiles()" (click)="allFiles.set(!allFiles())">{{ allFiles() ? t.less : t.more }}</button>
           }
-        </section>
-
-        <section class="block" aria-labelledby="repo-types">
-          <h2 id="repo-types">{{ t.types }}</h2>
-          <p class="note">{{ t.typesHelp }}</p>
-          <ol>
-            @for (item of types(); track item.name) {
-              <li [style.--part]="item.count / types()[0].count">
-                <span class="name">{{ item.name }}</span>
-                <span>{{ number(item.count) }}</span>
-              </li>
-            }
-          </ol>
+          @if (r.older) {
+            <p #end class="note">{{ olderError() || (readingOlder() ? t.readingOlder : t.scroll) }}</p>
+          }
         </section>
       </div>
     </section>

@@ -1,11 +1,15 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
+  type ElementRef,
+  Injector,
   inject,
-  signal
+  signal,
+  viewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -18,6 +22,7 @@ import {
   GithubTokenComponent,
   savedToken
 } from '../shared/github-token.component';
+import { authorCss, hexOf, initialsOf } from './animation/colors';
 import { RepoAnimationComponent } from './animation/repo-animation.component';
 import { fetchRepo } from './github-repo';
 import { REPOSITORY_UI } from './repository.i18n';
@@ -67,9 +72,25 @@ export class RepositoryPage {
   readonly repo = signal<Repo_t | null>(null);
   readonly author = signal('');
   readonly chosenYear = signal<number | null>(null);
+  /** Con uno ya abierto, el formulario se recoge hasta que se pide otro. */
+  readonly choosing = signal(true);
+  /** Si se están pidiendo commits más antiguos, y por qué no se ha podido. */
+  readonly readingOlder = signal(false);
+  readonly olderError = signal('');
   readonly allAuthors = signal(false);
   readonly allFiles = signal(false);
 
+  /** De los que se sabe qué archivos cambian. */
+  readonly detailed = computed(() => {
+    const repo = this.repo();
+    return repo?.commits.slice(repo.filesFrom) ?? [];
+  });
+  readonly until = computed(() =>
+    (this.repo()?.commits ?? []).reduce(
+      (max, { time }) => Math.max(max, time),
+      0
+    )
+  );
   readonly commits = computed(() => {
     const commits = this.repo()?.commits ?? [];
     const author = this.author();
@@ -83,9 +104,21 @@ export class RepositoryPage {
   readonly shownFiles = computed(() =>
     this.files().slice(0, this.allFiles() ? MANY : FEW)
   );
-  readonly types = computed(() =>
-    fileTypes(this.repo()?.files ?? []).slice(0, FEW)
-  );
+  /** Los tipos con más archivos, y el resto juntos. */
+  readonly types = computed(() => {
+    const all = fileTypes(this.repo()?.files ?? []);
+    const shown = all.slice(0, FEW).map((type) => ({
+      ...type,
+      color: hexOf(type.name)
+    }));
+    const others = all.slice(FEW).reduce((sum, { count }) => sum + count, 0);
+    return others
+      ? [
+          ...shown,
+          { name: this.ui().others, count: others, color: 'var(--swiss-line)' }
+        ]
+      : shown;
+  });
   readonly years = computed(() =>
     [...new Set(this.commits().map(yearOf))].sort((a, b) => b - a)
   );
@@ -98,12 +131,44 @@ export class RepositoryPage {
   readonly yearTotal = computed(() =>
     this.days().reduce((sum, { count }) => sum + count, 0)
   );
+  /** En qué columna del calendario empieza cada mes. */
+  readonly months = computed(() =>
+    this.days().flatMap(({ date }, i) =>
+      date.getDate() === 1
+        ? [
+            {
+              name: date.toLocaleDateString(this.i18n.lang(), {
+                month: 'short'
+              }),
+              column: Math.floor((i + this.firstRow() - 1) / 7) + 1
+            }
+          ]
+        : []
+    )
+  );
+  /** Lunes, miércoles y viernes. El 1 de enero de 2024 fue lunes. */
+  readonly weekdays = computed(() =>
+    [1, 3, 5].map((day) => ({
+      row: day + 1,
+      name: new Date(2024, 0, day).toLocaleDateString(this.i18n.lang(), {
+        weekday: 'short'
+      })
+    }))
+  );
   /** En qué fila empieza el año: la semana empieza en lunes. */
   readonly firstRow = computed(
     () => ((new Date(this.year(), 0, 1).getDay() + 6) % 7) + 1
   );
   readonly few = FEW;
+  readonly authorCss = authorCss;
+  readonly initialsOf = initialsOf;
   private readonly current = computed(() => new Set(this.repo()?.files));
+
+  private readonly calendarBox = viewChild<ElementRef<HTMLElement>>('calendar');
+  private readonly title = viewChild<ElementRef<HTMLElement>>('title');
+  private readonly injector = inject(Injector);
+
+  private readonly end = viewChild<ElementRef<HTMLElement>>('end');
 
   private worker?: Worker;
   private turn = 0;
@@ -111,6 +176,26 @@ export class RepositoryPage {
   constructor() {
     afterNextRender(() => this.token.set(savedToken()));
     inject(DestroyRef).onDestroy(() => this.cancel());
+    // Cada vez que se llega al final de los archivos se pide otra tanda.
+    afterRenderEffect((onCleanup) => {
+      const end = this.end()?.nativeElement;
+      if (!end) return;
+      const watcher = new IntersectionObserver(([entry]) => {
+        // Tras un fallo, solo con el botón: no se gastan más peticiones.
+        if (entry.isIntersecting && !this.olderError()) void this.readOlder();
+      });
+      watcher.observe(end);
+      onCleanup(() => watcher.disconnect());
+    });
+    // Donde no cabe el año entero, se ve lo último que hubo.
+    afterRenderEffect(() => {
+      const box = this.calendarBox()?.nativeElement;
+      const days = this.days();
+      if (!box) return;
+      const last = days.reduce((at, { count }, i) => (count ? i : at), 0);
+      const part = (last + 1) / days.length;
+      box.scrollLeft = box.scrollWidth * part - box.clientWidth * 0.9;
+    });
   }
 
   /** Con un token nuevo se reintenta lo que ha fallado. */
@@ -167,14 +252,32 @@ export class RepositoryPage {
         if (!repo) return { error: this.error() };
         return {
           repository: repo.name,
-          commits: repo.commits.length,
-          olderCommitsLeftOut: repo.isCut,
+          commits: repo.total ?? repo.commits.length,
+          commitsRead: repo.commits.length,
+          commitsWithFiles: this.detailed().length,
           files: repo.files.length,
           authors: this.authors().slice(0, 10),
           mostChangedFiles: this.files().slice(0, 10)
         };
       })
     );
+  }
+
+  /** Mira qué archivos cambian en otra tanda de commits más antiguos. */
+  async readOlder(): Promise<void> {
+    const older = this.repo()?.older;
+    if (!older || this.readingOlder()) return;
+    const turn = this.turn;
+    this.readingOlder.set(true);
+    this.olderError.set('');
+    try {
+      const repo = await older(() => {});
+      if (turn === this.turn) this.repo.set(repo);
+    } catch (error) {
+      if (turn === this.turn) this.olderError.set(this.message(error));
+    } finally {
+      if (turn === this.turn) this.readingOlder.set(false);
+    }
   }
 
   private openGithub(): Promise<void> {
@@ -210,6 +313,19 @@ export class RepositoryPage {
     void this.router.navigateByUrl(this.i18n.codeTaskPath('history'));
   }
 
+  /** La carpeta y el nombre de un archivo, para que se lea antes lo que importa. */
+  split(path: string): [folder: string, name: string] {
+    const at = path.lastIndexOf('/') + 1;
+    return [path.slice(0, at), path.slice(at)];
+  }
+
+  percent(count: number, total: number): string {
+    return (count / total).toLocaleString(this.i18n.lang(), {
+      style: 'percent',
+      maximumFractionDigits: 1
+    });
+  }
+
   number(value: number): string {
     return value.toLocaleString(this.i18n.lang());
   }
@@ -230,6 +346,8 @@ export class RepositoryPage {
     const turn = this.turn;
     this.error.set('');
     this.failure.set(null);
+    this.readingOlder.set(false);
+    this.olderError.set('');
     this.repo.set(null);
     this.author.set('');
     this.chosenYear.set(null);
@@ -240,7 +358,13 @@ export class RepositoryPage {
       const repo = await read((done, total) => {
         if (turn === this.turn) this.progress.set({ done, total });
       });
-      if (turn === this.turn) this.repo.set(repo);
+      if (turn === this.turn) {
+        this.repo.set(repo);
+        this.choosing.set(false);
+        afterNextRender(() => this.title()?.nativeElement.focus(), {
+          injector: this.injector
+        });
+      }
     } catch (error) {
       if (turn === this.turn) {
         this.error.set(this.message(error));

@@ -88,7 +88,8 @@ async function fakeGithub(page: Page, github: Github_t) {
       });
     }
     const { sha, path, page: number } = Object.fromEntries(url.searchParams);
-    if (!['main', 'mejora/saludo'].includes(sha))
+    // La segunda página se pide desde el commit más nuevo.
+    if (!['main', 'mejora/saludo', 'd4'].includes(sha))
       return route.fulfill({ status: 404, headers: cors, json: {} });
     if (path === 'src/nuevo.ts' || path === 'src/viejo.ts')
       return route.fulfill({
@@ -190,7 +191,7 @@ test('historial de Git: con token, lo privado se lee de la API', async ({
       JSON.stringify(localStorage).includes('secreto'),
       JSON.stringify(sessionStorage).includes('secreto')
     ])
-  ).toEqual([false, true]);
+  ).toEqual([true, false]);
   // La rama «mejora» y la versión borrada.
   expect(consoleErrors.splice(0).every((e) => e.includes('404'))).toBe(true);
 });
@@ -414,6 +415,92 @@ test('token de GitHub: dice si vale, qué le falta y reintenta', async ({
   await expect(token).toHaveValue('github_pat_2');
   await page.getByRole('button', { name: 'Quitar' }).click();
   await expect(token).toHaveValue('');
-  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  expect(
+    await page.evaluate(() => localStorage.getItem('nn-github-token'))
+  ).toBeNull();
   expect(consoleErrors.splice(0).every((e) => /40[134]/.test(e))).toBe(true);
+});
+
+test('historial de Git: salen diez commits, y más al desplazarse, sin repetir peticiones', async ({
+  page
+}) => {
+  const many = Array.from({ length: 130 }, (_, i) =>
+    commit([`s${i}`, `Cambio ${i}`, ''], 0)
+  );
+  const asked: string[] = [];
+  const answer = (route: Route) => {
+    const url = new URL(route.request().url());
+    const headers = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': 'authorization',
+      'access-control-expose-headers': 'Link'
+    };
+    if (route.request().method() === 'OPTIONS')
+      return route.fulfill({ status: 204, headers });
+    asked.push(`${url.pathname}${url.search}`);
+    if (url.hostname !== 'api.github.com')
+      return route.fulfill({ headers, body: `${url.pathname}\n` });
+    if (url.pathname === '/user/repos')
+      return route.fulfill({ headers, json: [{}] });
+    if (url.pathname === `/repos/${REPO}`)
+      return route.fulfill({ headers, json: { private: true } });
+    if (url.pathname.includes('/contents/'))
+      return route.fulfill({ headers, body: `${url.search}\n` });
+    const second = url.searchParams.get('page') === '2';
+    return route.fulfill({
+      headers: second ? headers : { ...headers, link: '<x>; rel="next"' },
+      json: second ? many.slice(100) : many.slice(0, 100)
+    });
+  };
+  await page.route('https://api.github.com/**', answer);
+  await page.route('https://raw.githubusercontent.com/**', answer);
+  const lists = () => asked.filter((url) => url.includes('/commits?'));
+  const link = `${PAGE}#archivo=${REPO}/blob/main/a.ts`;
+  const cards = page.locator('.commit');
+  const back = () =>
+    page.locator('.strip').evaluate((strip) => {
+      strip.scrollLeft = 0;
+    });
+
+  await page.goto(link);
+  await expect(rows(page, 'added')).toHaveCount(1);
+  await expect(cards).toHaveCount(10);
+  await back();
+  await expect(cards).toHaveCount(20);
+  // Lo que se estaba viendo no se mueve.
+  await expect
+    .poll(() => page.locator('.strip').evaluate((strip) => strip.scrollLeft))
+    .toBeGreaterThan(500);
+  expect(lists()).toHaveLength(1);
+  for (let n = 30; n <= 130; n += 10) {
+    await back();
+    await expect(cards).toHaveCount(n);
+  }
+  // La segunda página cuelga del commit más nuevo.
+  expect(lists()).toHaveLength(2);
+  expect(lists()[1]).toContain('sha=s0&');
+  await expect(page.locator('.more')).toHaveCount(0);
+
+  // Al volver solo se pregunta qué hay de nuevo en la rama.
+  asked.length = 0;
+  await page.goto('/blog/');
+  await page.goto(link);
+  await expect(rows(page, 'added')).toHaveCount(1);
+  for (let n = 20; n <= 130; n += 10) {
+    await back();
+    await expect(cards).toHaveCount(n);
+  }
+  expect(asked).toHaveLength(1);
+
+  // Lo privado se guarda aparte, y se borra al quitar el token.
+  await page.getByText('Repositorios privados o más peticiones').click();
+  await pasteToken(page, 'github_pat_1');
+  await expect(page.locator('#github-token-status')).toContainText('Ve 1');
+  await page.getByRole('button', { name: 'Ver historial' }).click();
+  await expect(rows(page, 'added')).toHaveCount(1);
+  const stores = () => page.evaluate(() => caches.keys());
+  await expect.poll(stores).toContain('nn-github-private');
+  await page.getByRole('button', { name: 'Quitar' }).click();
+  await expect.poll(stores).not.toContain('nn-github-private');
+  expect(await stores()).toContain('nn-github');
 });

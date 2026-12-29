@@ -30,13 +30,13 @@ export const topFiles = (commits: RepoCommit_t[]): Count_t[] =>
 
 /** Los archivos de cada extensión. Sin extensión, su nombre: Dockerfile, .gitignore… */
 export const fileTypes = (paths: string[]): Count_t[] =>
-  ranking(
-    paths.map((path) => {
-      const name = path.slice(path.lastIndexOf('/') + 1);
-      const dot = name.lastIndexOf('.');
-      return dot > 0 ? name.slice(dot).toLowerCase() : name;
-    })
-  );
+  ranking(paths.map(fileType));
+
+export function fileType(path: string): string {
+  const name = path.slice(path.lastIndexOf('/') + 1);
+  const dot = name.lastIndexOf('.');
+  return dot > 0 ? name.slice(dot).toLowerCase() : name;
+}
 
 export const yearOf = ({ time }: RepoCommit_t): number =>
   new Date(time * 1000).getFullYear();

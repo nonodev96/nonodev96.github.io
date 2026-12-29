@@ -58,6 +58,57 @@
   border-top: 2px solid var(--swiss-ink);
 }
 
+// Con el formulario recogido, el resumen es lo primero.
+[hidden] ~ .repo {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  h2 {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+
+    // Recibe el foco al abrirse para que se anuncie, pero no se pulsa.
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+}
+
+.older {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+
+  .note {
+    margin: 0;
+  }
+}
+
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
@@ -81,14 +132,83 @@
 }
 
 // Una columna por semana y una fila por día, de lunes a domingo.
+.year-box {
+  --cell: minmax(0.75rem, 1fr);
+
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.5rem;
+  padding-bottom: 0.5rem;
+  overflow-x: auto;
+  font-size: 0.75rem;
+  color: var(--swiss-text);
+}
+
+.months {
+  display: grid;
+  grid-column: 2;
+  grid-template-columns: repeat(53, var(--cell));
+  gap: 3px;
+
+  span {
+    // El nombre es más ancho que una semana.
+    width: 0;
+    white-space: nowrap;
+  }
+}
+
+.weekdays,
 .calendar {
   display: grid;
   grid-template-rows: repeat(7, 0.75rem);
-  grid-auto-columns: minmax(0.75rem, 1fr);
-  grid-auto-flow: column;
   gap: 3px;
-  padding-bottom: 0.5rem;
-  overflow-x: auto;
+}
+
+.weekdays {
+  position: sticky;
+  left: 0;
+  padding-right: 0.25rem;
+  background: var(--swiss-bg);
+  line-height: 0.75rem;
+}
+
+.calendar {
+  grid-template-columns: repeat(53, var(--cell));
+  grid-auto-columns: var(--cell);
+  grid-auto-flow: column;
+}
+
+.scale,
+.levels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.scale {
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--swiss-text);
+}
+
+.levels {
+  gap: 3px;
+  font-size: 0.75rem;
+
+  .day {
+    width: 0.75rem;
+    height: 0.75rem;
+
+    &:first-of-type {
+      margin-left: 0.25rem;
+    }
+
+    &:last-of-type {
+      margin-right: 0.25rem;
+    }
+  }
 }
 
 .day {
@@ -111,9 +231,61 @@
   }
 }
 
+// Todos los archivos en una sola barra, con los colores de la animación.
+.blend {
+  display: flex;
+  gap: 2px;
+  height: 0.75rem;
+
+  span {
+    flex-basis: 0;
+    min-width: 2px;
+  }
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.375rem;
+  border-radius: 50%;
+}
+
+.part {
+  color: var(--swiss-text);
+}
+
+.folder {
+  color: var(--swiss-text);
+}
+
+// Como en la animación.
+.face {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
 .lists {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   gap: 0 3rem;
 
   .block > h2 {
@@ -132,9 +304,11 @@
 
   li {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.5rem 0;
+    min-height: 2.75rem;
+    padding: 0.25rem 0;
     // La barra dice cuánto es respecto al primero.
     background: linear-gradient(var(--swiss-tan), var(--swiss-tan)) left
       bottom / calc(var(--part) * 100%) 2px no-repeat;
@@ -152,6 +326,18 @@
     font: inherit;
     text-align: left;
     overflow-wrap: anywhere;
+  }
+
+  // Se subraya el nombre, no el círculo de al lado.
+  li button:has(.who) {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .who {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   li button {

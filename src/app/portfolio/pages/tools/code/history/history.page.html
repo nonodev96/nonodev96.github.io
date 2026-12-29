@@ -20,7 +20,7 @@
       <h2 id="history-title"><code>{{ file()?.path }}</code></h2>
       <p class="note">{{ t.count(commits().length, hasMore()) }} {{ t.keys }}</p>
 
-      <div #strip class="strip">
+      <div #strip class="strip" (scroll)="onScroll(strip)">
         @if (hasMore()) {
           <button type="button" class="mini more" [disabled]="loadingMore()" (click)="more()">{{ loadingMore() ? t.opening : t.more }}</button>
         }

@@ -10,20 +10,36 @@ export interface RepoCommit_t {
   time: number;
   /** Las fusiones no traen archivos, igual que en `git log`. */
   files: [change: Change_t, path: string][];
+  /**
+   * Archivos que aparecen o desaparecen sin ser un cambio de su autor: al juntar dos
+   * ramas, o los que ya había si no se lee la historia entera. Van antes que `files`.
+   */
+  fixes?: [change: Change_t, path: string][];
 }
 
 export interface Repo_t {
   name: string;
-  /** Del más antiguo al más nuevo. */
+  /** Del más antiguo al más nuevo. Pueden faltar los más antiguos. */
   commits: RepoCommit_t[];
-  /** Hay commits más antiguos que no se han leído. */
-  isCut: boolean;
+  /** Cuántos tiene en total; null si no se sabe, como en un clon con --depth. */
+  total: number | null;
+  /** La fecha del primero de todos, en segundos. */
+  since: number | null;
+  /** Desde qué commit se sabe qué archivos cambian. */
+  filesFrom: number;
   /** Los archivos que tiene ahora. */
   files: string[];
   /** Dueño y nombre, si está en GitHub. */
   github: string | null;
   branch: string | null;
+  /**
+   * Mira qué archivos cambian en otra tanda de commits más antiguos, y devuelve el
+   * repositorio con ellos. Solo en GitHub, y si quedan.
+   */
+  older?: (onProgress: Progress_t) => Promise<Repo_t>;
 }
+
+export type Progress_t = (done: number, total: number) => void;
 
 export type RepoErrorCode_t =
   'notRepo' | 'empty' | 'unsupported' | 'incomplete' | 'unreadable';

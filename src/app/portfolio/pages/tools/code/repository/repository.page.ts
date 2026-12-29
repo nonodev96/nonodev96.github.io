@@ -74,6 +74,9 @@ export class RepositoryPage {
   readonly chosenYear = signal<number | null>(null);
   /** Con uno ya abierto, el formulario se recoge hasta que se pide otro. */
   readonly choosing = signal(true);
+  /** Si se están pidiendo commits más antiguos, y por qué no se ha podido. */
+  readonly readingOlder = signal(false);
+  readonly olderError = signal('');
   readonly allAuthors = signal(false);
   readonly allFiles = signal(false);
 
@@ -165,12 +168,25 @@ export class RepositoryPage {
   private readonly title = viewChild<ElementRef<HTMLElement>>('title');
   private readonly injector = inject(Injector);
 
+  private readonly end = viewChild<ElementRef<HTMLElement>>('end');
+
   private worker?: Worker;
   private turn = 0;
 
   constructor() {
     afterNextRender(() => this.token.set(savedToken()));
     inject(DestroyRef).onDestroy(() => this.cancel());
+    // Cada vez que se llega al final de los archivos se pide otra tanda.
+    afterRenderEffect((onCleanup) => {
+      const end = this.end()?.nativeElement;
+      if (!end) return;
+      const watcher = new IntersectionObserver(([entry]) => {
+        // Tras un fallo, solo con el botón: no se gastan más peticiones.
+        if (entry.isIntersecting && !this.olderError()) void this.readOlder();
+      });
+      watcher.observe(end);
+      onCleanup(() => watcher.disconnect());
+    });
     // Donde no cabe el año entero, se ve lo último que hubo.
     afterRenderEffect(() => {
       const box = this.calendarBox()?.nativeElement;
@@ -247,6 +263,23 @@ export class RepositoryPage {
     );
   }
 
+  /** Mira qué archivos cambian en otra tanda de commits más antiguos. */
+  async readOlder(): Promise<void> {
+    const older = this.repo()?.older;
+    if (!older || this.readingOlder()) return;
+    const turn = this.turn;
+    this.readingOlder.set(true);
+    this.olderError.set('');
+    try {
+      const repo = await older(() => {});
+      if (turn === this.turn) this.repo.set(repo);
+    } catch (error) {
+      if (turn === this.turn) this.olderError.set(this.message(error));
+    } finally {
+      if (turn === this.turn) this.readingOlder.set(false);
+    }
+  }
+
   private openGithub(): Promise<void> {
     return this.open((onProgress) =>
       fetchRepo(this.address(), this.token(), onProgress)
@@ -313,6 +346,8 @@ export class RepositoryPage {
     const turn = this.turn;
     this.error.set('');
     this.failure.set(null);
+    this.readingOlder.set(false);
+    this.olderError.set('');
     this.repo.set(null);
     this.author.set('');
     this.chosenYear.set(null);

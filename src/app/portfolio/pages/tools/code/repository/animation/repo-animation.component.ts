@@ -95,6 +95,8 @@ export class RepoAnimationComponent {
   });
 
   private player: Player | null = null;
+  /** Por dónde iba al cambiar los commits. */
+  private resume: { sha: string; playing: boolean } | null = null;
   private request = 0;
   private resizes?: ResizeObserver;
   private drag: { x: number; y: number } | null = null;
@@ -201,6 +203,8 @@ export class RepoAnimationComponent {
   private start(): void {
     this.stop();
     const steps = this.steps();
+    const { resume } = this;
+    this.resume = null;
     if (!steps.length) return;
     this.canFullscreen.set(document.fullscreenEnabled);
     const canvas = this.canvas().nativeElement;
@@ -223,7 +227,10 @@ export class RepoAnimationComponent {
       this.failed.set(true);
     });
     // Se empieza por el final: es como está ahora el repositorio.
-    player.seek(steps.length - 1);
+    // Si solo han llegado más antiguos, se sigue por donde iba.
+    const at = resume ? steps.findIndex(({ sha }) => sha === resume.sha) : -1;
+    player.seek(at < 0 ? steps.length - 1 : at);
+    if (resume?.playing && at >= 0) player.play();
     this.count(player);
     this.request = requestAnimationFrame(this.draw);
   }
@@ -254,6 +261,8 @@ export class RepoAnimationComponent {
     const { player } = this;
     this.player = null;
     if (!player) return;
+    const { sha } = player.scene.commits[player.index];
+    this.resume = { sha, playing: player.playing };
     cancelAnimationFrame(this.request);
     this.resizes?.disconnect();
     player.dispose();

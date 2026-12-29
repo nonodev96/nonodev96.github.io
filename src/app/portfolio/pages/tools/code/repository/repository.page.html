@@ -66,7 +66,13 @@
       <section class="block" aria-labelledby="repo-animation">
         <h2 id="repo-animation">{{ t.animation.title }}</h2>
         @if (r.filesFrom) {
-          <p class="note">{{ t.latest(number(detailed().length)) }}</p>
+          <div class="older">
+            <p class="note">{{ t.latest(number(detailed().length)) }}</p>
+            @if (r.older) {
+              <button type="button" class="mini" [disabled]="readingOlder()" (click)="readOlder()">{{ readingOlder() ? t.readingOlder : t.older }}</button>
+            }
+          </div>
+          <p class="note note--error" role="alert">{{ olderError() }}</p>
         }
         <nn-repo-animation [commits]="detailed()"></nn-repo-animation>
       </section>
@@ -171,6 +177,9 @@
           </ol>
           @if (files().length > few) {
             <button type="button" class="mini" [attr.aria-expanded]="allFiles()" (click)="allFiles.set(!allFiles())">{{ allFiles() ? t.less : t.more }}</button>
+          }
+          @if (r.older) {
+            <p #end class="note">{{ olderError() || (readingOlder() ? t.readingOlder : t.scroll) }}</p>
           }
         </section>
       </div>

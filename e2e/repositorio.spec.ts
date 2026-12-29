@@ -267,7 +267,8 @@ test('visualizador de Git: los últimos commits de GitHub', async ({ page }) => 
 });
 
 test('visualizador de Git: cuenta toda la historia de GitHub', async ({
-  page
+  page,
+  consoleErrors
 }) => {
   const TOTAL = 130;
   // Del más nuevo al más antiguo, uno al día. Ana firma con dos nombres.
@@ -287,8 +288,15 @@ test('visualizador de Git: cuenta toda la historia de GitHub', async ({
     };
   });
   let requests = 0;
+  let isLimited = false;
   await page.route('https://api.github.com/**', (route) => {
     requests++;
+    if (isLimited)
+      return route.fulfill({
+        status: 429,
+        headers: { 'access-control-allow-origin': '*' },
+        json: {}
+      });
     const url = new URL(route.request().url());
     const path = url.pathname.replace('/repos/ana/demo', '');
     const headers: Record<string, string> = {
@@ -337,6 +345,29 @@ test('visualizador de Git: cuenta toda la historia de GitHub', async ({
   );
   // Caben en las 60 por hora que hay sin token.
   expect(requests).toBeLessThan(20);
+
+  // Al bajar hasta los archivos se piden otros diez, y con el botón, diez más.
+  const animation = page.getByRole('region', { name: 'Animación' });
+  await animation.getByRole('slider').fill('4');
+  await expect(animation.locator('.commit')).toHaveText('Ana Cambio 125');
+  const files = list(page, 'Archivos más cambiados');
+  await page.getByText('Al llegar aquí se piden más').scrollIntoViewIfNeeded();
+  await expect(files).toHaveText([/src\/a\.ts\s*20/]);
+  // La animación sigue donde estaba.
+  await expect(animation.getByRole('slider')).toHaveJSProperty('value', '14');
+  await expect(animation.locator('.commit')).toHaveText('Ana Cambio 125');
+  await page.getByRole('button', { name: 'Añadir más antiguos' }).click();
+  await expect(files).toHaveText([/src\/a\.ts\s*30/]);
+
+  // Sin peticiones se explica, y lo que ya había se queda.
+  isLimited = true;
+  await page.getByRole('button', { name: 'Añadir más antiguos' }).click();
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'límite de peticiones' })
+  ).toBeVisible();
+  await expect(files).toHaveText([/src\/a\.ts\s*30/]);
+  // El navegador apunta en la consola las peticiones rechazadas.
+  expect(consoleErrors.splice(0).every((e) => e.includes('429'))).toBe(true);
 });
 
 test('visualizador de Git: al juntar ramas quedan los archivos que hay', async ({

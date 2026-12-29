@@ -1,0 +1,63 @@
+# Fusiona las PR de Dependabot que pasan todas las comprobaciones, si solo traen
+# versiones menores o parches. Las mayores esperan a que alguien las revise. También
+# las de acciones de GitHub, porque este token no puede cambiar los workflows.
+name: Merge Dependabot updates
+on:
+  # Aparte de «Build and Deploy», porque en las PR de Dependabot el token es de solo
+  # lectura. Aquí no se descarga ni se ejecuta nada de la PR.
+  workflow_run:
+    workflows: [Build and Deploy]
+    types: [completed]
+permissions: {}
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Merge minor and patch updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          pr=$(gh api -X GET "repos/$REPO/pulls" -f state=open -f base=main -f head="${REPO%%/*}:$BRANCH" \
+            --jq '.[] | select(.user.login == "dependabot[bot]") | .number')
+          if [ -z "$pr" ]; then
+            echo "::notice::No hay una PR abierta de Dependabot en $BRANCH"
+            exit 0
+          fi
+
+          # Un solo commit, el que se ha probado, y firmado por Dependabot.
+          commit=$(gh api "repos/$REPO/pulls/$pr/commits" --jq \
+            'if length == 1 and .[0].author.login == "dependabot[bot]" and .[0].commit.verification.verified
+             then .[0] | select(.sha == env.SHA) | .commit.message else empty end')
+          if [ -z "$commit" ]; then
+            echo "::notice::La PR $pr ha cambiado o tiene commits que no son de Dependabot"
+            exit 0
+          fi
+
+          # Dependabot apunta en el commit cada dependencia y su tipo de cambio.
+          total=$(grep -c '^- dependency-name:' <<< "$commit" || true)
+          menores=$(grep -cE '^ +update-type: version-update:semver-(minor|patch)$' <<< "$commit" || true)
+          if [ "$total" -eq 0 ] || [ "$total" -ne "$menores" ]; then
+            echo "::notice::La PR $pr trae alguna versión mayor: hay que revisarla"
+            exit 0
+          fi
+
+          # Si choca con main, Dependabot la rehace y vuelve a pasar por aquí.
+          if ! gh api -X PUT "repos/$REPO/pulls/$pr/merge" -f sha="$SHA" -f merge_method=merge; then
+            echo "::warning::No se ha podido fusionar la PR $pr"
+            exit 0
+          fi
+
+          # Lo que fusiona este token no lanza otros workflows, así que se pide publicar.
+          gh workflow run deploy.yaml --repo "$REPO" --ref main

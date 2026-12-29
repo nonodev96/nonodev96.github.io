@@ -405,6 +405,14 @@ test('visualizador de Git: la animación recorre la historia', async ({
   createRepo(folder);
   await withoutPicker(page);
   await page.setViewportSize({ width: 420, height: 420 });
+  await page.addInitScript(() => {
+    const counter = Object.assign(window, { draws: 0 });
+    const { clear } = WebGL2RenderingContext.prototype;
+    WebGL2RenderingContext.prototype.clear = function (...args) {
+      counter.draws++;
+      clear.apply(this, args);
+    };
+  });
   await page.goto(PAGE);
   await pickFolder(page, folder);
   const animation = page.getByRole('region', { name: 'Animación' });
@@ -451,6 +459,12 @@ test('visualizador de Git: la animación recorre la historia', async ({
   for (let i = 0; i < pixels.length; i += 4) if (pixels[i] < 200) drawn++;
   expect(drawn).toBeGreaterThan(300);
 
+  // Los tipos de archivo son los de ese momento.
+  await expect(animation.getByRole('listitem')).toHaveText([
+    '.json 40',
+    '.ts 1'
+  ]);
+  await animation.getByLabel('Seguir la acción').check();
   await animation.getByLabel('Velocidad').selectOption('8');
   await animation.getByRole('button', { name: 'Reproducir' }).click();
   await expect(animation.getByRole('button', { name: 'Pausar' })).toBeVisible();
@@ -458,6 +472,26 @@ test('visualizador de Git: la animación recorre la historia', async ({
   await expect(
     animation.getByRole('button', { name: 'Reproducir' })
   ).toBeVisible();
+  await expect(animation.getByRole('listitem')).toHaveText([
+    '.json 39',
+    '.md 1',
+    '.ts 1'
+  ]);
+
+  // Al acabar deja de dibujar, para no gastar batería.
+  const draws = () =>
+    page.evaluate(() => (window as unknown as { draws: number }).draws);
+  await expect
+    .poll(
+      async () => {
+        const before = await draws();
+        await page.waitForTimeout(400);
+        return (await draws()) - before;
+      },
+      // El último autor aún se queda unos segundos.
+      { timeout: 20_000 }
+    )
+    .toBe(0);
 });
 
 test('visualizador de Git: sin WebGL2, lo demás funciona', async ({

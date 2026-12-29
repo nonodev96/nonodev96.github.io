@@ -18,9 +18,11 @@ import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { ThemeService } from '@app/services/theme/theme.service';
 import { REPOSITORY_UI } from '../repository.i18n';
 import type { RepoCommit_t } from '../repository.types';
+import { hexOf } from './colors';
 import { Player } from './player';
 
 const SPEEDS = [0.5, 1, 2, 4, 8];
+const MAX_TYPES = 8;
 
 /** La historia del repositorio, animada. El dibujo lo hace Player. */
 @Component({
@@ -39,7 +41,7 @@ export class RepoAnimationComponent {
   private readonly i18n = inject(I18nService);
   private readonly theme = inject(ThemeService);
   private readonly injector = inject(Injector);
-  private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
+  private readonly box = viewChild.required<ElementRef<HTMLElement>>('box');
   private readonly canvas =
     viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly overlay =
@@ -56,7 +58,10 @@ export class RepoAnimationComponent {
   readonly failed = signal(false);
   readonly playing = signal(false);
   readonly names = signal(true);
+  readonly chase = signal(false);
   readonly speed = signal(1);
+  /** Los tipos con más archivos en este momento. */
+  readonly types = signal<{ name: string; count: number; color: string }[]>([]);
   readonly index = signal(0);
   readonly commit = computed(() => this.steps().at(this.index()) ?? null);
   readonly date = computed(() => {
@@ -117,6 +122,22 @@ export class RepoAnimationComponent {
     this.player?.setNames(show);
   }
 
+  setChase(chase: boolean): void {
+    this.chase.set(chase);
+    this.player?.setChase(chase);
+  }
+
+  /** Como en un mapa: con Ctrl o a pantalla completa, para no estorbar al bajar por la página. */
+  wheel(event: WheelEvent): void {
+    if (!event.ctrlKey && !document.fullscreenElement) return;
+    event.preventDefault();
+    this.player?.zoom(
+      Math.exp(-event.deltaY * (event.deltaMode ? 0.05 : 0.002)),
+      event.offsetX,
+      event.offsetY
+    );
+  }
+
   zoom(factor: number): void {
     this.player?.zoom(factor);
   }
@@ -127,7 +148,7 @@ export class RepoAnimationComponent {
 
   async fullscreen(): Promise<void> {
     if (document.fullscreenElement) await document.exitFullscreen();
-    else await this.stage().nativeElement.requestFullscreen();
+    else await this.box().nativeElement.requestFullscreen();
   }
 
   grab(event: PointerEvent): void {
@@ -171,6 +192,7 @@ export class RepoAnimationComponent {
     const { player } = this;
     player.speed = this.speed();
     player.setNames(this.names());
+    player.setChase(this.chase());
     this.resizes = new ResizeObserver(() => player.resize());
     this.resizes.observe(canvas);
     canvas.addEventListener('webglcontextlost', () => {
@@ -180,14 +202,28 @@ export class RepoAnimationComponent {
     });
     // Se empieza por el final: es como está ahora el repositorio.
     player.seek(steps.length - 1);
+    this.count(player);
     this.request = requestAnimationFrame(this.draw);
+  }
+
+  private count({ scene }: Player): void {
+    this.types.set(
+      [...scene.types]
+        .filter(([, count]) => count > 0)
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, MAX_TYPES)
+        .map(([name, count]) => ({ name, count, color: hexOf(name) }))
+    );
   }
 
   private readonly draw = (time: number): void => {
     const { player } = this;
     if (!player) return;
     player.frame(time);
-    this.index.set(player.index);
+    if (this.index() !== player.index) {
+      this.index.set(player.index);
+      this.count(player);
+    }
     this.playing.set(player.playing);
     this.request = requestAnimationFrame(this.draw);
   };

@@ -41,12 +41,14 @@ const es = {
     position: 'Momento de la historia',
     speed: 'Velocidad',
     names: 'Nombres',
+    chase: 'Seguir la acción',
+    types: 'Archivos de cada tipo en este momento',
     zoomIn: 'Acercar',
     zoomOut: 'Alejar',
     showAll: 'Ver todo',
     fullscreen: 'Pantalla completa',
     legend:
-      'Cada punto es un archivo, con un color por tipo. Señálalo para ver su ruta, y arrastra para moverte.',
+      'Cada punto es un archivo, con un color por tipo. Señálalo para ver su ruta, arrastra para moverte y usa Ctrl y la rueda para acercarte.',
     added: 'Añade',
     modified: 'Cambia',
     removed: 'Borra'
@@ -128,12 +130,14 @@ const en: typeof es = {
     position: 'Point in history',
     speed: 'Speed',
     names: 'Names',
+    chase: 'Follow the action',
+    types: 'Files of each type at this point',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     showAll: 'Show all',
     fullscreen: 'Full screen',
     legend:
-      'Each dot is a file, with a color for each type. Point at it to see its path, and drag to move around.',
+      'Each dot is a file, with a color for each type. Point at it to see its path, drag to move around, and use Ctrl and the wheel to zoom.',
     added: 'Adds',
     modified: 'Changes',
     removed: 'Deletes'

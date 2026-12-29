@@ -1,9 +1,14 @@
 @let t = ui();
-<div #stage class="stage">
+<div #box class="box">
+<div class="stage">
   @for (key of [attempt()]; track key) {
-    <canvas #canvas role="img" [attr.aria-label]="t.canvas" (pointerdown)="grab($event)" (pointermove)="move($event)" (pointerup)="release()" (pointercancel)="release()" (pointerleave)="pointed.set('')"></canvas>
+    <canvas #canvas role="img" [attr.aria-label]="t.canvas" (pointerdown)="grab($event)" (pointermove)="move($event)" (pointerup)="release()" (pointercancel)="release()" (pointerleave)="pointed.set('')" (wheel)="wheel($event)"></canvas>
     <canvas #overlay class="names" aria-hidden="true"></canvas>
   }
+  <div class="now">
+    <p class="date">{{ date() }}</p>
+    <p class="commit"><strong>{{ commit()?.author }}</strong> {{ commit()?.title }}</p>
+  </div>
   @if (pointed(); as path) {
     <p class="path">{{ path }}</p>
   }
@@ -18,9 +23,7 @@
 <div class="player">
   <button type="button" class="mini" [disabled]="failed()" (click)="toggle()">{{ playing() ? t.pause : t.play }}</button>
   <input #bar type="range" min="0" [max]="steps().length - 1" [value]="index()" [disabled]="failed()" [attr.aria-label]="t.position" [attr.aria-valuetext]="date()" (input)="seek(bar.valueAsNumber)">
-  <span class="date">{{ date() }}</span>
 </div>
-<p class="commit"><strong>{{ commit()?.author }}</strong> {{ commit()?.title }}</p>
 <div class="tools">
   <label class="speed">
     {{ t.speed }}
@@ -34,6 +37,10 @@
     <input type="checkbox" [checked]="names()" (change)="setNames($any($event.target).checked)">
     {{ t.names }}
   </label>
+  <label class="check">
+    <input type="checkbox" [checked]="chase()" (change)="setChase($any($event.target).checked)">
+    {{ t.chase }}
+  </label>
   <div class="view">
     <button type="button" class="mini" [attr.aria-label]="t.zoomOut" (click)="zoom(0.8)">−</button>
     <button type="button" class="mini" [attr.aria-label]="t.zoomIn" (click)="zoom(1.25)">+</button>
@@ -42,6 +49,12 @@
       <button type="button" class="mini" (click)="fullscreen()">{{ t.fullscreen }}</button>
     }
   </div>
+</div>
+<ul class="types" [attr.aria-label]="t.types">
+  @for (type of types(); track type.name) {
+    <li><span class="dot" [style.background]="type.color"></span>{{ type.name }} <strong>{{ type.count }}</strong></li>
+  }
+</ul>
 </div>
 <p class="note">
   {{ t.legend }}

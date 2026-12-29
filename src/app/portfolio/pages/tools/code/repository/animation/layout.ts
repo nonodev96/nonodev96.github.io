@@ -1,10 +1,25 @@
+import {
+  forceCollide,
+  forceLink,
+  forceManyBody,
+  forceSimulation,
+  forceX,
+  forceY,
+  type SimulationLinkDatum,
+  type SimulationNodeDatum
+} from 'd3-force';
 import { packEnclose, packSiblings } from 'd3-hierarchy';
 
 /** Separación entre archivos, y lo que ocupa una carpeta vacía. */
 const GAP = 5.2;
 const BASE = 7;
-/** Hueco entre una carpeta y la de al lado. */
+/** Hueco entre una carpeta y la de al lado, y lo que mide una rama. */
 const MARGIN = 5;
+const BRANCH = 12;
+/** Cuánto se agita todo al cambiar algo, de 0 a 1: poco, para que no tiemble. */
+const NUDGE = 0.12;
+/** Lo que puede tardar en asentarse al saltar a otro momento. */
+const SETTLE_MS = 40;
 
 /** Dónde va el archivo número `i` de una carpeta: en espiral, como las pipas de un girasol. */
 export const spiral = (i: number): [x: number, y: number] => {
@@ -13,20 +28,19 @@ export const spiral = (i: number): [x: number, y: number] => {
   return [Math.cos(angle) * radius, Math.sin(angle) * radius];
 };
 
-/**
- * Redondea hacia arriba, más cuanto mayor es el número: así una carpeta no cambia
- * de tamaño, ni mueve a las demás, con cada archivo nuevo.
- */
-function roomFor(files: number): number {
-  if (files < 8) return files;
-  const step = 2 ** (Math.floor(Math.log2(files)) - 2);
-  return Math.ceil(files / step) * step;
+interface Node_t extends SimulationNodeDatum {
+  id: number;
+  radius: number;
+  x: number;
+  y: number;
 }
 
+type Link_t = SimulationLinkDatum<Node_t> & { source: Node_t; target: Node_t };
+
 /**
- * Coloca las carpetas para que ninguna tape a otra: cada una es un círculo que
- * encierra sus archivos y los círculos de las que lleva dentro. Las madres van
- * siempre antes que las hijas en las listas.
+ * Coloca las carpetas con fuerzas, como Gource: cada una tira de sus hijas y empuja a
+ * las demás. Así, al aparecer una, las otras se apartan poco a poco y nada da saltos.
+ * Las madres van siempre antes que las hijas en las listas.
  */
 export class Layout {
   /** Dónde debe estar cada carpeta. */
@@ -35,123 +49,203 @@ export class Layout {
   /** Lo que ocupan los archivos de cada una. */
   readonly radius: Float32Array;
 
+  private readonly nodes: Node_t[];
+  private readonly placed: Uint8Array;
+  private readonly exists: Uint8Array;
   private readonly children: number[][];
-  private readonly room: Int32Array;
-  /** El círculo que lo encierra todo, y dónde cae dentro el de sus archivos. */
-  private readonly outer: Float32Array;
-  private readonly ownX: Float32Array;
-  private readonly ownY: Float32Array;
-  /** Dónde está el centro de cada una en el círculo de su madre. */
-  private readonly inX: Float32Array;
-  private readonly inY: Float32Array;
-  private readonly dirty: Uint8Array;
-  private anyDirty = true;
-  /** Hacia dónde crece: a la derecha, o hacia arriba si el lienzo es alto. */
-  private heading = 0;
-  private turned = 0;
+  private hasChanged = true;
+  private isTall = false;
+  /** Con muchas carpetas, cada cuántos fotogramas se calculan las fuerzas. */
+  private every = 1;
+  private turn = 0;
+
+  private readonly links = forceLink<Node_t, Link_t>()
+    .distance(({ source, target }) => source.radius + target.radius + BRANCH)
+    .strength(0.7);
+  private readonly pullX = forceX<Node_t>(0);
+  private readonly pullY = forceY<Node_t>(0);
+  private readonly simulation = forceSimulation<Node_t, Link_t>()
+    .force('link', this.links)
+    .force(
+      'push',
+      forceManyBody<Node_t>()
+        .strength(({ radius }) => -6 * radius)
+        .distanceMax(600)
+    )
+    .force(
+      'collide',
+      forceCollide<Node_t>(({ radius }) => radius + MARGIN).strength(0.5)
+    )
+    .force('x', this.pullX)
+    .force('y', this.pullY)
+    .velocityDecay(0.45)
+    .stop();
 
   constructor(private readonly parents: Int32Array) {
     const count = parents.length;
-    const list = () => new Float32Array(count);
-    this.x = list();
-    this.y = list();
-    this.radius = list();
-    this.outer = list();
-    this.ownX = list();
-    this.ownY = list();
-    this.inX = list();
-    this.inY = list();
-    this.room = new Int32Array(count).fill(-1);
-    this.dirty = new Uint8Array(count).fill(1);
+    this.x = new Float32Array(count);
+    this.y = new Float32Array(count);
+    this.radius = new Float32Array(count).fill(BASE);
+    this.placed = new Uint8Array(count);
+    this.exists = new Uint8Array(count);
+    this.nodes = Array.from({ length: count }, (_, id) => ({
+      id,
+      radius: BASE,
+      x: 0,
+      y: 0
+    }));
+    // La raíz no se mueve.
+    this.nodes[0].fx = 0;
+    this.nodes[0].fy = 0;
     this.children = Array.from({ length: count }, () => []);
     parents.forEach((parent, folder) => {
       if (parent >= 0) this.children[parent].push(folder);
     });
+    this.setTall(false);
   }
 
   /** Avisa de que una carpeta tiene ahora estos archivos, o de que se queda sin nada. */
   resize(folder: number, files: number, exists: boolean): void {
-    const room = exists ? roomFor(files) : -1;
-    if (room === this.room[folder]) return;
-    this.room[folder] = room;
-    for (let at = folder; at >= 0; at = this.parents[at]) this.dirty[at] = 1;
-    this.anyDirty = true;
+    const radius = BASE + GAP * Math.sqrt(files);
+    if (
+      radius === this.radius[folder] &&
+      Number(exists) === this.exists[folder]
+    )
+      return;
+    this.radius[folder] = radius;
+    this.nodes[folder].radius = radius;
+    this.exists[folder] = Number(exists);
+    if (!exists) this.placed[folder] = 0;
+    this.hasChanged = true;
   }
 
+  /** Lo aplasta un poco para que llene el lienzo, sea ancho o alto. */
   setTall(tall: boolean): void {
-    const heading = tall ? -Math.PI / 2 : 0;
-    if (heading === this.heading) return;
-    this.heading = heading;
-    this.anyDirty = true;
+    this.isTall = tall;
+    this.pullX.strength(tall ? 0.035 : 0.012);
+    this.pullY.strength(tall ? 0.012 : 0.05);
+    this.hasChanged = true;
   }
 
-  /** Vuelve a colocar lo que haya cambiado. Devuelve si ha hecho falta. */
-  update(): boolean {
-    if (!this.anyDirty) return false;
-    this.anyDirty = false;
-    for (let folder = this.parents.length - 1; folder >= 0; folder--)
-      if (this.dirty[folder]) this.pack(folder);
-    this.place();
+  /** Avanza un fotograma. Devuelve si algo se mueve aún. */
+  step(): boolean {
+    if (this.hasChanged) {
+      this.refresh();
+      this.simulation.alpha(Math.max(this.simulation.alpha(), NUDGE));
+    }
+    if (this.simulation.alpha() < 0.004) return false;
+    if (++this.turn % this.every) return true;
+    const start = performance.now();
+    this.simulation.tick();
+    // Que no se lleve más de una parte del fotograma.
+    const spent = performance.now() - start;
+    this.every = Math.min(Math.max(Math.round(spent / 5), 1), 6);
+    this.save();
     return true;
   }
 
-  private pack(folder: number): void {
-    this.dirty[folder] = 0;
-    const room = this.room[folder];
-    if (room < 0) return;
-    const radius = BASE + GAP * Math.sqrt(room);
-    this.radius[folder] = radius;
-    const inside = this.children[folder].filter((c) => this.room[c] >= 0);
-    const circles = packSiblings([
-      { r: radius + MARGIN },
-      ...inside.map((child) => ({ r: this.outer[child] + MARGIN }))
-    ]);
-    const { x, y, r } = packEnclose(circles);
-    this.outer[folder] = r;
-    this.ownX[folder] = circles[0].x - x;
-    this.ownY[folder] = circles[0].y - y;
-    inside.forEach((child, i) => {
-      this.inX[child] = circles[i + 1].x - x;
-      this.inY[child] = circles[i + 1].y - y;
-    });
+  /** Coloca de una vez lo que hay ahora, para saltar a otro momento. */
+  settle(): void {
+    if (!this.hasChanged) return;
+    let missing = 0;
+    let total = 0;
+    for (let folder = 1; folder < this.nodes.length; folder++) {
+      if (!this.exists[folder]) continue;
+      total++;
+      if (!this.placed[folder]) missing++;
+    }
+    // Si casi todo es nuevo, se parte de unos círculos que no se cruzan.
+    if (missing > total * 0.3) this.pack();
+    this.refresh();
+    this.simulation.alpha(missing ? 0.6 : 0.2);
+    const end = performance.now() + SETTLE_MS;
+    while (this.simulation.alpha() > 0.02 && performance.now() < end)
+      this.simulation.tick();
+    this.save();
   }
 
-  /** De dentro del círculo de cada madre a su sitio, con la raíz en el centro. */
-  private place(): void {
-    const { x, y, ownX, ownY, inX, inY } = this;
-    const count = this.parents.length;
-    const centerX = new Float32Array(count);
-    const centerY = new Float32Array(count);
-    const angle = new Float32Array(count);
-    // Se gira todo para que lo más largo vaya a lo largo del lienzo. Si la raíz ya
-    // está en medio no hay un lado más largo, y se queda como estaba.
-    if (Math.hypot(ownX[0], ownY[0]) > this.outer[0] * 0.15)
-      this.turned = Math.atan2(-ownY[0], -ownX[0]);
-    angle[0] = this.heading - this.turned;
-    const cos0 = Math.cos(angle[0]);
-    const sin0 = Math.sin(angle[0]);
-    centerX[0] = -(ownX[0] * cos0 - ownY[0] * sin0);
-    centerY[0] = -(ownX[0] * sin0 + ownY[0] * cos0);
-    x[0] = 0;
-    y[0] = 0;
+  /** Pone en marcha las carpetas que hay. Las nuevas salen de su madre, hacia fuera. */
+  private refresh(): void {
+    this.hasChanged = false;
+    const { nodes, parents, placed, exists } = this;
+    const active = nodes.filter(({ id }) => id === 0 || exists[id]);
+    for (const node of active) {
+      const { id } = node;
+      if (!id || placed[id]) continue;
+      placed[id] = 1;
+      const parent = nodes[parents[id]];
+      const before = nodes[Math.max(parents[parent.id], 0)];
+      const out = Math.atan2(parent.y - before.y, parent.x - before.x);
+      const angle = out + (((id * 0.618) % 1) - 0.5) * 2.4;
+      node.x = parent.x + Math.cos(angle) * parent.radius;
+      node.y = parent.y + Math.sin(angle) * parent.radius;
+      node.vx = 0;
+      node.vy = 0;
+    }
+    this.simulation.nodes(active);
+    this.links.links(
+      active
+        .slice(1)
+        .map((target) => ({ source: nodes[parents[target.id]], target }))
+    );
+  }
+
+  private save(): void {
+    for (const { id, x, y } of this.simulation.nodes()) {
+      this.x[id] = x;
+      this.y[id] = y;
+    }
+  }
+
+  /** Cada carpeta es un círculo que encierra sus archivos y los de las que lleva dentro. */
+  private pack(): void {
+    const { nodes, parents, exists, children, radius } = this;
+    const count = nodes.length;
+    const outer = new Float32Array(count);
+    const own = Array.from({ length: count }, () => ({ x: 0, y: 0 }));
+    const inside = Array.from({ length: count }, () => ({ x: 0, y: 0 }));
+    for (let folder = count - 1; folder >= 0; folder--) {
+      if (folder && !exists[folder]) continue;
+      const kids = children[folder].filter((child) => exists[child]);
+      const circles = packSiblings([
+        { r: radius[folder] + MARGIN },
+        ...kids.map((child) => ({ r: outer[child] + MARGIN }))
+      ]);
+      const { x, y, r } = packEnclose(circles);
+      outer[folder] = r;
+      own[folder] = { x: circles[0].x - x, y: circles[0].y - y };
+      kids.forEach((child, i) => {
+        inside[child] = { x: circles[i + 1].x - x, y: circles[i + 1].y - y };
+      });
+    }
+    const centers = Array.from({ length: count }, () => ({ x: 0, y: 0 }));
+    const angles = new Float32Array(count);
+    // Lo más largo, a lo largo del lienzo.
+    angles[0] =
+      (this.isTall ? -Math.PI / 2 : 0) - Math.atan2(-own[0].y, -own[0].x);
+    const rotate = ({ x, y }: { x: number; y: number }, angle: number) => ({
+      x: x * Math.cos(angle) - y * Math.sin(angle),
+      y: x * Math.sin(angle) + y * Math.cos(angle)
+    });
+    const root = rotate(own[0], angles[0]);
+    centers[0] = { x: -root.x, y: -root.y };
     for (let folder = 1; folder < count; folder++) {
-      if (this.room[folder] < 0) continue;
-      const parent = this.parents[folder];
-      const cos = Math.cos(angle[parent]);
-      const sin = Math.sin(angle[parent]);
-      const cx = centerX[parent] + inX[folder] * cos - inY[folder] * sin;
-      const cy = centerY[parent] + inX[folder] * sin + inY[folder] * cos;
-      centerX[folder] = cx;
-      centerY[folder] = cy;
+      if (!exists[folder]) continue;
+      const parent = parents[folder];
+      const at = rotate(inside[folder], angles[parent]);
+      const x = centers[parent].x + at.x;
+      const y = centers[parent].y + at.y;
+      centers[folder] = { x, y };
       // Se gira para que sus archivos queden del lado de la madre.
-      const turn =
-        Math.atan2(y[parent] - cy, x[parent] - cx) -
-        Math.atan2(ownY[folder], ownX[folder]);
-      angle[folder] = turn;
-      const c = Math.cos(turn);
-      const s = Math.sin(turn);
-      x[folder] = cx + ownX[folder] * c - ownY[folder] * s;
-      y[folder] = cy + ownX[folder] * s + ownY[folder] * c;
+      angles[folder] =
+        Math.atan2(nodes[parent].y - y, nodes[parent].x - x) -
+        Math.atan2(own[folder].y, own[folder].x);
+      const place = rotate(own[folder], angles[folder]);
+      nodes[folder].x = x + place.x;
+      nodes[folder].y = y + place.y;
+      nodes[folder].vx = 0;
+      nodes[folder].vy = 0;
+      this.placed[folder] = 1;
     }
   }
 }

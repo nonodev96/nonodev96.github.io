@@ -1,6 +1,20 @@
 @let t = ui();
 <nn-tool-shell tool="code" [section]="section()">
-  <form (submit)="submit($event)"
+  <form (submit)="submitRepo($event)"
+        toolname="audit_repository" tooldescription="Find the dependency files of a GitHub repository and look for known vulnerabilities, abandoned packages, new versions and licenses in them. Returns the vulnerable packages." toolautosubmit>
+    <label class="label" for="audit-repo">{{ t.repo }}</label>
+    <div class="address">
+      <input #repo id="audit-repo" name="url" class="input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="https://github.com/nonodev96/nonodev96.github.io"
+             aria-describedby="audit-repo-help audit-repo-error" [attr.aria-invalid]="repoError() ? true : null" [value]="address()" (input)="address.set(repo.value)"
+             toolparamdescription="Address of the repository on GitHub, or of one of its branches, folders or files, such as https://github.com/owner/repo">
+      <button type="submit" class="s-btn" [disabled]="reading() || !!progress()">{{ reading() ? t.repoReading : t.repoStart }}</button>
+    </div>
+    <p class="note" id="audit-repo-help">{{ t.repoHelp }}</p>
+    <p class="note note--error" id="audit-repo-error" role="alert">{{ repoError() }}</p>
+  </form>
+  <nn-github-token [heading]="t.tokenTitle" [help]="t.tokenHelp" [error]="failure()" [(token)]="token" (accepted)="retry()"></nn-github-token>
+
+  <form class="own" (submit)="submit($event)"
         toolname="audit_packages" tooldescription="Look for known vulnerabilities, abandoned packages, new versions and licenses in a dependency file of npm, PyPI, crates.io, Go, Maven, NuGet, RubyGems, Packagist, Pub or Hex, and return the vulnerable packages." toolautosubmit>
     <div class="zone" [class.is-over]="over()" (dragover)="$event.preventDefault(); over.set(true)" (dragleave)="over.set(false)" (drop)="drop($event)">
       <p class="pick">
@@ -29,6 +43,10 @@
       </ul>
     }
 
+    @if (repoNote()) {
+      <p class="note">{{ repoNote() }}</p>
+    }
+
     <div class="paste">
       <label class="label" for="audit-text">{{ t.paste }}</label>
       <textarea #field id="audit-text" name="text" class="input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pkg:npm/lodash@4.17.15" aria-describedby="audit-privacy audit-error" [value]="text()" (input)="text.set(field.value)"
@@ -40,7 +58,7 @@
 
     <p class="note" id="audit-privacy">{{ t.privacy }}</p>
     <div class="s-actions">
-      <button type="submit" class="s-btn" [disabled]="!!progress()">{{ t.start }}</button>
+      <button type="submit" class="s-btn" [disabled]="reading() || !!progress()">{{ t.start }}</button>
       @if (progress()) {
         <button type="button" class="s-btn s-btn--outline" (click)="cancel()">{{ t.cancel }}</button>
       } @else if (!text() && !files().length) {

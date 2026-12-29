@@ -1,3 +1,18 @@
+.address {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  .input {
+    flex: 1 1 16rem;
+    width: auto;
+  }
+}
+
+.own {
+  margin-top: 2.5rem;
+}
+
 .zone {
   padding: 1.5rem;
   border: 1px dashed var(--swiss-ink);

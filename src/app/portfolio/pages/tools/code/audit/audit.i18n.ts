@@ -1,4 +1,6 @@
 import type { Lang_t } from '@app/portfolio/i18n/lang';
+import type { GithubErrorCode_t } from '../history/github';
+import { GITHUB_TOKEN_UI } from '../shared/github-token.i18n';
 import type { Step_t } from './audit';
 import type { FileErrorCode_t, Severity_t, Update_t } from './audit.types';
 import type { Provider_t } from './http';
@@ -14,6 +16,31 @@ export const VIEWS = [
 export type View_t = (typeof VIEWS)[number];
 
 const es = {
+  repo: 'Enlace de un repositorio de GitHub',
+  repoHelp:
+    'Busca sus archivos de dependencias, también en las subcarpetas, y los audita. Donde hay uno de bloqueo, como package-lock.json, lee ese, que es más exacto. También vale el enlace de una rama, una carpeta o un archivo.',
+  repoStart: 'Auditar repositorio',
+  repoReading: 'Leyendo…',
+  repoLeft: (n: number) =>
+    `El repositorio tiene ${n} ${n === 1 ? 'archivo' : 'archivos'} de dependencias más que no se han leído. Para verlos, usa el enlace de su carpeta.`,
+  tokenTitle: 'Repositorios privados o más peticiones',
+  tokenHelp:
+    'Sin identificarte, GitHub admite 60 peticiones por hora, y cada repositorio gasta una. Con un token son 5000, y puedes auditar tus repositorios privados.',
+  repoErrors: {
+    url: 'Escribe la dirección de un repositorio de GitHub, como https://github.com/usuario/proyecto.',
+    noFiles:
+      'No hay ningún archivo de dependencias de los que se pueden leer aquí.',
+    notFound:
+      'GitHub no encuentra el repositorio o la rama. Si es privado, hace falta un token que pueda leerlo.',
+    empty: 'El repositorio está vacío.',
+    limit:
+      'Has llegado al límite de peticiones de GitHub. Con un token es mucho mayor.',
+    ...GITHUB_TOKEN_UI.es.errors,
+    tooLarge: 'Es demasiado grande para leerlo aquí.',
+    binary: 'No se puede leer.',
+    network: 'GitHub no responde. Comprueba la conexión y vuelve a intentarlo.'
+  } satisfies Record<GithubErrorCode_t | 'noFiles', string>,
+  limitUntil: (time: string) => `Podrás seguir a las ${time}.`,
   open: 'Abrir archivos',
   drop: 'o suéltalos aquí. Puedes mezclar varios, de lenguajes distintos.',
   formats:
@@ -40,7 +67,8 @@ const es = {
     tooLarge: 'ocupa más de 100 MB.',
     binary: 'no es un archivo de texto.'
   } satisfies Record<FileErrorCode_t | 'tooLarge' | 'binary', string>,
-  nothing: 'Abre o pega un archivo de dependencias para auditarlo.',
+  nothing:
+    'Abre o pega un archivo de dependencias para auditarlo, o usa el enlace de un repositorio.',
   noPackages: 'No hay ningún paquete con versión que se pueda consultar.',
   privacy:
     'El archivo se lee en tu navegador. Al auditar se envían los nombres y las versiones de los paquetes a OSV.dev, deps.dev y el registro de cada lenguaje.',
@@ -160,6 +188,30 @@ const es = {
 export type AuditUi_t = typeof es;
 
 const en: AuditUi_t = {
+  repo: 'Link to a GitHub repository',
+  repoHelp:
+    'Finds its dependency files, including those in subfolders, and audits them. Where there is a lock file, such as package-lock.json, it reads that one, which is more exact. Links to a branch, a folder or a file also work.',
+  repoStart: 'Audit repository',
+  repoReading: 'Reading…',
+  repoLeft: (n) =>
+    `The repository has ${n} more dependency ${n === 1 ? 'file' : 'files'} that ${n === 1 ? 'was' : 'were'} not read. To see them, use the link to their folder.`,
+  tokenTitle: 'Private repositories or more requests',
+  tokenHelp:
+    'Without signing in, GitHub allows 60 requests per hour, and each repository uses one. With a token you get 5000, and you can audit your private repositories.',
+  repoErrors: {
+    url: 'Enter the address of a GitHub repository, such as https://github.com/user/project.',
+    noFiles: 'It has no dependency files that can be read here.',
+    notFound:
+      'GitHub cannot find the repository or the branch. If it is private, you need a token that can read it.',
+    empty: 'The repository is empty.',
+    limit:
+      'You have reached the GitHub request limit. It is much higher with a token.',
+    ...GITHUB_TOKEN_UI.en.errors,
+    tooLarge: 'It is too large to read here.',
+    binary: 'It cannot be read.',
+    network: 'GitHub is not responding. Check your connection and try again.'
+  },
+  limitUntil: (time) => `You can continue at ${time}.`,
   open: 'Open files',
   drop: 'or drop them here. You can mix several, from different languages.',
   formats:
@@ -186,7 +238,8 @@ const en: AuditUi_t = {
     tooLarge: 'it is larger than 100 MB.',
     binary: 'it is not a text file.'
   },
-  nothing: 'Open or paste a dependency file to audit it.',
+  nothing:
+    'Open or paste a dependency file to audit it, or use the link to a repository.',
   noPackages: 'There are no packages with a version that can be checked.',
   privacy:
     'The file is read in your browser. When you audit it, the names and versions of the packages are sent to OSV.dev, deps.dev and the registry of each language.',

@@ -686,6 +686,62 @@ function mixLock(text: string, out: Collector): void {
     else out.skipped++;
 }
 
+/** Los que no tienen un formato de datos sino código: Gemfile y mix.exs. */
+function gemfile(text: string, out: Collector): void {
+  for (const [, name, rest] of text.matchAll(
+    /^\s*gem[ (]+["']([\w.-]+)["']([^\n]*)/gm
+  ))
+    if (/\b(path|git|github):|:(path|git|github)\s*=>/.test(rest))
+      out.skipped++;
+    else
+      out.range('RubyGems', name, /^\s*,\s*["']([^"']+)["']/.exec(rest)?.[1], {
+        direct: true
+      });
+}
+
+function mixExs(text: string, out: Collector): void {
+  for (const [, name, rest] of text.matchAll(
+    /^[^#\n]*?\{\s*:(\w+)\s*,\s*((?:"|path:|git:|github:)[^}]*)\}/gm
+  )) {
+    const range = /^"([^"]+)"/.exec(rest)?.[1];
+    if (!range) out.skipped++;
+    else
+      out.range('Hex', name, range, {
+        direct: true,
+        dev: /only:\s*(\[\s*)?:(dev|test)/.test(rest)
+      });
+  }
+}
+
+async function pubspecYaml(text: string, out: Collector): Promise<void> {
+  const { parse } = await import('yaml');
+  const project: Json_t = parse(text, { maxAliasCount: 0 });
+  for (const [group, dev] of [
+    ['dependencies', false],
+    ['dev_dependencies', true]
+  ] as const)
+    for (const [name, value] of Object.entries<any>(project[group] ?? {}))
+      if (value?.sdk || value?.path || value?.git || value?.hosted)
+        out.skipped++;
+      else
+        out.range('Pub', name, value?.version ?? value, { direct: true, dev });
+}
+
+async function pipfile(text: string, out: Collector): Promise<void> {
+  const project = await toml(text);
+  for (const [group, dev] of [
+    ['packages', false],
+    ['dev-packages', true]
+  ] as const)
+    for (const [name, value] of Object.entries<any>(project[group] ?? {}))
+      if (value?.git || value?.path || value?.file) out.skipped++;
+      else
+        out.range('PyPI', pypiName(name), value?.version ?? value, {
+          direct: true,
+          dev
+        });
+}
+
 // ------------------------------------------------- Inventarios y listas sueltas
 
 const PURL_TYPES: Record<string, Ecosystem_t> = {
@@ -752,6 +808,9 @@ function purlList(text: string, out: Collector): void {
 
 interface Format_t {
   format: string;
+  /** Los de una misma familia dicen lo mismo, y el de bloqueo es el más exacto. */
+  family: string;
+  isLock?: boolean;
   file: RegExp;
   /** Para lo que se pega, que no trae nombre. */
   text: RegExp | ((text: string) => boolean);
@@ -767,6 +826,8 @@ const hasKeys =
 const FORMATS: Format_t[] = [
   {
     format: 'package-lock.json',
+    family: 'js',
+    isLock: true,
     file: /^(package-lock|npm-shrinkwrap)\.json$/,
     text: (t) =>
       hasKeys('lockfileVersion')(t) && !/"workspaces":\s*\{\s*"":/.test(t),
@@ -774,60 +835,77 @@ const FORMATS: Format_t[] = [
   },
   {
     format: 'bun.lock',
+    family: 'js',
+    isLock: true,
     file: /^bun\.lock$/,
     text: hasKeys('lockfileVersion', 'workspaces', 'packages'),
     read: bunLock
   },
   {
     format: 'pnpm-lock.yaml',
+    family: 'js',
+    isLock: true,
     file: /^pnpm-lock\.ya?ml$/,
     text: /^lockfileVersion:/m,
     read: pnpmLock
   },
   {
     format: 'yarn.lock',
+    family: 'js',
+    isLock: true,
     file: /^yarn\.lock$/,
     text: /^# yarn lockfile|^__metadata:/m,
     read: yarnLock
   },
   {
     format: 'SBOM',
+    family: 'sbom',
     file: /(^|[.-])(bom|sbom|cdx|spdx|cyclonedx)([.-].*)?\.json$/,
     text: /"(bomFormat|spdxVersion)"\s*:/,
     read: sbom
   },
   {
     format: 'Pipfile.lock',
+    family: 'python',
+    isLock: true,
     file: /^Pipfile\.lock$/i,
     text: hasKeys('_meta', 'default'),
     read: pipfileLock
   },
   {
     format: 'packages.lock.json',
+    family: 'dotnet',
+    isLock: true,
     file: /^packages\.lock\.json$/,
     text: hasKeys('dependencies', 'resolved', 'contentHash'),
     read: nugetLock
   },
   {
     format: 'composer.lock',
+    family: 'php',
+    isLock: true,
     file: /^composer\.lock$/,
     text: hasKeys('content-hash', 'packages'),
     read: composerLock
   },
   {
     format: 'composer.json',
+    family: 'php',
     file: /^composer\.json$/,
     text: (t) => hasKeys('require')(t) || hasKeys('require-dev')(t),
     read: composerJson
   },
   {
     format: 'package.json',
+    family: 'js',
     file: /^package\.json$/,
     text: (t) => hasKeys('dependencies')(t) || hasKeys('devDependencies')(t),
     read: packageJson
   },
   {
     format: 'Cargo.lock',
+    family: 'rust',
+    isLock: true,
     file: /^Cargo\.lock$/i,
     text: (t) =>
       /^\[\[package\]\]/m.test(t) &&
@@ -836,93 +914,173 @@ const FORMATS: Format_t[] = [
   },
   {
     format: 'poetry.lock, uv.lock',
+    family: 'python',
+    isLock: true,
     file: /^(poetry|uv|pdm)\.lock$|^pylock(\..+)?\.toml$/,
     text: /^\[\[packages?\]\]/m,
     read: pythonLock
   },
   {
     format: 'libs.versions.toml',
+    family: 'jvm',
     file: /\.versions\.toml$/,
     text: /^\[libraries\]/m,
     read: gradleCatalog
   },
   {
     format: 'pyproject.toml',
+    family: 'python',
     file: /^pyproject\.toml$/,
     text: /^\[(project|tool\.poetry[^\]]*|build-system)\]/m,
     read: pyproject
   },
   {
     format: 'Cargo.toml',
+    family: 'rust',
     file: /^Cargo\.toml$/i,
     text: /^\[(workspace\.)?(package|dependencies|dev-dependencies)\]/m,
     read: cargoToml
   },
   {
     format: 'go.mod',
+    family: 'go',
     file: /^go\.mod$/,
     text: /^module \S+/m,
     read: goMod
   },
   {
     format: 'pom.xml',
+    family: 'jvm',
     file: /^pom\.xml$|\.pom$/,
     text: /<project[\s>][\s\S]*<(modelVersion|artifactId)>/,
     read: pom
   },
   {
     format: 'gradle.lockfile',
+    family: 'jvm',
+    isLock: true,
     file: /^(buildscript-)?gradle\.lockfile$/,
     text: /^[\w.-]+:[\w.-]+:[^=\s]+=\w*Classpath/m,
     read: gradleLock
   },
   {
     format: 'build.gradle',
+    family: 'jvm',
     file: /\.gradle(\.kts)?$/,
     text: /^\s*(implementation|api|testImplementation|compileOnly|runtimeOnly)\b/m,
     read: gradleBuild
   },
   {
     format: '.csproj',
+    family: 'dotnet',
     file: /\.(cs|fs|vb)proj$|^Directory\.(Packages|Build)\.(props|targets)$|^packages\.config$/i,
     text: /<(PackageReference|PackageVersion|package)\s/,
     read: nugetXml
   },
   {
     format: 'Gemfile.lock',
+    family: 'ruby',
+    isLock: true,
     file: /^(Gemfile|gems)\.(lock|locked)$/,
     text: /^GEM\r?\n {2}remote:/m,
     read: gemfileLock
   },
   {
     format: 'pubspec.lock',
+    family: 'dart',
+    isLock: true,
     file: /^pubspec\.lock$/,
     text: /^packages:\r?\n[\s\S]*^sdks:/m,
     read: pubspecLock
   },
   {
     format: 'mix.lock',
+    family: 'elixir',
+    isLock: true,
     file: /^mix\.lock$/,
     text: /^\s*"[^"]+":\s*\{:hex,/m,
     read: mixLock
   },
   {
+    format: 'Gemfile',
+    family: 'ruby',
+    file: /^(Gemfile|gems\.rb)$/,
+    text: /^\s*gem[ (]+["']/m,
+    read: gemfile
+  },
+  {
+    format: 'pubspec.yaml',
+    family: 'dart',
+    file: /^pubspec\.ya?ml$/,
+    text: /^environment:\r?\n\s+(sdk|flutter):/m,
+    read: pubspecYaml
+  },
+  {
+    format: 'mix.exs',
+    family: 'elixir',
+    file: /^mix\.exs$/,
+    text: /^\s*use Mix\.Project/m,
+    read: mixExs
+  },
+  {
+    format: 'Pipfile',
+    family: 'python',
+    file: /^Pipfile$/i,
+    text: /^\[(dev-)?packages\]/m,
+    read: pipfile
+  },
+  {
     format: 'purl',
+    family: 'purl',
     file: /\.purl$/,
     text: PURL_LIST,
     read: purlList
   },
   {
     format: 'requirements.txt',
+    family: 'python',
     file: /requirements.*\.(txt|in)$|^constraints.*\.txt$/i,
     text: /^[A-Za-z0-9][\w.-]*(\[[^\]]*\])?\s*(===?|~=|>=)\s*\d/m,
     read: requirements
   }
 ];
 
+/** Carpetas con código de otros o archivos de prueba. */
+const IGNORED =
+  /(^|\/)(node_modules|bower_components|vendor|third_party|\.yarn|(__)?fixtures(__)?|testdata)\//;
+
+/**
+ * De todos los archivos de un repositorio, los que hay que leer: los de bloqueo y,
+ * donde no hay uno en su carpeta ni en las de encima, el que dice qué se pide.
+ */
+export function chooseFiles(paths: string[]): string[] {
+  const found = paths
+    .filter((path) => !IGNORED.test(path))
+    .flatMap((path) => {
+      const name = path.split('/').at(-1) ?? '';
+      const format = FORMATS.find(({ file }) => file.test(name));
+      const folder = path.slice(0, -name.length);
+      return format ? [{ path, folder, format }] : [];
+    });
+  const locks = found.filter(({ format }) => format.isLock);
+  const depth = (path: string) => path.split('/').length;
+  return found
+    .filter(
+      ({ folder, format }) =>
+        format.isLock ||
+        !locks.some(
+          (lock) =>
+            lock.format.family === format.family &&
+            folder.startsWith(lock.folder)
+        )
+    )
+    .map(({ path }) => path)
+    .sort((a, b) => depth(a) - depth(b) || a.localeCompare(b));
+}
+
 /** Para el selector de archivos: los que no tienen una extensión corriente. */
 export const ACCEPT =
-  '.json,.lock,.locked,.lockfile,.yaml,.yml,.toml,.txt,.in,.mod,.xml,.pom,.gradle,.kts,.csproj,.fsproj,.vbproj,.props,.targets,.config,.purl';
+  '.json,.lock,.locked,.lockfile,.yaml,.yml,.toml,.txt,.in,.mod,.xml,.pom,.gradle,.kts,.csproj,.fsproj,.vbproj,.props,.targets,.config,.purl,.exs,.rb';
 
 /** Los paquetes de un archivo. Sin nombre, se mira qué tiene dentro. */
 export async function readDependencies(

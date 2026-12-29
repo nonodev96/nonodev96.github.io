@@ -884,7 +884,7 @@ export const GUIDES_ES: Guides_t = {
   },
   'code-audit': {
     steps: [
-      'Abre los archivos de dependencias de tu proyecto o pega el contenido de uno. Mejor los de bloqueo, como package-lock.json o Cargo.lock, que dicen la versión exacta de todo lo instalado.',
+      'Pega el enlace de un repositorio de GitHub, abre los archivos de dependencias de tu proyecto o pega el contenido de uno. Mejor los de bloqueo, como package-lock.json o Cargo.lock, que dicen la versión exacta de todo lo instalado.',
       'Pulsa «Auditar» y mira qué paquetes son vulnerables, del más grave al menos.',
       'Despliega un paquete para ver cada fallo, la versión que lo corrige, su licencia y cómo va su proyecto.',
       'Descarga el resultado en CSV si quieres guardarlo o repartir el trabajo.'
@@ -896,7 +896,7 @@ export const GUIDES_ES: Guides_t = {
       ],
       [
         '¿Qué se envía y a quién?',
-        'Solo el nombre y la versión de cada paquete, directamente a esos servicios. El archivo se lee en tu navegador. Lo que el archivo marca como local, de Git o de un registro privado no se consulta, pero un package.json no dice de qué registro es cada paquete: si tienes paquetes privados, usa el archivo de bloqueo.'
+        'Solo el nombre y la versión de cada paquete, directamente a esos servicios. El archivo se lee en tu navegador. Si pones el enlace de un repositorio, sus archivos se piden a GitHub, y el token, si lo usas, va solo a GitHub. Lo que el archivo marca como local, de Git o de un registro privado no se consulta, pero un package.json no dice de qué registro es cada paquete: si tienes paquetes privados, usa el archivo de bloqueo.'
       ],
       [
         'Si no sale nada, ¿es seguro?',

@@ -236,7 +236,7 @@ test('auditor de paquetes: mezcla archivos de varios lenguajes y proveedores', a
   await expect(files.nth(3)).toContainText('no reconozco el formato');
   // Hasta que se pulsa el botón no se envía nada.
   expect(seen.bodies).toEqual([]);
-  await page.getByRole('button', { name: 'Auditar' }).click();
+  await page.getByRole('button', { name: 'Auditar', exact: true }).click();
 
   await expect(page.locator('.summary')).toHaveText(
     '2 de 5 paquetes con vulnerabilidades conocidas.'
@@ -305,16 +305,119 @@ test('auditor de paquetes: avisa si un proveedor no responde', async ({
     route.fulfill({ status: 403, headers: CORS })
   );
   await page.goto(PAGE);
-  await page.getByRole('button', { name: 'Auditar' }).click();
+  await page.getByRole('button', { name: 'Auditar', exact: true }).click();
   await expect(page.locator('#audit-error')).toContainText('Abre o pega');
 
   await page.locator('#audit-text').fill('pkg:npm/lodash@4.17.15');
-  await page.getByRole('button', { name: 'Auditar' }).click();
+  await page.getByRole('button', { name: 'Auditar', exact: true }).click();
   // No debe parecer que no hay vulnerabilidades.
   await expect(page.locator('.failures')).toContainText('OSV.dev no responde');
   await expect(page.locator('.summary')).toContainText('No se han podido');
   await expect(item(page, 'lodash')).toContainText('Hay 4.18.2');
   expect(consoleErrors.splice(0).every((e) => e.includes('403'))).toBe(true);
+});
+
+/** Hace de GitHub con un repositorio de varios proyectos. Devuelve lo que se pide. */
+async function fakeGithub(page: Page, isPrivate = false) {
+  const seen: { url: string; token?: string }[] = [];
+  const texts: Record<string, string> = {
+    'package-lock.json': LOCK,
+    'api/requirements.txt': 'Django==3.2\n',
+    'app/Gemfile': 'gem "rack", "~> 2.0"\n'
+  };
+  const headers = { ...CORS, 'access-control-allow-headers': 'authorization' };
+  await page.route(
+    /^https:\/\/(api\.github|raw\.githubusercontent)\.com\//,
+    (route) => {
+      const request = route.request();
+      if (request.method() === 'OPTIONS')
+        return route.fulfill({ status: 204, headers });
+      const url = decodeURIComponent(request.url());
+      seen.push({ url, token: request.headers()['authorization'] });
+      if (url.endsWith('/repos/ana/demo'))
+        return route.fulfill({ headers, json: { private: isPrivate } });
+      if (/\/git\/trees\/(HEAD|mejora\/uno)\?/.test(url))
+        return route.fulfill({
+          headers,
+          json: {
+            truncated: false,
+            tree: [
+              ...Object.keys(texts),
+              // Los cubre el de bloqueo de la raíz, o son de otros.
+              'package.json',
+              'web/package.json',
+              'node_modules/x/package.json',
+              'README.md'
+            ].map((path) => ({ path, type: 'blob' }))
+          }
+        });
+      const path = Object.keys(texts).find((name) =>
+        url.replace(/\?.*$/, '').endsWith(`/${name}`)
+      );
+      return path
+        ? route.fulfill({ headers, body: texts[path] })
+        : route.fulfill({ status: 404, headers });
+    }
+  );
+  return seen;
+}
+
+test('auditor de paquetes: lee los archivos de un repositorio con su enlace', async ({
+  page,
+  consoleErrors
+}) => {
+  await fakeProviders(page);
+  const seen = await fakeGithub(page);
+  await page.goto(PAGE);
+  const address = page.locator('#audit-repo');
+  const start = page.getByRole('button', { name: 'Auditar repositorio' });
+  const names = page.locator('.files strong');
+  await address.fill('https://github.com/ana/demo');
+  await start.click();
+  await expect(page.locator('.summary')).toHaveText(
+    '2 de 5 paquetes con vulnerabilidades conocidas.'
+  );
+  await expect(names).toHaveText([
+    'package-lock.json',
+    'api/requirements.txt',
+    'app/Gemfile'
+  ]);
+  // La lista gasta una petición de la API; los archivos, ninguna.
+  expect(seen.filter(({ url }) => url.includes('//api.'))).toHaveLength(1);
+
+  // Una carpeta de una rama con barras. Lo del repositorio anterior se quita.
+  await address.fill('github.com/ana/demo/tree/mejora/uno/api');
+  await start.click();
+  await expect(names).toHaveText(['api/requirements.txt']);
+  await expect(page.locator('.packages .name')).toHaveText(['django']);
+  expect(seen.at(-1)?.url).toContain('/ana/demo/mejora/uno/api/');
+
+  const error = page.locator('#audit-repo-error');
+  await address.fill('https://gitlab.com/ana/demo');
+  await start.click();
+  await expect(error).toContainText('Escribe la dirección');
+  await address.fill('ana/demo/tree/otra');
+  await start.click();
+  await expect(error).toContainText('no encuentra el repositorio');
+  // Las ramas que no existen.
+  expect(consoleErrors.splice(0).every((e) => e.includes('404'))).toBe(true);
+});
+
+test('auditor de paquetes: con token lee los repositorios privados', async ({
+  page
+}) => {
+  await fakeProviders(page);
+  const seen = await fakeGithub(page, true);
+  await page.addInitScript(() =>
+    localStorage.setItem('nn-github-token', 'secreto')
+  );
+  await page.goto(PAGE);
+  await page.locator('#audit-repo').fill('ana/demo');
+  await page.getByRole('button', { name: 'Auditar repositorio' }).click();
+  await expect(page.locator('.files li')).toHaveCount(3);
+  await expect(page.locator('.summary')).toBeVisible();
+  expect(seen.every(({ token }) => token === 'Bearer secreto')).toBe(true);
+  expect(seen.some(({ url }) => url.includes('//raw.'))).toBe(false);
 });
 
 /** El formato que se reconoce al pegarlo y los paquetes que se consultan. */
@@ -395,6 +498,22 @@ const PASTED: [format: string, text: string, packages: string[]][] = [
     ['Hex a 1.0.0']
   ],
   [
+    'Gemfile',
+    'source "https://rubygems.org"\ngem "a", "~> 1.2"\ngem "b", path: "../b"\n',
+    ['RubyGems a 1.2']
+  ],
+  [
+    'pubspec.yaml',
+    'name: x\nenvironment:\n  sdk: ^3.0.0\ndependencies:\n  a: ^1.0.0\n  flutter:\n    sdk: flutter\n',
+    ['Pub a 1.0.0']
+  ],
+  [
+    'mix.exs',
+    'defmodule X do\n  use Mix.Project\n  defp deps do\n    [{:a, "~> 1.0", only: :dev}, {:b, path: "../b"}]\n  end\nend\n',
+    ['Hex a 1.0']
+  ],
+  ['Pipfile', '[packages]\na = "==1.0"\nb = "*"\n', ['PyPI a 1.0']],
+  [
     'SBOM',
     '{"bomFormat":"CycloneDX","components":[{"purl":"pkg:npm/%40x/a@1.0.0"},{"purl":"pkg:maven/org.a/b@2.0?type=jar"}]}',
     ['Maven org.a:b 2.0', 'npm @x/a 1.0.0']
@@ -425,7 +544,7 @@ test('auditor de paquetes: reconoce los archivos de cada gestor', async ({
   await page.goto(PAGE);
   for (const [format, text, packages] of PASTED) {
     await page.locator('#audit-text').fill(text);
-    await page.getByRole('button', { name: 'Auditar' }).click();
+    await page.getByRole('button', { name: 'Auditar', exact: true }).click();
     await expect(page.locator('.paste .note')).toContainText(`${format}: `);
     await expect(page.locator('.summary')).toBeVisible();
     const queries = JSON.parse(bodies.pop()!).queries.map(

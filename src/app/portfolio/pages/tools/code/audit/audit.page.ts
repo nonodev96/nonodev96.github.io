@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -12,7 +13,12 @@ import { answerAgent } from '@app/services/webmcp/form-answer';
 import { downloadBlob } from '../../shared/download';
 import { ToolShellComponent } from '../../shared/tool-shell.component';
 import { writeCsv } from '../csv/csv';
+import { GithubError, type GithubErrorCode_t } from '../history/github';
 import { codeSection } from '../shared/code-section';
+import {
+  GithubTokenComponent,
+  savedToken
+} from '../shared/github-token.component';
 import { readTextFile, TextFileError } from '../shared/text-file';
 import {
   audit,
@@ -31,12 +37,15 @@ import {
 } from './audit.types';
 import { depsDevUrl } from './deps-dev';
 import { ACCEPT, DependencyFileError, readDependencies } from './formats';
+import { parseRepoLink, readRepoFiles } from './github-files';
 import { PROVIDERS } from './http';
 import { advisoryUrl } from './osv';
 
 interface OpenFile_t {
   id: number;
   name: string;
+  /** Viene del repositorio, y se quita al leer otro. */
+  isFromRepo: boolean;
   parsed: Parsed_t | null;
   error: FileErrorCode_t | 'tooLarge' | 'binary' | null;
 }
@@ -67,7 +76,7 @@ const IN_VIEW: Record<View_t, (item: Audited_t) => boolean> = {
 
 @Component({
   selector: 'nn-tool-audit',
-  imports: [ToolShellComponent],
+  imports: [GithubTokenComponent, ToolShellComponent],
   templateUrl: './audit.page.html',
   styleUrls: [
     '../../shared/tools.scss',
@@ -85,6 +94,15 @@ export class AuditPage {
   readonly severities = SEVERITIES;
   readonly advisoryUrl = advisoryUrl;
   readonly depsDevUrl = depsDevUrl;
+
+  readonly address = signal('');
+  readonly token = signal('');
+  /** Se están leyendo los archivos del repositorio. */
+  readonly reading = signal(false);
+  readonly repoError = signal('');
+  readonly repoNote = signal('');
+  /** Por qué ha fallado GitHub, si ha fallado. */
+  readonly failure = signal<GithubErrorCode_t | null>(null);
 
   readonly files = signal<OpenFile_t[]>([]);
   readonly text = signal('');
@@ -144,6 +162,7 @@ export class AuditPage {
   private running: AbortController | null = null;
 
   constructor() {
+    afterNextRender(() => this.token.set(savedToken()));
     inject(DestroyRef).onDestroy(() => this.running?.abort());
   }
 
@@ -166,25 +185,79 @@ export class AuditPage {
   private async add(files: File[]): Promise<void> {
     this.error.set('');
     for (const file of files) {
-      const entry: OpenFile_t = {
-        id: this.nextId++,
-        name: file.name,
-        parsed: null,
-        error: null
-      };
-      try {
-        entry.parsed = await readDependencies(
-          await readTextFile(file),
-          file.name
-        );
-      } catch (error) {
-        entry.error =
-          error instanceof DependencyFileError || error instanceof TextFileError
-            ? error.code
-            : 'invalid';
-      }
+      const entry = await this.parse(file.name, () => readTextFile(file));
       this.files.update((list) => [...list, entry]);
     }
+  }
+
+  private async parse(
+    path: string,
+    read: () => Promise<string>,
+    isFromRepo = false
+  ): Promise<OpenFile_t> {
+    const entry = { id: this.nextId++, name: path, isFromRepo };
+    try {
+      const name = path.split('/').at(-1);
+      const parsed = await readDependencies(await read(), name);
+      return { ...entry, parsed, error: null };
+    } catch (error) {
+      const known =
+        error instanceof DependencyFileError || error instanceof TextFileError;
+      return { ...entry, parsed: null, error: known ? error.code : 'invalid' };
+    }
+  }
+
+  /** Lee los archivos de dependencias del repositorio y los audita. */
+  async openRepo(): Promise<void> {
+    const t = this.ui();
+    this.cancel();
+    const run = new AbortController();
+    this.running = run;
+    this.repoError.set('');
+    this.repoNote.set('');
+    this.failure.set(null);
+    this.error.set('');
+    this.report.set(null);
+    this.files.update((list) => list.filter(({ isFromRepo }) => !isFromRepo));
+    if (this.text() === SAMPLE) this.text.set('');
+    this.reading.set(true);
+    try {
+      const link = parseRepoLink(this.address());
+      if (!link) throw new GithubError('url');
+      const { files, left } = await readRepoFiles(link, this.token());
+      const entries = await Promise.all(
+        files.map(({ path, text }) => this.parse(path, async () => text, true))
+      );
+      if (run.signal.aborted) return;
+      if (!entries.length) {
+        this.repoError.set(t.repoErrors.noFiles);
+        return;
+      }
+      this.files.update((list) => [...list, ...entries]);
+      if (left) this.repoNote.set(t.repoLeft(left));
+    } catch (error) {
+      if (run.signal.aborted) return;
+      if (!(error instanceof GithubError)) {
+        this.repoError.set(t.repoErrors.network);
+        return;
+      }
+      this.failure.set(error.code);
+      const time = error.reset?.toLocaleTimeString(this.i18n.lang(), {
+        timeStyle: 'short'
+      });
+      this.repoError.set(
+        `${t.repoErrors[error.code]}${time ? ` ${t.limitUntil(time)}` : ''}`
+      );
+      return;
+    } finally {
+      if (this.running === run) this.reading.set(false);
+    }
+    await this.start();
+  }
+
+  /** Con un token nuevo se reintenta lo que ha fallado. */
+  retry(): void {
+    if (this.failure()) void this.openRepo();
   }
 
   remove(id: number): void {
@@ -207,27 +280,37 @@ export class AuditPage {
     event.preventDefault();
     answerAgent(
       event,
-      this.start().then(() =>
-        this.error()
-          ? { error: this.error() }
-          : {
-              failures: this.failures(),
-              total: this.total(),
-              vulnerable: this.report()
-                ?.packages.filter(IN_VIEW.vulnerable)
-                .map(
-                  ({ ecosystem, name, version, severity, fix, ...rest }) => ({
-                    ecosystem,
-                    name,
-                    version,
-                    severity,
-                    fix,
-                    ids: rest.vulnerabilities.flatMap(({ ids }) => ids)
-                  })
-                )
-            }
-      )
+      this.start().then(() => this.answer())
     );
+  }
+
+  submitRepo(event: Event): void {
+    event.preventDefault();
+    answerAgent(
+      event,
+      this.openRepo().then(() => this.answer())
+    );
+  }
+
+  /** Lo que se responde a un agente de IA. */
+  private answer(): unknown {
+    const error = this.repoError() || this.error();
+    if (error) return { error };
+    return {
+      failures: this.failures(),
+      files: this.files().map(({ name }) => name),
+      total: this.total(),
+      vulnerable: this.report()
+        ?.packages.filter(IN_VIEW.vulnerable)
+        .map(({ ecosystem, name, version, severity, fix, ...rest }) => ({
+          ecosystem,
+          name,
+          version,
+          severity,
+          fix,
+          ids: rest.vulnerabilities.flatMap(({ ids }) => ids)
+        }))
+    };
   }
 
   trySample(): void {
@@ -236,7 +319,7 @@ export class AuditPage {
   }
 
   async start(): Promise<void> {
-    this.running?.abort();
+    this.cancel();
     const run = new AbortController();
     this.running = run;
     const t = this.ui();
@@ -284,6 +367,7 @@ export class AuditPage {
   cancel(): void {
     this.running?.abort();
     this.progress.set(null);
+    this.reading.set(false);
   }
 
   /** Mira los paquetes indirectos que se habían dejado. */

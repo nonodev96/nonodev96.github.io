@@ -880,7 +880,7 @@ export const GUIDES_EN: Guides_t = {
   },
   'code-audit': {
     steps: [
-      'Open the dependency files of your project or paste the contents of one. Lock files such as package-lock.json or Cargo.lock work best, because they have the exact version of everything installed.',
+      'Paste the link to a GitHub repository, open the dependency files of your project or paste the contents of one. Lock files such as package-lock.json or Cargo.lock work best, because they have the exact version of everything installed.',
       'Press “Audit” and see which packages are vulnerable, from most to least serious.',
       'Expand a package to see each flaw, the version that fixes it, its license and how its project is doing.',
       'Download the result as CSV to keep it or share out the work.'
@@ -892,7 +892,7 @@ export const GUIDES_EN: Guides_t = {
       ],
       [
         'What is sent, and to whom?',
-        'Only the name and version of each package, straight to those services. The file is read in your browser. Anything the file marks as local, from Git or from a private registry is not checked, but a package.json does not say which registry each package comes from: if you have private packages, use the lock file.'
+        'Only the name and version of each package, straight to those services. The file is read in your browser. If you use the link to a repository, its files are requested from GitHub, and the token, if you use one, only goes to GitHub. Anything the file marks as local, from Git or from a private registry is not checked, but a package.json does not say which registry each package comes from: if you have private packages, use the lock file.'
       ],
       [
         'If nothing shows up, is it safe?',

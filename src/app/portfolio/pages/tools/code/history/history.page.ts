@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -76,7 +77,12 @@ interface View_t {
 
 @Component({
   selector: 'nn-tool-history',
-  imports: [ToolShellComponent, CopyButtonComponent, GithubTokenComponent],
+  imports: [
+    NgTemplateOutlet,
+    ToolShellComponent,
+    CopyButtonComponent,
+    GithubTokenComponent
+  ],
   templateUrl: './history.page.html',
   styleUrls: [
     '../../shared/tools.scss',

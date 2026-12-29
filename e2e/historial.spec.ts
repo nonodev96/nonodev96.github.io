@@ -533,11 +533,13 @@ test('historial de Git: a pantalla completa, con los controles', async ({
       .poll(() => page.evaluate(() => !!document.fullscreenElement))
       .toBe(true);
 
-    // El código llega a los lados y abajo, y es casi todo lo que se ve.
+    // El código llega a los lados, y abajo solo queda «Solo los cambios».
     const code = page.locator('.code');
+    const onlyChanges = page.locator('.check');
     await expect
       .poll(async () => {
         const box = (await code.boundingBox())!;
+        const below = (await onlyChanges.boundingBox())!;
         const [width, height] = await page.evaluate(() => [
           innerWidth,
           innerHeight
@@ -545,13 +547,27 @@ test('historial de Git: a pantalla completa, con los controles', async ({
         return (
           box.x === 0 &&
           box.width === width &&
-          Math.round(box.y + box.height) === height &&
+          Math.round(box.y + box.height) === Math.round(below.y) &&
+          Math.round(below.y + below.height) === height &&
           box.height > height * 0.6
         );
       })
       .toBe(true);
 
+    // Anterior y siguiente, cada uno en un extremo.
+    const older = (await page
+      .getByRole('button', { name: '← Anterior' })
+      .boundingBox())!;
+    const newer = (await page
+      .getByRole('button', { name: 'Siguiente →' })
+      .boundingBox())!;
+    const right = await page.evaluate(() => innerWidth);
+    expect(older.x).toBeLessThan(20);
+    expect(right - newer.x - newer.width).toBeLessThan(20);
+
     // Los controles siguen ahí.
+    await onlyChanges.click();
+    await expect(page.getByLabel('Solo los cambios')).toBeChecked();
     await page.getByRole('button', { name: '← Anterior' }).click();
     await expect(rows(page, 'added')).toHaveCount(1);
     await page.locator('.files summary').click();

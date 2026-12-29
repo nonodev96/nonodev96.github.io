@@ -52,10 +52,9 @@
           <button type="button" class="mini" [disabled]="!canGoOlder()" (click)="step(1)">← {{ t.older }}</button>
           <button type="button" class="mini" [disabled]="index() === 0" (click)="step(-1)">{{ t.newer }} →</button>
         </div>
-        <label class="check">
-          <input type="checkbox" [checked]="changesOnly()" (change)="setChangesOnly($any($event.target).checked)">
-          {{ t.changesOnly }}
-        </label>
+        @if (!full.on()) {
+          <ng-container [ngTemplateOutlet]="onlyChanges"></ng-container>
+        }
       </div>
 
       <div class="detail">
@@ -125,6 +124,16 @@
             }
           </div>
         </div>
+      }
+
+      <ng-template #onlyChanges>
+        <label class="check">
+          <input type="checkbox" [checked]="changesOnly()" (change)="setChangesOnly($any($event.target).checked)">
+          {{ t.changesOnly }}
+        </label>
+      </ng-template>
+      @if (full.on()) {
+        <ng-container [ngTemplateOutlet]="onlyChanges"></ng-container>
       }
 
       <div class="s-actions">

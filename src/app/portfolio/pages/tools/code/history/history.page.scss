@@ -386,9 +386,10 @@ summary {
     padding: 0.25rem 0.625rem;
   }
 
-  .bar {
-    justify-content: flex-start;
-    gap: 0.5rem 1rem;
+  // Uno en cada extremo, para llegar con los dos pulgares.
+  .steps {
+    flex: 1;
+    justify-content: space-between;
   }
 
   .detail {
@@ -431,8 +432,13 @@ summary {
     flex: 1;
     min-height: 0;
     max-height: none;
-    padding: 0 0 env(safe-area-inset-bottom);
-    border-width: 1px 0 0;
+    padding: 0;
+    border-width: 1px 0;
+  }
+
+  > .check {
+    padding-top: 0.5rem;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
   }
 }
 
@@ -452,8 +458,10 @@ summary {
       right: 0;
     }
 
+    // Deja sitio al botón de salir.
     .bar {
       padding-top: 0.5rem;
+      padding-right: calc(4.5rem + env(safe-area-inset-right));
     }
   }
 }

@@ -1,0 +1,290 @@
+.zone {
+  padding: 1.5rem;
+  border: 1px dashed var(--swiss-ink);
+
+  &.is-over {
+    background: var(--swiss-soft);
+  }
+
+  .note {
+    margin-bottom: 0;
+  }
+}
+
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+
+.files {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--swiss-rule);
+  }
+
+  div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .note {
+    display: block;
+    margin: 0;
+  }
+}
+
+.paste {
+  margin-top: 2rem;
+}
+
+textarea.input {
+  min-height: 12rem;
+}
+
+.progress p {
+  margin: 1.5rem 0 0.5rem;
+}
+
+progress {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  accent-color: var(--swiss-ink);
+}
+
+.s-actions {
+  margin-top: 1.5rem;
+}
+
+.summary {
+  margin-bottom: 1.5rem;
+  font-size: 1.25rem;
+}
+
+.failures {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--swiss-error);
+  color: var(--swiss-error);
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 1px;
+  margin: 0;
+  border: 1px solid var(--swiss-line);
+  background: var(--swiss-line);
+}
+
+.tile {
+  padding: 1rem;
+  background: var(--swiss-bg);
+
+  dt {
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 2.25rem;
+    font-weight: 300;
+    line-height: 1.2;
+  }
+
+  &--critical,
+  &--high {
+    color: var(--swiss-error);
+  }
+}
+
+.tabs-view {
+  margin: 2rem 0 1.5rem;
+}
+
+.search {
+  flex: 1 1 16rem;
+}
+
+.packages,
+.flaws {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.packages {
+  border-top: 1px solid var(--swiss-ink);
+
+  > li {
+    border-bottom: 1px solid var(--swiss-line);
+  }
+
+  > .note {
+    margin: 0;
+    padding: 1rem 0;
+  }
+}
+
+summary {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0.5rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--swiss-soft);
+  }
+
+  .note {
+    margin: 0;
+  }
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.version {
+  font-family: var(--swiss-mono);
+  font-size: 0.875rem;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--swiss-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &--critical {
+    border-color: var(--swiss-error);
+    background: var(--swiss-error);
+    color: var(--swiss-bg);
+  }
+
+  &--high {
+    border-color: var(--swiss-error);
+    color: var(--swiss-error);
+  }
+
+  &--unknown,
+  &--quiet {
+    border-color: var(--swiss-line);
+    font-weight: 400;
+  }
+}
+
+.todo {
+  font-size: 0.875rem;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  padding: 0.5rem 0.5rem 1.5rem;
+
+  h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+  }
+
+  a {
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+}
+
+.flaws {
+  li {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--swiss-rule);
+  }
+
+  p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .note {
+    margin-top: 0.25rem;
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 1rem 1.5rem;
+  margin: 1rem 0 0;
+
+  + a {
+    display: inline-block;
+    margin-top: 1rem;
+  }
+
+  dt {
+    font-size: 0.875rem;
+    color: var(--swiss-text);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.packages + .mini {
+  margin-top: 1rem;
+}
+
+.rest {
+  margin: 1.5rem 0;
+}
+
+@media (max-width: 47.99rem) {
+  summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .todo {
+    text-align: left;
+  }
+}

@@ -67,6 +67,13 @@ const es = {
       lead: 'Abre un repositorio de Git y mira cómo ha crecido: animación, actividad, autores y archivos más cambiados.',
       description:
         'Mira la historia de un repositorio de Git en el navegador: animación, calendario de actividad, autores y archivos más cambiados, sin subir nada.'
+    },
+    audit: {
+      title: 'Auditor de paquetes',
+      seoTitle: 'Auditor de paquetes: npm, PyPI, Maven y más',
+      lead: 'Busca vulnerabilidades, paquetes abandonados, versiones nuevas y licencias en las dependencias de tu proyecto, en diez lenguajes.',
+      description:
+        'Audita las dependencias de npm, Python, Rust, Go, Java, .NET, Ruby o PHP: vulnerabilidades, licencias y versiones nuevas. Gratis y sin registro.'
     }
   } as Record<CodeTask_t, TaskMeta_t>,
   shared: {
@@ -555,6 +562,13 @@ const en: CodeUi_t = {
       lead: 'Open a Git repository and see how it grew: animation, activity, authors and most changed files.',
       description:
         'See the history of a Git repository in your browser: animation, activity calendar, authors and most changed files, without uploading anything.'
+    },
+    audit: {
+      title: 'Package auditor',
+      seoTitle: 'Package auditor: npm, PyPI, Maven and more',
+      lead: 'Find vulnerabilities, abandoned packages, new versions and licenses in the dependencies of your project, in ten languages.',
+      description:
+        'Audit npm, Python, Rust, Go, Java, .NET, Ruby or PHP dependencies: known vulnerabilities, licenses and new versions. Free, with no sign-up.'
     }
   },
   shared: {

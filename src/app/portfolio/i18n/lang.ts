@@ -249,7 +249,8 @@ export const CODE_TASKS = [
   'jwt',
   'image',
   'history',
-  'repository'
+  'repository',
+  'audit'
 ] as const;
 
 export type CodeTask_t = (typeof CODE_TASKS)[number];
@@ -263,7 +264,8 @@ export const CODE_TASK_PATHS: Record<Lang_t, Record<CodeTask_t, string>> = {
     jwt: 'lector-jwt',
     image: 'codigo-a-imagen',
     history: 'historial-git',
-    repository: 'visualizador-git'
+    repository: 'visualizador-git',
+    audit: 'auditor-paquetes'
   },
   en: {
     json: 'json-studio',
@@ -272,7 +274,8 @@ export const CODE_TASK_PATHS: Record<Lang_t, Record<CodeTask_t, string>> = {
     jwt: 'jwt-decoder',
     image: 'code-to-image',
     history: 'git-history',
-    repository: 'git-visualizer'
+    repository: 'git-visualizer',
+    audit: 'package-auditor'
   }
 };
 

@@ -5,17 +5,88 @@
   background: var(--swiss-bg);
 }
 
-// A pantalla completa caben también los controles.
-.box:fullscreen {
-  display: flex;
-  flex-direction: column;
-  padding: 1rem;
+// Todo para el dibujo, de borde a borde. Los controles van encima, como en un vídeo.
+.box.is-full {
+  position: fixed;
+  z-index: 900;
+  inset: 0;
   background: var(--swiss-bg);
 
   .stage {
-    flex: 1;
-    height: auto;
-    min-height: 0;
+    height: 100%;
+    border: 0;
+  }
+
+  .now {
+    padding: calc(0.75rem + env(safe-area-inset-top))
+      calc(1rem + env(safe-area-inset-right)) 0
+      calc(1rem + env(safe-area-inset-left));
+  }
+
+  .view {
+    right: calc(0.75rem + env(safe-area-inset-right));
+    bottom: calc(0.75rem + var(--below));
+  }
+
+  .path {
+    bottom: var(--below);
+  }
+
+  .dock {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    background: color-mix(in srgb, var(--swiss-bg) 85%, transparent);
+  }
+
+  .dock,
+  .view {
+    transition: opacity 0.3s;
+  }
+
+  // Mientras se reproduce sin tocar nada, solo queda el dibujo.
+  &.is-idle {
+    cursor: none;
+
+    canvas {
+      cursor: none;
+    }
+
+    .dock,
+    .view {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  canvas {
+    touch-action: none;
+  }
+
+  .player {
+    margin: 0;
+    padding: 0.25rem 0.75rem 0.5rem;
+  }
+
+  .bars {
+    height: 1.25rem;
+  }
+
+  .types,
+  .keys {
+    display: none;
+  }
+
+  .tools {
+    margin: 0;
+    padding: 0 0.75rem 0.5rem;
+
+    @media (max-width: 64rem), (max-height: 40rem) {
+      display: none;
+    }
   }
 }
 
@@ -23,7 +94,7 @@ canvas {
   display: block;
   width: 100%;
   height: 100%;
-  // En el móvil, deslizar hacia arriba o abajo mueve la página.
+  // En el móvil, con un dedo se mueve la página, y con dos el dibujo.
   touch-action: pan-y;
   cursor: grab;
 
@@ -106,6 +177,25 @@ svg {
   &:disabled {
     opacity: 0.35;
     pointer-events: none;
+  }
+}
+
+// Con el dedo hace falta más sitio.
+@media (pointer: coarse) {
+  .view button,
+  .buttons .step {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .with-mouse {
+    display: none;
+  }
+}
+
+@media not (pointer: coarse) {
+  .with-touch {
+    display: none;
   }
 }
 

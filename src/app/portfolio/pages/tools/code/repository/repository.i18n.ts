@@ -49,8 +49,12 @@ const es = {
     zoomOut: 'Alejar',
     showAll: 'Ver todo',
     fullscreen: 'Pantalla completa',
-    legend:
-      'Cada punto es un archivo, con un color por tipo. Señálalo para ver su ruta, arrastra para moverte y usa Ctrl y la rueda para acercarte.',
+    exitFullscreen: 'Salir de pantalla completa',
+    legend: 'Cada punto es un archivo, con un color por tipo.',
+    withMouse:
+      'Señálalo para ver su ruta, arrastra para moverte y haz doble clic o usa Ctrl y la rueda para acercarte.',
+    withTouch:
+      'Tócalo para ver su ruta. Con dos dedos te mueves y te acercas, y con dos toques te acercas a ese punto. A pantalla completa también te mueves con un dedo.',
     added: 'Añade',
     modified: 'Cambia',
     removed: 'Borra'
@@ -155,8 +159,12 @@ const en: typeof es = {
     zoomOut: 'Zoom out',
     showAll: 'Show all',
     fullscreen: 'Full screen',
-    legend:
-      'Each dot is a file, with a color for each type. Point at it to see its path, drag to move around, and use Ctrl and the wheel to zoom.',
+    exitFullscreen: 'Exit full screen',
+    legend: 'Each dot is a file, with a color for each type.',
+    withMouse:
+      'Point at it to see its path, drag to move around, and double-click or use Ctrl and the wheel to zoom.',
+    withTouch:
+      'Tap it to see its path. Use two fingers to move and zoom, or double-tap to zoom in there. In full screen you can also move with one finger.',
     added: 'Adds',
     modified: 'Changes',
     removed: 'Deletes'

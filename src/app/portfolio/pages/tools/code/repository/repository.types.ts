@@ -37,6 +37,17 @@ export interface Repo_t {
    * repositorio con ellos. Solo en GitHub, y si quedan.
    */
   older?: (onProgress: Progress_t) => Promise<Repo_t>;
+  /**
+   * Mira qué archivos había en unos cuantos momentos, para que se vea crecer desde el
+   * principio con pocas peticiones. Solo en GitHub, y si hace falta.
+   */
+  outline?: () => Promise<Repo_t>;
+  /** Mira los archivos de todos los que faltan. Solo si quedan peticiones para ello. */
+  rest?: (onProgress: Progress_t) => Promise<Repo_t>;
+  /** Si `rest` tarda tanto que conviene enseñar antes `outline`. */
+  isLong?: boolean;
+  /** Los commits anteriores a `filesFrom` llevan en `fixes` cómo crecía, más o menos. */
+  isOutlined?: boolean;
 }
 
 export type Progress_t = (done: number, total: number) => void;

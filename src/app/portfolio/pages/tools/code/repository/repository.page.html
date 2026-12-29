@@ -67,14 +67,14 @@
         <h2 id="repo-animation">{{ t.animation.title }}</h2>
         @if (r.filesFrom) {
           <div class="older">
-            <p class="note">{{ t.latest(number(detailed().length)) }}</p>
-            @if (r.older) {
+            <p class="note" role="status">{{ state() }}</p>
+            @if (r.older && !busy()) {
               <button type="button" class="mini" [disabled]="readingOlder()" (click)="readOlder()">{{ readingOlder() ? t.readingOlder : t.older }}</button>
             }
           </div>
           <p class="note note--error" role="alert">{{ olderError() }}</p>
         }
-        <nn-repo-animation [commits]="detailed()"></nn-repo-animation>
+        <nn-repo-animation [commits]="animated()" [isReady]="!outlining()"></nn-repo-animation>
       </section>
 
       @if (author(); as name) {

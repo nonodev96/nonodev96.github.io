@@ -16,6 +16,8 @@
  *    artículo (scripts/agents.mjs).
  *  - search-es.json y search-en.json, el índice del buscador
  *    (scripts/search-index.mjs).
+ *  - git-history.json, los archivos de cada commit para «Visualizador de Git»
+ *    (scripts/git-history.mjs).
  *  - La clave de IndexNow (scripts/indexnow.mjs) y .well-known/security.txt.
  *  - sw.js, para usar las herramientas sin conexión (scripts/offline.mjs).
  *  - La política de seguridad de cada página (scripts/csp.mjs).
@@ -31,6 +33,7 @@ import fm from 'front-matter';
 import ts from 'typescript';
 import { writeAgentFiles, writeArticleCopies } from './agents.mjs';
 import { writeCsp } from './csp.mjs';
+import { writeGitHistory } from './git-history.mjs';
 import { INDEXNOW_KEY } from './indexnow.mjs';
 import { drawImages, feedHtml, markPage } from './lectores.mjs';
 import { writeServiceWorker } from './offline.mjs';
@@ -644,9 +647,10 @@ await writeSearchIndex(BROWSER, urls);
 await writeFile(join(BROWSER, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
 await writeFile(join(BROWSER, '.well-known/security.txt'), securityTxt());
 // Lo último: los hashes son de los scripts tal como se publican.
+const history = await writeGitHistory(ROOT, BROWSER);
 const secured = await writeCsp(BROWSER);
 const offline = await writeServiceWorker(BROWSER, urls);
 
 console.log(
-  `postbuild: sitemap (${urls.length} URL), ${redirects.length} redirecciones, rss (${posts.length / 2} entradas y ${workshops.es.length} charlas por idioma, ${drawings} dibujos), ${images} imágenes de vista previa, 404.html, llms.txt, CSP en ${secured} páginas, ${offline} archivos sin conexión`
+  `postbuild: sitemap (${urls.length} URL), ${redirects.length} redirecciones, rss (${posts.length / 2} entradas y ${workshops.es.length} charlas por idioma, ${drawings} dibujos), ${images} imágenes de vista previa, 404.html, llms.txt, CSP en ${secured} páginas, ${offline} archivos sin conexión, ${history} commits`
 );

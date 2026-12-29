@@ -14,6 +14,9 @@ import { expect, readImage, test } from './test';
 
 const PAGE = '/herramientas/code-studio/visualizador-git/';
 
+// Así la animación no empieza sola, y no se mueve mientras se prueba lo demás.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
 /**
  * Un repositorio de verdad: parte empaquetado, con objetos guardados como
  * diferencias, y parte suelto. Tiene un renombrado, un borrado y una fusión.
@@ -287,8 +290,17 @@ test('visualizador de Git: cuenta toda la historia de GitHub', async ({
       parents: i < TOTAL - 1 ? [{ sha: `c${TOTAL - i - 1}` }] : []
     };
   });
+  // Cada diez commits hay un archivo más.
+  const treeAt = (at: number) => [
+    { path: 'src/a.ts', type: 'blob' },
+    ...Array.from({ length: Math.floor(at / 10) }, (_, i) => ({
+      path: `docs/${i}.md`,
+      type: 'blob'
+    }))
+  ];
   let requests = 0;
   let isLimited = false;
+  let left = 0;
   await page.route('https://api.github.com/**', (route) => {
     requests++;
     if (isLimited)
@@ -301,19 +313,17 @@ test('visualizador de Git: cuenta toda la historia de GitHub', async ({
     const path = url.pathname.replace('/repos/ana/demo', '');
     const headers: Record<string, string> = {
       'access-control-allow-origin': '*',
-      'access-control-expose-headers': 'Link'
+      'access-control-expose-headers':
+        'Link, X-RateLimit-Limit, X-RateLimit-Remaining',
+      'x-ratelimit-limit': '5000',
+      'x-ratelimit-remaining': String(left)
     };
     let json: unknown = {
       files: [{ filename: 'src/a.ts', status: 'modified' }]
     };
     if (!path) json = { default_branch: 'main' };
     else if (path.startsWith('/git/trees'))
-      json = {
-        tree: [
-          { path: 'src/a.ts', type: 'blob' },
-          { path: 'LEEME.md', type: 'blob' }
-        ]
-      };
+      json = { tree: treeAt(Number(path.split('/c')[1])) };
     else if (path === '/commits') {
       const at = Number(url.searchParams.get('page')) - 1;
       json = commits.slice(at * 100, at * 100 + 100);
@@ -340,21 +350,27 @@ test('visualizador de Git: cuenta toda la historia de GitHub', async ({
   await expect(list(page, 'Archivos más cambiados')).toHaveText([
     /src\/a\.ts\s*10/
   ]);
-  await expect(page.getByText('Solo con los últimos 10 commits')).toHaveCount(
-    2
-  );
+  await expect(page.getByText('Solo con los últimos 10 commits')).toBeVisible();
+  await expect(page.getByText('No está entero porque sin token')).toBeVisible();
   // Caben en las 60 por hora que hay sin token.
-  expect(requests).toBeLessThan(20);
+  expect(requests).toBeLessThan(25);
 
   // Al bajar hasta los archivos se piden otros diez, y con el botón, diez más.
   const animation = page.getByRole('region', { name: 'Animación' });
-  await animation.getByRole('slider').fill('4');
+  const moment = animation.getByRole('slider');
+  const types = animation.getByRole('listitem');
+  // Los archivos van apareciendo desde el primer commit.
+  await moment.fill('0');
+  await expect(animation.locator('.commit')).toHaveText('Ana Cambio 1');
+  await expect(types).toHaveText(['.ts 1']);
+  await moment.press('End');
+  await expect(types).toHaveText(['.md 13', '.ts 1']);
+  for (let i = 0; i < 5; i++) await moment.press('ArrowLeft');
   await expect(animation.locator('.commit')).toHaveText('Ana Cambio 125');
   const files = list(page, 'Archivos más cambiados');
   await page.getByText('Al llegar aquí se piden más').scrollIntoViewIfNeeded();
   await expect(files).toHaveText([/src\/a\.ts\s*20/]);
   // La animación sigue donde estaba.
-  await expect(animation.getByRole('slider')).toHaveJSProperty('value', '14');
   await expect(animation.locator('.commit')).toHaveText('Ana Cambio 125');
   await page.getByRole('button', { name: 'Añadir más antiguos' }).click();
   await expect(files).toHaveText([/src\/a\.ts\s*30/]);
@@ -368,6 +384,76 @@ test('visualizador de Git: cuenta toda la historia de GitHub', async ({
   await expect(files).toHaveText([/src\/a\.ts\s*30/]);
   // El navegador apunta en la consola las peticiones rechazadas.
   expect(consoleErrors.splice(0).every((e) => e.includes('429'))).toBe(true);
+
+  // Con peticiones de sobra se lee entero, sin bajar ni pulsar nada.
+  isLimited = false;
+  left = 4000;
+  await page.getByRole('button', { name: 'Abrir otro repositorio' }).click();
+  await page.getByRole('button', { name: 'Ver repositorio' }).click();
+  await expect(files).toHaveText([/src\/a\.ts\s*130/]);
+  await expect(
+    page.getByRole('button', { name: 'Añadir más antiguos' })
+  ).toHaveCount(0);
+  await expect(page.getByText('No está entero')).toHaveCount(0);
+  await expect(moment).toHaveJSProperty('max', '129');
+});
+
+test('visualizador de Git: esta web entera, sin una petición por commit', async ({
+  page
+}) => {
+  const commits = Array.from({ length: 40 }, (_, i) => ({
+    sha: `c${40 - i}`,
+    commit: {
+      message: `Cambio ${40 - i}`,
+      author: { name: 'Ana', date: new Date(Date.UTC(2026, 3, 40 - i)) }
+    },
+    parents: i < 39 ? [{ sha: `c${39 - i}` }] : []
+  }));
+  // Se apuntan al compilar. Si falta historia, el archivo está, pero vacío.
+  expect((await page.request.get('/git-history.json')).ok()).toBe(true);
+  // El más nuevo aún no está apuntado.
+  await page.route('**/git-history.json', (route) =>
+    route.fulfill({
+      json: Object.fromEntries(
+        commits.slice(1).map(({ sha }) => [sha, [['A', `src/${sha}.ts`]]])
+      )
+    })
+  );
+  const seen: string[] = [];
+  await page.route('https://api.github.com/**', (route) => {
+    const path = new URL(route.request().url()).pathname
+      .split('/')
+      .slice(4)
+      .join('/');
+    seen.push(path);
+    const answers: Record<string, unknown> = {
+      '': { default_branch: 'main' },
+      commits,
+      'commits/c40': { files: [{ filename: 'src/c40.ts', status: 'added' }] },
+      'git/trees/c40': {
+        tree: commits.map(({ sha }) => ({
+          path: `src/${sha}.ts`,
+          type: 'blob'
+        }))
+      }
+    };
+    return route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: answers[path] ?? {}
+    });
+  });
+  // Al abrirlo se reproduce solo, desde el principio.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(PAGE);
+  await page.getByRole('button', { name: 'Ver repositorio' }).click();
+  const animation = page.getByRole('region', { name: 'Animación' });
+  await expect(animation.getByRole('button', { name: 'Pausar' })).toBeVisible();
+  await animation.getByRole('button', { name: 'Pausar' }).click();
+  const moment = animation.getByRole('slider');
+  await expect(moment).toHaveJSProperty('max', '39');
+  await moment.fill('4');
+  await expect(animation.getByRole('listitem')).toHaveText(['.ts 5']);
+  expect(seen.sort()).toEqual(['', 'commits', 'commits/c40', 'git/trees/c40']);
 });
 
 test('visualizador de Git: al juntar ramas quedan los archivos que hay', async ({

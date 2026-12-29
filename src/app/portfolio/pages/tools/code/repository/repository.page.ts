@@ -80,6 +80,29 @@ export class RepositoryPage {
   readonly allAuthors = signal(false);
   readonly allFiles = signal(false);
 
+  /** Lo que enseña la animación. */
+  readonly animated = computed(() => {
+    const repo = this.repo();
+    return repo?.isOutlined ? repo.commits : this.detailed();
+  });
+  /** Si la animación aún espera a que llegue la historia. */
+  readonly outlining = signal(false);
+  /** Si se están pidiendo todos los commits que faltan, y cuántos van. */
+  readonly completing = signal(false);
+  readonly growth = signal<{ done: number; total: number } | null>(null);
+  readonly busy = computed(() => this.outlining() || this.completing());
+  /** Por qué la animación no lo tiene todo, o por dónde va. */
+  readonly state = computed(() => {
+    const t = this.ui();
+    const repo = this.repo();
+    const growth = this.growth();
+    if (this.completing() && growth)
+      return t.completing(this.number(growth.done), this.number(growth.total));
+    if (this.busy()) return t.outlining;
+    const count = this.number(this.detailed().length);
+    const known = repo?.isOutlined ? t.outlined(count) : t.latest(count);
+    return this.token() ? known : `${known} ${t.whole}`;
+  });
   /** De los que se sabe qué archivos cambian. */
   readonly detailed = computed(() => {
     const repo = this.repo();
@@ -179,7 +202,7 @@ export class RepositoryPage {
     // Cada vez que se llega al final de los archivos se pide otra tanda.
     afterRenderEffect((onCleanup) => {
       const end = this.end()?.nativeElement;
-      if (!end) return;
+      if (!end || this.busy()) return;
       const watcher = new IntersectionObserver(([entry]) => {
         // Tras un fallo, solo con el botón: no se gastan más peticiones.
         if (entry.isIntersecting && !this.olderError()) void this.readOlder();
@@ -263,10 +286,41 @@ export class RepositoryPage {
     );
   }
 
+  /** Con lo demás ya en pantalla, busca el resto de la historia para la animación. */
+  private async complete(): Promise<void> {
+    const repo = this.repo();
+    if (!repo?.outline) return;
+    const turn = this.turn;
+    const show = (repo: Repo_t) => {
+      if (turn === this.turn) this.repo.set(repo);
+    };
+    const onProgress = (done: number, total: number) => {
+      if (turn === this.turn) this.growth.set({ done, total });
+    };
+    this.outlining.set(true);
+    this.completing.set(!!repo.rest);
+    try {
+      if (!repo.rest || repo.isLong) {
+        show(await repo.outline());
+        if (turn === this.turn) this.outlining.set(false);
+      }
+      if (repo.rest) show(await repo.rest(onProgress));
+    } catch (error) {
+      // La animación se queda con lo que ya hay, y la página lo dice.
+      if (turn === this.turn) this.olderError.set(this.message(error));
+    } finally {
+      if (turn === this.turn) {
+        this.outlining.set(false);
+        this.completing.set(false);
+        this.growth.set(null);
+      }
+    }
+  }
+
   /** Mira qué archivos cambian en otra tanda de commits más antiguos. */
   async readOlder(): Promise<void> {
     const older = this.repo()?.older;
-    if (!older || this.readingOlder()) return;
+    if (!older || this.readingOlder() || this.busy()) return;
     const turn = this.turn;
     this.readingOlder.set(true);
     this.olderError.set('');
@@ -346,6 +400,9 @@ export class RepositoryPage {
     const turn = this.turn;
     this.error.set('');
     this.failure.set(null);
+    this.outlining.set(false);
+    this.completing.set(false);
+    this.growth.set(null);
     this.readingOlder.set(false);
     this.olderError.set('');
     this.repo.set(null);
@@ -371,7 +428,11 @@ export class RepositoryPage {
         if (error instanceof GithubError) this.failure.set(error.code);
       }
     } finally {
-      if (turn === this.turn) this.cancel();
+      if (turn === this.turn) {
+        this.cancel();
+        // Después de cancel(), que da por acabado lo que hubiera en marcha.
+        void this.complete();
+      }
     }
   }
 

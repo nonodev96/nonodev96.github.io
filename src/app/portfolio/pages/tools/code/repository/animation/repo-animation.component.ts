@@ -16,6 +16,7 @@ import {
 
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { ThemeService } from '@app/services/theme/theme.service';
+import { fullscreen } from '../../shared/fullscreen';
 import { REPOSITORY_UI } from '../repository.i18n';
 import type { RepoCommit_t } from '../repository.types';
 import { hexOf } from './colors';
@@ -51,9 +52,7 @@ interface Point_t {
     '(pointermove)': 'wake()',
     '(pointerdown)': 'wake()',
     '(keydown)': 'wake()',
-    '(focusin)': 'wake()',
-    '(keydown.escape)': 'leaveFullscreen()',
-    '(fullscreenchange)': 'leaveFullscreen()'
+    '(focusin)': 'wake()'
   },
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -100,8 +99,9 @@ export class RepoAnimationComponent {
   });
   /** La ruta del archivo que se señala. */
   readonly pointed = signal('');
+  private readonly screen = fullscreen(this.box);
   /** A pantalla completa. */
-  readonly full = signal(false);
+  readonly full = this.screen.on;
   /** Si hace un rato que no se toca nada. */
   readonly idle = signal(false);
   /** Lo que tapan los controles por abajo, en píxeles. */
@@ -157,7 +157,6 @@ export class RepoAnimationComponent {
     inject(DestroyRef).onDestroy(() => {
       this.stop();
       clearTimeout(this.idleTimer);
-      if (this.full()) this.setFull(false);
     });
   }
 
@@ -220,27 +219,9 @@ export class RepoAnimationComponent {
     this.player?.showAll();
   }
 
-  /**
-   * Donde no se puede pedir la pantalla, como en Safari de iPhone, ocupa al menos toda
-   * la ventana.
-   */
-  async fullscreen(): Promise<void> {
-    if (this.full()) {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      this.setFull(false);
-      return;
-    }
-    this.setFull(true);
-    try {
-      await this.box().nativeElement.requestFullscreen();
-    } catch {
-      // Se queda en la ventana.
-    }
-  }
-
-  /** También se sale con Escape o con el botón de atrás del móvil. */
-  leaveFullscreen(): void {
-    if (!document.fullscreenElement) this.setFull(false);
+  fullscreen(): void {
+    void this.screen.toggle();
+    this.wake();
   }
 
   /** Los controles vuelven, y se quitan si no se toca nada más. */
@@ -249,13 +230,6 @@ export class RepoAnimationComponent {
     this.idle.set(false);
     clearTimeout(this.idleTimer);
     this.idleTimer = setTimeout(() => this.idle.set(true), IDLE_MS);
-  }
-
-  private setFull(full: boolean): void {
-    this.full.set(full);
-    this.wake();
-    // La página de debajo no se desplaza.
-    document.documentElement.style.overflow = full ? 'hidden' : '';
   }
 
   grab(event: PointerEvent): void {

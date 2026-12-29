@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test';
+import { devices, type Page, type Route } from '@playwright/test';
 
 import { expect, test } from './test';
 
@@ -503,4 +503,91 @@ test('historial de Git: salen diez commits, y más al desplazarse, sin repetir p
   await page.getByRole('button', { name: 'Quitar' }).click();
   await expect.poll(stores).not.toContain('nn-github-private');
   expect(await stores()).toContain('nn-github');
+});
+
+test('historial de Git: a pantalla completa, con los controles', async ({
+  browser
+}, info) => {
+  const { defaultBrowserType: _, ...pixel } = devices['Pixel 7'];
+  for (const device of [{ viewport: { width: 1280, height: 800 } }, pixel]) {
+    const context = await browser.newContext({
+      ...device,
+      baseURL: info.project.use.baseURL,
+      reducedMotion: 'reduce'
+    });
+    const page = await context.newPage();
+    await fakeGithub(page, { seen: [] });
+    await page.goto(`${PAGE}#archivo=${REPO}/blob/main/src/a%C3%B1o.ts`);
+    await page.getByRole('button', { name: 'Rechazar' }).click();
+    await expect(rows(page, 'removed')).toHaveCount(3);
+    const enter = page.getByRole('button', {
+      name: 'Pantalla completa',
+      exact: true
+    });
+    const exit = page.getByRole('button', {
+      name: 'Salir de pantalla completa'
+    });
+    await enter.click();
+    await expect(exit).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => !!document.fullscreenElement))
+      .toBe(true);
+
+    // El código llega a los lados, y abajo solo queda «Solo los cambios».
+    const code = page.locator('.code');
+    const onlyChanges = page.locator('.check');
+    await expect
+      .poll(async () => {
+        const box = (await code.boundingBox())!;
+        const below = (await onlyChanges.boundingBox())!;
+        const [width, height] = await page.evaluate(() => [
+          innerWidth,
+          innerHeight
+        ]);
+        return (
+          box.x === 0 &&
+          box.width === width &&
+          Math.round(box.y + box.height) === Math.round(below.y) &&
+          Math.round(below.y + below.height) === height &&
+          box.height > height * 0.6
+        );
+      })
+      .toBe(true);
+
+    // Anterior y siguiente, cada uno en un extremo.
+    const older = (await page
+      .getByRole('button', { name: '← Anterior' })
+      .boundingBox())!;
+    const newer = (await page
+      .getByRole('button', { name: 'Siguiente →' })
+      .boundingBox())!;
+    const right = await page.evaluate(() => innerWidth);
+    expect(older.x).toBeLessThan(20);
+    expect(right - newer.x - newer.width).toBeLessThan(20);
+
+    // Los controles siguen ahí.
+    await onlyChanges.click();
+    await expect(page.getByLabel('Solo los cambios')).toBeChecked();
+    await page.getByRole('button', { name: '← Anterior' }).click();
+    await expect(rows(page, 'added')).toHaveCount(1);
+    await page.locator('.files summary').click();
+    await page.locator('.file', { hasText: 'src/nuevo.ts' }).click();
+    await expect(page.locator('#history-title')).toHaveText('src/nuevo.ts');
+    await expect(exit).toBeVisible();
+
+    await exit.click();
+    await expect(enter).toBeVisible();
+    expect(await page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+
+    // Donde no se puede pedir la pantalla, llena la ventana, y se sale con Escape.
+    await page.evaluate(() => {
+      Element.prototype.requestFullscreen = () => Promise.reject(new Error());
+    });
+    await enter.click();
+    await expect(exit).toBeVisible();
+    expect((await code.boundingBox())!.x).toBe(0);
+    await page.keyboard.press('Escape');
+    await expect(enter).toBeVisible();
+    await context.close();
+  }
 });

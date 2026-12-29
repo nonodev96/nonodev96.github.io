@@ -22,8 +22,12 @@ summary {
   padding-top: 1.5rem;
   border-top: 2px solid var(--swiss-ink);
 
-  h2 code {
+  h2 {
     font-size: 1.25rem;
+
+    code {
+      font-size: inherit;
+    }
   }
 }
 
@@ -303,6 +307,177 @@ summary {
 
 .s-actions {
   margin-top: 1rem;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.screen {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 2.25rem;
+  padding: 0;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+  }
+}
+
+// El código llena la pantalla, de lado a lado, bajo los commits y los controles.
+.history.is-full {
+  position: fixed;
+  z-index: 900;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: env(safe-area-inset-top) 0 0;
+  border: 0;
+  background: var(--swiss-bg);
+
+  > * {
+    flex: none;
+    margin: 0;
+    padding-right: calc(0.75rem + env(safe-area-inset-right));
+    padding-left: calc(0.75rem + env(safe-area-inset-left));
+  }
+
+  > .count,
+  > .quota,
+  > .s-actions,
+  .message,
+  .commit-author {
+    display: none;
+  }
+
+  .head {
+    padding-top: 0.5rem;
+  }
+
+  h2 {
+    overflow: hidden;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .strip {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .commit {
+    padding: 0.25rem 0.625rem;
+  }
+
+  // Uno en cada extremo, para llegar con los dos pulgares.
+  .steps {
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1rem;
+    padding-top: 0.5rem;
+
+    h3,
+    .note,
+    .summary {
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
+    // En una línea, para que el código no se mueva al cambiar de commit.
+    h3 {
+      max-width: calc(100% - 7rem);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .check,
+  .files summary {
+    font-size: 0.875rem;
+  }
+
+  .files {
+    padding-bottom: 0.25rem;
+
+    ul {
+      max-height: 35vh;
+    }
+  }
+
+  > .code {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    padding: 0;
+    border-width: 1px 0;
+  }
+
+  > .check {
+    padding-top: 0.5rem;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+// En un móvil tumbado, lo justo para pasar de un commit a otro.
+@media (max-height: 30rem) {
+  .history.is-full {
+    h2,
+    > .strip,
+    > .files,
+    .by {
+      display: none;
+    }
+
+    .head {
+      position: absolute;
+      top: env(safe-area-inset-top);
+      right: 0;
+    }
+
+    // Deja sitio al botón de salir.
+    .bar {
+      padding-top: 0.5rem;
+      padding-right: calc(4.5rem + env(safe-area-inset-right));
+    }
+  }
+}
+
+@media (max-width: 40rem) {
+  .history.is-full .by {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .bar .mini,
+  .screen {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
 }
 
 @keyframes open {

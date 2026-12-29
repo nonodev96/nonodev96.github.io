@@ -111,6 +111,16 @@ test('visualizador de Git: lee la carpeta de un repositorio', async ({
   await expect(page.getByRole('heading', { name: 'demo' })).toBeVisible();
   // Ocho y la fusión.
   await expect(fact(page, 'Commits')).toHaveText('9');
+  // El formulario se recoge, y se puede volver a sacar.
+  const choose = page.getByRole('button', { name: 'Elegir carpeta' });
+  await expect(choose).toBeHidden();
+  await page.getByRole('button', { name: 'Abrir otro repositorio' }).click();
+  await expect(choose).toBeVisible();
+  await page.getByRole('button', { name: 'Seguir con este' }).click();
+  await expect(choose).toBeHidden();
+  await expect(
+    page.getByRole('link', { name: 'Ver en GitHub' })
+  ).toHaveAttribute('href', 'https://github.com/ana/demo');
   await expect(fact(page, 'Autores')).toHaveText('3');
   await expect(fact(page, 'Archivos ahora')).toHaveText('41');
   await expect(list(page, 'Archivos más cambiados').first()).toHaveText(
@@ -444,6 +454,10 @@ test('visualizador de Git: la animación recorre la historia', async ({
     }, wanted);
   expect(await point('LEEME.md')).toBe(true);
   await moment.fill('0');
+  await expect(current).toHaveText('Ana Empieza');
+  await animation.getByRole('button', { name: 'Commit siguiente' }).click();
+  await expect(current).toHaveText('Ana Cambia a 2');
+  await animation.getByRole('button', { name: 'Commit anterior' }).click();
   await expect(current).toHaveText('Ana Empieza');
   // Más tarde se borra.
   expect(await point('src/datos/1.json')).toBe(true);

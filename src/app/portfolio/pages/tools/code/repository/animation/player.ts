@@ -19,11 +19,13 @@ const MAX_RATIO = 2;
 /** Si los fotogramas tardan más que esto, se dibuja con menos detalle. */
 const SLOW_S = 1 / 40;
 /** Lo que tarda la cámara en llegar. */
-const CAMERA_S = 0.45;
+const CAMERA_S = 0.8;
 const CHASE_S = 0.8;
 const MARGIN = 40;
 /** Arriba van la fecha y el commit. */
-const MARGIN_TOP = 84;
+const MARGIN_TOP = 76;
+/** Cuánto cuenta dónde hay más archivos para centrar, de 0 a 1. */
+const MASS = 0.3;
 /** Al seguir la acción, lo mínimo que se ve alrededor. */
 const AROUND = 90;
 const MAX_ZOOM = 20;
@@ -88,6 +90,17 @@ export class Player {
     this.playing = false;
   }
 
+  /** Un commit adelante o atrás. */
+  move(by: number): void {
+    this.pause();
+    const index = Math.min(Math.max(this.index + by, 0), this.length - 1);
+    if (by === 1 && index > this.index) {
+      // Hacia delante, con sus rayos.
+      this.scene.next();
+      this.position = index;
+    } else this.seek(index);
+  }
+
   seek(index: number): void {
     this.position = index;
     this.scene.seek(index);
@@ -149,7 +162,10 @@ export class Player {
       canvas.width = Math.max(1, Math.round(clientWidth * this.camera.ratio));
       canvas.height = Math.max(1, Math.round(clientHeight * this.camera.ratio));
     }
-    if (reframe) this.scene.layout.setTall(clientHeight > clientWidth);
+    if (reframe)
+      this.scene.layout.setShape(
+        Math.max(clientWidth, 1) / Math.max(clientHeight - MARGIN_TOP, 1)
+      );
     if (this.follow && reframe) this.jump();
     // Al cambiar de tamaño se borran: sin esto parpadearían.
     this.draw();
@@ -277,22 +293,40 @@ export class Player {
     this.aim(left, right, top, bottom);
   }
 
+  /**
+   * Encuadra el grafo entero. Se centra entre el medio de su contorno y donde hay más
+   * archivos: así una rama larga y suelta no lo descoloca.
+   */
   private aimAtAll(): void {
     const { scene } = this;
     const { layout } = scene;
-    let left = 0;
-    let right = 0;
-    let top = 0;
-    let bottom = 0;
+    let left = Number.POSITIVE_INFINITY;
+    let right = Number.NEGATIVE_INFINITY;
+    let top = left;
+    let bottom = right;
+    let sumX = 0;
+    let sumY = 0;
+    let weight = 0;
     for (let i = 0; i < scene.folderCount; i++) {
       if (!scene.exists(i)) continue;
       const radius = layout.radius[i];
-      left = Math.min(left, layout.x[i] - radius);
-      right = Math.max(right, layout.x[i] + radius);
-      top = Math.min(top, layout.y[i] - radius);
-      bottom = Math.max(bottom, layout.y[i] + radius);
+      const x = layout.x[i];
+      const y = layout.y[i];
+      left = Math.min(left, x - radius);
+      right = Math.max(right, x + radius);
+      top = Math.min(top, y - radius);
+      bottom = Math.max(bottom, y + radius);
+      // Lo que ocupa, que va con sus archivos.
+      const area = radius * radius;
+      sumX += x * area;
+      sumY += y * area;
+      weight += area;
     }
-    this.aim(left, right, top, bottom);
+    const x = (left + right) / 2 + (sumX / weight - (left + right) / 2) * MASS;
+    const y = (top + bottom) / 2 + (sumY / weight - (top + bottom) / 2) * MASS;
+    const halfX = Math.max(x - left, right - x);
+    const halfY = Math.max(y - top, bottom - y);
+    this.aim(x - halfX, x + halfX, y - halfY, y + halfY);
   }
 
   /** Encuadra un rectángulo en lo que dejan libre los márgenes. */

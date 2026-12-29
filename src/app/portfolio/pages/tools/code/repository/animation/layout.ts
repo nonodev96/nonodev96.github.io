@@ -18,6 +18,9 @@ const MARGIN = 5;
 const BRANCH = 12;
 /** Cuánto se agita todo al cambiar algo, de 0 a 1: poco, para que no tiemble. */
 const NUDGE = 0.12;
+/** Lo que tira de todo hacia el centro, y cuánto puede cambiar entre lo ancho y lo alto. */
+const PULL = 0.03;
+const MAX_LEAN = 12;
 /** Lo que puede tardar en asentarse al saltar a otro momento. */
 const SETTLE_MS = 40;
 
@@ -54,7 +57,10 @@ export class Layout {
   private readonly exists: Uint8Array;
   private readonly children: number[][];
   private hasChanged = true;
-  private isTall = false;
+  /** Lo ancho del lienzo entre lo alto. */
+  private shape = 1;
+  /** Con más de 1 aprieta de lado, y con menos, de arriba abajo. */
+  private lean = 1;
   /** Con muchas carpetas, cada cuántos fotogramas se calculan las fuerzas. */
   private every = 1;
   private turn = 0;
@@ -94,14 +100,10 @@ export class Layout {
       x: 0,
       y: 0
     }));
-    // La raíz no se mueve.
-    this.nodes[0].fx = 0;
-    this.nodes[0].fy = 0;
     this.children = Array.from({ length: count }, () => []);
     parents.forEach((parent, folder) => {
       if (parent >= 0) this.children[parent].push(folder);
     });
-    this.setTall(false);
   }
 
   /** Avisa de que una carpeta tiene ahora estos archivos, o de que se queda sin nada. */
@@ -119,12 +121,33 @@ export class Layout {
     this.hasChanged = true;
   }
 
-  /** Lo aplasta un poco para que llene el lienzo, sea ancho o alto. */
-  setTall(tall: boolean): void {
-    this.isTall = tall;
-    this.pullX.strength(tall ? 0.035 : 0.012);
-    this.pullY.strength(tall ? 0.012 : 0.05);
+  /** Lo ancho del lienzo entre lo alto: el dibujo procura tener la misma forma. */
+  setShape(shape: number): void {
+    if (Math.abs(shape / this.shape - 1) < 0.02) return;
+    this.shape = shape;
     this.hasChanged = true;
+  }
+
+  /** Un paso de las fuerzas. Aprieta por donde sobra, para llenar el lienzo. */
+  private tick(): void {
+    let left = 0;
+    let right = 0;
+    let top = 0;
+    let bottom = 0;
+    for (const { x, y, radius } of this.simulation.nodes()) {
+      left = Math.min(left, x - radius);
+      right = Math.max(right, x + radius);
+      top = Math.min(top, y - radius);
+      bottom = Math.max(bottom, y + radius);
+    }
+    const excess = (right - left) / (bottom - top) / this.shape;
+    this.lean = Math.min(
+      Math.max(this.lean * excess ** 0.03, 1 / MAX_LEAN),
+      MAX_LEAN
+    );
+    this.pullX.strength(PULL * this.lean);
+    this.pullY.strength(PULL / this.lean);
+    this.simulation.tick();
   }
 
   /** Avanza un fotograma. Devuelve si algo se mueve aún. */
@@ -136,7 +159,7 @@ export class Layout {
     if (this.simulation.alpha() < 0.004) return false;
     if (++this.turn % this.every) return true;
     const start = performance.now();
-    this.simulation.tick();
+    this.tick();
     // Que no se lleve más de una parte del fotograma.
     const spent = performance.now() - start;
     this.every = Math.min(Math.max(Math.round(spent / 5), 1), 6);
@@ -160,7 +183,7 @@ export class Layout {
     this.simulation.alpha(missing ? 0.6 : 0.2);
     const end = performance.now() + SETTLE_MS;
     while (this.simulation.alpha() > 0.02 && performance.now() < end)
-      this.simulation.tick();
+      this.tick();
     this.save();
   }
 
@@ -218,11 +241,13 @@ export class Layout {
         inside[child] = { x: circles[i + 1].x - x, y: circles[i + 1].y - y };
       });
     }
+    nodes[0].x = 0;
+    nodes[0].y = 0;
     const centers = Array.from({ length: count }, () => ({ x: 0, y: 0 }));
     const angles = new Float32Array(count);
     // Lo más largo, a lo largo del lienzo.
     angles[0] =
-      (this.isTall ? -Math.PI / 2 : 0) - Math.atan2(-own[0].y, -own[0].x);
+      (this.shape < 1 ? -Math.PI / 2 : 0) - Math.atan2(-own[0].y, -own[0].x);
     const rotate = ({ x, y }: { x: number; y: number }, angle: number) => ({
       x: x * Math.cos(angle) - y * Math.sin(angle),
       y: x * Math.sin(angle) + y * Math.cos(angle)
@@ -246,6 +271,14 @@ export class Layout {
       nodes[folder].vx = 0;
       nodes[folder].vy = 0;
       this.placed[folder] = 1;
+    }
+    // La raíz queda en un extremo: se corre todo para que el centro sea el del dibujo.
+    const all = nodes.filter(({ id }) => !id || exists[id]);
+    const middleX = all.reduce((sum, { x }) => sum + x, 0) / all.length;
+    const middleY = all.reduce((sum, { y }) => sum + y, 0) / all.length;
+    for (const node of all) {
+      node.x -= middleX;
+      node.y -= middleY;
     }
   }
 }

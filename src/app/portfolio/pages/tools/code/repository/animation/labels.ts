@@ -1,4 +1,4 @@
-import type { Palette_t } from './colors';
+import { initialsOf, type Palette_t } from './colors';
 import { AUTHOR_RADIUS, type Camera_t } from './renderer';
 import type { Scene } from './scene';
 
@@ -10,16 +10,6 @@ const PER_FILE = 25_000;
 /** Lo que tarda un nombre en aparecer o irse. */
 const FADE_S = 0.25;
 const FOLDER_SIZE = 11;
-
-/** «Ana Belén Cruz» es AC, y «nonodev96», N. */
-const initialsOf = (name: string): string => {
-  const words = name.split(/\s+/).filter((word) => /^[\p{L}\p{N}]/u.test(word));
-  const [first = '', last = ''] = [words[0], words.slice(1).at(-1)];
-  return [first, last]
-    .map((word) => [...word][0] ?? '')
-    .join('')
-    .toUpperCase();
-};
 
 type Box_t = [left: number, top: number, right: number, bottom: number];
 

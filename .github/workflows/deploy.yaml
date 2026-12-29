@@ -8,6 +8,11 @@ on:
   pull_request:
   # Lo lanza dependabot-merge.yaml después de fusionar.
   workflow_dispatch:
+# La última ejecución de cada rama cancela las anteriores: si se fusionan varias PR
+# seguidas, una más antigua podría acabar después y publicar una versión vieja.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest

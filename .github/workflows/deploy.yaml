@@ -6,6 +6,8 @@ on:
     tags:
       - 'v*'
   pull_request:
+  # Lo lanza dependabot-merge.yaml después de fusionar.
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest

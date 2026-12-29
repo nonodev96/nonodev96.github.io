@@ -38,6 +38,8 @@ const MAX_BARS = 120;
 })
 export class RepoAnimationComponent {
   readonly commits = input.required<RepoCommit_t[]>();
+  /** Si ya está todo lo que se va a enseñar: entonces empieza sola. */
+  readonly isReady = input(true);
 
   private readonly i18n = inject(I18nService);
   private readonly theme = inject(ThemeService);
@@ -82,8 +84,9 @@ export class RepoAnimationComponent {
     const steps = this.steps();
     const count = Math.min(steps.length, MAX_BARS);
     const sums = new Array<number>(count).fill(0);
-    steps.forEach(({ files }, i) => {
-      sums[Math.floor((i / steps.length) * count)] += files.length;
+    steps.forEach(({ files, fixes = [] }, i) => {
+      sums[Math.floor((i / steps.length) * count)] +=
+        files.length + fixes.length;
     });
     // Con la raíz, un commit enorme no deja a los demás a cero.
     const max = Math.sqrt(Math.max(1, ...sums));
@@ -97,6 +100,8 @@ export class RepoAnimationComponent {
   private player: Player | null = null;
   /** Por dónde iba al cambiar los commits. */
   private resume: { sha: string; playing: boolean } | null = null;
+  /** Aún no ha empezado, ni nadie la ha tocado. */
+  private isFresh = true;
   private request = 0;
   private resizes?: ResizeObserver;
   private drag: { x: number; y: number } | null = null;
@@ -106,6 +111,9 @@ export class RepoAnimationComponent {
     effect(() => {
       this.steps();
       untracked(() => this.restart());
+    });
+    effect(() => {
+      if (this.isReady()) untracked(() => this.begin());
     });
     effect(() => {
       this.theme.dark();
@@ -124,15 +132,18 @@ export class RepoAnimationComponent {
   toggle(): void {
     const { player } = this;
     if (!player) return;
+    this.isFresh = false;
     if (player.playing) player.pause();
     else player.play();
   }
 
   step(by: number): void {
+    this.isFresh = false;
     this.player?.move(by);
   }
 
   seek(index: number): void {
+    this.isFresh = false;
     this.player?.seek(index);
   }
 
@@ -230,9 +241,19 @@ export class RepoAnimationComponent {
     // Si solo han llegado más antiguos, se sigue por donde iba.
     const at = resume ? steps.findIndex(({ sha }) => sha === resume.sha) : -1;
     player.seek(at < 0 ? steps.length - 1 : at);
-    if (resume?.playing && at >= 0) player.play();
+    if (at < 0) this.isFresh = true;
+    else if (resume?.playing) player.play();
+    this.begin();
     this.count(player);
     this.request = requestAnimationFrame(this.draw);
+  }
+
+  /** Se reproduce desde el principio, salvo que se prefiera sin movimiento. */
+  private begin(): void {
+    const { player } = this;
+    if (!player || !this.isFresh || !this.isReady()) return;
+    this.isFresh = false;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) player.play();
   }
 
   private count({ scene }: Player): void {

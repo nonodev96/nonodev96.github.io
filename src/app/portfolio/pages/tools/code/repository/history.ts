@@ -1,5 +1,5 @@
 /** Lo que hay que hacer con los commits antes de contarlos, vengan de donde vengan. */
-import type { Repo_t, RepoCommit_t } from './repository.types';
+import type { Change_t, Repo_t, RepoCommit_t } from './repository.types';
 
 /** Un commit con lo que hace falta para ordenarlo y saber de quién es. */
 export interface SourceCommit_t extends RepoCommit_t {
@@ -132,6 +132,44 @@ export function settleFiles(
       ...base.map((path): ['A', string] => ['A', path]),
       ...commits[0].fixes!
     ];
+}
+
+/** Los archivos que había tras un commit. */
+export interface Snapshot_t {
+  at: number;
+  files: string[];
+}
+
+/**
+ * Reparte entre los commits lo que cambia de un momento conocido al siguiente. No se
+ * sabe en cuál fue cada cosa, así que van en `fixes`: no son de su autor.
+ */
+export function outlineFiles(
+  commits: RepoCommit_t[],
+  snapshots: Snapshot_t[]
+): void {
+  for (const commit of commits) commit.fixes = [];
+  let before = new Set<string>();
+  let from = -1;
+  for (const { at, files } of [...snapshots].sort((a, b) => a.at - b.at)) {
+    const now = new Set(files);
+    const changes: [change: Change_t, path: string][] = [
+      ...[...before]
+        .filter((path) => !now.has(path))
+        .map((path): ['D', string] => ['D', path]),
+      ...files
+        .filter((path) => !before.has(path))
+        .map((path): ['A', string] => ['A', path])
+    ].sort((a, b) => (a[1] < b[1] ? -1 : 1));
+    // Lo del primero ya estaba desde el principio.
+    const room = from < 0 ? 1 : at - from;
+    changes.forEach((change, i) => {
+      const step = Math.floor((i * room) / changes.length);
+      commits[from + 1 + step].fixes!.push(change);
+    });
+    before = now;
+    from = at;
+  }
 }
 
 /** Quita lo que solo hacía falta para prepararlos. */

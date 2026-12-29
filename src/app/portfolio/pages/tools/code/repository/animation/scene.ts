@@ -299,7 +299,11 @@ export class Scene {
     for (let i = this.starts[index]; i < from; i++) {
       const file = this.changes[i];
       if (this.kinds[i] === 'D') this.remove(file);
-      else if (this.places[file] < 0) this.add(file);
+      else if (this.places[file] < 0) {
+        this.add(file);
+        // Que se vean crecer, pero sin rayo: no se sabe de quién son.
+        if (animate) this.write(file, this.time + Math.random() * 0.3, true);
+      }
     }
     let sumX = 0;
     let sumY = 0;

@@ -10,12 +10,12 @@ const es = {
   pick: 'Elegir carpeta',
   github: 'De GitHub',
   githubHelp:
-    'Se leen hasta 800 commits. Los archivos que cambia cada uno se piden de diez en diez, según bajas por la página, y lo ya leído se guarda en tu navegador para gastar menos.',
+    'Se leen hasta 800 commits. Saber qué archivos cambia cada uno gasta una petición: si hay para todos se leen todos, y si no, de diez en diez según bajas por la página. Lo ya leído se guarda en tu navegador para gastar menos.',
   input: 'Dirección del repositorio',
   open: 'Ver repositorio',
   tokenTitle: 'Repositorios privados o más commits',
   tokenHelp:
-    'Sin token, GitHub admite 60 peticiones por hora. Con uno son 5000: se leen hasta 10.000 commits, sus archivos llegan de 50 en 50, y puedes abrir tus repositorios privados.',
+    'Sin token, GitHub admite 60 peticiones por hora. Con uno son 5000: se leen enteros repositorios de miles de commits, y puedes abrir tus repositorios privados.',
   reading: 'Leyendo la historia…',
   cancel: 'Cancelar',
   commits: 'Commits',
@@ -64,6 +64,13 @@ const es = {
   older: 'Añadir más antiguos',
   readingOlder: 'Pidiendo más commits…',
   scroll: 'Al llegar aquí se piden más commits.',
+  outlining: 'Mirando cómo creció el repositorio…',
+  completing: (done: string, total: string) =>
+    `Leyendo toda la historia: ${done} de ${total} commits.`,
+  whole:
+    'No está entero porque sin token GitHub solo admite 60 peticiones por hora. Con un token, o desde la carpeta de tu ordenador, se lee todo.',
+  outlined: (n: string) =>
+    `En los últimos ${n} commits se ve quién cambia cada archivo. En los anteriores, los archivos aparecen en un momento aproximado.`,
   only: (author: string) => `Solo lo de ${author}.`,
   everyone: 'Ver todos los autores',
   activity: 'Actividad',
@@ -110,12 +117,12 @@ const en: typeof es = {
   pick: 'Choose folder',
   github: 'From GitHub',
   githubHelp:
-    'Up to 800 commits are read. The files each one changes are requested ten at a time, as you scroll down the page, and what has been read is saved in your browser to use fewer requests.',
+    'Up to 800 commits are read. Finding out which files each one changes uses one request: if there are enough, all are read, and if not, ten at a time as you scroll down the page. What has been read is saved in your browser to use fewer requests.',
   input: 'Repository address',
   open: 'View repository',
   tokenTitle: 'Private repositories or more commits',
   tokenHelp:
-    'Without a token, GitHub allows 60 requests per hour. With one you get 5000: up to 10,000 commits are read, their files arrive 50 at a time, and you can open your private repositories.',
+    'Without a token, GitHub allows 60 requests per hour. With one you get 5000: repositories with thousands of commits are read in full, and you can open your private repositories.',
   reading: 'Reading the history…',
   cancel: 'Cancel',
   commits: 'Commits',
@@ -163,6 +170,13 @@ const en: typeof es = {
   older: 'Add older ones',
   readingOlder: 'Requesting more commits…',
   scroll: 'More commits are requested when you get here.',
+  outlining: 'Checking how the repository grew…',
+  completing: (done, total) =>
+    `Reading the whole history: ${done} of ${total} commits.`,
+  whole:
+    'It is not complete because GitHub only allows 60 requests per hour without a token. With a token, or from the folder on your computer, all of it is read.',
+  outlined: (n) =>
+    `In the latest ${n} commits you can see who changes each file. In the older ones, files appear at roughly the right time.`,
   only: (author) => `Only the work of ${author}.`,
   everyone: 'Show all authors',
   activity: 'Activity',

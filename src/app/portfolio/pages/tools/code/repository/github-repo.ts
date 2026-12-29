@@ -1,7 +1,8 @@
 /**
  * La historia de un repositorio de GitHub. Los commits llegan de cien en cien, pero
- * saber qué archivos cambió uno gasta una petición: se empieza por los últimos, y los
- * demás se piden por tandas con `older`. Lo ya leído se guarda en el navegador.
+ * saber qué archivos cambió uno gasta una petición: se empieza por los últimos. Si las
+ * que quedan llegan para todos, `rest` pide los demás. Si no, `outline` mira cómo creció
+ * con unas pocas, y `older` va pidiendo tandas. Lo ya leído se guarda en el navegador.
  */
 import {
   type ApiFile_t,
@@ -11,11 +12,14 @@ import {
   getCommitFiles,
   getPage,
   hasCommitFiles,
-  hasNext
+  hasNext,
+  type Quota_t
 } from '../history/github';
 import {
   firstTime,
   joinAuthors,
+  outlineFiles,
+  type Snapshot_t,
   type SourceCommit_t,
   settleFiles,
   sortHistory,
@@ -24,11 +28,34 @@ import {
 import type { Change_t, Progress_t, Repo_t } from './repository.types';
 
 /** Sin token hay 60 peticiones por hora: quedan algunas para lo demás. */
-const WITHOUT_TOKEN = { pages: 8, step: 10, filePages: 1 };
+const WITHOUT_TOKEN = {
+  pages: 8,
+  step: 10,
+  filePages: 1,
+  moments: 8,
+  spare: 10
+};
 /** GitHub da los archivos de un commit de 300 en 300, y como mucho 3000. */
-const WITH_TOKEN = { pages: 100, step: 50, filePages: 10 };
+const WITH_TOKEN = {
+  pages: 100,
+  step: 50,
+  filePages: 10,
+  moments: 40,
+  spare: 500
+};
+/** Con más archivos, cada lista pesa mucho: se piden menos. */
+const MANY_FILES = 20_000;
 /** De cuántos commits se piden los archivos al abrir. */
 const FIRST = 10;
+/** Con más por pedir, tardan: mientras llegan se enseña cómo creció. */
+const LONG = 300;
+/**
+ * Los archivos de cada commit de esta web, que se apuntan al publicarla
+ * (scripts/git-history.mjs) para no gastar peticiones.
+ */
+const PUBLISHED: Record<string, string> = {
+  'nonodev96/nonodev96.github.io': '/git-history.json'
+};
 const PER_PAGE = 100;
 const AT_ONCE = 6;
 
@@ -65,6 +92,12 @@ export async function fetchRepo(
     token
   );
   const max = token ? WITH_TOKEN : WITHOUT_TOKEN;
+  const published = await readPublished(github);
+  /** Las peticiones que quedan esta hora, según la última respuesta. */
+  let left = 0;
+  const spend = ({ quota }: { quota: Quota_t | null }) => {
+    if (quota) left = quota.left;
+  };
 
   /** `ref` es la rama, o un commit: entonces no puede cambiar. */
   const list = async (page: number, ref: string, isFixed: boolean) => {
@@ -74,6 +107,7 @@ export async function fetchRepo(
       (commits: ApiCommit_t[]) => commits.map(toCommit),
       isFixed ? { isPrivate } : null
     );
+    spend(answer);
     const last = /[?&]page=(\d+)[^>]*>;\s*rel="last"/.exec(answer.link)?.[1];
     return {
       commits: answer.data,
@@ -102,17 +136,28 @@ export async function fetchRepo(
   const commits = sortHistory([first.commits, ...more].flat());
   joinAuthors(commits);
 
-  const { data: files } = await getPage(
-    `${root}/git/trees/${head}?recursive=1`,
-    token,
-    ({ tree }: { tree: { path: string; type: string }[] }) =>
-      tree.filter(({ type }) => type !== 'tree').map(({ path }) => path),
-    { isPrivate }
-  );
+  /** Los archivos que había en un commit. */
+  const filesAt = async (sha: string): Promise<string[]> => {
+    const answer = await getPage(
+      `${root}/git/trees/${sha}?recursive=1`,
+      token,
+      ({ tree }: { tree: { path: string; type: string }[] }) =>
+        tree.filter(({ type }) => type !== 'tree').map(({ path }) => path),
+      { isPrivate }
+    );
+    spend(answer);
+    return answer.data;
+  };
+  const files = await filesAt(head);
 
   const readFiles = async (commit: SourceCommit_t) => {
     // Las fusiones repiten los cambios de los commits que juntan.
     if (commit.parents.length > 1) return;
+    const known = published[commit.sha];
+    if (known) {
+      commit.files = known;
+      return;
+    }
     const changes: SourceCommit_t['files'] = [];
     for (let page = 1, hasMore = true; hasMore; page++) {
       const answer = await getCommitFiles(
@@ -122,26 +167,30 @@ export async function fetchRepo(
         isPrivate,
         page
       );
+      spend(answer);
       changes.push(...answer.data.flatMap(toChanges));
       hasMore = page < max.filePages && hasNext(answer);
     }
     commit.files = changes;
   };
 
+  /** Si saber qué archivos cambia no gasta petición. */
+  const isFree = async ({ sha, parents }: SourceCommit_t) =>
+    parents.length > 1 ||
+    sha in published ||
+    (await hasCommitFiles(github, sha, isPrivate));
+
   /** Desde qué commit se sabe qué archivos cambian. */
   let from = commits.length;
+  /** Las peticiones que hacen falta para saber lo de todos. */
+  let missing = 0;
   /** Mira otros `count` commits, y los anteriores que ya estén guardados. */
   const readOlder = async (
     count: number,
     onProgress: Progress_t
   ): Promise<Repo_t> => {
     let start = Math.max(0, from - count);
-    while (start > 0) {
-      const { sha, parents } = commits[start - 1];
-      if (parents.length < 2 && !(await hasCommitFiles(github, sha, isPrivate)))
-        break;
-      start--;
-    }
+    while (start > 0 && (await isFree(commits[start - 1]))) start--;
     const batch = commits.slice(start, from);
     let done = 0;
     await inTurns(batch, async (commit) => {
@@ -149,9 +198,56 @@ export async function fetchRepo(
       onProgress(++done, batch.length);
     });
     from = start;
+    const free = await Promise.all(commits.slice(0, from).map(isFree));
+    missing = free.filter((isFree) => !isFree).length;
+    return build();
+  };
+
+  let snapshots: Snapshot_t[] | null = null;
+  const outline = async (): Promise<Repo_t> => {
+    // Por la rama principal: en las demás faltan archivos de las otras.
+    const places = new Map(commits.map(({ sha }, at) => [sha, at]));
+    const trunk: number[] = [];
+    for (
+      let at = places.get(head);
+      at !== undefined;
+      at = places.get(commits[at].parents[0])
+    )
+      if (at < from) trunk.push(at);
+    const count = Math.min(
+      files.length > MANY_FILES ? 4 : max.moments,
+      trunk.length
+    );
+    const chosen = Array.from(
+      { length: count },
+      (_, i) =>
+        trunk[Math.round((i * (trunk.length - 1)) / Math.max(count - 1, 1))]
+    );
+    const found: Snapshot_t[] = [];
+    await inTurns(chosen, async (at) => {
+      found.push({ at, files: await filesAt(commits[at].sha) });
+    });
+    snapshots = found;
+    return build();
+  };
+
+  /** El repositorio con lo que se sabe hasta ahora. */
+  const build = (): Repo_t => {
     // settleFiles() los cambia, y con la próxima tanda hay que volver a empezar.
     const ready = commits.map((commit) => ({ ...commit }));
-    settleFiles(ready.slice(from), files, commits.length - from !== total);
+    const known = ready.slice(from);
+    settleFiles(known, files, known.length !== total);
+    const isOutlined = !!snapshots && from > 0;
+    if (snapshots && isOutlined) {
+      // Lo que ya había al empezar lo conocido es un momento más.
+      const [first] = known;
+      const base = first.fixes!.filter(([change]) => change === 'A');
+      first.fixes = first.fixes!.filter(([change]) => change !== 'A');
+      outlineFiles(ready.slice(0, from), [
+        ...snapshots.filter(({ at }) => at < from - 1),
+        { at: from - 1, files: base.map(([, path]) => path) }
+      ]);
+    }
     return {
       name: github,
       commits: toRepoCommits(ready),
@@ -161,12 +257,31 @@ export async function fetchRepo(
       files,
       github,
       branch,
+      isOutlined,
       ...(from > 0 && {
-        older: (onProgress) => readOlder(max.step, onProgress)
+        older: (onProgress) => readOlder(max.step, onProgress),
+        ...(missing <= left - max.spare && {
+          rest: (onProgress) => readOlder(from, onProgress)
+        }),
+        ...(!snapshots && { outline }),
+        isLong: missing > LONG
       })
     };
   };
   return readOlder(FIRST, onProgress);
+}
+
+/** Lo apuntado al publicar la web. Si falla, se le pide todo a GitHub. */
+async function readPublished(
+  github: string
+): Promise<Record<string, [Change_t, string][]>> {
+  const url = PUBLISHED[github.toLowerCase()];
+  if (!url) return {};
+  try {
+    return await (await fetch(url)).json();
+  } catch {
+    return {};
+  }
 }
 
 /** Hace varias peticiones a la vez, pero no todas. */

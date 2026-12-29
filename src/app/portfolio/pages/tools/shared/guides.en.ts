@@ -869,8 +869,8 @@ export const GUIDES_EN: Guides_t = {
         'No. The folder is read in your browser and never leaves it. If you enter a GitHub address, the commits are requested straight from GitHub.'
       ],
       [
-        'Why does the animation only have the latest commits from GitHub?',
-        'Finding out which files a commit changed uses one request, and without signing in GitHub allows 60 per hour. To see the whole history, clone the repository and choose its folder.'
+        'Why does the animation sometimes lack detail?',
+        'Finding out which files a commit changed uses one request, and without a token GitHub allows 60 per hour. If they are not enough, the repository still grows from the start, but in older commits files appear at roughly the right time. To see it exactly, use a token or choose the folder of the repository on your computer.'
       ],
       [
         'It cannot find the repository in my folder',

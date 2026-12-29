@@ -1,5 +1,6 @@
 import type { Lang_t } from '@app/portfolio/i18n/lang';
 import type { GithubErrorCode_t } from '../history/github';
+import { GITHUB_TOKEN_UI } from '../shared/github-token.i18n';
 import type { RepoErrorCode_t } from './repository.types';
 
 const es = {
@@ -13,10 +14,8 @@ const es = {
   input: 'Dirección del repositorio',
   open: 'Ver repositorio',
   tokenTitle: 'Repositorios privados o más commits',
-  token: 'Token de GitHub (opcional)',
-  tokenNote:
-    'Solo se envía a GitHub y se borra al cerrar esta pestaña. Para repositorios privados, dale solo permiso de lectura del contenido (Contents: Read-only).',
-  tokenLink: 'Crear un token',
+  tokenHelp:
+    'Sin token, GitHub admite 60 peticiones por hora y salen los últimos 40 commits. Con uno son 5000 peticiones y hasta 500 commits, y puedes abrir tus repositorios privados.',
   reading: 'Leyendo la historia…',
   cancel: 'Cancelar',
   commits: 'Commits',
@@ -78,7 +77,7 @@ const es = {
     notFound:
       'No existe, o es privado. Si es privado, hace falta un token que pueda leerlo.',
     limit: 'Has llegado al límite de peticiones de GitHub.',
-    token: 'GitHub no acepta el token. Puede estar mal copiado o caducado.',
+    ...GITHUB_TOKEN_UI.es.errors,
     tooLarge: 'Es demasiado grande para verlo aquí.',
     binary: 'No se puede leer.',
     network: 'No se ha podido conectar con GitHub. Prueba otra vez.'
@@ -98,10 +97,8 @@ const en: typeof es = {
   input: 'Repository address',
   open: 'View repository',
   tokenTitle: 'Private repositories or more commits',
-  token: 'GitHub token (optional)',
-  tokenNote:
-    'It is only sent to GitHub and is deleted when you close this tab. For private repositories, give it read-only access to the contents (Contents: Read-only).',
-  tokenLink: 'Create a token',
+  tokenHelp:
+    'Without a token, GitHub allows 60 requests per hour and you get the latest 40 commits. With one you get 5000 requests and up to 500 commits, and you can open your private repositories.',
   reading: 'Reading the history…',
   cancel: 'Cancel',
   commits: 'Commits',
@@ -159,7 +156,7 @@ const en: typeof es = {
     notFound:
       'It does not exist, or it is private. If it is private, you need a token that can read it.',
     limit: 'You have reached the GitHub request limit.',
-    token: 'GitHub rejects the token. It may be miscopied or expired.',
+    ...GITHUB_TOKEN_UI.en.errors,
     tooLarge: 'It is too large to show here.',
     binary: 'It cannot be read.',
     network: 'Could not connect to GitHub. Try again.'

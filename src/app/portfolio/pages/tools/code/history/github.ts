@@ -18,6 +18,9 @@ export type GithubErrorCode_t =
   | 'empty'
   | 'limit'
   | 'token'
+  /** Con token: no ve el repositorio, o lo ve pero no puede leerlo. */
+  | 'noAccess'
+  | 'forbidden'
   | 'tooLarge'
   | 'binary'
   | 'network';
@@ -124,6 +127,8 @@ export async function request(
     const reset = Number(headers.get('x-ratelimit-reset'));
     throw new GithubError('limit', reset ? new Date(reset * 1000) : null);
   }
+  if (status === 403 && new Headers(init?.headers).has('authorization'))
+    throw new GithubError('forbidden');
   if (status === 403 || status === 404) throw new GithubError('notFound');
   if (status === 409) throw new GithubError('empty');
   if (!response.ok) throw new GithubError('network');
@@ -253,13 +258,17 @@ export class FileHistory {
   }
 }
 
-export const apiHeaders = (
+export function apiHeaders(
   token: string,
   accept = 'application/vnd.github+json'
-) => ({
-  Accept: accept,
-  ...(token && { Authorization: `Bearer ${token}` })
-});
+): Record<string, string> {
+  // Lo que no es ASCII no cabe en una cabecera: está mal copiado.
+  if (!/^[\x21-\x7e]*$/.test(token)) throw new GithubError('token');
+  return {
+    Accept: accept,
+    ...(token && { Authorization: `Bearer ${token}` })
+  };
+}
 
 export async function json<T>(response: Response): Promise<T> {
   try {
@@ -345,6 +354,50 @@ function toChangedFiles(file: ApiFile_t): ChangedFile_t[] {
   return [{ path, change, ...counts }];
 }
 
+interface RepoInfo_t {
+  private: boolean;
+  default_branch: string;
+}
+
+/** GitHub dice «no existe» también de lo que el token no puede ver. */
+export async function fetchRepoInfo(
+  repo: string,
+  token: string
+): Promise<RepoInfo_t> {
+  try {
+    const url = `${API}/repos/${encodePath(repo)}`;
+    return await json(await request(url, { headers: apiHeaders(token) }));
+  } catch (error) {
+    const missing = error instanceof GithubError && error.code === 'notFound';
+    throw missing && token ? new GithubError('noAccess') : error;
+  }
+}
+
+/**
+ * Comprueba un token: falla si GitHub no lo acepta. Devuelve cuántos repositorios
+ * privados ve, o null si lo acepta pero no lo dice.
+ */
+export async function checkToken(
+  token: string
+): Promise<{ count: number; label: string } | null> {
+  try {
+    const response = await request(
+      `${API}/user/repos?visibility=private&per_page=${PER_PAGE}`,
+      { headers: apiHeaders(token) }
+    );
+    const repos = await json<unknown[]>(response);
+    const hasMore = /rel="next"/.test(response.headers.get('link') ?? '');
+    return {
+      count: repos.length,
+      label: `${repos.length}${hasMore ? '+' : ''}`
+    };
+  } catch (error) {
+    const known = error instanceof GithubError ? error.code : '';
+    if (known === 'forbidden' || known === 'notFound') return null;
+    throw error;
+  }
+}
+
 /** Abre el historial, con la primera página de commits ya pedida. */
 export async function openHistory(
   file: FileRef_t,
@@ -352,10 +405,7 @@ export async function openHistory(
 ): Promise<FileHistory> {
   let isPrivate = false;
   if (token) {
-    const response = await request(`${API}/repos/${encodePath(file.repo)}`, {
-      headers: apiHeaders(token)
-    });
-    isPrivate = (await json<{ private: boolean }>(response)).private;
+    isPrivate = (await fetchRepoInfo(file.repo, token)).private;
   }
   let history = new FileHistory(file, token, isPrivate);
   try {

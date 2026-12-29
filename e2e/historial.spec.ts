@@ -173,7 +173,7 @@ test('historial de Git: con token, lo privado se lee de la API', async ({
   await fakeGithub(page, github);
   await page.goto(PAGE);
   await page.getByText('Repositorios privados o más peticiones').click();
-  await page.locator('#history-token').fill('secreto');
+  await page.locator('#github-token').fill('secreto');
   // La rama lleva una barra.
   await openFile(
     page,
@@ -319,4 +319,101 @@ test('historial de Git: salta a otro archivo del mismo commit', async ({
   await expect(files).toHaveCount(0);
   expect(asked()).toBe(1);
   expect(consoleErrors.splice(0).join()).toMatch(/^[^,]*404[^,]*$/);
+});
+
+/** GitHub con un token que vale o no, y que ve unos repositorios u otros. */
+async function fakeAccess(
+  page: Page,
+  access: { valid: boolean; repos: number; canRead: boolean }
+) {
+  await page.route('https://api.github.com/**', (route) => {
+    const headers = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': 'authorization'
+    };
+    const { pathname } = new URL(route.request().url());
+    if (route.request().method() === 'OPTIONS')
+      return route.fulfill({ status: 204, headers });
+    const token = route.request().headers()['authorization'];
+    const status = (code: number) =>
+      route.fulfill({ status: code, headers, json: {} });
+    if (token && !access.valid) return status(401);
+    if (pathname === '/user/repos')
+      return route.fulfill({ headers, json: Array(access.repos).fill({}) });
+    if (!token || !access.repos) return status(404);
+    if (pathname === `/repos/${REPO}`)
+      return route.fulfill({
+        headers,
+        json: { private: true, default_branch: 'main' }
+      });
+    if (!access.canRead) return status(403);
+    if (pathname.includes('/contents/'))
+      return route.fulfill({ headers, body: 'hola\n' });
+    return route.fulfill({ headers, json: [commit(VERSIONS[3], 3)] });
+  });
+}
+
+const pasteToken = async (page: Page, token: string) => {
+  await page.locator('#github-token').focus();
+  await page.evaluate((text) => {
+    document.execCommand('selectAll');
+    document.execCommand('insertText', false, text);
+  }, token);
+  await page.keyboard.press('Enter');
+};
+
+test('token de GitHub: dice si vale, qué le falta y reintenta', async ({
+  page,
+  consoleErrors
+}) => {
+  const access = { valid: false, repos: 0, canRead: false };
+  await fakeAccess(page, access);
+  await page.goto(PAGE);
+  const error = page.locator('#history-error');
+  const status = page.locator('#github-token-status');
+  const token = page.locator('#github-token');
+  await expect(token).toBeHidden();
+
+  // Sin token no se ve: se despliegan los pasos para crearlo.
+  await openFile(page, `https://github.com/${REPO}/blob/main/a.ts`);
+  await expect(error).toContainText('hace falta un token');
+  await expect(token).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Crear el token en GitHub' })
+  ).toHaveAttribute('href', /contents=read/);
+
+  await pasteToken(page, 'mal');
+  await expect(status).toContainText('no acepta el token');
+  await pasteToken(page, 'github_pat_ñ');
+  await expect(status).toContainText('no acepta el token');
+
+  // Vale, pero solo para lo público.
+  access.valid = true;
+  await pasteToken(page, ' github_pat_1 ');
+  await expect(token).toHaveValue('github_pat_1');
+  await expect(status).toContainText('«Repository access»');
+  await expect(error).toContainText('El token no ve este repositorio');
+  await pasteToken(page, 'ghp_1');
+  await expect(status).toContainText('marca «repo»');
+
+  // Ve el repositorio, pero sin permiso para leerlo.
+  access.repos = 1;
+  await pasteToken(page, 'github_pat_2');
+  await expect(status).toContainText('Ve 1 repositorio privado.');
+  await expect(error).toContainText('Contents: Read-only');
+
+  // Con el permiso, se abre solo lo que había fallado.
+  access.canRead = true;
+  await page.getByRole('button', { name: 'Usar token' }).click();
+  await expect(rows(page, 'added')).toHaveText(['1+hola']);
+  await expect(error).toHaveText('');
+
+  // Lo comparte el visualizador, y se puede quitar.
+  await page.goto('/herramientas/code-studio/visualizador-git/');
+  await page.getByText('Repositorios privados o más commits').click();
+  await expect(token).toHaveValue('github_pat_2');
+  await page.getByRole('button', { name: 'Quitar' }).click();
+  await expect(token).toHaveValue('');
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  expect(consoleErrors.splice(0).every((e) => /40[134]/.test(e))).toBe(true);
 });

@@ -842,7 +842,8 @@ export const GUIDES_ES: Guides_t = {
     steps: [
       'Abre un archivo en GitHub, copia su dirección y pégala aquí.',
       'Elige un commit o recorre la historia con «Anterior» y «Siguiente».',
-      'Mira en verde lo que añadió y en rojo lo que quitó. Marca «Solo los cambios» si el archivo es largo.'
+      'Mira en verde lo que añadió y en rojo lo que quitó. Marca «Solo los cambios» si el archivo es largo.',
+      'Despliega «Archivos de este commit» para ver qué más cambió o se añadió, y pasa al historial de cualquiera.'
     ],
     faq: [
       [
@@ -855,7 +856,7 @@ export const GUIDES_ES: Guides_t = {
       ],
       [
         '¿Por qué la historia empieza tarde?',
-        'GitHub no sigue los cambios de nombre: si el archivo se llamaba de otra forma o estaba en otra carpeta, busca su dirección antigua en un commit anterior.'
+        'GitHub no sigue los cambios de nombre: si el archivo se llamaba de otra forma, ve a su primera versión, despliega «Archivos de este commit» y elige el que pone «Nombre anterior».'
       ]
     ]
   },

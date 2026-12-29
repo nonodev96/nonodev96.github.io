@@ -838,7 +838,8 @@ export const GUIDES_EN: Guides_t = {
     steps: [
       'Open a file on GitHub, copy its address and paste it here.',
       'Pick a commit, or step through the history with “Previous” and “Next”.',
-      'See what it added in green and what it removed in red. Tick “Changes only” if the file is long.'
+      'See what it added in green and what it removed in red. Tick “Changes only” if the file is long.',
+      'Open “Files in this commit” to see what else was changed or added, and jump to the history of any of them.'
     ],
     faq: [
       [
@@ -851,7 +852,7 @@ export const GUIDES_EN: Guides_t = {
       ],
       [
         'Why does the history start late?',
-        'GitHub does not follow renames: if the file had another name or was in another folder, look for its old address in an earlier commit.'
+        'GitHub does not follow renames: if the file had another name, go to its first version, open “Files in this commit” and pick the one marked “Previous name”.'
       ]
     ]
   },

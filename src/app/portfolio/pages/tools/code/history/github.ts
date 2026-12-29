@@ -127,6 +127,13 @@ async function request(url: string, init?: RequestInit): Promise<Response> {
   return response;
 }
 
+function quotaOf({ headers }: Response): Quota_t | null {
+  const total = Number(headers.get('x-ratelimit-limit'));
+  return total
+    ? { total, left: Number(headers.get('x-ratelimit-remaining')) }
+    : null;
+}
+
 /** Lo que se usa de cada commit de la API. */
 interface ApiCommit_t {
   sha: string;
@@ -193,12 +200,7 @@ export class FileHistory {
     this.page++;
     this.commits = [...this.commits, ...commits];
     this.hasMore = /rel="next"/.test(response.headers.get('link') ?? '');
-    const total = Number(response.headers.get('x-ratelimit-limit'));
-    if (total)
-      this.quota = {
-        total,
-        left: Number(response.headers.get('x-ratelimit-remaining'))
-      };
+    this.quota = quotaOf(response) ?? this.quota;
   }
 
   /** El archivo tal como quedó en un commit; null si ese commit lo borró. */
@@ -271,6 +273,70 @@ async function readText(response: Response): Promise<string> {
   if (text.length > MAX_CHARS) throw new GithubError('tooLarge');
   if (text.slice(0, 8000).includes('\0')) throw new GithubError('binary');
   return text;
+}
+
+/** `previous` es el nombre que tenía un archivo renombrado, con su propia historia. */
+export type FileChange_t =
+  'added' | 'modified' | 'removed' | 'renamed' | 'previous';
+
+export interface ChangedFile_t {
+  path: string;
+  change: FileChange_t;
+  added: number;
+  removed: number;
+}
+
+export interface CommitFiles_t {
+  sha: string;
+  files: ChangedFile_t[];
+  /** GitHub los da de 300 en 300, y solo se piden los primeros. */
+  isCut: boolean;
+  quota: Quota_t | null;
+}
+
+interface ApiFile_t {
+  filename: string;
+  previous_filename?: string;
+  status: string;
+  additions: number;
+  deletions: number;
+}
+
+/** Los archivos que toca un commit. Gasta una petición. */
+export async function fetchCommitFiles(
+  repo: string,
+  sha: string,
+  token: string
+): Promise<CommitFiles_t> {
+  const response = await request(
+    `${API}/repos/${encodePath(repo)}/commits/${sha}`,
+    { headers: apiHeaders(token) }
+  );
+  const { files = [] } = await json<{ files?: ApiFile_t[] }>(response);
+  return {
+    sha,
+    files: files.flatMap(toChangedFiles),
+    isCut: /rel="next"/.test(response.headers.get('link') ?? ''),
+    quota: quotaOf(response)
+  };
+}
+
+function toChangedFiles(file: ApiFile_t): ChangedFile_t[] {
+  const { filename: path, previous_filename: previous, status } = file;
+  const counts = { added: file.additions, removed: file.deletions };
+  if (status === 'renamed' && previous)
+    return [
+      { path, change: 'renamed', ...counts },
+      { path: previous, change: 'previous', added: 0, removed: 0 }
+    ];
+  // Una copia es un archivo nuevo; «changed» es un cambio de permisos.
+  const change =
+    status === 'added' || status === 'copied'
+      ? 'added'
+      : status === 'removed'
+        ? 'removed'
+        : 'modified';
+  return [{ path, change, ...counts }];
 }
 
 /** Abre el historial, con la primera página de commits ya pedida. */

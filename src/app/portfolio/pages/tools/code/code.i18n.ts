@@ -1,7 +1,7 @@
 import type { CodeTask_t, Lang_t } from '@app/portfolio/i18n/lang';
 import type { Aggregate_t, ChartKind_t } from './csv/chart';
 import type { Cleaner_t, ColumnType_t, Delimiter_t } from './csv/csv';
-import type { GithubErrorCode_t } from './history/github';
+import type { FileChange_t, GithubErrorCode_t } from './history/github';
 import type { Backdrop_t } from './image/draw';
 import type { ThemeKey_t } from './image/themes';
 import type { JsonErrorCode_t } from './json/json';
@@ -441,7 +441,7 @@ export function saludar({ nombre, idioma }: Persona): string {
     opening: 'Cargando…',
     tokenTitle: 'Repositorios privados o más peticiones',
     tokenHelp:
-      'Sin identificarte, GitHub admite 60 peticiones por hora, y cada historial gasta una por cada 100 commits. Con un token son 5000, y puedes abrir tus repositorios privados.',
+      'Sin identificarte, GitHub admite 60 peticiones por hora, y cada historial gasta una por cada 100 commits. Ver los archivos de un commit gasta otra. Con un token son 5000, y puedes abrir tus repositorios privados.',
     token: 'Token de GitHub (opcional)',
     tokenNote:
       'Solo se envía a GitHub y se borra al cerrar esta pestaña. Para repositorios privados, dale solo permiso de lectura del contenido (Contents: Read-only).',
@@ -465,6 +465,17 @@ export function saludar({ nombre, idioma }: Persona): string {
     summary: (added: number, removed: number) =>
       `${added} ${added === 1 ? 'línea añadida' : 'líneas añadidas'} y ${removed} ${removed === 1 ? 'quitada' : 'quitadas'}`,
     code: 'Código de esta versión',
+    files: 'Archivos de este commit',
+    filter: 'Filtrar por nombre',
+    noFiles: 'Ningún archivo.',
+    filesCut: 'El commit tiene más: solo se enseñan los primeros.',
+    changes: {
+      added: 'Añadido',
+      modified: 'Cambiado',
+      removed: 'Borrado',
+      renamed: 'Renombrado',
+      previous: 'Nombre anterior'
+    } satisfies Record<FileChange_t, string>,
     hidden: (n: number) =>
       n === 1 ? '1 línea sin cambios' : `${n} líneas sin cambios`,
     link: 'Copiar enlace',
@@ -892,7 +903,7 @@ export function greet({ name, language }: Person): string {
     opening: 'Loading…',
     tokenTitle: 'Private repositories or more requests',
     tokenHelp:
-      'Without signing in, GitHub allows 60 requests per hour, and each history uses one for every 100 commits. With a token you get 5000, and you can open your private repositories.',
+      'Without signing in, GitHub allows 60 requests per hour, and each history uses one for every 100 commits. Listing the files of a commit uses another. With a token you get 5000, and you can open your private repositories.',
     token: 'GitHub token (optional)',
     tokenNote:
       'It is only sent to GitHub and is deleted when you close this tab. For private repositories, give it read-only access to the contents (Contents: Read-only).',
@@ -916,6 +927,17 @@ export function greet({ name, language }: Person): string {
     summary: (added, removed) =>
       `${added} ${added === 1 ? 'line' : 'lines'} added and ${removed} removed`,
     code: 'Code of this version',
+    files: 'Files in this commit',
+    filter: 'Filter by name',
+    noFiles: 'No files.',
+    filesCut: 'The commit has more: only the first ones are shown.',
+    changes: {
+      added: 'Added',
+      modified: 'Changed',
+      removed: 'Deleted',
+      renamed: 'Renamed',
+      previous: 'Previous name'
+    },
     hidden: (n) => (n === 1 ? '1 unchanged line' : `${n} unchanged lines`),
     link: 'Copy link',
     linkCopied: 'Copied',

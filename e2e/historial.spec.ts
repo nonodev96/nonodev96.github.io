@@ -66,9 +66,35 @@ async function fakeGithub(page: Page, github: Github_t) {
         headers: cors,
         json: [{ ref: 'refs/heads/mejora/saludo' }]
       });
+    if (what.startsWith('commits/')) {
+      const file = (filename: string, status: string, more = {}) => ({
+        filename,
+        status,
+        additions: 1,
+        deletions: 0,
+        ...more
+      });
+      return route.fulfill({
+        headers: { ...cors, ...LIMIT, 'x-ratelimit-remaining': '40' },
+        json: {
+          files: [
+            file('src/año.ts', 'modified', { deletions: 1 }),
+            file('src/nuevo.ts', 'added'),
+            file('src/actual.ts', 'renamed', {
+              previous_filename: 'src/viejo.ts'
+            })
+          ]
+        }
+      });
+    }
     const { sha, path, page: number } = Object.fromEntries(url.searchParams);
     if (!['main', 'mejora/saludo'].includes(sha))
       return route.fulfill({ status: 404, headers: cors, json: {} });
+    if (path === 'src/nuevo.ts' || path === 'src/viejo.ts')
+      return route.fulfill({
+        headers: cors,
+        json: VERSIONS.map(commit).slice(1, path === 'src/nuevo.ts' ? 2 : 3)
+      });
     if (path !== 'src/año.ts')
       return route.fulfill({ headers: cors, json: [] });
     const first = (Number(number) - 1) * 2;
@@ -106,7 +132,7 @@ test('historial de Git: recorre las versiones y enseña qué cambió', async ({
   await expect(page.locator('.commit')).toHaveCount(2);
 
   // La anterior a la segunda está en la otra página de commits.
-  await page.getByRole('button', { name: 'Anterior' }).click();
+  await page.getByRole('button', { name: '← Anterior' }).click();
   await expect(rows(page, 'added')).toHaveText(['2+saluda("¡Hola!");']);
   await expect(rows(page, 'removed')).toHaveText(['−saluda("hola");']);
   await expect(page.locator('.commit')).toHaveCount(4);
@@ -127,7 +153,7 @@ test('historial de Git: recorre las versiones y enseña qué cambió', async ({
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('.summary')).toContainText('Primera versión');
   await expect(rows(page, 'added')).toHaveCount(2);
-  await expect(page.getByRole('button', { name: 'Anterior' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '← Anterior' })).toBeDisabled();
 
   // De la API solo salen las dos páginas de commits, y nunca se manda un token.
   await expect(page.getByText('Te quedan 41 de 60')).toBeVisible();
@@ -231,7 +257,7 @@ test('historial de Git: las líneas que se van se cierran poco a poco', async ({
   await fakeGithub(page, { seen: [] });
   await page.goto(`${PAGE}#archivo=${REPO}/blob/main/src/a%C3%B1o.ts`);
   await expect(rows(page, 'removed')).toHaveCount(3);
-  await page.getByRole('button', { name: 'Anterior' }).click();
+  await page.getByRole('button', { name: '← Anterior' }).click();
   await expect(rows(page, 'added')).toHaveCount(1);
 
   // De «¡Hola!» a «hola» se va una línea.
@@ -246,5 +272,51 @@ test('historial de Git: las líneas que se van se cierran poco a poco', async ({
     true
   );
   await expect(page.locator('.row')).toHaveCount(2);
+  expect(consoleErrors.splice(0).join()).toMatch(/^[^,]*404[^,]*$/);
+});
+
+test('historial de Git: salta a otro archivo del mismo commit', async ({
+  page,
+  consoleErrors
+}) => {
+  const github: Github_t = { seen: [] };
+  await fakeGithub(page, github);
+  await page.goto(`${PAGE}#archivo=${REPO}/blob/main/src/a%C3%B1o.ts`);
+  await expect(rows(page, 'removed')).toHaveCount(3);
+  await page.getByRole('button', { name: '← Anterior' }).click();
+  await expect(rows(page, 'added')).toHaveCount(1);
+
+  // Los archivos solo se piden al desplegar la lista.
+  const asked = () =>
+    github.seen.filter((r) => r.url.pathname.includes('/commits/')).length;
+  expect(asked()).toBe(0);
+  const list = page.locator('.files summary');
+  await list.click();
+  const files = page.locator('.file');
+  await expect(files).toHaveText([
+    /Cambiado\s*src\/año\.ts\s*\+1 −1/,
+    /Añadido\s*src\/nuevo\.ts\s*\+1 −0/,
+    /Renombrado\s*src\/actual\.ts/,
+    /Nombre anterior\s*src\/viejo\.ts/
+  ]);
+  await expect(files.first()).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByText('Te quedan 40 de 60')).toBeVisible();
+
+  await files.filter({ hasText: 'src/nuevo.ts' }).click();
+  await expect(page.locator('#history-title')).toHaveText('src/nuevo.ts');
+  await expect(page.locator('#history-url')).toHaveValue(/src\/nuevo\.ts$/);
+  await expect(page.locator('.detail h3')).toHaveText('Saluda con ganas');
+  await expect(rows(page, 'added')).toHaveCount(3);
+  // Es el mismo commit: la lista sigue abierta y no se vuelve a pedir.
+  await expect(files).toHaveCount(4);
+  await files.filter({ hasText: 'src/viejo.ts' }).click();
+  await expect(page.locator('#history-title')).toHaveText('src/viejo.ts');
+  await expect(page.locator('.commit')).toHaveCount(2);
+  expect(asked()).toBe(1);
+
+  // En otro commit se cierra, para no gastar peticiones.
+  await page.getByRole('button', { name: '← Anterior' }).click();
+  await expect(files).toHaveCount(0);
+  expect(asked()).toBe(1);
   expect(consoleErrors.splice(0).join()).toMatch(/^[^,]*404[^,]*$/);
 });

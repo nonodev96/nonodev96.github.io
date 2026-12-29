@@ -1,0 +1,242 @@
+@let t = ui();
+<nn-tool-shell tool="code" [section]="section()">
+  <form (submit)="submitRepo($event)"
+        toolname="audit_repository" tooldescription="Find the dependency files of a GitHub repository and look for known vulnerabilities, abandoned packages, new versions and licenses in them. Returns the vulnerable packages." toolautosubmit>
+    <label class="label" for="audit-repo">{{ t.repo }}</label>
+    <div class="address">
+      <input #repo id="audit-repo" name="url" class="input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="https://github.com/nonodev96/nonodev96.github.io"
+             aria-describedby="audit-repo-help audit-repo-error" [attr.aria-invalid]="repoError() ? true : null" [value]="address()" (input)="address.set(repo.value)"
+             toolparamdescription="Address of the repository on GitHub, or of one of its branches, folders or files, such as https://github.com/owner/repo">
+      <button type="submit" class="s-btn" [disabled]="reading() || !!progress()">{{ reading() ? t.repoReading : t.repoStart }}</button>
+    </div>
+    <p class="note" id="audit-repo-help">{{ t.repoHelp }}</p>
+    <p class="note note--error" id="audit-repo-error" role="alert">{{ repoError() }}</p>
+  </form>
+  <nn-github-token [heading]="t.tokenTitle" [help]="t.tokenHelp" [error]="failure()" [(token)]="token" (accepted)="retry()"></nn-github-token>
+
+  <form class="own" (submit)="submit($event)"
+        toolname="audit_packages" tooldescription="Look for known vulnerabilities, abandoned packages, new versions and licenses in a dependency file of npm, PyPI, crates.io, Go, Maven, NuGet, RubyGems, Packagist, Pub or Hex, and return the vulnerable packages." toolautosubmit>
+    <div class="zone" [class.is-over]="over()" (dragover)="$event.preventDefault(); over.set(true)" (dragleave)="over.set(false)" (drop)="drop($event)">
+      <p class="pick">
+        <button type="button" class="s-btn s-btn--outline" (click)="file.click()">{{ t.open }}</button>
+        <span>{{ t.drop }}</span>
+      </p>
+      <input #file type="file" multiple hidden [accept]="accept" (change)="pick(file)">
+      <p class="note">{{ t.formats }}</p>
+    </div>
+
+    @if (files().length) {
+      <ul class="files" [attr.aria-label]="t.files">
+        @for (item of files(); track item.id) {
+          <li>
+            <div>
+              <strong>{{ item.name }}</strong>
+              @if (item.parsed; as parsed) {
+                <span class="note">{{ describe(parsed) }}.</span>
+              } @else if (item.error) {
+                <span class="note note--error">{{ t.fileErrors[item.error] }}</span>
+              }
+            </div>
+            <button type="button" class="mini" [attr.aria-label]="t.remove(item.name)" (click)="remove(item.id)">✕</button>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (repoNote()) {
+      <p class="note">{{ repoNote() }}</p>
+    }
+
+    <div class="paste">
+      <label class="label" for="audit-text">{{ t.paste }}</label>
+      <textarea #field id="audit-text" name="text" class="input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pkg:npm/lodash@4.17.15" aria-describedby="audit-privacy audit-error" [value]="text()" (input)="text.set(field.value)"
+                toolparamdescription="Contents of a dependency file such as package-lock.json, requirements.txt, Cargo.lock, go.mod or pom.xml, or one package URL per line, such as pkg:npm/lodash@4.17.15"></textarea>
+      @if (pastedNote()) {
+        <p class="note">{{ pastedNote() }}</p>
+      }
+    </div>
+
+    <p class="note" id="audit-privacy">{{ t.privacy }}</p>
+    <div class="s-actions">
+      <button type="submit" class="s-btn" [disabled]="reading() || !!progress()">{{ t.start }}</button>
+      @if (progress()) {
+        <button type="button" class="s-btn s-btn--outline" (click)="cancel()">{{ t.cancel }}</button>
+      } @else if (!text() && !files().length) {
+        <button type="button" class="s-btn s-btn--outline" (click)="trySample()">{{ t.sample }}</button>
+      }
+    </div>
+    <p class="note note--error" id="audit-error" role="alert">{{ error() }}</p>
+  </form>
+
+  <div class="progress" role="status">
+    @if (progress(); as p) {
+      <p>{{ t.steps[p.step] }}</p>
+    }
+  </div>
+  @if (progress(); as p) {
+    <progress [attr.aria-label]="t.steps[p.step]" [attr.value]="p.done || null" [max]="p.total || 1"></progress>
+  }
+
+  @if (report(); as r) {
+    <section class="block" aria-labelledby="audit-title">
+      <h2 id="audit-title">{{ t.results }}</h2>
+      <p class="summary" role="status">{{ r.failures.osv === 'all' ? t.notChecked(total()) : t.summary(counts().vulnerable, total()) }}</p>
+      @if (failures().length) {
+        <div class="failures" role="alert">
+          @for (text of failures(); track text) {
+            <p>{{ text }}</p>
+          }
+          <button type="button" class="mini" [disabled]="!!progress()" (click)="start()">{{ t.retry }}</button>
+        </div>
+      }
+
+      @if (bySeverity().length) {
+        <dl class="tiles" [attr.aria-label]="t.bySeverity">
+          @for (tile of bySeverity(); track tile.severity) {
+            <div class="tile tile--{{ tile.severity }}">
+              <dt>{{ t.severities[tile.severity] }}</dt>
+              <dd>{{ tile.count }}</dd>
+            </div>
+          }
+        </dl>
+      }
+
+      <div class="options tabs-view" role="group" [attr.aria-label]="t.view">
+        @for (key of views; track key) {
+          <button type="button" class="option" [class.is-active]="view() === key" [attr.aria-pressed]="view() === key" (click)="show(key)">{{ t.views[key] }} ({{ counts()[key] }})</button>
+        }
+      </div>
+      <div class="controls">
+        <div class="search">
+          <label class="label" for="audit-search">{{ t.search }}</label>
+          <input #search id="audit-search" class="input" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" [value]="query()" (input)="query.set(search.value)">
+        </div>
+        @if (hasDev()) {
+          <label class="check">
+            <input #dev type="checkbox" [checked]="noDev()" (change)="noDev.set(dev.checked)">
+            {{ t.noDev }}
+          </label>
+        }
+      </div>
+      @if (view() === 'licenses') {
+        <p class="note">{{ t.licensesHelp }}</p>
+      }
+
+      <ul class="packages">
+        @for (item of shown(); track item.key) {
+          <li>
+            <details>
+              <summary>
+                <span class="who">
+                  <span class="name">{{ item.name }}</span>
+                  <span class="version">{{ item.version }}</span>
+                  <span class="note">{{ item.ecosystem }}</span>
+                </span>
+                <span class="badges">
+                  @if (item.severity; as severity) {
+                    <span class="badge badge--{{ severity }}">{{ t.severities[severity] }}@if (item.vulnerabilities.length > 1) { · {{ item.vulnerabilities.length }}}</span>
+                  }
+                  @if (item.vulnerabilities[0]?.malicious) {
+                    <span class="badge badge--critical">{{ t.malicious }}</span>
+                  }
+                  @if (item.deprecated !== null) {
+                    <span class="badge">{{ t.deprecated }}</span>
+                  }
+                  @if (item.health?.inactive) {
+                    <span class="badge">{{ t.inactive }}</span>
+                  }
+                  @if (item.dev) {
+                    <span class="badge badge--quiet">{{ t.dev }}</span>
+                  }
+                </span>
+                <span class="todo">
+                  @if (item.vulnerabilities.length) {
+                    {{ item.fix ? t.updateTo(item.fix) : t.noFix }}
+                  } @else if (item.update && item.latest) {
+                    {{ t.newVersion(item.latest) }}
+                  }
+                </span>
+              </summary>
+
+              <div class="detail">
+                @if (item.vulnerabilities.length) {
+                  <h3>{{ t.vulnerabilities }}</h3>
+                  <ul class="flaws">
+                    @for (flaw of item.vulnerabilities; track flaw.ids[0]) {
+                      <li>
+                        <p><span class="badge badge--{{ flaw.severity }}">{{ t.severities[flaw.severity] }}</span> {{ flaw.summary || t.noDetail }}</p>
+                        <p class="note">
+                          {{ flaw.fix ? t.fixedIn(flaw.fix) : t.notFixed }}.
+                          @for (id of flaw.ids; track id) {
+                            <a [href]="advisoryUrl(id)" target="_blank" rel="noopener">{{ id }}</a>&ngsp;
+                          }
+                        </p>
+                      </li>
+                    }
+                  </ul>
+                }
+                <dl class="facts">
+                  @if (item.deprecated !== null) {
+                    <div class="wide"><dt>{{ t.fields.deprecated }}</dt><dd>{{ notice(item.deprecated) }}</dd></div>
+                  }
+                  <div>
+                    <dt>{{ t.fields.latest }}</dt>
+                    <dd>
+                      @if (item.latest) {
+                        {{ item.update ? item.latest + ' (' + t.updates[item.update] + ')' : t.isLatest }}
+                      } @else { {{ t.unknown }} }
+                    </dd>
+                  </div>
+                  <div><dt>{{ t.fields.license }}</dt><dd>{{ license(item.licenses) }}</dd></div>
+                  @if (item.published) {
+                    <div><dt>{{ t.fields.published }}</dt><dd>{{ date(item.published) }}</dd></div>
+                  }
+                  @if (item.health && item.health.score !== null) {
+                    <div>
+                      <dt>{{ t.fields.score }}</dt>
+                      <dd>{{ t.outOf(number(item.health.score)) }}@if (item.health.inactive) {, {{ t.noActivity }}}</dd>
+                    </div>
+                  }
+                  @if (item.repository) {
+                    <div>
+                      <dt>{{ t.fields.repository }}</dt>
+                      <dd><a [href]="'https://' + item.repository" target="_blank" rel="noopener">{{ item.repository }}</a>@if (item.health?.stars; as stars) {, {{ t.stars(number(stars)) }}}</dd>
+                    </div>
+                  }
+                  @if (item.direct !== undefined || item.approx) {
+                    <div>
+                      <dt>{{ t.fields.use }}</dt>
+                      <dd>
+                        @if (item.direct !== undefined) { {{ item.direct ? t.direct : t.indirect }}. }
+                        @if (item.approx) { {{ t.approx }}. }
+                      </dd>
+                    </div>
+                  }
+                  <div><dt>{{ t.fields.file }}</dt><dd>{{ item.files.join(', ') }}</dd></div>
+                </dl>
+                @if (depsDevUrl(item); as url) {
+                  <a [href]="url" target="_blank" rel="noopener">{{ t.seeOn }}</a>
+                }
+              </div>
+            </details>
+          </li>
+        } @empty {
+          <li class="note">{{ t.empty }}</li>
+        }
+      </ul>
+      @if (left() > 0) {
+        <button type="button" class="mini" (click)="more()">{{ t.more(left()) }}</button>
+      }
+
+      @if (r.pending.length) {
+        <p class="note rest">
+          {{ t.pending(r.pending.length) }}
+          <button type="button" class="mini" [disabled]="!!progress()" (click)="inspectRest()">{{ t.inspect }}</button>
+        </p>
+      }
+      <div class="s-actions">
+        <button type="button" class="s-btn s-btn--outline" (click)="download()">{{ t.download }}</button>
+      </div>
+    </section>
+  }
+</nn-tool-shell>

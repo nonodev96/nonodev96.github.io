@@ -714,14 +714,14 @@ export const GUIDES_EN: Guides_t = {
   },
   code: {
     steps: [
-      'Pick the tool: JSON, CSV, regex, JWT, code to image, Git history or Git visualizer.',
+      'Pick the tool: JSON, CSV, regex, JWT, code to image, Git history, Git visualizer or package auditor.',
       'Paste your text, open a file or drop it on the page. There is an example to try.',
       'See the result, which updates as you type, and copy or download it.'
     ],
     faq: [
       [
         'Is my data sent to a server?',
-        'No. Everything happens in your browser, so you can use it with work data. Nothing is kept once you close the page. The Git tools are different if you open something from GitHub: your browser requests it from GitHub.'
+        'No. Everything happens in your browser, so you can use it with work data. Nothing is kept once you close the page. The Git tools are different if you open something from GitHub: your browser requests it from GitHub. And the auditor sends the names and versions of the packages to the services it checks, but not the file.'
       ],
       [
         'Is there a size limit?',
@@ -875,6 +875,32 @@ export const GUIDES_EN: Guides_t = {
       [
         'It cannot find the repository in my folder',
         'Choose the main folder of the project, the one that contains .git, which is usually hidden. On a phone, the browser may not let you choose folders.'
+      ]
+    ]
+  },
+  'code-audit': {
+    steps: [
+      'Paste the link to a GitHub repository, open the dependency files of your project or paste the contents of one. Lock files such as package-lock.json or Cargo.lock work best, because they have the exact version of everything installed.',
+      'Press “Audit” and see which packages are vulnerable, from most to least serious.',
+      'Expand a package to see each flaw, the version that fixes it, its license and how its project is doing.',
+      'Download the result as CSV to keep it or share out the work.'
+    ],
+    faq: [
+      [
+        'Where does the data come from?',
+        'Vulnerabilities come from OSV.dev, which gathers advisories from GitHub, PyPA, RustSec, Go and those about malicious packages. Licenses, dates and the OpenSSF Scorecard rating come from deps.dev. New versions come from the registry of each language or from deps.dev.'
+      ],
+      [
+        'What is sent, and to whom?',
+        'Only the name and version of each package, straight to those services. The file is read in your browser. If you use the link to a repository, its files are requested from GitHub, and the token, if you use one, only goes to GitHub. Anything the file marks as local, from Git or from a private registry is not checked, but a package.json does not say which registry each package comes from: if you have private packages, use the lock file.'
+      ],
+      [
+        'If nothing shows up, is it safe?',
+        'It means there are no published flaws for those versions, not that there are none. Repeat it now and then, because new advisories come out every day.'
+      ],
+      [
+        'What do I do about a vulnerability?',
+        'Update to the version shown, which fixes all the known ones, and test your project. If it belongs to an indirect package, updating the one that requires it is often enough. Not all of them affect every project: read the advisory to find out whether you use the part that fails.'
       ]
     ]
   },

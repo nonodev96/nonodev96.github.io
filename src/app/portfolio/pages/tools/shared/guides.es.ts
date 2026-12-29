@@ -718,14 +718,14 @@ export const GUIDES_ES: Guides_t = {
   },
   code: {
     steps: [
-      'Elige la herramienta: JSON, CSV, regex, JWT, código a imagen, historial o visualizador de Git.',
+      'Elige la herramienta: JSON, CSV, regex, JWT, código a imagen, historial o visualizador de Git, o auditor de paquetes.',
       'Pega tu texto, abre un archivo o arrástralo encima. Hay un ejemplo para probar.',
       'Mira el resultado, que cambia al escribir, y cópialo o descárgalo.'
     ],
     faq: [
       [
         '¿Se envían mis datos a algún servidor?',
-        'No. Todo se hace en tu navegador, así que puedes usarlo con datos de trabajo. Al cerrar la página no queda nada guardado. Las herramientas de Git son distintas si abres algo de GitHub: tu navegador se lo pide a GitHub.'
+        'No. Todo se hace en tu navegador, así que puedes usarlo con datos de trabajo. Al cerrar la página no queda nada guardado. Las herramientas de Git son distintas si abres algo de GitHub: tu navegador se lo pide a GitHub. Y el auditor envía los nombres y las versiones de los paquetes a los servicios que consulta, pero no el archivo.'
       ],
       [
         '¿Hay límite de tamaño?',
@@ -879,6 +879,32 @@ export const GUIDES_ES: Guides_t = {
       [
         'No encuentra el repositorio en mi carpeta',
         'Elige la carpeta principal del proyecto, la que tiene dentro .git, que suele estar oculta. En el móvil, el navegador puede no dejar elegir carpetas.'
+      ]
+    ]
+  },
+  'code-audit': {
+    steps: [
+      'Pega el enlace de un repositorio de GitHub, abre los archivos de dependencias de tu proyecto o pega el contenido de uno. Mejor los de bloqueo, como package-lock.json o Cargo.lock, que dicen la versión exacta de todo lo instalado.',
+      'Pulsa «Auditar» y mira qué paquetes son vulnerables, del más grave al menos.',
+      'Despliega un paquete para ver cada fallo, la versión que lo corrige, su licencia y cómo va su proyecto.',
+      'Descarga el resultado en CSV si quieres guardarlo o repartir el trabajo.'
+    ],
+    faq: [
+      [
+        '¿De dónde salen los datos?',
+        'Las vulnerabilidades, de OSV.dev, que reúne los avisos de GitHub, PyPA, RustSec, Go y los de paquetes maliciosos. Las licencias, las fechas y la nota de OpenSSF Scorecard, de deps.dev. Las versiones nuevas, del registro de cada lenguaje o de deps.dev.'
+      ],
+      [
+        '¿Qué se envía y a quién?',
+        'Solo el nombre y la versión de cada paquete, directamente a esos servicios. El archivo se lee en tu navegador. Si pones el enlace de un repositorio, sus archivos se piden a GitHub, y el token, si lo usas, va solo a GitHub. Lo que el archivo marca como local, de Git o de un registro privado no se consulta, pero un package.json no dice de qué registro es cada paquete: si tienes paquetes privados, usa el archivo de bloqueo.'
+      ],
+      [
+        'Si no sale nada, ¿es seguro?',
+        'Quiere decir que no hay fallos publicados de esas versiones, no que no los haya. Repítelo de vez en cuando, porque salen avisos nuevos todos los días.'
+      ],
+      [
+        '¿Qué hago con una vulnerabilidad?',
+        'Actualiza a la versión que se indica, que corrige todas las conocidas, y prueba tu proyecto. Si es de un paquete indirecto, suele bastar con actualizar el que lo pide. No todas afectan a todos los proyectos: lee el aviso para saber si usas la parte que falla.'
       ]
     ]
   },

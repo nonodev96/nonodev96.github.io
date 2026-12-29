@@ -1,0 +1,139 @@
+@let t = ui();
+<nn-tool-shell tool="code" [section]="section()">
+  <div class="sources">
+    <section aria-labelledby="repo-local">
+      <h2 id="repo-local">{{ t.local }}</h2>
+      <p class="note">{{ t.localHelp }}</p>
+      <button type="button" class="s-btn" [disabled]="reading()" (click)="pick(folder)">{{ t.pick }}</button>
+      <input #folder type="file" webkitdirectory hidden [attr.aria-label]="t.pick" (change)="pickFiles(folder)">
+    </section>
+
+    <section aria-labelledby="repo-github">
+      <h2 id="repo-github">{{ t.github }}</h2>
+      <form (submit)="submit($event)"
+            toolname="visualize_git_repository" tooldescription="Read the recent history of a GitHub repository, show it with an animation and charts, and return its authors and most changed files." toolautosubmit>
+        <label class="label" for="repo-url">{{ t.input }}</label>
+        <div class="address">
+          <input #field id="repo-url" name="url" class="input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" required
+                 aria-describedby="repo-help" [value]="address()" (input)="address.set(field.value)"
+                 toolparamdescription="Address of the repository on GitHub, such as https://github.com/owner/repo">
+          <button type="submit" class="s-btn" [disabled]="reading()">{{ t.open }}</button>
+        </div>
+      </form>
+      <p class="note" id="repo-help">{{ t.githubHelp }}</p>
+      <details class="token">
+        <summary>{{ t.tokenTitle }}</summary>
+        <label class="label" for="repo-token">{{ t.token }}</label>
+        <input #secret id="repo-token" class="input input--mono" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="repo-token-note"
+               [value]="token()" (input)="setToken(secret.value)">
+        <p class="note" id="repo-token-note">{{ t.tokenNote }}</p>
+        <a class="s-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">{{ t.tokenLink }}</a>
+      </details>
+    </section>
+  </div>
+
+  <p class="note note--error" role="alert">{{ error() }}</p>
+  @if (reading()) {
+    <div class="reading">
+      <p role="status">{{ t.reading }}</p>
+      <progress [attr.aria-label]="t.reading" [attr.max]="progress()?.total" [attr.value]="progress()?.done"></progress>
+      <button type="button" class="mini" (click)="cancel()">{{ t.cancel }}</button>
+    </div>
+  }
+
+  @if (repo(); as r) {
+    <section class="repo" aria-labelledby="repo-title">
+      <h2 id="repo-title">{{ r.name }}</h2>
+      <dl class="facts">
+        <div><dt>{{ t.commits }}</dt><dd>{{ number(r.commits.length) }}</dd></div>
+        <div><dt>{{ t.authors }}</dt><dd>{{ number(authors().length) }}</dd></div>
+        <div><dt>{{ t.files }}</dt><dd>{{ number(r.files.length) }}</dd></div>
+        <div><dt>{{ t.since }}</dt><dd>{{ day(toDate(r.commits[0].time)) }}</dd></div>
+        <div><dt>{{ t.until }}</dt><dd>{{ day(toDate(r.commits[r.commits.length - 1].time)) }}</dd></div>
+      </dl>
+      @if (r.isCut) {
+        <p class="note">{{ t.cut(number(r.commits.length)) }}</p>
+      }
+
+      <section class="block" aria-labelledby="repo-animation">
+        <h2 id="repo-animation">{{ t.animation.title }}</h2>
+        <nn-repo-animation [commits]="r.commits"></nn-repo-animation>
+      </section>
+
+      @if (author(); as name) {
+        <p class="filter" role="status">{{ t.only(name) }} <button type="button" class="mini" (click)="author.set('')">{{ t.everyone }}</button></p>
+      }
+
+      <section class="block" aria-labelledby="repo-activity">
+        <div class="head">
+          <h2 id="repo-activity">{{ t.activity }}</h2>
+          <label class="year">
+            {{ t.year }}
+            <select #pickYear class="mini" (change)="chosenYear.set(+pickYear.value)">
+              @for (item of years(); track item) {
+                <option [value]="item" [selected]="item === year()">{{ item }}</option>
+              }
+            </select>
+          </label>
+        </div>
+        <div class="calendar" tabindex="0" role="img" [attr.aria-label]="t.calendar(number(yearTotal()), year())">
+          @for (item of days(); track item.date.getTime()) {
+            <span class="day" [class]="'day--' + item.level" [style.grid-row-start]="$first ? firstRow() : null" [title]="t.day(day(item.date), item.count)"></span>
+          }
+        </div>
+        <p class="note">{{ t.calendar(number(yearTotal()), year()) }}</p>
+      </section>
+
+      <div class="lists">
+        <section class="block" aria-labelledby="repo-authors">
+          <h2 id="repo-authors">{{ t.authors }}</h2>
+          <p class="note">{{ t.authorsHelp }}</p>
+          <ol>
+            @for (item of shownAuthors(); track item.name) {
+              <li [style.--part]="item.count / authors()[0].count">
+                <button type="button" [attr.aria-pressed]="author() === item.name" (click)="toggleAuthor(item.name)">{{ item.name || t.unknown }}</button>
+                <span>{{ number(item.count) }}</span>
+              </li>
+            }
+          </ol>
+          @if (authors().length > few) {
+            <button type="button" class="mini" [attr.aria-expanded]="allAuthors()" (click)="allAuthors.set(!allAuthors())">{{ allAuthors() ? t.less : t.more }}</button>
+          }
+        </section>
+
+        <section class="block" aria-labelledby="repo-files">
+          <h2 id="repo-files">{{ t.hot }}</h2>
+          <p class="note">{{ r.github ? t.hotHelp : t.hotNote }}</p>
+          <ol>
+            @for (item of shownFiles(); track item.name) {
+              <li [style.--part]="item.count / files()[0].count">
+                @if (canOpen(item.name)) {
+                  <button type="button" (click)="openFile(item.name)">{{ item.name }}</button>
+                } @else {
+                  <span class="name">{{ item.name }}</span>
+                }
+                <span>{{ number(item.count) }}</span>
+              </li>
+            }
+          </ol>
+          @if (files().length > few) {
+            <button type="button" class="mini" [attr.aria-expanded]="allFiles()" (click)="allFiles.set(!allFiles())">{{ allFiles() ? t.less : t.more }}</button>
+          }
+        </section>
+
+        <section class="block" aria-labelledby="repo-types">
+          <h2 id="repo-types">{{ t.types }}</h2>
+          <p class="note">{{ t.typesHelp }}</p>
+          <ol>
+            @for (item of types(); track item.name) {
+              <li [style.--part]="item.count / types()[0].count">
+                <span class="name">{{ item.name }}</span>
+                <span>{{ number(item.count) }}</span>
+              </li>
+            }
+          </ol>
+        </section>
+      </div>
+    </section>
+  }
+</nn-tool-shell>

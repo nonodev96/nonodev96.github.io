@@ -714,14 +714,14 @@ export const GUIDES_EN: Guides_t = {
   },
   code: {
     steps: [
-      'Pick the tool: JSON, CSV, regex, JWT, code to image or Git history.',
+      'Pick the tool: JSON, CSV, regex, JWT, code to image, Git history or Git visualizer.',
       'Paste your text, open a file or drop it on the page. There is an example to try.',
       'See the result, which updates as you type, and copy or download it.'
     ],
     faq: [
       [
         'Is my data sent to a server?',
-        'No. Everything happens in your browser, so you can use it with work data. Nothing is kept once you close the page. Git history is different: your browser requests the file from GitHub.'
+        'No. Everything happens in your browser, so you can use it with work data. Nothing is kept once you close the page. The Git tools are different if you open something from GitHub: your browser requests it from GitHub.'
       ],
       [
         'Is there a size limit?',
@@ -853,6 +853,28 @@ export const GUIDES_EN: Guides_t = {
       [
         'Why does the history start late?',
         'GitHub does not follow renames: if the file had another name, go to its first version, open “Files in this commit” and pick the one marked “Previous name”.'
+      ]
+    ]
+  },
+  'code-repository': {
+    steps: [
+      'Choose the folder of a project that uses Git, or enter the address of a GitHub repository.',
+      'Press “Play” to watch the repository grow: each dot is a file, and authors move towards what they change.',
+      'See which days had the most work, who did it and which files change most. Press an author to see only their work.',
+      'Press one of the most changed files to see its history, if the repository is on GitHub.'
+    ],
+    faq: [
+      [
+        'Is my repository uploaded anywhere?',
+        'No. The folder is read in your browser and never leaves it. If you enter a GitHub address, the commits are requested straight from GitHub.'
+      ],
+      [
+        'Why do I get fewer commits from GitHub?',
+        'Finding out which files a commit changed uses one request, and without signing in GitHub allows 60 per hour. To see the whole history, clone the repository and choose its folder.'
+      ],
+      [
+        'It cannot find the repository in my folder',
+        'Choose the main folder of the project, the one that contains .git, which is usually hidden. On a phone, the browser may not let you choose folders.'
       ]
     ]
   },

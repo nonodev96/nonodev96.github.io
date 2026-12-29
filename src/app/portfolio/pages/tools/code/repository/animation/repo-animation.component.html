@@ -1,0 +1,51 @@
+@let t = ui();
+<div #stage class="stage">
+  @for (key of [attempt()]; track key) {
+    <canvas #canvas role="img" [attr.aria-label]="t.canvas" (pointerdown)="grab($event)" (pointermove)="move($event)" (pointerup)="release()" (pointercancel)="release()" (pointerleave)="pointed.set('')"></canvas>
+    <canvas #overlay class="names" aria-hidden="true"></canvas>
+  }
+  @if (pointed(); as path) {
+    <p class="path">{{ path }}</p>
+  }
+  @if (failed()) {
+    <div class="cover">
+      <p role="alert">{{ t.error }}</p>
+      <button type="button" class="mini" (click)="restart()">{{ t.retry }}</button>
+    </div>
+  }
+</div>
+
+<div class="player">
+  <button type="button" class="mini" [disabled]="failed()" (click)="toggle()">{{ playing() ? t.pause : t.play }}</button>
+  <input #bar type="range" min="0" [max]="steps().length - 1" [value]="index()" [disabled]="failed()" [attr.aria-label]="t.position" [attr.aria-valuetext]="date()" (input)="seek(bar.valueAsNumber)">
+  <span class="date">{{ date() }}</span>
+</div>
+<p class="commit"><strong>{{ commit()?.author }}</strong> {{ commit()?.title }}</p>
+<div class="tools">
+  <label class="speed">
+    {{ t.speed }}
+    <select #pick class="mini" (change)="setSpeed(+pick.value)">
+      @for (value of speeds; track value) {
+        <option [value]="value" [selected]="value === speed()">{{ value }}×</option>
+      }
+    </select>
+  </label>
+  <label class="check">
+    <input type="checkbox" [checked]="names()" (change)="setNames($any($event.target).checked)">
+    {{ t.names }}
+  </label>
+  <div class="view">
+    <button type="button" class="mini" [attr.aria-label]="t.zoomOut" (click)="zoom(0.8)">−</button>
+    <button type="button" class="mini" [attr.aria-label]="t.zoomIn" (click)="zoom(1.25)">+</button>
+    <button type="button" class="mini" (click)="showAll()">{{ t.showAll }}</button>
+    @if (canFullscreen()) {
+      <button type="button" class="mini" (click)="fullscreen()">{{ t.fullscreen }}</button>
+    }
+  </div>
+</div>
+<p class="note">
+  {{ t.legend }}
+  <span class="key key--added">{{ t.added }}</span>
+  <span class="key key--modified">{{ t.modified }}</span>
+  <span class="key key--removed">{{ t.removed }}</span>
+</p>

@@ -16,7 +16,7 @@ test('Code Studio: la portada lleva a cada herramienta y se cambia de idioma', a
 }) => {
   await page.goto('/herramientas/');
   await page.getByRole('link', { name: /Code Studio/ }).click();
-  await expect(page.locator('.card')).toHaveCount(6);
+  await expect(page.locator('.card')).toHaveCount(7);
   await page.locator('.card', { hasText: 'Lector de JWT' }).click();
   await expect(page).toHaveURL(/\/code-studio\/lector-jwt\/$/);
   await expect(page.locator('link[hreflang=en]')).toHaveAttribute(

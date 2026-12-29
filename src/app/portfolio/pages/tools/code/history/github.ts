@@ -4,7 +4,7 @@
  * versiones salen de raw.githubusercontent.com, que no gasta de ese límite, salvo en
  * los repositorios privados: ahí no se puede usar el token.
  */
-const API = 'https://api.github.com';
+export const API = 'https://api.github.com';
 const RAW = 'https://raw.githubusercontent.com';
 const TIMEOUT_MS = 30_000;
 /** Los que caben en una petición. */
@@ -94,13 +94,16 @@ export function parseFileUrl(text: string): FileRef_t | null {
   };
 }
 
-const encodePath = (path: string) =>
+export const encodePath = (path: string) =>
   path.split('/').map(encodeURIComponent).join('/');
 
 export const fileUrl = ({ repo, ref, path }: FileRef_t): string =>
   `https://github.com/${encodePath(repo)}/blob/${encodePath(ref)}/${encodePath(path)}`;
 
-async function request(url: string, init?: RequestInit): Promise<Response> {
+export async function request(
+  url: string,
+  init?: RequestInit
+): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(url, {
@@ -250,12 +253,15 @@ export class FileHistory {
   }
 }
 
-const apiHeaders = (token: string, accept = 'application/vnd.github+json') => ({
+export const apiHeaders = (
+  token: string,
+  accept = 'application/vnd.github+json'
+) => ({
   Accept: accept,
   ...(token && { Authorization: `Bearer ${token}` })
 });
 
-async function json<T>(response: Response): Promise<T> {
+export async function json<T>(response: Response): Promise<T> {
   try {
     return (await response.json()) as T;
   } catch {

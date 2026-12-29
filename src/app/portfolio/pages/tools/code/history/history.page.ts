@@ -25,6 +25,7 @@ import {
   type Piece_t
 } from '../image/tokens';
 import { codeSection } from '../shared/code-section';
+import { fullscreen } from '../shared/fullscreen';
 import {
   GithubTokenComponent,
   savedToken
@@ -88,6 +89,7 @@ export class HistoryPage {
   private readonly i18n = inject(I18nService);
   private readonly theme = inject(ThemeService);
   private readonly injector = inject(Injector);
+  private readonly viewer = viewChild<ElementRef<HTMLElement>>('viewer');
   private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
   private readonly code = viewChild<ElementRef<HTMLElement>>('code');
   readonly ui = computed(() => CODE_UI[this.i18n.lang()].history);
@@ -145,6 +147,9 @@ export class HistoryPage {
     );
   });
 
+  /** A pantalla completa. */
+  readonly full = fullscreen(this.viewer);
+
   private history: FileHistory | null = null;
   /** Los commits que se enseñan de los que ya han llegado, que vienen de cien en cien. */
   private visible = STEP;
@@ -186,6 +191,13 @@ export class HistoryPage {
     });
   }
 
+  async toggleFull(): Promise<void> {
+    await this.full.toggle();
+    // El cambio de tamaño corta el desplazamiento que haya en marcha.
+    this.centerCommit();
+    this.scrollToChange();
+  }
+
   setChangesOnly(value: boolean): void {
     this.moving.set(false);
     this.changesOnly.set(value);
@@ -222,6 +234,7 @@ export class HistoryPage {
   async open(): Promise<void> {
     const turn = ++this.opened;
     this.shown++;
+    void this.full.leave();
     this.error.set('');
     this.failure.set(null);
     this.versionError.set('');

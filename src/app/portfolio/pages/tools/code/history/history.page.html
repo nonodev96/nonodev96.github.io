@@ -16,9 +16,14 @@
   <nn-github-token [heading]="t.tokenTitle" [help]="t.tokenHelp" [error]="failure()" [(token)]="token" (accepted)="retry()"></nn-github-token>
 
   @if (commit(); as current) {
-    <section class="history" aria-labelledby="history-title">
-      <h2 id="history-title"><code>{{ file()?.path }}</code></h2>
-      <p class="note">{{ t.count(commits().length, hasMore()) }} {{ t.keys }}</p>
+    <section #viewer class="history" [class.is-full]="full.on()" aria-labelledby="history-title">
+      <div class="head">
+        <h2 id="history-title"><code>{{ file()?.path }}</code></h2>
+        <button type="button" class="mini screen" [attr.aria-label]="full.on() ? t.exitFullscreen : t.fullscreen" [title]="full.on() ? t.exitFullscreen : t.fullscreen" (click)="toggleFull()">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="full.on() ? 'M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4' : 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4'"/></svg>
+        </button>
+      </div>
+      <p class="note count">{{ t.count(commits().length, hasMore()) }} {{ t.keys }}</p>
 
       <div #strip class="strip" (scroll)="onScroll(strip)">
         @if (hasMore()) {
@@ -58,7 +63,7 @@
         @if (current.body) {
           <p class="message">{{ current.body }}</p>
         }
-        <p class="note">
+        <p class="note by">
           {{ t.by(current.author, moment(current.date)) }}
           <a class="sha" [href]="current.url" target="_blank" rel="noopener" data-analytics-event="commit_open" [attr.aria-label]="t.onGithub(current.sha.slice(0, 7))">{{ current.sha.slice(0, 7) }}</a>
         </p>
@@ -127,7 +132,7 @@
         <button type="button" class="s-btn s-btn--outline" (click)="copyLink()">{{ linkCopied() ? t.linkCopied : t.link }}</button>
       </div>
       @if (quota(); as q) {
-        <p class="note">{{ t.quota(q.left, q.total) }}</p>
+        <p class="note quota">{{ t.quota(q.left, q.total) }}</p>
       }
     </section>
   }

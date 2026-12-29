@@ -28,9 +28,12 @@ import { codeSection } from '../shared/code-section';
 import { MAX_EDITABLE } from '../shared/text-file';
 import { buildRows, onlyChanges, type Row_t } from './diff';
 import {
+  type ChangedFile_t,
   type Commit_t,
+  type CommitFiles_t,
   type FileHistory,
   type FileRef_t,
+  fetchCommitFiles,
   fileUrl,
   GithubError,
   openHistory,
@@ -49,6 +52,9 @@ const MAX_ANIMATED = 200;
 
 /** Lo que duran juntas las animaciones de history.page.scss. */
 const MOVE_MS = 500;
+
+/** Con más archivos que estos se puede filtrar la lista. */
+const MANY_FILES = 10;
 
 interface View_t {
   rows: Row_t[];
@@ -116,7 +122,23 @@ export class HistoryPage {
   readonly moving = signal(false);
   readonly linkCopied = signal(false);
 
+  /** Los archivos del commit que se está viendo, si se han pedido. */
+  readonly files = signal<CommitFiles_t | null>(null);
+  readonly filesOpen = signal(false);
+  readonly filesError = signal('');
+  readonly filter = signal('');
+  readonly canFilter = computed(
+    () => (this.files()?.files.length ?? 0) > MANY_FILES
+  );
+  readonly shownFiles = computed(() => {
+    const text = this.filter().trim().toLowerCase();
+    return (this.files()?.files ?? []).filter(({ path }) =>
+      path.toLowerCase().includes(text)
+    );
+  });
+
   private history: FileHistory | null = null;
+  private readonly filesOf = new Map<string, CommitFiles_t>();
   private language: Language_t | null = null;
   /** Lo último pedido: lo anterior, si llega tarde, se descarta. */
   private opened = 0;
@@ -207,19 +229,71 @@ export class HistoryPage {
     this.commits.set([]);
     this.view.set(null);
     this.quota.set(null);
+    this.filesOf.clear();
     this.opening.set(true);
     try {
       const file = parseFileUrl(this.address());
       if (!file) throw new GithubError('url');
       const history = await openHistory(file, this.token());
       if (turn !== this.opened) return;
-      this.history = history;
-      this.language = languageOf(history.file.path.split('/').at(-1) ?? '');
-      this.file.set(history.file);
-      this.index.set(0);
-      this.sync();
+      this.use(history, 0);
     } catch (error) {
       if (turn === this.opened) this.error.set(this.message(error));
+      return;
+    } finally {
+      if (turn === this.opened) this.opening.set(false);
+    }
+    await this.show();
+  }
+
+  /** Al desplegar la lista se piden los archivos. Cada commit gasta una petición. */
+  async toggleFiles(open: boolean): Promise<void> {
+    this.filesOpen.set(open);
+    const file = this.file();
+    const commit = this.commit();
+    if (!open || this.files() || !file || !commit) return;
+    this.filesError.set('');
+    try {
+      const files = await fetchCommitFiles(file.repo, commit.sha, this.token());
+      this.filesOf.set(commit.sha, files);
+      if (files.quota) this.quota.set(files.quota);
+      if (this.commit()?.sha === commit.sha) this.files.set(files);
+    } catch (error) {
+      if (this.commit()?.sha === commit.sha)
+        this.filesError.set(this.message(error));
+    }
+  }
+
+  /** Pasa al historial de otro archivo sin moverse del commit. */
+  async openFile({ path }: ChangedFile_t): Promise<void> {
+    const file = this.file();
+    const commit = this.commit();
+    if (!file || !commit || path === file.path) return;
+    const turn = ++this.opened;
+    this.shown++;
+    this.filesError.set('');
+    this.linkCopied.set(false);
+    this.opening.set(true);
+    try {
+      const target = { ...file, path };
+      let history = await openHistory(target, this.token());
+      let index = findCommit(history, commit);
+      // Está más atrás de lo que cabe en una página: se empieza en él.
+      if (index < 0) {
+        history = await openHistory(
+          { ...target, ref: commit.sha },
+          this.token()
+        );
+        index = 0;
+      }
+      if (turn !== this.opened) return;
+      this.view.set(null);
+      this.address.set(fileUrl(history.file));
+      this.use(history, index);
+    } catch (error) {
+      if (turn !== this.opened) return;
+      this.filesError.set(this.message(error));
+      this.loading.set(false);
       return;
     } finally {
       if (turn === this.opened) this.opening.set(false);
@@ -295,6 +369,24 @@ export class HistoryPage {
     });
   }
 
+  private use(history: FileHistory, index: number): void {
+    this.history = history;
+    this.language = languageOf(history.file.path.split('/').at(-1) ?? '');
+    this.file.set(history.file);
+    this.index.set(index);
+    this.sync();
+  }
+
+  /** La lista se cierra en los commits cuyos archivos no se han pedido. */
+  private syncFiles(commit: Commit_t): void {
+    if (this.files()?.sha === commit.sha) return;
+    const files = this.filesOf.get(commit.sha) ?? null;
+    this.files.set(files);
+    this.filesError.set('');
+    this.filter.set('');
+    if (!files) this.filesOpen.set(false);
+  }
+
   private sync(): void {
     if (!this.history) return;
     this.commits.set(this.history.commits);
@@ -310,6 +402,7 @@ export class HistoryPage {
     const turn = ++this.shown;
     this.loading.set(true);
     this.versionError.set('');
+    this.syncFiles(commit);
     this.centerCommit();
     try {
       // La anterior a la última de la lista está en la página siguiente.
@@ -424,6 +517,20 @@ export class HistoryPage {
     });
     return `${errors.limit} ${limitUntil(time)}`;
   }
+}
+
+/**
+ * Dónde está un commit en el historial de otro archivo, o -1 si queda más atrás de
+ * lo cargado. Una fusión puede no estar: vale el último cambio anterior a ella.
+ */
+function findCommit(
+  { commits, hasMore }: FileHistory,
+  { sha, date }: Commit_t
+) {
+  const same = commits.findIndex((commit) => commit.sha === sha);
+  if (same >= 0) return same;
+  const before = commits.findIndex((commit) => commit.date <= date);
+  return before < 0 && !hasMore ? commits.length - 1 : before;
 }
 
 /** Si entre dos vistas entran y salen pocas líneas. La primera no se anima. */

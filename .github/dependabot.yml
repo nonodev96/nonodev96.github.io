@@ -8,10 +8,11 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
-    # Una semana de espera: las versiones con código malicioso suelen retirarse antes.
+    # Tres días de espera: las versiones con código malicioso suelen retirarse antes. Con
+    # más, pnpm rechaza la actualización si pnpm-lock.yaml ya tiene algo más reciente.
     # Las correcciones de seguridad no esperan.
     cooldown:
-      default-days: 7
+      default-days: 3
     ignore:
       # Angular 22 solo admite TypeScript 6.0. Al subir de versión de Angular, revisa el
       # límite: npm view @angular/compiler-cli peerDependencies.typescript

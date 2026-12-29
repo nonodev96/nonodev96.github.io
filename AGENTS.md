@@ -241,6 +241,6 @@ Esto es para los agentes que visitan la web publicada, no para los que cambian e
 
 - Si falla `pnpm format-check` (Biome, sin cambiar nada), `pnpm lint`, `pnpm build`, `pnpm seo` o `pnpm e2e`, no se publica. Lighthouse avisa, pero no frena la publicación, porque su nota de velocidad cambia de una prueba a otra.
 - Al publicar, `scripts/indexnow.mjs` avisa a Bing y a los demás buscadores de [IndexNow](https://www.indexnow.org) de las páginas nuevas, cambiadas o quitadas. Las saca de comparar el sitemap nuevo con el publicado, así que una entrada rehecha necesita su `updated`.
-- Dependabot abre los lunes las PR de actualización, agrupadas y con versiones de al menos una semana (`.github/dependabot.yml`). TypeScript no pasa de la versión que admite Angular: al subir Angular, revisa ese límite.
+- Dependabot abre los lunes las PR de actualización, agrupadas y con versiones de al menos tres días (`.github/dependabot.yml`). TypeScript no pasa de la versión que admite Angular: al subir Angular, revisa ese límite.
 - `.github/workflows/dependabot-merge.yaml` fusiona solas las PR de Dependabot con versiones menores o parches cuando pasan todas las comprobaciones, y luego publica. Las versiones mayores y las acciones de GitHub esperan a una persona.
 - `pnpm.overrides`, en `package.json`, cambia versiones que fijan otras librerías: `monaco-editor` pide una de `dompurify` con vulnerabilidades. Quita la línea cuando Monaco pida la 3.5.0 o una posterior.

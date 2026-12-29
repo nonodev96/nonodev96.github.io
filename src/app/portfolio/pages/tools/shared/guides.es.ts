@@ -852,7 +852,7 @@ export const GUIDES_ES: Guides_t = {
       ],
       [
         '¿Puedo ver repositorios privados?',
-        'Sí, con un token de GitHub que tenga permiso para leer su contenido. Se borra al cerrar la pestaña. Cada versión gasta entonces una petición de las 5000 por hora.'
+        'Sí, con un token de GitHub que tenga permiso para leer su contenido. Se queda guardado en tu navegador hasta que pulses «Quitar». Cada versión gasta entonces una petición de las 5000 por hora, pero solo la primera vez.'
       ],
       [
         '¿Por qué la historia empieza tarde?',

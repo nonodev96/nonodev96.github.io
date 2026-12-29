@@ -1,15 +1,17 @@
 /**
  * La historia de un repositorio de GitHub. Los commits llegan de cien en cien, pero
- * saber qué archivos cambió uno gasta una petición: solo se mira en los últimos.
+ * saber qué archivos cambió uno gasta una petición: se empieza por los últimos, y los
+ * demás se piden por tandas con `older`. Lo ya leído se guarda en el navegador.
  */
 import {
-  API,
-  apiHeaders,
+  type ApiFile_t,
   encodePath,
   fetchRepoInfo,
   GithubError,
-  json,
-  request
+  getCommitFiles,
+  getPage,
+  hasCommitFiles,
+  hasNext
 } from '../history/github';
 import {
   firstTime,
@@ -19,12 +21,14 @@ import {
   sortHistory,
   toRepoCommits
 } from './history';
-import type { Change_t, Repo_t } from './repository.types';
+import type { Change_t, Progress_t, Repo_t } from './repository.types';
 
 /** Sin token hay 60 peticiones por hora: quedan algunas para lo demás. */
-const WITHOUT_TOKEN = { pages: 8, commits: 40, filePages: 1 };
+const WITHOUT_TOKEN = { pages: 8, step: 10, filePages: 1 };
 /** GitHub da los archivos de un commit de 300 en 300, y como mucho 3000. */
-const WITH_TOKEN = { pages: 100, commits: 500, filePages: 10 };
+const WITH_TOKEN = { pages: 100, step: 50, filePages: 10 };
+/** De cuántos commits se piden los archivos al abrir. */
+const FIRST = 10;
 const PER_PAGE = 100;
 const AT_ONCE = 6;
 
@@ -39,12 +43,6 @@ interface ApiCommit_t {
   parents: { sha: string }[];
 }
 
-interface ApiFile_t {
-  filename: string;
-  previous_filename?: string;
-  status: string;
-}
-
 /** «dueño/nombre» de una dirección de GitHub, o ya escrito así. */
 export function parseRepo(text: string): string | null {
   const [, owner, name] =
@@ -57,31 +55,35 @@ export function parseRepo(text: string): string | null {
 export async function fetchRepo(
   address: string,
   token: string,
-  onProgress: (done: number, total: number) => void
+  onProgress: Progress_t
 ): Promise<Repo_t> {
   const github = parseRepo(address);
   if (!github) throw new GithubError('url');
-  const root = `${API}/repos/${encodePath(github)}`;
-  const headers = apiHeaders(token);
-  const get = async (path: string) => request(`${root}${path}`, { headers });
-  const { default_branch: branch } = await fetchRepoInfo(github, token);
-  const ref = encodeURIComponent(branch);
+  const root = `/repos/${encodePath(github)}`;
+  const { default_branch: branch, private: isPrivate } = await fetchRepoInfo(
+    github,
+    token
+  );
   const max = token ? WITH_TOKEN : WITHOUT_TOKEN;
 
-  const list = async (page: number) => {
-    const response = await get(
-      `/commits?sha=${ref}&per_page=${PER_PAGE}&page=${page}`
+  /** `ref` es la rama, o un commit: entonces no puede cambiar. */
+  const list = async (page: number, ref: string, isFixed: boolean) => {
+    const answer = await getPage(
+      `${root}/commits?sha=${encodeURIComponent(ref)}&per_page=${PER_PAGE}&page=${page}`,
+      token,
+      (commits: ApiCommit_t[]) => commits.map(toCommit),
+      isFixed ? { isPrivate } : null
     );
-    const link = response.headers.get('link') ?? '';
-    const last = /[?&]page=(\d+)[^>]*>;\s*rel="last"/.exec(link)?.[1];
+    const last = /[?&]page=(\d+)[^>]*>;\s*rel="last"/.exec(answer.link)?.[1];
     return {
-      commits: (await json<ApiCommit_t[]>(response)).map(toCommit),
+      commits: answer.data,
       last: Number(last ?? page),
-      isLast: !/rel="next"/.test(link)
+      isLast: !hasNext(answer)
     };
   };
-  const first = await list(1);
+  const first = await list(1, branch, false);
   if (!first.commits.length) throw new GithubError('empty');
+  const head = first.commits[0].sha;
   // La última página dice cuántos commits hay y cuándo fue el primero.
   const pages = Array.from(
     { length: Math.min(first.last, max.pages) - 1 },
@@ -90,55 +92,81 @@ export async function fetchRepo(
   if (first.last > max.pages) pages.push(first.last);
   const more: SourceCommit_t[][] = [];
   await inTurns(pages, async (page, at) => {
-    more[at] = (await list(page)).commits;
+    more[at] = (await list(page, head, true)).commits;
   });
   const oldest = more[more.length - 1] ?? first.commits;
   const isKnown = first.isLast || first.last > 1;
   const total = isKnown ? (first.last - 1) * PER_PAGE + oldest.length : null;
   const since = isKnown ? firstTime([...first.commits, ...oldest]) : null;
   if (first.last > max.pages) more.pop();
-  // Si llega un commit mientras tanto, el último de una página sale en la siguiente.
-  const unique = new Map(
-    [first.commits, ...more].flat().map((commit) => [commit.sha, commit])
-  );
-  const commits = sortHistory([...unique.values()]);
+  const commits = sortHistory([first.commits, ...more].flat());
   joinAuthors(commits);
 
-  const { tree } = await json<{ tree: { path: string; type: string }[] }>(
-    await get(`/git/trees/${ref}?recursive=1`)
+  const { data: files } = await getPage(
+    `${root}/git/trees/${head}?recursive=1`,
+    token,
+    ({ tree }: { tree: { path: string; type: string }[] }) =>
+      tree.filter(({ type }) => type !== 'tree').map(({ path }) => path),
+    { isPrivate }
   );
-  const files = tree
-    .filter(({ type }) => type !== 'tree')
-    .map(({ path }) => path);
 
-  const recent = commits.slice(-max.commits);
-  let done = 0;
-  await inTurns(recent, async (commit) => {
+  const readFiles = async (commit: SourceCommit_t) => {
     // Las fusiones repiten los cambios de los commits que juntan.
-    if (commit.parents.length < 2)
-      for (let page = 1, hasMore = true; hasMore; page++) {
-        const response = await get(
-          `/commits/${commit.sha}${page > 1 ? `?page=${page}` : ''}`
-        );
-        const { files = [] } = await json<{ files?: ApiFile_t[] }>(response);
-        commit.files.push(...files.flatMap(toChanges));
-        hasMore =
-          page < max.filePages &&
-          /rel="next"/.test(response.headers.get('link') ?? '');
-      }
-    onProgress(++done, recent.length);
-  });
-  settleFiles(recent, files, recent.length !== total);
-  return {
-    name: github,
-    commits: toRepoCommits(commits),
-    total,
-    since,
-    filesFrom: commits.length - recent.length,
-    files,
-    github,
-    branch
+    if (commit.parents.length > 1) return;
+    const changes: SourceCommit_t['files'] = [];
+    for (let page = 1, hasMore = true; hasMore; page++) {
+      const answer = await getCommitFiles(
+        github,
+        commit.sha,
+        token,
+        isPrivate,
+        page
+      );
+      changes.push(...answer.data.flatMap(toChanges));
+      hasMore = page < max.filePages && hasNext(answer);
+    }
+    commit.files = changes;
   };
+
+  /** Desde qué commit se sabe qué archivos cambian. */
+  let from = commits.length;
+  /** Mira otros `count` commits, y los anteriores que ya estén guardados. */
+  const readOlder = async (
+    count: number,
+    onProgress: Progress_t
+  ): Promise<Repo_t> => {
+    let start = Math.max(0, from - count);
+    while (start > 0) {
+      const { sha, parents } = commits[start - 1];
+      if (parents.length < 2 && !(await hasCommitFiles(github, sha, isPrivate)))
+        break;
+      start--;
+    }
+    const batch = commits.slice(start, from);
+    let done = 0;
+    await inTurns(batch, async (commit) => {
+      await readFiles(commit);
+      onProgress(++done, batch.length);
+    });
+    from = start;
+    // settleFiles() los cambia, y con la próxima tanda hay que volver a empezar.
+    const ready = commits.map((commit) => ({ ...commit }));
+    settleFiles(ready.slice(from), files, commits.length - from !== total);
+    return {
+      name: github,
+      commits: toRepoCommits(ready),
+      total,
+      since,
+      filesFrom: from,
+      files,
+      github,
+      branch,
+      ...(from > 0 && {
+        older: (onProgress) => readOlder(max.step, onProgress)
+      })
+    };
+  };
+  return readOlder(FIRST, onProgress);
 }
 
 /** Hace varias peticiones a la vez, pero no todas. */

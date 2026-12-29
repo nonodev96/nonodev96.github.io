@@ -216,7 +216,7 @@ test('visualizador de Git: los últimos commits de GitHub', async ({ page }) => 
     const answers: Record<string, unknown> = {
       '/repos/ana/demo': { default_branch: 'main' },
       '/repos/ana/demo/commits': commits,
-      '/repos/ana/demo/git/trees/main': {
+      '/repos/ana/demo/git/trees/c3': {
         tree: [
           { path: 'src', type: 'tree' },
           { path: 'src/b.ts', type: 'blob' }
@@ -320,13 +320,13 @@ test('visualizador de Git: cuenta toda la historia de GitHub', async ({
   ).toBeVisible();
   // Los archivos solo se piden de los últimos, y se dice.
   await expect(list(page, 'Archivos más cambiados')).toHaveText([
-    /src\/a\.ts\s*40/
+    /src\/a\.ts\s*10/
   ]);
-  await expect(page.getByText('Solo con los últimos 40 commits')).toHaveCount(
+  await expect(page.getByText('Solo con los últimos 10 commits')).toHaveCount(
     2
   );
   // Caben en las 60 por hora que hay sin token.
-  expect(requests).toBeLessThan(50);
+  expect(requests).toBeLessThan(20);
 });
 
 test('visualizador de Git: al juntar ramas quedan los archivos que hay', async ({

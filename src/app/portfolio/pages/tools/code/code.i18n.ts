@@ -449,7 +449,7 @@ export function saludar({ nombre, idioma }: Persona): string {
     opening: 'Cargando…',
     tokenTitle: 'Repositorios privados o más peticiones',
     tokenHelp:
-      'Sin identificarte, GitHub admite 60 peticiones por hora, y cada historial gasta una por cada 100 commits. Ver los archivos de un commit gasta otra. Con un token son 5000, y puedes abrir tus repositorios privados.',
+      'Sin identificarte, GitHub admite 60 peticiones por hora, y cada historial gasta una por cada 100 commits. Ver los archivos de un commit gasta otra, pero solo la primera vez. Con un token son 5000, y puedes abrir tus repositorios privados.',
     commits: 'Commits, del más antiguo al más nuevo',
     count: (n: number, more: boolean) =>
       more
@@ -914,7 +914,7 @@ export function greet({ name, language }: Person): string {
     opening: 'Loading…',
     tokenTitle: 'Private repositories or more requests',
     tokenHelp:
-      'Without signing in, GitHub allows 60 requests per hour, and each history uses one for every 100 commits. Listing the files of a commit uses another. With a token you get 5000, and you can open your private repositories.',
+      'Without signing in, GitHub allows 60 requests per hour, and each history uses one for every 100 commits. Listing the files of a commit uses another, but only the first time. With a token you get 5000, and you can open your private repositories.',
     commits: 'Commits, from oldest to newest',
     count: (n, more) =>
       more

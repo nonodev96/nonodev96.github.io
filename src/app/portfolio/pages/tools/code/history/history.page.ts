@@ -55,6 +55,10 @@ const MAX_ANIMATED = 200;
 /** Lo que duran juntas las animaciones de history.page.scss. */
 const MOVE_MS = 500;
 
+/** Los commits que salen cada vez, y a cuántos píxeles del borde salen más. */
+const STEP = 10;
+const NEAR = 200;
+
 /** Con más archivos que estos se puede filtrar la lista. */
 const MANY_FILES = 10;
 
@@ -142,6 +146,8 @@ export class HistoryPage {
   });
 
   private history: FileHistory | null = null;
+  /** Los commits que se enseñan de los que ya han llegado, que vienen de cien en cien. */
+  private visible = STEP;
   private readonly filesOf = new Map<string, CommitFiles_t>();
   private language: Language_t | null = null;
   /** Lo último pedido: lo anterior, si llega tarde, se descarta. */
@@ -249,10 +255,15 @@ export class HistoryPage {
     this.filesOpen.set(open);
     const file = this.file();
     const commit = this.commit();
-    if (!open || this.files() || !file || !commit) return;
+    if (!open || this.files() || !file || !commit || !this.history) return;
     this.filesError.set('');
     try {
-      const files = await fetchCommitFiles(file.repo, commit.sha, this.token());
+      const files = await fetchCommitFiles(
+        file.repo,
+        commit.sha,
+        this.token(),
+        this.history.isPrivate
+      );
       this.filesOf.set(commit.sha, files);
       if (files.quota) this.quota.set(files.quota);
       if (this.commit()?.sha === commit.sha) this.files.set(files);
@@ -313,7 +324,13 @@ export class HistoryPage {
     await this.show();
   }
 
-  /** Pide commits más antiguos. Devuelve si ha podido. */
+  /** Al acercarse al principio de la lista salen más. */
+  onScroll({ scrollLeft }: HTMLElement): void {
+    if (scrollLeft < NEAR && this.hasMore() && !this.loadingMore())
+      void this.more();
+  }
+
+  /** Enseña commits más antiguos, y los pide si no han llegado. Devuelve si ha podido. */
   async more(): Promise<boolean> {
     const history = this.history;
     if (!history) return false;
@@ -322,8 +339,9 @@ export class HistoryPage {
     this.loadingMore.set(true);
     this.versionError.set('');
     try {
-      await history.loadMore();
+      if (this.visible >= history.commits.length) await history.loadMore();
       if (history !== this.history) return false;
+      this.visible = Math.min(this.visible, this.commits().length) + STEP;
       this.sync();
       // Los nuevos entran por la izquierda: que no se mueva lo que se está viendo.
       afterNextRender(
@@ -372,6 +390,7 @@ export class HistoryPage {
     this.language = languageOf(history.file.path.split('/').at(-1) ?? '');
     this.file.set(history.file);
     this.index.set(index);
+    this.visible = index + STEP;
     this.sync();
   }
 
@@ -387,8 +406,9 @@ export class HistoryPage {
 
   private sync(): void {
     if (!this.history) return;
-    this.commits.set(this.history.commits);
-    this.hasMore.set(this.history.hasMore);
+    const { commits, hasMore } = this.history;
+    this.commits.set(commits.slice(0, this.visible));
+    this.hasMore.set(hasMore || commits.length > this.visible);
     this.quota.set(this.history.quota);
   }
 

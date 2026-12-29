@@ -15,7 +15,7 @@ const es = {
   classic:
     '¿Prefieres uno clásico (ghp_)? Para repositorios privados tiene que llevar marcado «repo», que también permite escribir.',
   createClassic: 'Crear uno clásico',
-  note: 'Solo se envía a GitHub y se borra al cerrar esta pestaña.',
+  note: 'Solo se envía a GitHub. Se guarda en este navegador, para toda la web, hasta que pulses «Quitar», que borra también lo leído de repositorios privados. No lo pongas en un ordenador compartido.',
   ready: (repos: string) =>
     `GitHub acepta el token. Ve ${repos === '1' ? '1 repositorio privado' : `${repos} repositorios privados`}.`,
   publicOnly: {
@@ -52,7 +52,7 @@ const en: typeof es = {
   classic:
     'Prefer a classic one (ghp_)? For private repositories it needs “repo” ticked, which also allows writing.',
   createClassic: 'Create a classic one',
-  note: 'It is only sent to GitHub and is deleted when you close this tab.',
+  note: 'It is only sent to GitHub. It is kept in this browser, for the whole site, until you press “Remove”, which also deletes what was read from private repositories. Do not add it on a shared computer.',
   ready: (repos) =>
     `GitHub accepts the token. It can see ${repos === '1' ? '1 private repository' : `${repos} private repositories`}.`,
   publicOnly: {

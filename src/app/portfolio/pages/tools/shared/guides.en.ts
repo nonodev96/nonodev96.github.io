@@ -848,7 +848,7 @@ export const GUIDES_EN: Guides_t = {
       ],
       [
         'Can I see private repositories?',
-        'Yes, with a GitHub token that can read their contents. It is deleted when you close the tab. Each version then uses one of your 5000 requests per hour.'
+        'Yes, with a GitHub token that can read their contents. It stays in your browser until you press “Remove”. Each version then uses one of your 5000 requests per hour, but only the first time.'
       ],
       [
         'Why does the history start late?',

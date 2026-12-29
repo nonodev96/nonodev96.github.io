@@ -32,7 +32,14 @@ export interface Repo_t {
   /** Dueño y nombre, si está en GitHub. */
   github: string | null;
   branch: string | null;
+  /**
+   * Mira qué archivos cambian en otra tanda de commits más antiguos, y devuelve el
+   * repositorio con ellos. Solo en GitHub, y si quedan.
+   */
+  older?: (onProgress: Progress_t) => Promise<Repo_t>;
 }
+
+export type Progress_t = (done: number, total: number) => void;
 
 export type RepoErrorCode_t =
   'notRepo' | 'empty' | 'unsupported' | 'incomplete' | 'unreadable';

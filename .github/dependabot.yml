@@ -8,6 +8,15 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # Una semana de espera: las versiones con código malicioso suelen retirarse antes.
+    # Las correcciones de seguridad no esperan.
+    cooldown:
+      default-days: 7
+    ignore:
+      # Angular 22 solo admite TypeScript 6.0. Al subir de versión de Angular, revisa el
+      # límite: npm view @angular/compiler-cli peerDependencies.typescript
+      - dependency-name: typescript
+        versions: ['>=6.1']
     groups:
       angular:
         patterns: ['@angular/*', '@angular-eslint/*', 'angular-eslint', 'ngx-markdown', 'typescript']
@@ -19,6 +28,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     groups:
       acciones:
         patterns: ['*']

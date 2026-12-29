@@ -6,6 +6,7 @@ import {
   API,
   apiHeaders,
   encodePath,
+  fetchRepoInfo,
   GithubError,
   json,
   request
@@ -52,9 +53,7 @@ export async function fetchRepo(
   const root = `${API}/repos/${encodePath(github)}`;
   const headers = apiHeaders(token);
   const get = async (path: string) => request(`${root}${path}`, { headers });
-  const { default_branch: branch } = await json<{ default_branch: string }>(
-    await get('')
-  );
+  const { default_branch: branch } = await fetchRepoInfo(github, token);
   const ref = encodeURIComponent(branch);
   const max = token ? MAX_WITH_TOKEN : MAX_WITHOUT_TOKEN;
 

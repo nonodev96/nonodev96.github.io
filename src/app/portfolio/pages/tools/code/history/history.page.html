@@ -13,15 +13,7 @@
   <p class="note" id="history-help">{{ t.help }}</p>
   <p class="note note--error" id="history-error" role="alert">{{ error() }}</p>
 
-  <details class="token">
-    <summary>{{ t.tokenTitle }}</summary>
-    <p class="note">{{ t.tokenHelp }}</p>
-    <label class="label" for="history-token">{{ t.token }}</label>
-    <input #secret id="history-token" class="input input--mono" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="history-token-note"
-           [value]="token()" (input)="setToken(secret.value)">
-    <p class="note" id="history-token-note">{{ t.tokenNote }}</p>
-    <a class="s-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">{{ t.tokenLink }}</a>
-  </details>
+  <nn-github-token [heading]="t.tokenTitle" [help]="t.tokenHelp" [error]="failure()" [(token)]="token" (accepted)="retry()"></nn-github-token>
 
   @if (commit(); as current) {
     <section class="history" aria-labelledby="history-title">

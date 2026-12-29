@@ -6,6 +6,7 @@ import type { Backdrop_t } from './image/draw';
 import type { ThemeKey_t } from './image/themes';
 import type { JsonErrorCode_t } from './json/json';
 import type { JwtErrorCode_t, JwtStatus_t } from './jwt/jwt';
+import { GITHUB_TOKEN_UI } from './shared/github-token.i18n';
 import type { TextFileError_t } from './shared/text-file';
 
 interface TaskMeta_t {
@@ -449,10 +450,6 @@ export function saludar({ nombre, idioma }: Persona): string {
     tokenTitle: 'Repositorios privados o más peticiones',
     tokenHelp:
       'Sin identificarte, GitHub admite 60 peticiones por hora, y cada historial gasta una por cada 100 commits. Ver los archivos de un commit gasta otra. Con un token son 5000, y puedes abrir tus repositorios privados.',
-    token: 'Token de GitHub (opcional)',
-    tokenNote:
-      'Solo se envía a GitHub y se borra al cerrar esta pestaña. Para repositorios privados, dale solo permiso de lectura del contenido (Contents: Read-only).',
-    tokenLink: 'Crear un token',
     commits: 'Commits, del más antiguo al más nuevo',
     count: (n: number, more: boolean) =>
       more
@@ -497,7 +494,7 @@ export function saludar({ nombre, idioma }: Persona): string {
       empty: 'No hay ningún commit de ese archivo en esa rama.',
       limit:
         'Has llegado al límite de peticiones de GitHub. Con un token es mucho mayor.',
-      token: 'GitHub no acepta el token. Puede haber caducado.',
+      ...GITHUB_TOKEN_UI.es.errors,
       tooLarge: 'Esta versión es demasiado grande para compararla aquí.',
       binary: 'No se puede enseñar: no es un archivo de texto.',
       network:
@@ -918,10 +915,6 @@ export function greet({ name, language }: Person): string {
     tokenTitle: 'Private repositories or more requests',
     tokenHelp:
       'Without signing in, GitHub allows 60 requests per hour, and each history uses one for every 100 commits. Listing the files of a commit uses another. With a token you get 5000, and you can open your private repositories.',
-    token: 'GitHub token (optional)',
-    tokenNote:
-      'It is only sent to GitHub and is deleted when you close this tab. For private repositories, give it read-only access to the contents (Contents: Read-only).',
-    tokenLink: 'Create a token',
     commits: 'Commits, from oldest to newest',
     count: (n, more) =>
       more
@@ -965,7 +958,7 @@ export function greet({ name, language }: Person): string {
       empty: 'There are no commits of that file in that branch.',
       limit:
         'You have reached the GitHub request limit. It is much higher with a token.',
-      token: 'GitHub does not accept the token. It may have expired.',
+      ...GITHUB_TOKEN_UI.en.errors,
       tooLarge: 'This version is too large to compare here.',
       binary: 'It cannot be shown: it is not a text file.',
       network: 'GitHub is not responding. Check your connection and try again.'

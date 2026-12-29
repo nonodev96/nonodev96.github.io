@@ -25,6 +25,10 @@ import {
   type Piece_t
 } from '../image/tokens';
 import { codeSection } from '../shared/code-section';
+import {
+  GithubTokenComponent,
+  savedToken
+} from '../shared/github-token.component';
 import { MAX_EDITABLE } from '../shared/text-file';
 import { buildRows, onlyChanges, type Row_t } from './diff';
 import {
@@ -36,6 +40,7 @@ import {
   fetchCommitFiles,
   fileUrl,
   GithubError,
+  type GithubErrorCode_t,
   openHistory,
   parseFileUrl,
   type Quota_t
@@ -43,9 +48,6 @@ import {
 
 /** Con qué empieza un enlace a un historial. También está en src/index.html. */
 const LINK = '#archivo=';
-
-/** El token solo dura lo que la pestaña: en el dominio hay más proyectos. */
-const TOKEN_KEY = 'nn-github-token';
 
 /** Con más líneas que estas no se anima: sería lento y no se seguiría. */
 const MAX_ANIMATED = 200;
@@ -69,7 +71,7 @@ interface View_t {
 
 @Component({
   selector: 'nn-tool-history',
-  imports: [ToolShellComponent, CopyButtonComponent],
+  imports: [ToolShellComponent, CopyButtonComponent, GithubTokenComponent],
   templateUrl: './history.page.html',
   styleUrls: [
     '../../shared/tools.scss',
@@ -96,6 +98,8 @@ export class HistoryPage {
   readonly token = signal('');
   readonly opening = signal(false);
   readonly error = signal('');
+  /** Por qué ha fallado GitHub, si ha fallado. */
+  readonly failure = signal<GithubErrorCode_t | null>(null);
 
   readonly file = signal<FileRef_t | null>(null);
   /** Del más nuevo al más antiguo. */
@@ -149,11 +153,7 @@ export class HistoryPage {
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      try {
-        this.token.set(sessionStorage.getItem(TOKEN_KEY) ?? '');
-      } catch {
-        // Sin almacenamiento, hay que escribirlo cada vez.
-      }
+      this.token.set(savedToken());
       const fromLink = () => {
         const hash = window.nnShareHash ?? location.hash;
         delete window.nnShareHash;
@@ -185,15 +185,9 @@ export class HistoryPage {
     this.changesOnly.set(value);
   }
 
-  setToken(value: string): void {
-    const token = value.trim();
-    this.token.set(token);
-    try {
-      if (token) sessionStorage.setItem(TOKEN_KEY, token);
-      else sessionStorage.removeItem(TOKEN_KEY);
-    } catch {
-      // Dura lo que la página.
-    }
+  /** Con un token nuevo se reintenta lo que ha fallado. */
+  retry(): void {
+    if (this.failure()) void this.open();
   }
 
   submit(event: Event): void {
@@ -223,6 +217,7 @@ export class HistoryPage {
     const turn = ++this.opened;
     this.shown++;
     this.error.set('');
+    this.failure.set(null);
     this.versionError.set('');
     this.linkCopied.set(false);
     this.history = null;
@@ -238,7 +233,10 @@ export class HistoryPage {
       if (turn !== this.opened) return;
       this.use(history, 0);
     } catch (error) {
-      if (turn === this.opened) this.error.set(this.message(error));
+      if (turn === this.opened) {
+        this.error.set(this.message(error));
+        if (error instanceof GithubError) this.failure.set(error.code);
+      }
       return;
     } finally {
       if (turn === this.opened) this.opening.set(false);

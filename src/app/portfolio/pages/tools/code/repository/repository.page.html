@@ -21,14 +21,6 @@
         </div>
       </form>
       <p class="note" id="repo-help">{{ t.githubHelp }}</p>
-      <details class="token">
-        <summary>{{ t.tokenTitle }}</summary>
-        <label class="label" for="repo-token">{{ t.token }}</label>
-        <input #secret id="repo-token" class="input input--mono" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="repo-token-note"
-               [value]="token()" (input)="setToken(secret.value)">
-        <p class="note" id="repo-token-note">{{ t.tokenNote }}</p>
-        <a class="s-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">{{ t.tokenLink }}</a>
-      </details>
     </section>
   </div>
 
@@ -40,6 +32,7 @@
       <button type="button" class="mini" (click)="cancel()">{{ t.cancel }}</button>
     </div>
   }
+  <nn-github-token [heading]="t.tokenTitle" [help]="t.tokenHelp" [error]="failure()" [(token)]="token" (accepted)="retry()"></nn-github-token>
 
   @if (repo(); as r) {
     <section class="repo" aria-labelledby="repo-title">

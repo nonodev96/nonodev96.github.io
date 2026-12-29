@@ -12,8 +12,12 @@ import { Router } from '@angular/router';
 import { I18nService } from '@app/portfolio/i18n/i18n.service';
 import { answerAgent } from '@app/services/webmcp/form-answer';
 import { ToolShellComponent } from '../../shared/tool-shell.component';
-import { GithubError } from '../history/github';
+import { GithubError, type GithubErrorCode_t } from '../history/github';
 import { codeSection } from '../shared/code-section';
+import {
+  GithubTokenComponent,
+  savedToken
+} from '../shared/github-token.component';
 import { RepoAnimationComponent } from './animation/repo-animation.component';
 import { fetchRepo } from './github-repo';
 import { REPOSITORY_UI } from './repository.i18n';
@@ -24,9 +28,6 @@ import {
   type RepoSource_t
 } from './repository.types';
 import { calendar, fileTypes, topAuthors, topFiles, yearOf } from './stats';
-
-/** El mismo que guarda «Historial de Git». */
-const TOKEN_KEY = 'nn-github-token';
 
 /** Filas de cada lista, y las que salen al pedir más. */
 const FEW = 8;
@@ -40,7 +41,7 @@ type PickFolder_t = (options: {
 
 @Component({
   selector: 'nn-tool-repository',
-  imports: [ToolShellComponent, RepoAnimationComponent],
+  imports: [ToolShellComponent, RepoAnimationComponent, GithubTokenComponent],
   templateUrl: './repository.page.html',
   styleUrls: [
     '../../shared/tools.scss',
@@ -60,6 +61,8 @@ export class RepositoryPage {
   readonly reading = signal(false);
   readonly progress = signal<{ done: number; total: number } | null>(null);
   readonly error = signal('');
+  /** Por qué ha fallado GitHub, si ha fallado. */
+  readonly failure = signal<GithubErrorCode_t | null>(null);
 
   readonly repo = signal<Repo_t | null>(null);
   readonly author = signal('');
@@ -106,25 +109,13 @@ export class RepositoryPage {
   private turn = 0;
 
   constructor() {
-    afterNextRender(() => {
-      try {
-        this.token.set(sessionStorage.getItem(TOKEN_KEY) ?? '');
-      } catch {
-        // Sin almacenamiento, hay que escribirlo cada vez.
-      }
-    });
+    afterNextRender(() => this.token.set(savedToken()));
     inject(DestroyRef).onDestroy(() => this.cancel());
   }
 
-  setToken(value: string): void {
-    const token = value.trim();
-    this.token.set(token);
-    try {
-      if (token) sessionStorage.setItem(TOKEN_KEY, token);
-      else sessionStorage.removeItem(TOKEN_KEY);
-    } catch {
-      // Dura lo que la página.
-    }
+  /** Con un token nuevo se reintenta lo que ha fallado. */
+  retry(): void {
+    if (this.failure()) void this.openGithub();
   }
 
   /**
@@ -168,9 +159,7 @@ export class RepositoryPage {
 
   submit(event: Event): void {
     event.preventDefault();
-    const work = this.open((onProgress) =>
-      fetchRepo(this.address(), this.token(), onProgress)
-    );
+    const work = this.openGithub();
     answerAgent(
       event,
       work.then(() => {
@@ -185,6 +174,12 @@ export class RepositoryPage {
           mostChangedFiles: this.files().slice(0, 10)
         };
       })
+    );
+  }
+
+  private openGithub(): Promise<void> {
+    return this.open((onProgress) =>
+      fetchRepo(this.address(), this.token(), onProgress)
     );
   }
 
@@ -234,6 +229,7 @@ export class RepositoryPage {
     this.cancel();
     const turn = this.turn;
     this.error.set('');
+    this.failure.set(null);
     this.repo.set(null);
     this.author.set('');
     this.chosenYear.set(null);
@@ -246,7 +242,10 @@ export class RepositoryPage {
       });
       if (turn === this.turn) this.repo.set(repo);
     } catch (error) {
-      if (turn === this.turn) this.error.set(this.message(error));
+      if (turn === this.turn) {
+        this.error.set(this.message(error));
+        if (error instanceof GithubError) this.failure.set(error.code);
+      }
     } finally {
       if (turn === this.turn) this.cancel();
     }

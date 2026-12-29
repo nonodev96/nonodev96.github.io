@@ -1,64 +1,98 @@
 @let t = ui();
 <div #box class="box">
-<div class="stage">
-  @for (key of [attempt()]; track key) {
-    <canvas #canvas role="img" [attr.aria-label]="t.canvas" (pointerdown)="grab($event)" (pointermove)="move($event)" (pointerup)="release()" (pointercancel)="release()" (pointerleave)="pointed.set('')" (wheel)="wheel($event)"></canvas>
-    <canvas #overlay class="names" aria-hidden="true"></canvas>
-  }
-  <div class="now">
-    <p class="date">{{ date() }}</p>
-    <p class="commit"><strong>{{ commit()?.author }}</strong> {{ commit()?.title }}</p>
-  </div>
-  @if (pointed(); as path) {
-    <p class="path">{{ path }}</p>
-  }
-  @if (failed()) {
-    <div class="cover">
-      <p role="alert">{{ t.error }}</p>
-      <button type="button" class="mini" (click)="restart()">{{ t.retry }}</button>
+  <div class="stage">
+    @for (key of [attempt()]; track key) {
+      <canvas #canvas role="img" [attr.aria-label]="t.canvas" (pointerdown)="grab($event)" (pointermove)="move($event)" (pointerup)="release()" (pointercancel)="release()" (pointerleave)="pointed.set('')" (wheel)="wheel($event)"></canvas>
+      <canvas #overlay class="names" aria-hidden="true"></canvas>
+    }
+    <div class="now">
+      <p class="date">{{ date() }}</p>
+      <p class="commit"><strong>{{ commit()?.author }}</strong> {{ commit()?.title }}</p>
     </div>
-  }
-</div>
-
-<div class="player">
-  <button type="button" class="mini" [disabled]="failed()" (click)="toggle()">{{ playing() ? t.pause : t.play }}</button>
-  <input #bar type="range" min="0" [max]="steps().length - 1" [value]="index()" [disabled]="failed()" [attr.aria-label]="t.position" [attr.aria-valuetext]="date()" (input)="seek(bar.valueAsNumber)">
-</div>
-<div class="tools">
-  <label class="speed">
-    {{ t.speed }}
-    <select #pick class="mini" (change)="setSpeed(+pick.value)">
-      @for (value of speeds; track value) {
-        <option [value]="value" [selected]="value === speed()">{{ value }}×</option>
-      }
-    </select>
-  </label>
-  <label class="check">
-    <input type="checkbox" [checked]="names()" (change)="setNames($any($event.target).checked)">
-    {{ t.names }}
-  </label>
-  <label class="check">
-    <input type="checkbox" [checked]="chase()" (change)="setChase($any($event.target).checked)">
-    {{ t.chase }}
-  </label>
-  <div class="view">
-    <button type="button" class="mini" [attr.aria-label]="t.zoomOut" (click)="zoom(0.8)">−</button>
-    <button type="button" class="mini" [attr.aria-label]="t.zoomIn" (click)="zoom(1.25)">+</button>
-    <button type="button" class="mini" (click)="showAll()">{{ t.showAll }}</button>
-    @if (canFullscreen()) {
-      <button type="button" class="mini" (click)="fullscreen()">{{ t.fullscreen }}</button>
+    @if (!failed()) {
+      <div class="view">
+        <button type="button" [attr.aria-label]="t.zoomIn" [title]="t.zoomIn" (click)="zoom(1.25)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+        </button>
+        <button type="button" [attr.aria-label]="t.zoomOut" [title]="t.zoomOut" (click)="zoom(0.8)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg>
+        </button>
+        <button type="button" [attr.aria-label]="t.showAll" [title]="t.showAll" (click)="showAll()">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/></svg>
+        </button>
+        @if (canFullscreen()) {
+          <button type="button" [attr.aria-label]="t.fullscreen" [title]="t.fullscreen" (click)="fullscreen()">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>
+          </button>
+        }
+      </div>
+    }
+    @if (pointed(); as path) {
+      <p class="path">{{ path }}</p>
+    }
+    @if (failed()) {
+      <div class="cover">
+        <p role="alert">{{ t.error }}</p>
+        <button type="button" class="mini" (click)="restart()">{{ t.retry }}</button>
+      </div>
     }
   </div>
+
+  <div class="player">
+    <div class="buttons">
+      <button type="button" class="step" [disabled]="failed() || !index()" [attr.aria-label]="t.previous" [title]="t.previous" (click)="step(-1)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="solid" d="M12 3v10L5 8zM4 3v10"/></svg>
+      </button>
+      <button type="button" class="play" [disabled]="failed()" [attr.aria-label]="playing() ? t.pause : t.play" [title]="playing() ? t.pause : t.play" (click)="toggle()">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          @if (playing()) {
+            <path class="solid" d="M4 3h3v10H4zM9 3h3v10H9z"/>
+          } @else {
+            <path class="solid" d="M4 2.5v11L13 8z"/>
+          }
+        </svg>
+      </button>
+      <button type="button" class="step" [disabled]="failed() || index() >= steps().length - 1" [attr.aria-label]="t.next" [title]="t.next" (click)="step(1)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="solid" d="M4 3v10l7-5zM12 3v10"/></svg>
+      </button>
+    </div>
+    <div class="timeline">
+      <div class="bars" aria-hidden="true">
+        @for (bar of bars(); track $index) {
+          <span [class.is-done]="$index / bars().length <= done()" [style.height.%]="bar * 100"></span>
+        }
+      </div>
+      <input #bar type="range" min="0" [max]="steps().length - 1" [value]="index()" [disabled]="failed()" [attr.aria-label]="t.position" [attr.aria-valuetext]="date()" (input)="seek(bar.valueAsNumber)">
+    </div>
+  </div>
+
+  <div class="tools">
+    <label class="speed">
+      {{ t.speed }}
+      <select #pick class="mini" (change)="setSpeed(+pick.value)">
+        @for (value of speeds; track value) {
+          <option [value]="value" [selected]="value === speed()">{{ value }}×</option>
+        }
+      </select>
+    </label>
+    <label class="check">
+      <input type="checkbox" [checked]="names()" (change)="setNames($any($event.target).checked)">
+      {{ t.names }}
+    </label>
+    <label class="check">
+      <input type="checkbox" [checked]="chase()" (change)="setChase($any($event.target).checked)">
+      {{ t.chase }}
+    </label>
+    <p class="keys">
+      <span class="key key--added">{{ t.added }}</span>
+      <span class="key key--modified">{{ t.modified }}</span>
+      <span class="key key--removed">{{ t.removed }}</span>
+    </p>
+  </div>
+  <ul class="types" [attr.aria-label]="t.types">
+    @for (type of types(); track type.name) {
+      <li><span class="dot" [style.background]="type.color"></span>{{ type.name }} <strong>{{ type.count }}</strong></li>
+    }
+  </ul>
 </div>
-<ul class="types" [attr.aria-label]="t.types">
-  @for (type of types(); track type.name) {
-    <li><span class="dot" [style.background]="type.color"></span>{{ type.name }} <strong>{{ type.count }}</strong></li>
-  }
-</ul>
-</div>
-<p class="note">
-  {{ t.legend }}
-  <span class="key key--added">{{ t.added }}</span>
-  <span class="key key--modified">{{ t.modified }}</span>
-  <span class="key key--removed">{{ t.removed }}</span>
-</p>
+<p class="note">{{ t.legend }}</p>

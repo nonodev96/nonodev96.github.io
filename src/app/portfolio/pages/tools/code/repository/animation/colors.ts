@@ -56,6 +56,20 @@ export function authorColor(name: string): Rgb_t {
   return [part(0), part(2.1), part(4.2)];
 }
 
+/** «Ana Belén Cruz» es AC, y «nonodev96», N. */
+export const initialsOf = (name: string): string => {
+  const words = name.split(/\s+/).filter((word) => /^[\p{L}\p{N}]/u.test(word));
+  const [first = '', last = ''] = [words[0], words.slice(1).at(-1)];
+  return [first, last]
+    .map((word) => [...word][0] ?? '')
+    .join('')
+    .toUpperCase();
+};
+
+/** El mismo color, para CSS. */
+export const authorCss = (name: string): string =>
+  `rgb(${authorColor(name).map((part) => Math.round(part * 255))})`;
+
 /** Los colores de la web en el tema que se esté usando. */
 export interface Palette_t {
   /** Sobre oscuro, el brillo suma luz; sobre claro, tiñe. */

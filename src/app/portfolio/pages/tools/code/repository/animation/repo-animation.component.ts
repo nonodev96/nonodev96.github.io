@@ -23,6 +23,7 @@ import { Player } from './player';
 
 const SPEEDS = [0.5, 1, 2, 4, 8];
 const MAX_TYPES = 8;
+const MAX_BARS = 120;
 
 /** La historia del repositorio, animada. El dibujo lo hace Player. */
 @Component({
@@ -76,6 +77,23 @@ export class RepoAnimationComponent {
   readonly pointed = signal('');
   readonly canFullscreen = signal(false);
 
+  /** Cuántos archivos se tocan en cada tramo de la barra, de 0 a 1. */
+  readonly bars = computed(() => {
+    const steps = this.steps();
+    const count = Math.min(steps.length, MAX_BARS);
+    const sums = new Array<number>(count).fill(0);
+    steps.forEach(({ files }, i) => {
+      sums[Math.floor((i / steps.length) * count)] += files.length;
+    });
+    // Con la raíz, un commit enorme no deja a los demás a cero.
+    const max = Math.sqrt(Math.max(1, ...sums));
+    return sums.map((sum) => Math.sqrt(sum) / max);
+  });
+  readonly done = computed(() => {
+    const last = this.steps().length - 1;
+    return last > 0 ? this.index() / last : 1;
+  });
+
   private player: Player | null = null;
   private request = 0;
   private resizes?: ResizeObserver;
@@ -106,6 +124,10 @@ export class RepoAnimationComponent {
     if (!player) return;
     if (player.playing) player.pause();
     else player.play();
+  }
+
+  step(by: number): void {
+    this.player?.move(by);
   }
 
   seek(index: number): void {

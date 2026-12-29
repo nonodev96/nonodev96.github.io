@@ -29,12 +29,18 @@ const MASS = 0.3;
 /** Al seguir la acción, lo mínimo que se ve alrededor. */
 const AROUND = 90;
 const MAX_ZOOM = 20;
+/** Al alejar, lo pequeño que puede quedar todo respecto a cuando cabe justo. */
+const MIN_ZOOM = 0.5;
+/** Lo que tarda en acercarse con un botón o con dos toques. */
+const GLIDE_S = 0.12;
 /** Lo cerca que hay que apuntar a un archivo, en píxeles. */
 const REACH = 12;
 
 export class Player {
   readonly scene: Scene;
   speed = 1;
+  /** Lo que tapan los controles por abajo, en píxeles de la página. */
+  below = 0;
   names = true;
   playing = false;
 
@@ -54,6 +60,8 @@ export class Player {
   private follow = true;
   /** Si la cámara va a lo que cambia, en vez de enseñarlo todo. */
   private chase = false;
+  /** Lo que falta por acercar, y hacia qué punto. */
+  private gliding: { left?: number; top?: number; log: number } | null = null;
   private target = { x: 0, y: 0, zoom: 1 };
   /** Por dónde va, con decimales. */
   private position = 0;
@@ -113,8 +121,10 @@ export class Player {
     const { camera, canvas } = this;
     this.follow = false;
     const before = camera.zoom;
+    this.aimAtAll();
+    const min = Math.min(before, this.target.zoom * MIN_ZOOM);
     camera.zoom = Math.min(
-      Math.max(before * factor, 0.005),
+      Math.max(before * factor, min),
       MAX_ZOOM * this.camera.ratio
     );
     if (left !== undefined && top !== undefined) {
@@ -123,6 +133,17 @@ export class Player {
       camera.y += (top * this.camera.ratio - canvas.height / 2) * change;
     }
     this.stale = true;
+  }
+
+  /** Como zoom(), pero poco a poco. */
+  glide(factor: number, left?: number, top?: number): void {
+    this.follow = false;
+    this.gliding = {
+      left,
+      top,
+      // Pulsando varias veces seguidas, se suman.
+      log: (this.gliding?.log ?? 0) + Math.log(factor)
+    };
   }
 
   /** En píxeles de la página. */
@@ -135,6 +156,7 @@ export class Player {
 
   /** Vuelve a encuadrar todo, y a seguirlo mientras crece. */
   showAll(): void {
+    this.gliding = null;
     this.follow = true;
     this.stale = true;
   }
@@ -164,7 +186,8 @@ export class Player {
     }
     if (reframe)
       this.scene.layout.setShape(
-        Math.max(clientWidth, 1) / Math.max(clientHeight - MARGIN_TOP, 1)
+        Math.max(clientWidth, 1) /
+          Math.max(clientHeight - MARGIN_TOP - this.below, 1)
       );
     if (this.follow && reframe) this.jump();
     // Al cambiar de tamaño se borran: sin esto parpadearían.
@@ -180,6 +203,13 @@ export class Player {
     if (this.playing) {
       this.lighten(elapsed);
       this.advance(seconds);
+    }
+    if (this.gliding) {
+      const { left, top, log } = this.gliding;
+      const part =
+        Math.abs(log) < 0.002 ? log : log * (1 - Math.exp(-seconds / GLIDE_S));
+      this.zoom(Math.exp(part), left, top);
+      this.gliding = part === log ? null : { left, top, log: log - part };
     }
     const moving = this.scene.step(seconds);
     const turning = this.follow && this.fit(seconds);
@@ -335,14 +365,15 @@ export class Player {
     const side = MARGIN * this.camera.ratio;
     // En un lienzo bajo, el margen de arriba no puede comérselo.
     const above = Math.min(MARGIN_TOP * this.camera.ratio, canvas.height / 4);
+    const under = side + this.below * this.camera.ratio;
     const zoom = Math.min(
       Math.max(canvas.width - 2 * side, 1) / Math.max(right - left, 1),
-      Math.max(canvas.height - above - side, 1) / Math.max(bottom - top, 1),
+      Math.max(canvas.height - above - under, 1) / Math.max(bottom - top, 1),
       3 * this.camera.ratio
     );
     this.target = {
       x: (left + right) / 2,
-      y: (top + bottom) / 2 - (above - side) / 2 / zoom,
+      y: (top + bottom) / 2 - (above - under) / 2 / zoom,
       zoom
     };
   }

@@ -7,7 +7,7 @@ import {
   writeFileSync
 } from 'node:fs';
 import { join } from 'node:path';
-import type { Page } from '@playwright/test';
+import { devices, type Page } from '@playwright/test';
 
 import { readRepo } from '../src/app/portfolio/pages/tools/code/repository/git-repo';
 import { expect, readImage, test } from './test';
@@ -623,6 +623,100 @@ test('visualizador de Git: la animación recorre la historia', async ({
       { timeout: 20_000 }
     )
     .toBe(0);
+});
+
+test('visualizador de Git: pantalla completa y gestos en el móvil', async ({
+  browser
+}, info) => {
+  const folder = info.outputPath('demo');
+  createRepo(folder);
+  const context = await browser.newContext({
+    ...devices['Pixel 7'],
+    baseURL: info.project.use.baseURL,
+    reducedMotion: 'reduce'
+  });
+  const page = await context.newPage();
+  await withoutPicker(page);
+  await page.goto(PAGE);
+  await page.getByRole('button', { name: 'Rechazar' }).click();
+  await pickFolder(page, folder);
+  const animation = page.getByRole('region', { name: 'Animación' });
+  const canvas = animation.getByRole('img');
+  await expect(animation.locator('.commit')).toHaveText('Ana Presenta');
+  await animation.getByLabel('Nombres').uncheck();
+  await canvas.scrollIntoViewIfNeeded();
+
+  const client = await context.newCDPSession(page);
+  type Finger_t = [x: number, y: number];
+  const touch = (type: string, ...fingers: Finger_t[]) =>
+    client.send('Input.dispatchTouchEvent', {
+      type: type as 'touchStart',
+      touchPoints: fingers.map(([x, y], id) => ({ x, y, id }))
+    });
+  /** Separa los dedos en vertical, que es también como se desplaza la página. */
+  const pinch = async () => {
+    const box = (await canvas.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await touch('touchStart', [x, y - 20]);
+    await touch('touchStart', [x, y - 20], [x, y + 20]);
+    for (let by = 30; by <= 120; by += 10)
+      await touch('touchMove', [x, y - by], [x, y + by]);
+    await touch('touchEnd');
+  };
+  /** Cuánto se ha pintado: al acercar, los puntos son más grandes. */
+  const drawn = async () => {
+    await page.waitForTimeout(300);
+    const { pixels } = await readImage(
+      page,
+      await canvas.screenshot(),
+      'image/png'
+    );
+    let count = 0;
+    for (let i = 0; i < pixels.length; i += 4) if (pixels[i] < 200) count++;
+    return count;
+  };
+  const view = () =>
+    page.evaluate(() => [scrollY, visualViewport?.scale].join());
+
+  // Con dos dedos se acerca el dibujo, y no la página.
+  const before = await view();
+  const far = await drawn();
+  await pinch();
+  expect(await drawn()).toBeGreaterThan(far * 1.5);
+  expect(await view()).toBe(before);
+
+  await animation.getByRole('button', { name: 'Ver todo' }).click();
+  await animation
+    .getByRole('button', { name: 'Pantalla completa', exact: true })
+    .click();
+  const exit = animation.getByRole('button', {
+    name: 'Salir de pantalla completa'
+  });
+  await expect(exit).toBeVisible();
+  // El dibujo llena la pantalla.
+  await expect
+    .poll(async () => {
+      const box = (await canvas.boundingBox())!;
+      const size = await page.evaluate(() => [innerWidth, innerHeight]);
+      return box.width === size[0] && box.height === size[1];
+    })
+    .toBe(true);
+  const wide = await drawn();
+  await pinch();
+  expect(await drawn()).toBeGreaterThan(wide * 1.5);
+  // Al reproducir se quitan los controles, y vuelven al tocar.
+  await animation.getByLabel('Momento de la historia').fill('0');
+  await animation.getByRole('button', { name: 'Reproducir' }).click();
+  const box = animation.locator('.box');
+  await expect(box).toHaveClass(/is-idle/);
+  await touch('touchStart', [200, 300]);
+  await touch('touchEnd');
+  await expect(box).not.toHaveClass(/is-idle/);
+  await exit.click();
+  await expect(exit).toHaveCount(0);
+  expect((await canvas.boundingBox())!.width).toBeLessThan(400);
+  await context.close();
 });
 
 test('visualizador de Git: sin WebGL2, lo demás funciona', async ({

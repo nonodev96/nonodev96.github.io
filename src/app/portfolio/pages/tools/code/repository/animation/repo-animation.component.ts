@@ -26,6 +26,19 @@ const MAX_TYPES = 8;
 const MAX_BARS = 120;
 
 /** La historia del repositorio, animada. El dibujo lo hace Player. */
+/** Lo que se puede mover el dedo sin que deje de ser un toque. */
+const TAP_PX = 8;
+/** A pantalla completa, lo que tardan en quitarse los controles. */
+const IDLE_MS = 3000;
+/** Entre los dos toques que acercan. */
+const DOUBLE_MS = 350;
+const DOUBLE_PX = 40;
+
+interface Point_t {
+  x: number;
+  y: number;
+}
+
 @Component({
   selector: 'nn-repo-animation',
   templateUrl: './repo-animation.component.html',
@@ -34,6 +47,14 @@ const MAX_BARS = 120;
     '../../shared/code.scss',
     './repo-animation.component.scss'
   ],
+  host: {
+    '(pointermove)': 'wake()',
+    '(pointerdown)': 'wake()',
+    '(keydown)': 'wake()',
+    '(focusin)': 'wake()',
+    '(keydown.escape)': 'leaveFullscreen()',
+    '(fullscreenchange)': 'leaveFullscreen()'
+  },
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RepoAnimationComponent {
@@ -45,6 +66,8 @@ export class RepoAnimationComponent {
   private readonly theme = inject(ThemeService);
   private readonly injector = inject(Injector);
   private readonly box = viewChild.required<ElementRef<HTMLElement>>('box');
+  private readonly controls =
+    viewChild.required<ElementRef<HTMLElement>>('controls');
   private readonly canvas =
     viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly overlay =
@@ -77,7 +100,13 @@ export class RepoAnimationComponent {
   });
   /** La ruta del archivo que se señala. */
   readonly pointed = signal('');
-  readonly canFullscreen = signal(false);
+  /** A pantalla completa. */
+  readonly full = signal(false);
+  /** Si hace un rato que no se toca nada. */
+  readonly idle = signal(false);
+  /** Lo que tapan los controles por abajo, en píxeles. */
+  readonly below = signal(0);
+  private idleTimer?: ReturnType<typeof setTimeout>;
 
   /** Cuántos archivos se tocan en cada tramo de la barra, de 0 a 1. */
   readonly bars = computed(() => {
@@ -104,7 +133,13 @@ export class RepoAnimationComponent {
   private isFresh = true;
   private request = 0;
   private resizes?: ResizeObserver;
-  private drag: { x: number; y: number } | null = null;
+  /** Los dedos o el ratón que hay pulsados, y por dónde van. */
+  private readonly fingers = new Map<number, Point_t>();
+  /** Dónde se ha pulsado, y si aún puede ser un toque. */
+  private start: Point_t = { x: 0, y: 0 };
+  private isTap = false;
+  /** El último toque, por si llega otro. */
+  private tap = { x: 0, y: 0, time: -DOUBLE_MS };
 
   constructor() {
     // Con otro repositorio se empieza de nuevo.
@@ -119,14 +154,18 @@ export class RepoAnimationComponent {
       this.theme.dark();
       this.player?.repaint();
     });
-    inject(DestroyRef).onDestroy(() => this.stop());
+    inject(DestroyRef).onDestroy(() => {
+      this.stop();
+      clearTimeout(this.idleTimer);
+      if (this.full()) this.setFull(false);
+    });
   }
 
   restart(): void {
     this.stop();
     this.failed.set(false);
     this.attempt.update((n) => n + 1);
-    afterNextRender(() => this.start(), { injector: this.injector });
+    afterNextRender(() => this.launch(), { injector: this.injector });
   }
 
   toggle(): void {
@@ -164,7 +203,7 @@ export class RepoAnimationComponent {
 
   /** Como en un mapa: con Ctrl o a pantalla completa, para no estorbar al bajar por la página. */
   wheel(event: WheelEvent): void {
-    if (!event.ctrlKey && !document.fullscreenElement) return;
+    if (!event.ctrlKey && !this.full()) return;
     event.preventDefault();
     this.player?.zoom(
       Math.exp(-event.deltaY * (event.deltaMode ? 0.05 : 0.002)),
@@ -174,50 +213,127 @@ export class RepoAnimationComponent {
   }
 
   zoom(factor: number): void {
-    this.player?.zoom(factor);
+    this.player?.glide(factor);
   }
 
   showAll(): void {
     this.player?.showAll();
   }
 
+  /**
+   * Donde no se puede pedir la pantalla, como en Safari de iPhone, ocupa al menos toda
+   * la ventana.
+   */
   async fullscreen(): Promise<void> {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await this.box().nativeElement.requestFullscreen();
+    if (this.full()) {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      this.setFull(false);
+      return;
+    }
+    this.setFull(true);
+    try {
+      await this.box().nativeElement.requestFullscreen();
+    } catch {
+      // Se queda en la ventana.
+    }
+  }
+
+  /** También se sale con Escape o con el botón de atrás del móvil. */
+  leaveFullscreen(): void {
+    if (!document.fullscreenElement) this.setFull(false);
+  }
+
+  /** Los controles vuelven, y se quitan si no se toca nada más. */
+  wake(): void {
+    if (!this.full()) return;
+    this.idle.set(false);
+    clearTimeout(this.idleTimer);
+    this.idleTimer = setTimeout(() => this.idle.set(true), IDLE_MS);
+  }
+
+  private setFull(full: boolean): void {
+    this.full.set(full);
+    this.wake();
+    // La página de debajo no se desplaza.
+    document.documentElement.style.overflow = full ? 'hidden' : '';
   }
 
   grab(event: PointerEvent): void {
-    this.drag = { x: event.clientX, y: event.clientY };
+    this.fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     this.canvas().nativeElement.setPointerCapture(event.pointerId);
-    this.point(event);
+    this.isTap = this.fingers.size === 1;
+    if (this.isTap) {
+      this.start = { x: event.clientX, y: event.clientY };
+      this.point(event);
+    } else this.pointed.set('');
   }
 
   move(event: PointerEvent): void {
-    const from = this.drag;
+    const { fingers } = this;
+    const from = fingers.get(event.pointerId);
     if (!from) {
-      this.point(event);
+      if (!fingers.size) this.point(event);
       return;
     }
-    const { clientX: x, clientY: y } = event;
-    this.drag = { x, y };
-    this.player?.pan(x - from.x, y - from.y);
+    const to = { x: event.clientX, y: event.clientY };
+    if (Math.hypot(to.x - this.start.x, to.y - this.start.y) > TAP_PX)
+      this.isTap = false;
+    const [other] = [...fingers].flatMap(([id, at]) =>
+      id === event.pointerId ? [] : [at]
+    );
+    fingers.set(event.pointerId, to);
+    if (other) {
+      this.pinch(from, to, other);
+      return;
+    }
+    // Dentro de la página, con un dedo se desplaza la página.
+    if (event.pointerType === 'touch' && !this.full()) return;
+    if (!this.isTap) this.player?.pan(to.x - from.x, to.y - from.y);
   }
 
-  release(): void {
-    this.drag = null;
+  release(event: PointerEvent): void {
+    const isTap = this.fingers.delete(event.pointerId) && this.isTap;
+    this.isTap = false;
+    if (!isTap || event.type !== 'pointerup') return;
+    const { x, y } = this.start;
+    const { tap } = this;
+    const isDouble =
+      event.timeStamp - tap.time < DOUBLE_MS &&
+      Math.hypot(x - tap.x, y - tap.y) < DOUBLE_PX;
+    this.tap = { x, y, time: isDouble ? -DOUBLE_MS : event.timeStamp };
+    if (isDouble) this.player?.glide(2, event.offsetX, event.offsetY);
+  }
+
+  /** Con dos dedos el navegador no debe desplazar ni ampliar la página. */
+  hold(event: TouchEvent): void {
+    if (event.touches.length > 1 && event.cancelable) event.preventDefault();
+  }
+
+  /** Un dedo se mueve y el otro no: lo que hay entre los dos los sigue. */
+  private pinch(from: Point_t, to: Point_t, other: Point_t): void {
+    const { player } = this;
+    if (!player) return;
+    const { left, top } = this.canvas().nativeElement.getBoundingClientRect();
+    const before = Math.hypot(from.x - other.x, from.y - other.y);
+    const after = Math.hypot(to.x - other.x, to.y - other.y);
+    player.pan((to.x - from.x) / 2, (to.y - from.y) / 2);
+    player.zoom(
+      Math.max(after, 1) / Math.max(before, 1),
+      (to.x + other.x) / 2 - left,
+      (to.y + other.y) / 2 - top
+    );
   }
 
   private point({ offsetX, offsetY }: PointerEvent): void {
     this.pointed.set(this.player?.pathAt(offsetX, offsetY) ?? '');
   }
 
-  private start(): void {
+  private launch(): void {
     this.stop();
     const steps = this.steps();
     const { resume } = this;
     this.resume = null;
     if (!steps.length) return;
-    this.canFullscreen.set(document.fullscreenEnabled);
     const canvas = this.canvas().nativeElement;
     try {
       this.player = new Player(canvas, this.overlay().nativeElement, steps);
@@ -230,8 +346,14 @@ export class RepoAnimationComponent {
     player.speed = this.speed();
     player.setNames(this.names());
     player.setChase(this.chase());
-    this.resizes = new ResizeObserver(() => player.resize());
+    const controls = this.controls().nativeElement;
+    this.resizes = new ResizeObserver(() => {
+      this.below.set(this.full() ? controls.offsetHeight : 0);
+      player.below = this.below();
+      player.resize();
+    });
     this.resizes.observe(canvas);
+    this.resizes.observe(controls);
     canvas.addEventListener('webglcontextlost', () => {
       if (this.player !== player) return;
       this.stop();
@@ -282,6 +404,7 @@ export class RepoAnimationComponent {
     const { player } = this;
     this.player = null;
     if (!player) return;
+    this.fingers.clear();
     const { sha } = player.scene.commits[player.index];
     this.resume = { sha, playing: player.playing };
     cancelAnimationFrame(this.request);

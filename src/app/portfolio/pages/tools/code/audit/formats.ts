@@ -531,14 +531,34 @@ function gradleLock(text: string, out: Collector): void {
     });
 }
 
-function gradleBuild(text: string, out: Collector): void {
-  const code = text
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/^\s*\/\/.*$/gm, '');
+const gradleCode = (text: string) =>
+  text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+/** Las versiones con nombre: coreVersion = '1.2.0', también en gradle.properties. */
+function gradleVariables(text: string): Map<string, string> {
+  const found = gradleCode(text).matchAll(
+    /([\w.-]+)["'\])]*[ \t]*[=:][ \t]*["']?(\d[\w.+-]*)["']?[ \t]*(?=[,;\])}\r\n]|\/\/|$)/g
+  );
+  return new Map(
+    [...found].map(([, name, version]) => [lastPart(name), version])
+  );
+}
+
+/** rootProject.ext.coreVersion → coreVersion */
+const lastPart = (name: string) => name.split('.').at(-1) ?? name;
+
+/** Las versiones pueden estar en otro archivo del proyecto, como variables.gradle. */
+function gradleBuild(text: string, out: Collector, others: string[]): void {
+  const code = gradleCode(text);
+  const variables = gradleVariables([...others, text].join('\n'));
+  const fill = (version: string | undefined) => {
+    const name = /^\$\{?([\w.]+)\}?$/.exec(version ?? '')?.[1];
+    return name ? variables.get(lastPart(name)) : version;
+  };
   for (const [, use, name, version] of code.matchAll(
     /\b(\w+)[ \t]*\(?[ \t]*(?:(?:platform|enforcedPlatform)[ \t]*\([ \t]*)?["']([\w.-]+:[\w.-]+)(?::([^"':@]+))?[^"']*["']/g
   ))
-    out.range('Maven', name, version?.includes('$') ? undefined : version, {
+    out.range('Maven', name, fill(version), {
       direct: true,
       dev: /^test|^androidTest/.test(use)
     });
@@ -814,7 +834,12 @@ interface Format_t {
   file: RegExp;
   /** Para lo que se pega, que no trae nombre. */
   text: RegExp | ((text: string) => boolean);
-  read: (text: string, out: Collector) => void | Promise<void>;
+  /** `others` son los demás archivos de la misma familia, si se leen juntos. */
+  read: (
+    text: string,
+    out: Collector,
+    others: string[]
+  ) => void | Promise<void>;
 }
 
 const hasKeys =
@@ -956,6 +981,14 @@ const FORMATS: Format_t[] = [
     read: pom
   },
   {
+    // No tiene dependencias, pero sí versiones que usa build.gradle.
+    format: 'gradle.properties',
+    family: 'jvm',
+    file: /^gradle\.properties$/,
+    text: () => false,
+    read: () => {}
+  },
+  {
     format: 'gradle.lockfile',
     family: 'jvm',
     isLock: true,
@@ -1082,10 +1115,25 @@ export function chooseFiles(paths: string[]): string[] {
 export const ACCEPT =
   '.json,.lock,.locked,.lockfile,.yaml,.yml,.toml,.txt,.in,.mod,.xml,.pom,.gradle,.kts,.csproj,.fsproj,.vbproj,.props,.targets,.config,.purl,.exs,.rb';
 
+const familyOf = (path: string) => {
+  const name = path.split('/').at(-1) ?? '';
+  return FORMATS.find(({ file }) => file.test(name))?.family;
+};
+
+/** De los archivos de un proyecto, los que completan a otro. */
+export const relatedTo = (
+  path: string,
+  files: { path: string; text: string }[]
+): string[] =>
+  files
+    .filter((f) => f.path !== path && familyOf(f.path) === familyOf(path))
+    .map((f) => f.text);
+
 /** Los paquetes de un archivo. Sin nombre, se mira qué tiene dentro. */
 export async function readDependencies(
   text: string,
-  file = ''
+  file = '',
+  others: string[] = []
 ): Promise<Parsed_t> {
   const content = text.replace(/^\uFEFF/, '');
   const found =
@@ -1096,7 +1144,7 @@ export async function readDependencies(
   if (!found) throw new DependencyFileError('unknown');
   const out = new Collector();
   try {
-    await found.read(content, out);
+    await found.read(content, out, others);
   } catch {
     throw new DependencyFileError('invalid');
   }

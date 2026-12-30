@@ -36,7 +36,12 @@ import {
   SEVERITIES
 } from './audit.types';
 import { depsDevUrl } from './deps-dev';
-import { ACCEPT, DependencyFileError, readDependencies } from './formats';
+import {
+  ACCEPT,
+  DependencyFileError,
+  readDependencies,
+  relatedTo
+} from './formats';
 import { parseRepoLink, readRepoFiles } from './github-files';
 import { PROVIDERS } from './http';
 import { advisoryUrl } from './osv';
@@ -193,12 +198,13 @@ export class AuditPage {
   private async parse(
     path: string,
     read: () => Promise<string>,
-    isFromRepo = false
+    /** Los demás del repositorio que lo completan, si viene de uno. */
+    others?: string[]
   ): Promise<OpenFile_t> {
-    const entry = { id: this.nextId++, name: path, isFromRepo };
+    const entry = { id: this.nextId++, name: path, isFromRepo: !!others };
     try {
       const name = path.split('/').at(-1);
-      const parsed = await readDependencies(await read(), name);
+      const parsed = await readDependencies(await read(), name, others);
       return { ...entry, parsed, error: null };
     } catch (error) {
       const known =
@@ -225,9 +231,13 @@ export class AuditPage {
       const link = parseRepoLink(this.address());
       if (!link) throw new GithubError('url');
       const { files, left } = await readRepoFiles(link, this.token());
-      const entries = await Promise.all(
-        files.map(({ path, text }) => this.parse(path, async () => text, true))
+      const all = await Promise.all(
+        files.map(({ path, text }) =>
+          this.parse(path, async () => text, relatedTo(path, files))
+        )
       );
+      // Un proyecto tiene archivos sin dependencias, como settings.gradle: no es un fallo.
+      const entries = all.filter(({ error }) => error !== 'empty');
       if (run.signal.aborted) return;
       if (!entries.length) {
         this.repoError.set(t.repoErrors.noFiles);

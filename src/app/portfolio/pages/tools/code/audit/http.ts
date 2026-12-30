@@ -3,7 +3,9 @@ export const PROVIDERS = ['osv', 'depsDev', 'registries'] as const;
 export type Provider_t = (typeof PROVIDERS)[number];
 
 /** Cuántas peticiones van a la vez. */
-const PARALLEL = 8;
+const PARALLEL = 16;
+/** Sin respuesta en este tiempo, se da por perdida. */
+const TIMEOUT_MS = 30_000;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -21,7 +23,7 @@ export async function fetchJson<T>(
     let status = 0;
     try {
       const response = await fetch(url, {
-        signal,
+        signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
         referrerPolicy: 'no-referrer',
         credentials: 'omit',
         ...(body ? { method: 'POST', body: JSON.stringify(body) } : {})

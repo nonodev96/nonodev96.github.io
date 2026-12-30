@@ -318,13 +318,16 @@ test('auditor de paquetes: avisa si un proveedor no responde', async ({
 });
 
 /** Hace de GitHub con un repositorio de varios proyectos. Devuelve lo que se pide. */
-async function fakeGithub(page: Page, isPrivate = false) {
-  const seen: { url: string; token?: string }[] = [];
-  const texts: Record<string, string> = {
+async function fakeGithub(
+  page: Page,
+  isPrivate = false,
+  texts: Record<string, string> = {
     'package-lock.json': LOCK,
     'api/requirements.txt': 'Django==3.2\n',
     'app/Gemfile': 'gem "rack", "~> 2.0"\n'
-  };
+  }
+) {
+  const seen: { url: string; token?: string }[] = [];
   const headers = { ...CORS, 'access-control-allow-headers': 'authorization' };
   await page.route(
     /^https:\/\/(api\.github|raw\.githubusercontent)\.com\//,
@@ -344,8 +347,9 @@ async function fakeGithub(page: Page, isPrivate = false) {
             tree: [
               ...Object.keys(texts),
               // Los cubre el de bloqueo de la raíz, o son de otros.
-              'package.json',
-              'web/package.json',
+              ...(texts['package-lock.json']
+                ? ['package.json', 'web/package.json']
+                : []),
               'node_modules/x/package.json',
               'README.md'
             ].map((path) => ({ path, type: 'blob' }))
@@ -401,6 +405,37 @@ test('auditor de paquetes: lee los archivos de un repositorio con su enlace', as
   await expect(error).toContainText('no encuentra el repositorio');
   // Las ramas que no existen.
   expect(consoleErrors.splice(0).every((e) => e.includes('404'))).toBe(true);
+});
+
+test('auditor de paquetes: un proyecto de Android reparte las versiones en varios archivos', async ({
+  page
+}) => {
+  await fakeProviders(page);
+  await fakeGithub(page, false, {
+    'android/settings.gradle': "include ':app'\n",
+    'android/gradle.properties': 'org.gradle.daemon=true\nwebVersion=1.14.0\n',
+    'android/variables.gradle':
+      "ext {\n  minSdkVersion = 24\n  coreVersion = '1.17.0'\n  junitVersion = '4.13.2'\n}\n",
+    'android/app/build.gradle':
+      'dependencies {\n  implementation "androidx.core:core:$coreVersion"\n  implementation "androidx.webkit:webkit:${webVersion}"\n  testImplementation "junit:junit:${rootProject.ext.junitVersion}"\n  implementation project(\':otro\')\n}\n'
+  });
+  await page.goto(PAGE);
+  await page.locator('#audit-repo').fill('ana/demo');
+  await page.getByRole('button', { name: 'Auditar repositorio' }).click();
+  await expect(page.locator('.packages .name')).toHaveText([
+    'androidx.core:core',
+    'androidx.webkit:webkit',
+    'junit:junit'
+  ]);
+  await expect(page.locator('.packages .version')).toHaveText([
+    '1.17.0',
+    '1.14.0',
+    '4.13.2'
+  ]);
+  // Los que no tienen dependencias no salen como si fallaran.
+  await expect(page.locator('.files li')).toHaveText([
+    /^android\/app\/build.gradle\s*3 paquetes\./
+  ]);
 });
 
 test('auditor de paquetes: con token lee los repositorios privados', async ({

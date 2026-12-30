@@ -42,7 +42,7 @@ export const PROJECTS: ES.Project_t[] = [
     years: '2022 - present',
     tags: ['Angular', 'Electron', 'Playwright', 'SLSA', 'Sigstore'],
     links: [
-      { label: 'Website', url: 'https://thumder.netlify.app/' },
+      { label: 'Website', url: 'https://nonodev96.github.io/THUMDER/' },
       { label: 'GitHub', url: 'https://github.com/nonodev96/THUMDER' }
     ],
     featured: true
@@ -354,7 +354,7 @@ export const AWARDS: ES.Award_t[] = [
         label: 'Official decision (Spanish)',
         url: 'https://www.ujaen.es/centros/ceatic/noticias/resolucion-definitiva-viii-edicion-premio-en-tecnologias-de-la-informacion-y-la'
       },
-      { label: 'THUMDER', url: 'https://thumder.netlify.app/' }
+      { label: 'THUMDER', url: 'https://nonodev96.github.io/THUMDER/' }
     ]
   },
   {

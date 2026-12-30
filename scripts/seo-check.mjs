@@ -17,6 +17,7 @@ const SITE_URL = 'https://nonodev96.github.io';
 /** Otros repositorios publicados bajo el mismo dominio: no están en esta carpeta. */
 const OTHER_SITES = [
   '/arbol-genealogico/',
+  '/THUMDER/',
   '/handsign-multilingual/',
   '/fastapi-alcazaba/'
 ];

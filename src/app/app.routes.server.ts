@@ -3,6 +3,8 @@ import { RenderMode, type ServerRoute } from '@angular/ssr';
 import {
   CODE_TASKS,
   codeTaskPath,
+  GAME_TASKS,
+  gameTaskPath,
   IMAGE_TASKS,
   imageTaskPath,
   LANGS,
@@ -71,6 +73,12 @@ export const serverRoutes: ServerRoute[] = [
     ...CODE_TASKS.map(
       (task): ServerRoute => ({
         path: codeTaskPath(lang, task).slice(1),
+        renderMode: RenderMode.Prerender
+      })
+    ),
+    ...GAME_TASKS.map(
+      (task): ServerRoute => ({
+        path: gameTaskPath(lang, task).slice(1),
         renderMode: RenderMode.Prerender
       })
     ),

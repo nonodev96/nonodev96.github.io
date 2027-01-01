@@ -1,5 +1,6 @@
 import type {
   CodeTask_t,
+  GameTask_t,
   ImageTask_t,
   Lang_t,
   PdfTask_t,
@@ -13,7 +14,8 @@ export type GuideKey_t =
   | `pdf-${PdfTask_t}`
   | `image-${ImageTask_t}`
   | `video-${VideoTask_t}`
-  | `code-${CodeTask_t}`;
+  | `code-${CodeTask_t}`
+  | `game-${GameTask_t}`;
 
 export interface Guide_t {
   /** Pasos para usarla. */

@@ -86,6 +86,13 @@ const es = {
       lead: 'Pasa archivos entre dos dispositivos de la misma red escaneando un código QR. Van directos de uno a otro, cifrados.',
       description:
         'Comparte archivos entre el móvil y el ordenador con un código QR, gratis, sin registro y sin instalar nada. Van directos por la red local, cifrados.'
+    },
+    games: {
+      title: 'Juegos',
+      seoTitle: 'Juegos para el navegador: karaoke',
+      lead: 'Para desconectar un rato. De momento, un karaoke: enchufa un micrófono, elige una canción y canta.',
+      description:
+        'Juegos gratuitos que funcionan en el navegador, sin registro ni descargas: canta en el karaoke con tu micrófono, con la letra en pantalla y puntuación.'
     }
   } as Record<ToolKey_t, ToolMeta_t>,
   qr: {
@@ -370,6 +377,13 @@ const en: ToolsUi_t = {
       lead: 'Move files between two devices on the same network by scanning a QR code. They go straight from one to the other, encrypted.',
       description:
         'Share files between your phone and computer with a QR code: free, no sign-up, nothing to install. They travel encrypted over your local network.'
+    },
+    games: {
+      title: 'Games',
+      seoTitle: 'Browser games: karaoke',
+      lead: 'For a short break. For now, a karaoke: plug in a microphone, pick a song and sing.',
+      description:
+        'Free games that run in your browser, with no sign-up or downloads: sing karaoke with your own microphone, lyrics on screen and a score at the end.'
     }
   },
   qr: {

@@ -928,5 +928,55 @@ export const GUIDES_EN: Guides_t = {
         'No fixed one, but the file stays in the browser until you save it: on a phone, one of several gigabytes may fail.'
       ]
     ]
+  },
+  games: {
+    steps: [
+      'Pick a game from the list.',
+      'Allow access if the browser asks: the karaoke needs your microphone.',
+      'Play. There is nothing to sign up for or install.'
+    ],
+    faq: [
+      [
+        'Do they work offline?',
+        'Yes, once you have opened them. If you install the site as an app, they are downloaded with the other tools.'
+      ],
+      [
+        'Is anything stored or sent?',
+        'Nothing is sent to any server. What your microphone picks up is not recorded.'
+      ]
+    ]
+  },
+  'game-karaoke': {
+    steps: [
+      'Plug in the microphone, press “Connect the microphone” and allow access. If you have several, choose which one to use.',
+      'Pick a sample song or open your own: the audio or video and, if you have them, its lyrics as LRC or UltraStar.',
+      'Press play and sing. With headphones or external speakers you can hear your voice over the music.'
+    ],
+    faq: [
+      [
+        'Where do I get synced lyrics?',
+        'From an LRC file, which stores the time of each line, or from an UltraStar song, which also has the notes. If you only have the text, paste it and mark the times while the song plays: you can then save it as LRC.'
+      ],
+      [
+        'How does scoring work?',
+        'In the sample songs and in UltraStar ones your pitch is compared with each note, up to 10,000 points. You can sing in any octave. An LRC file has no notes, so there it only counts how many lines you sang.'
+      ],
+      [
+        'Can I remove the vocals from a song?',
+        'You can lower them. “Reduce the original vocals” removes what sounds the same in both speakers, which is usually the voice. It only works on stereo songs and depends on each mix: an instrumental version is best.'
+      ],
+      [
+        'I hear a howl when I turn my voice on',
+        'The microphone is picking up the speakers. Use headphones, move it away from them or lower the voice volume. Headphones also keep the music from counting as singing.'
+      ],
+      [
+        'My voice sounds delayed',
+        'That is the time the browser and the sound card take. Over a cable it is small; with Bluetooth headphones or speakers it is very noticeable, so they are best avoided.'
+      ],
+      [
+        'Is my voice recorded or sent?',
+        'No. The sound is analyzed in your browser and discarded right away, and the songs you open do not leave it either.'
+      ]
+    ]
   }
 };

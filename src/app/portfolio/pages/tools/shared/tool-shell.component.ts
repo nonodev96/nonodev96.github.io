@@ -44,7 +44,8 @@ const CATEGORIES: Record<ToolKey_t, string> = {
   image: 'MultimediaApplication',
   video: 'MultimediaApplication',
   code: 'DeveloperApplication',
-  share: 'UtilitiesApplication'
+  share: 'UtilitiesApplication',
+  games: 'GameApplication'
 };
 
 /** Marco común de una herramienta: título, metadatos y enlace al listado. */

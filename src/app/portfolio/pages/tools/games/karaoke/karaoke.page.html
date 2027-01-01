@@ -1,0 +1,167 @@
+@let t = ui();
+
+<nn-tool-shell tool="games" [section]="section()">
+  <div class="tool" [class.is-over]="dragOver()" (dragover)="onDragOver($event)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
+    <div #box class="box" role="group" [attr.aria-label]="t.stage" [class.is-full]="screen.on()" [class.has-video]="isVideo()">
+      <div class="stage">
+        <video #media playsinline preload="auto" [hidden]="!isVideo()" [src]="url() || null" [attr.aria-label]="title()"
+               (loadedmetadata)="onLoaded(media)" (play)="onPlay()" (pause)="onPause()" (ended)="onEnded()" (error)="onMediaError()"></video>
+
+        <div class="top">
+          <p class="song">{{ title() }}</p>
+          @if (hasNotes() && mic() === 'on') {
+            <p class="points"><strong>{{ points() }}</strong> {{ t.points }}</p>
+          }
+        </div>
+
+        @if (result(); as r) {
+          <div class="center" role="status">
+            <p class="grade">{{ t.grades[r.grade] }}</p>
+            @if (r.points !== null) {
+              <p class="total"><strong>{{ r.points }}</strong> {{ t.points }}</p>
+            } @else {
+              <p class="total"><strong>{{ r.sung }}</strong> {{ t.of }} {{ r.total }} {{ t.versesSung }}</p>
+            }
+            <button type="button" class="s-btn" (click)="again()">{{ t.again }}</button>
+          </div>
+        } @else if (loading()) {
+          <p class="center" role="status">{{ t.loading }}</p>
+        } @else if (!url()) {
+          <p class="center">{{ t.empty }}</p>
+        } @else if (lyrics().untimed; as verses) {
+          @if (verses.length) {
+            <div class="lyrics">
+              <p class="line">{{ verses[marks().length] }}</p>
+              <p class="next">{{ verses[marks().length + 1] }}</p>
+              <div class="options">
+                <button type="button" class="s-btn" [disabled]="!playing()" (click)="mark()">{{ t.now }}</button>
+                <button type="button" class="option" [disabled]="!marks().length" (click)="undoMark()">{{ t.undo }}</button>
+              </div>
+              <p class="note">{{ t.syncHelp }} {{ marks().length }}/{{ verses.length }}</p>
+            </div>
+          } @else if (lyrics().lines.length) {
+            <div class="lyrics">
+              @if (hasNotes()) {
+                <canvas #notes role="img" [attr.aria-label]="t.notes"></canvas>
+              }
+              <p class="countdown" aria-hidden="true">{{ countdown() || '' }}</p>
+              <p class="line">@for (word of words(); track $index) {<span class="word" [style.--done.%]="word.done">{{ word.text }}</span>}</p>
+              <p class="next">{{ nextLine() }}</p>
+            </div>
+          } @else if (!isVideo()) {
+            <p class="center">{{ t.noLyrics }}</p>
+          }
+        }
+      </div>
+
+      <div class="player">
+        <button type="button" class="play" [disabled]="!url()" [attr.aria-label]="playing() ? t.pause : t.play" [title]="playing() ? t.pause : t.play" (click)="toggle()">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            @if (playing()) {
+              <path d="M4 3h3v10H4zM9 3h3v10H9z"/>
+            } @else {
+              <path d="M4 2.5v11L13 8z"/>
+            }
+          </svg>
+        </button>
+        <button type="button" [disabled]="!url()" [attr.aria-label]="t.restart" [title]="t.restart" (click)="restart()">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 3v10L5 8zM3.5 3h1.5v10H3.5z"/></svg>
+        </button>
+        <input #bar class="range" type="range" min="0" step="0.1" [max]="duration()" [value]="position()" [disabled]="!url()" [attr.aria-label]="t.position" [attr.aria-valuetext]="clock()" (input)="seek(bar.valueAsNumber)">
+        <span class="clock">{{ clock() }}</span>
+        <button type="button" [attr.aria-label]="screen.on() ? t.exitFullscreen : t.fullscreen" [title]="screen.on() ? t.exitFullscreen : t.fullscreen" (click)="screen.toggle()">
+          <svg class="outline" viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="screen.on() ? 'M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4' : 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4'"/></svg>
+        </button>
+      </div>
+    </div>
+    <p class="note note--error error" role="alert">{{ error() }}</p>
+
+    <div class="s-grid">
+      <section class="s-col-6 stack" aria-labelledby="karaoke-song">
+        <h2 id="karaoke-song" class="part">{{ t.song }}</h2>
+        <div>
+          <h3 class="label">{{ t.demos }}</h3>
+          <div class="options">
+            @for (key of demos; track key) {
+              <button type="button" class="option" [class.is-active]="demo() === key" [attr.aria-pressed]="demo() === key" (click)="openDemo(key)">{{ t.demoTitles[key] }}</button>
+            }
+          </div>
+        </div>
+        <div>
+          <h3 class="label">{{ t.own }}</h3>
+          <input #files id="karaoke-files" class="s-sr-only" type="file" multiple tabindex="-1" aria-hidden="true" [accept]="accept" (change)="onFiles(files)">
+          <button type="button" class="option" (click)="files.click()">{{ t.choose }}</button>
+          <p class="note">{{ t.ownHelp }}</p>
+          <details>
+            <summary>{{ t.paste }}</summary>
+            <label class="s-sr-only" for="karaoke-lyrics">{{ t.paste }}</label>
+            <textarea #text id="karaoke-lyrics" class="input" spellcheck="false" aria-describedby="karaoke-lyrics-help" [value]="draft()" (input)="draft.set(text.value)"></textarea>
+            <p id="karaoke-lyrics-help" class="note">{{ t.pasteHelp }}</p>
+            <button type="button" class="option" [disabled]="!draft().trim()" (click)="readLyrics(draft())">{{ t.useLyrics }}</button>
+          </details>
+          @if (lrc()) {
+            <button type="button" class="option save" (click)="saveLrc()">{{ t.saveLrc }}</button>
+          }
+        </div>
+        <div>
+          <label class="label" for="karaoke-music">{{ t.music }}</label>
+          <input #music id="karaoke-music" class="range" type="range" min="0" max="1" step="0.01" [value]="this.music()" (input)="setMusic(music.valueAsNumber, reduce())">
+          <label class="check">
+            <input #less type="checkbox" aria-describedby="karaoke-reduce-help" [checked]="reduce()" (change)="setMusic(this.music(), less.checked)">
+            {{ t.reduce }}
+          </label>
+          <p id="karaoke-reduce-help" class="note">{{ t.reduceHelp }}</p>
+        </div>
+        @if (lyrics().lines.length) {
+          <div>
+            <label class="label" for="karaoke-offset">{{ t.offset }}: {{ offset().toFixed(1) }} s</label>
+            <input #shift id="karaoke-offset" class="range" type="range" min="-5" max="5" step="0.1" [value]="offset()" (input)="offset.set(shift.valueAsNumber)">
+          </div>
+        }
+      </section>
+
+      <section class="s-col-6 stack" aria-labelledby="karaoke-mic">
+        <h2 id="karaoke-mic" class="part">{{ t.mic }}</h2>
+        @if (mic() === 'on') {
+          <div>
+            <label class="label" for="karaoke-device">{{ t.device }}</label>
+            <select #device id="karaoke-device" class="input" (change)="connect(device.value)">
+              @for (item of devices(); track item.deviceId) {
+                <option [value]="item.deviceId" [selected]="item.deviceId === deviceId()">{{ item.label || t.unnamed }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <p class="label" id="karaoke-level">{{ t.level }}</p>
+            <meter class="level" min="0" max="1" aria-labelledby="karaoke-level" [value]="level()"></meter>
+            <p class="note">{{ t.levelHelp }}</p>
+          </div>
+          <div>
+            <label class="check">
+              <input #hearing type="checkbox" aria-describedby="karaoke-hear-help" [checked]="hear()" (change)="hear.set(hearing.checked); setVoice()">
+              {{ t.hear }}
+            </label>
+            <p id="karaoke-hear-help" class="note">{{ t.hearHelp }}</p>
+          </div>
+          @if (hear()) {
+            <div>
+              <label class="label" for="karaoke-voice">{{ t.voice }}</label>
+              <input #loud id="karaoke-voice" class="range" type="range" min="0" max="2" step="0.01" [value]="voice()" (input)="voice.set(loud.valueAsNumber); setVoice()">
+            </div>
+            <div>
+              <label class="label" for="karaoke-echo">{{ t.echo }}</label>
+              <input #room id="karaoke-echo" class="range" type="range" min="0" max="1" step="0.01" [value]="echo()" (input)="echo.set(room.valueAsNumber); setVoice()">
+            </div>
+          }
+          <div><button type="button" class="option" (click)="disconnect()">{{ t.disconnect }}</button></div>
+        } @else {
+          <div>
+            <button type="button" class="s-btn" [disabled]="mic() === 'asking'" (click)="connect()">{{ mic() === 'asking' ? t.connecting : t.connect }}</button>
+            <p class="note">{{ t.privacy }}</p>
+          </div>
+        }
+        <p class="note note--error" role="alert">{{ micError() ? t.micErrors[micError()!] : '' }}</p>
+      </section>
+    </div>
+  </div>
+</nn-tool-shell>

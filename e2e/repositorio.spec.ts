@@ -34,6 +34,8 @@ function createRepo(folder: string) {
         GIT_AUTHOR_EMAIL: 'prueba@example.com',
         GIT_COMMITTER_NAME: 'Prueba',
         GIT_COMMITTER_EMAIL: 'prueba@example.com',
+        // La fusión no lleva --date, y con la de hoy caería en otro año.
+        GIT_AUTHOR_DATE: `2026-03-${String(day).padStart(2, '0')}T12:00:00Z`,
         GIT_COMMITTER_DATE: `2026-03-${String(day).padStart(2, '0')}T12:00:00Z`
       }
     });

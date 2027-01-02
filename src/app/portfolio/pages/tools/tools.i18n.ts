@@ -89,10 +89,10 @@ const es = {
     },
     games: {
       title: 'Juegos',
-      seoTitle: 'Juegos para el navegador: karaoke y guitarra',
-      lead: 'Para desconectar un rato: canta en un karaoke con tu micrófono o toca la guitarra en un juego de ritmo.',
+      seoTitle: 'Juegos para el navegador: guitarra y ritmo',
+      lead: 'Para desconectar un rato: toca la guitarra en un juego de ritmo.',
       description:
-        'Juegos gratuitos que funcionan en el navegador, sin registro: canta en el karaoke con tu micrófono o toca la guitarra en Trastea, un juego de ritmo.'
+        'Juegos gratuitos que funcionan en el navegador, sin registro: toca la guitarra en Trastea, un juego de ritmo, con el teclado, el móvil o un mando.'
     }
   } as Record<ToolKey_t, ToolMeta_t>,
   qr: {
@@ -380,10 +380,10 @@ const en: ToolsUi_t = {
     },
     games: {
       title: 'Games',
-      seoTitle: 'Browser games: karaoke and guitar',
-      lead: 'For a short break: sing karaoke with your microphone or play guitar in a rhythm game.',
+      seoTitle: 'Browser games: guitar and rhythm',
+      lead: 'For a short break: play guitar in a rhythm game.',
       description:
-        'Free games that run in your browser, with no sign-up: sing karaoke with your own microphone or play guitar in Trastea, a rhythm game.'
+        'Free games that run in your browser, with no sign-up: play guitar in Trastea, a rhythm game, with your keyboard, your phone or a controller.'
     }
   },
   qr: {

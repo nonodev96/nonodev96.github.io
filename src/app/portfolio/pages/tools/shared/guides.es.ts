@@ -935,51 +935,18 @@ export const GUIDES_ES: Guides_t = {
   },
   games: {
     steps: [
-      'Elige un juego de la lista.',
-      'Da permiso al navegador si lo pide: el karaoke necesita el micrófono.',
-      'Juega. No hay que registrarse ni instalar nada.'
+      'Pulsa en Trastea: se abre en otra pestaña.',
+      'Elige una canción y una dificultad, y dale a «Tocar».',
+      'Cuando una nota llegue a su aro, pulsa su traste y rasguea. En el móvil basta con tocar el carril.'
     ],
     faq: [
       [
-        '¿Funcionan sin conexión?',
-        'El karaoke sí, después de abrirlo una vez. Si instalas la web como aplicación, se descarga con las demás herramientas. Trastea necesita conexión para abrirse.'
+        '¿Funciona sin conexión?',
+        'No, Trastea necesita conexión para abrirse.'
       ],
       [
         '¿Se guarda o se envía algo?',
-        'Nada se envía a ningún servidor. Lo que capta tu micrófono en el karaoke no se graba, y las canciones que abres en Trastea se guardan solo en tu dispositivo.'
-      ]
-    ]
-  },
-  'game-karaoke': {
-    steps: [
-      'Enchufa el micrófono, pulsa «Conectar el micrófono» y da permiso al navegador. Si tienes varios, elige cuál usar.',
-      'Elige una canción de prueba o abre una tuya: el audio o el vídeo y, si la tienes, su letra en LRC o UltraStar.',
-      'Dale a reproducir y canta. Con auriculares o altavoces externos puedes oír tu voz con la música.'
-    ],
-    faq: [
-      [
-        '¿De dónde saco la letra sincronizada?',
-        'De un archivo LRC, que guarda el momento de cada verso, o de una canción de UltraStar, que además lleva las notas. Si solo tienes el texto, pégalo y marca los tiempos mientras suena: después puedes guardarlo en LRC.'
-      ],
-      [
-        '¿Cómo se puntúa?',
-        'En las canciones de prueba y en las de UltraStar se compara tu tono con cada nota, hasta 10 000 puntos. Da igual la octava en la que cantes. Un archivo LRC no lleva notas, así que ahí solo se cuenta cuántos versos has cantado.'
-      ],
-      [
-        '¿Se puede quitar la voz de una canción?',
-        'Se puede bajar. «Atenuar la voz original» quita lo que suena igual por los dos altavoces, que suele ser la voz. Solo sirve en canciones en estéreo, y el resultado depende de cada mezcla: lo mejor es una versión instrumental.'
-      ],
-      [
-        'Se oye un pitido al activar mi voz',
-        'El micrófono está captando los altavoces. Usa auriculares, aléjalo de ellos o baja el volumen de la voz. Los auriculares también evitan que la música cuente como si cantaras.'
-      ],
-      [
-        'Mi voz se oye con retraso',
-        'Es lo que tardan el navegador y la tarjeta de sonido. Por cable es pequeño; con auriculares o altavoces Bluetooth se nota mucho, así que es mejor evitarlos.'
-      ],
-      [
-        '¿Se graba o se envía mi voz?',
-        'No. El sonido se analiza en tu navegador y se descarta al momento, y las canciones que abres tampoco salen de él.'
+        'Nada se envía a ningún servidor. Las canciones que abres en Trastea se guardan solo en tu dispositivo.'
       ]
     ]
   }

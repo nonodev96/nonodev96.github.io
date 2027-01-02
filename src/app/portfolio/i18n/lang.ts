@@ -282,17 +282,6 @@ export const CODE_TASK_PATHS: Record<Lang_t, Record<CodeTask_t, string>> = {
   }
 };
 
-/** Juegos, en el orden en que se listan. */
-export const GAME_TASKS = ['karaoke'] as const;
-
-export type GameTask_t = (typeof GAME_TASKS)[number];
-
-/** Ruta de cada juego por idioma, dentro de la herramienta `games`. */
-export const GAME_TASK_PATHS: Record<Lang_t, Record<GameTask_t, string>> = {
-  es: { karaoke: 'karaoke' },
-  en: { karaoke: 'karaoke' }
-};
-
 /** Prefijo de URL de cada idioma. */
 export const LANG_PREFIX: Record<Lang_t, string> = { es: '', en: '/en' };
 
@@ -325,11 +314,6 @@ export function videoTaskPath(lang: Lang_t, task: VideoTask_t): string {
 /** URL absoluta (desde la raíz) de una herramienta de Code Studio. */
 export function codeTaskPath(lang: Lang_t, task: CodeTask_t): string {
   return `${toolPath(lang, 'code')}/${CODE_TASK_PATHS[lang][task]}`;
-}
-
-/** URL absoluta (desde la raíz) de un juego. */
-export function gameTaskPath(lang: Lang_t, task: GameTask_t): string {
-  return `${toolPath(lang, 'games')}/${GAME_TASK_PATHS[lang][task]}`;
 }
 
 /**
@@ -386,10 +370,6 @@ export function translateUrl(url: string, to: Lang_t): string {
     if (tool === 'code') {
       const task = CODE_TASKS.find((k) => CODE_TASK_PATHS[from][k] === tail[1]);
       if (task) return codeTaskPath(to, task);
-    }
-    if (tool === 'games') {
-      const task = GAME_TASKS.find((k) => GAME_TASK_PATHS[from][k] === tail[1]);
-      if (task) return gameTaskPath(to, task);
     }
     return tool ? toolPath(to, tool) : pagePath(to, 'tools');
   }

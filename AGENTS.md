@@ -139,7 +139,7 @@ Están en `/herramientas` y `/en/tools`, con una carpeta por herramienta en `src
 5. Su imagen de vista previa, en `PAGES` de `scripts/postbuild.mjs`, en los dos idiomas.
 6. Su prueba, en `e2e`.
 
-Los editores, Code Studio y los juegos se dividen en tareas, cada una con su página. Todos siguen el mismo esquema:
+Los editores y Code Studio se dividen en tareas, cada una con su página. Todos siguen el mismo esquema:
 
 | Grupo | Tareas y rutas (`lang.ts`) | Textos | Trabajo |
 | --- | --- | --- | --- |
@@ -147,7 +147,6 @@ Los editores, Code Studio y los juegos se dividen en tareas, cada una con su pá
 | `image` | `IMAGE_TASKS` | `image/image.i18n.ts` | `image/effects.ts` |
 | `video` | `VIDEO_TASKS` | `video/video.i18n.ts` | `video/media.ts` |
 | `code` | `CODE_TASKS` | `code/code.i18n.ts` | Una carpeta por herramienta |
-| `games` | `GAME_TASKS` | `games/games.i18n.ts` | Una carpeta por juego |
 
 ### Codificador (`encoder`)
 
@@ -202,12 +201,7 @@ Toma sus algoritmos de `ALGORITHMS` y `GROUPS`, en `encoder/encoder.ts`. Para a�
 
 ### Juegos (`games`)
 
-- **Trastea** no está aquí: es un enlace desde `games-home.page.ts` a la web de su repositorio, [clone-hero-godot](https://github.com/nonodev96/clone-hero-godot).
-- **Karaoke** (`karaoke`): la canción, sea de prueba, un audio o un vídeo, suena siempre en el mismo `<video>`, y su tiempo es el reloj de la letra y de los puntos.
-  - `lyrics.ts` lee LRC y UltraStar. Sin tiempos, la página deja marcarlos mientras suena y guardarlos en LRC. Solo UltraStar y las de prueba llevan notas.
-  - `demos.ts` tiene las canciones de prueba, **todas de dominio público**, y las toca con osciladores. No añadas música ni letras con derechos.
-  - `audio.ts` conecta la música y el micrófono con Web Audio. El micrófono se pide sin cancelación de eco ni reducción de ruido, que estropean el canto. La voz no sale por los altavoces hasta que se activa, para que no se acople.
-  - `pitch.ts` saca el tono de la voz y `score.ts` lo compara con las notas, sin mirar la octava. El micrófono no se graba ni se envía.
+De momento solo hay uno, **Trastea**, que no está aquí: `games-home.page.ts` enlaza a la web de su repositorio, [clone-hero-godot](https://github.com/nonodev96/clone-hero-godot).
 
 ## Tema, buscador, sin conexión y comentarios
 

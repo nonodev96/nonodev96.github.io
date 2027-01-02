@@ -5,8 +5,6 @@ import { CONTENT } from './content';
 import {
   type CodeTask_t,
   codeTaskPath,
-  type GameTask_t,
-  gameTaskPath,
   type ImageTask_t,
   imageTaskPath,
   LANGS,
@@ -76,11 +74,6 @@ export class I18nService {
   /** Ruta de una herramienta de Code Studio en el idioma activo. */
   codeTaskPath(task: CodeTask_t): string {
     return codeTaskPath(this.lang(), task);
-  }
-
-  /** Ruta de un juego en el idioma activo. */
-  gameTaskPath(task: GameTask_t): string {
-    return gameTaskPath(this.lang(), task);
   }
 
   /** La URL actual en otro idioma. */

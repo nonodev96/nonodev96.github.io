@@ -3,8 +3,6 @@ import { RenderMode, type ServerRoute } from '@angular/ssr';
 import {
   CODE_TASKS,
   codeTaskPath,
-  GAME_TASKS,
-  gameTaskPath,
   IMAGE_TASKS,
   imageTaskPath,
   LANGS,
@@ -76,12 +74,6 @@ export const serverRoutes: ServerRoute[] = [
         renderMode: RenderMode.Prerender
       })
     ),
-    ...GAME_TASKS.map(
-      (task): ServerRoute => ({
-        path: gameTaskPath(lang, task).slice(1),
-        renderMode: RenderMode.Prerender
-      })
-    ),
     {
       path: `${pagePath(lang, 'blog').slice(1)}/:slug`,
       renderMode: RenderMode.Prerender,
@@ -105,7 +97,9 @@ export const serverRoutes: ServerRoute[] = [
     'premios',
     'en/awards',
     'article',
-    'pomodoro'
+    'pomodoro',
+    'herramientas/juegos/karaoke',
+    'en/tools/games/karaoke'
   ].map((path): ServerRoute => ({ path, renderMode: RenderMode.Prerender })),
   {
     path: 'article/:slug',

@@ -115,7 +115,6 @@ const PAGES = {
     title: 'Compartir archivos'
   },
   '/herramientas/juegos': { eyebrow: 'Herramientas', title: 'Juegos' },
-  '/herramientas/juegos/karaoke': { eyebrow: 'Juegos', title: 'Karaoke' },
   '/buscar': { eyebrow: 'Buscador', title: 'Buscar en la web' },
   '/en': {
     eyebrow: 'Portfolio',
@@ -146,8 +145,7 @@ const PAGES = {
   '/en/tools/video-editor': { eyebrow: 'Tools', title: 'Video editor' },
   '/en/tools/code-studio': { eyebrow: 'Tools', title: 'Code Studio' },
   '/en/tools/share-files': { eyebrow: 'Tools', title: 'Share files' },
-  '/en/tools/games': { eyebrow: 'Tools', title: 'Games' },
-  '/en/tools/games/karaoke': { eyebrow: 'Games', title: 'Karaoke' }
+  '/en/tools/games': { eyebrow: 'Tools', title: 'Games' }
 };
 
 const escapeXml = (s) =>

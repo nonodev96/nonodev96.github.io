@@ -76,3 +76,14 @@ test('Pomodoro: cuenta, completa la fase y suma el pomodoro a la tarea', async (
   await page.reload();
   await expect(page.locator('.info')).toContainText('Escribir');
 });
+
+test('juegos: enlaza a Trastea, y la dirección del karaoke lleva aquí', async ({
+  page
+}) => {
+  await page.goto('/herramientas/juegos/karaoke/');
+  await expect(page).toHaveURL(/\/herramientas\/juegos\/$/);
+  await expect(page.locator('.card')).toHaveAttribute(
+    'href',
+    'https://nonodev96.github.io/clone-hero-godot/'
+  );
+});

@@ -3,7 +3,6 @@ import type { Route, Routes, UrlSegment } from '@angular/router';
 import {
   CODE_TASK_PATHS,
   CV_SECTIONS,
-  GAME_TASK_PATHS,
   IMAGE_TASK_PATHS,
   IMAGE_TASKS,
   LANG_PREFIX,
@@ -257,12 +256,11 @@ function portfolioRoutes(lang: Lang_t): Route {
             (m) => m.GamesHomePage
           )
       },
+      // Hubo un karaoke
       {
-        path: `${path.tools}/${tool.games}/${GAME_TASK_PATHS[lang].karaoke}`,
-        loadComponent: () =>
-          import('@app/portfolio/pages/tools/games/karaoke/karaoke.page').then(
-            (m) => m.KaraokePage
-          )
+        path: `${path.tools}/${tool.games}/karaoke`,
+        pathMatch: 'full',
+        redirectTo: `${path.tools}/${tool.games}`
       },
       {
         path: '**',

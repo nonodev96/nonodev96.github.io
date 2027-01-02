@@ -24,6 +24,10 @@ const es = {
         'Karaoke gratis en el navegador: conecta tu micrófono, abre tus canciones con letra LRC o UltraStar, baja la voz original y consigue puntos al cantar.'
     }
   } as Record<GameTask_t, TaskMeta_t>,
+  trastea: {
+    title: 'Trastea',
+    lead: 'Juego de ritmo para guitarra: toca con el teclado, en la pantalla del móvil o con una guitarra que funcione como mando. También abre canciones de Clone Hero.'
+  },
   karaoke: {
     stage: 'Escenario',
     empty: 'Elige una canción para empezar.',
@@ -114,6 +118,10 @@ const en: GamesUi_t = {
       description:
         'Free karaoke in your browser: connect your microphone, open your own songs with LRC or UltraStar lyrics, lower the original vocals and score points.'
     }
+  },
+  trastea: {
+    title: 'Trastea',
+    lead: 'A guitar rhythm game: play with the keyboard, on your phone’s screen or with a guitar controller. It also opens Clone Hero songs.'
   },
   karaoke: {
     stage: 'Stage',

@@ -938,11 +938,11 @@ export const GUIDES_EN: Guides_t = {
     faq: [
       [
         'Do they work offline?',
-        'Yes, once you have opened them. If you install the site as an app, they are downloaded with the other tools.'
+        'The karaoke does, once you have opened it. If you install the site as an app, it is downloaded with the other tools. Trastea needs a connection to open.'
       ],
       [
         'Is anything stored or sent?',
-        'Nothing is sent to any server. What your microphone picks up is not recorded.'
+        'Nothing is sent to any server. What your microphone picks up in the karaoke is not recorded, and the songs you open in Trastea are stored only on your device.'
       ]
     ]
   },

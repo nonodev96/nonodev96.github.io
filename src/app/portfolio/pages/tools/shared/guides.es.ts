@@ -942,11 +942,11 @@ export const GUIDES_ES: Guides_t = {
     faq: [
       [
         '¿Funcionan sin conexión?',
-        'Sí, después de abrirlos una vez. Si instalas la web como aplicación, se descargan con las demás herramientas.'
+        'El karaoke sí, después de abrirlo una vez. Si instalas la web como aplicación, se descarga con las demás herramientas. Trastea necesita conexión para abrirse.'
       ],
       [
         '¿Se guarda o se envía algo?',
-        'Nada se envía a ningún servidor. Lo que canta tu micrófono no se graba.'
+        'Nada se envía a ningún servidor. Lo que capta tu micrófono en el karaoke no se graba, y las canciones que abres en Trastea se guardan solo en tu dispositivo.'
       ]
     ]
   },

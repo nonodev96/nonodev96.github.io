@@ -18,6 +18,7 @@ const SITE_URL = 'https://nonodev96.github.io';
 const OTHER_SITES = [
   '/arbol-genealogico/',
   '/THUMDER/',
+  '/clone-hero-godot/',
   '/handsign-multilingual/',
   '/fastapi-alcazaba/'
 ];

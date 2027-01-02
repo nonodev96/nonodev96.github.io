@@ -204,6 +204,10 @@ test('karaoke: las canciones de prueba suenan y van con su letra', async ({
   page
 }) => {
   await page.goto('/en/tools/games/');
+  await expect(page.locator('.card', { hasText: 'Trastea' })).toHaveAttribute(
+    'href',
+    'https://nonodev96.github.io/clone-hero-godot/'
+  );
   await page.locator('.card', { hasText: 'Karaoke' }).click();
   await button(page, 'Brother John').click();
   await expect(page.locator('.line')).toHaveText('Are you sleeping?');

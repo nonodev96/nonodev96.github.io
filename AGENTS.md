@@ -202,6 +202,7 @@ Toma sus algoritmos de `ALGORITHMS` y `GROUPS`, en `encoder/encoder.ts`. Para a�
 
 ### Juegos (`games`)
 
+- **Trastea** no está aquí: es un enlace desde `games-home.page.ts` a la web de su repositorio, [clone-hero-godot](https://github.com/nonodev96/clone-hero-godot).
 - **Karaoke** (`karaoke`): la canción, sea de prueba, un audio o un vídeo, suena siempre en el mismo `<video>`, y su tiempo es el reloj de la letra y de los puntos.
   - `lyrics.ts` lee LRC y UltraStar. Sin tiempos, la página deja marcarlos mientras suena y guardarlos en LRC. Solo UltraStar y las de prueba llevan notas.
   - `demos.ts` tiene las canciones de prueba, **todas de dominio público**, y las toca con osciladores. No añadas música ni letras con derechos.
